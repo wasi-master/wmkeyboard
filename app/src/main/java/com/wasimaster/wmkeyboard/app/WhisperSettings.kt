@@ -501,6 +501,22 @@ private fun WhisperComputeGroup(repository: SettingsRepository, settings: LiveSe
                 scope.launch { repository.setWhisperCompute(choice) }
             }
         }
+        item {
+            val cores = settings.watch { it.whisper.cpuCores }
+            val available = remember { Runtime.getRuntime().availableProcessors() }
+            // A count set on another phone stays in the list it was picked from.
+            val counts = WhisperCppPlan.CORE_CHOICES.filter { it <= available || it == cores }
+            ChoiceSetting(
+                title = R.string.models_whisper_cores_title,
+                subtitle = stringResource(R.string.models_whisper_cores_subtitle),
+                options = listOf(
+                    WhisperCppPlan.CORES_AUTO to stringResource(R.string.models_whisper_compute_auto),
+                ) + counts.map { it to it.toString() },
+                selected = cores,
+                info = stringResource(R.string.models_whisper_cores_info),
+                default = SettingsDefaults.whisper.cpuCores,
+            ) { count -> scope.launch { repository.setWhisperCpuCores(count) } }
+        }
     }
 }
 

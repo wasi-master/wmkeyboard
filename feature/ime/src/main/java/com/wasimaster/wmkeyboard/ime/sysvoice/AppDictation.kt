@@ -600,6 +600,7 @@ class AppDictation(
                 WhisperCppPlan.beamSize(model),
                 WhisperCppPlan.wantsGpu(model, settings.whisper.compute),
                 suppressSymbols = settings.voiceBar.suppressSymbols,
+                cores = settings.whisper.cpuCores,
             ) ?: return ""
             val detected = model.multilingual && codes.isEmpty()
             return if (detected) WhisperScript.rescueAmong(result.text, languageIds) else result.text

@@ -82,6 +82,7 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceDenoise
 import com.wasimaster.wmkeyboard.core.voice.punctuation.PunctuationChoice
 import com.wasimaster.wmkeyboard.core.voice.vad.VoiceVad
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCompute
+import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCppPlan
 import com.wasimaster.wmkeyboard.prediction.R as PredictionR
 import com.wasimaster.wmkeyboard.core.snippets.MultiExpandMode
 import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
@@ -8514,6 +8515,12 @@ data class WhisperSettings(
      */
     val compute: String = WhisperCompute.AUTO,
     /**
+     * "CPU cores": how many cores the GGML models run on, or
+     * [WhisperCppPlan.CORES_AUTO] for up to four. A count the phone does not
+     * have runs on all it has.
+     */
+    val cpuCores: Int = WhisperCppPlan.CORES_AUTO,
+    /**
      * Noise reduction in front of the on-device engines (Whisper, Whistle,
      * the ExecuTorch engines, Sherpa): [VoiceDenoise.OFF], [VoiceDenoise.LIGHT]
      * (RNNoise) or [VoiceDenoise.STRONG] (DPDFNet on ONNX Runtime, which falls
@@ -16145,6 +16152,7 @@ class SettingsRepository(private val context: Context) {
         private val WHISPER_MODEL_BY_LANG = stringPreferencesKey("whisper_model_by_lang")
         private val WHISPER_TRANSLATE = booleanPreferencesKey("whisper_translate")
         private val WHISPER_COMPUTE = stringPreferencesKey("whisper_compute")
+        private val WHISPER_CPU_CORES = intPreferencesKey("whisper_cpu_cores")
         // A switch before the level: on read as Light, the only level it had.
         private val VOICE_DENOISE = booleanPreferencesKey("voice_denoise")
         private val VOICE_DENOISE_LEVEL = stringPreferencesKey("voice_denoise_level")
@@ -19365,6 +19373,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.whisper.modelByLang,
             translate = p[WHISPER_TRANSLATE] ?: defaults.whisper.translate,
             compute = p[WHISPER_COMPUTE]?.takeIf { it in WhisperCompute.CHOICES } ?: defaults.whisper.compute,
+            cpuCores = p[WHISPER_CPU_CORES]?.takeIf { it in WhisperCppPlan.CORE_CHOICES } ?: defaults.whisper.cpuCores,
             denoise = p[VOICE_DENOISE_LEVEL]?.takeIf { it in VoiceDenoise.LEVELS }
                 ?: p[VOICE_DENOISE]?.let { if (it) VoiceDenoise.LIGHT else VoiceDenoise.OFF }
                 ?: defaults.whisper.denoise,
@@ -21652,6 +21661,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWhisperCompute(value: String) =
         editPrefs { it[WHISPER_COMPUTE] = value }
+
+    /** [value] is one of [WhisperCppPlan.CORE_CHOICES], or [WhisperCppPlan.CORES_AUTO]. */
+    suspend fun setWhisperCpuCores(value: Int) =
+        editPrefs { it[WHISPER_CPU_CORES] = value }
 
     suspend fun setVoiceDenoise(value: String) =
         editPrefs {

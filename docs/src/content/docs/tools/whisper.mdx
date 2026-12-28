@@ -145,7 +145,7 @@ When exactly one model is on disk, the app quietly adopts it as that fallback, s
 
 <SettingsPath path="Voice typing" />
 
-The **Recognition engine** list on the **Voice typing** screen is where you add Whisper; **Add a provider** offers it in any build wherever whisper.cpp or LiteRT can run. Move it to the top to make it the engine for every language. Press its row to open Whisper's own screen, which holds the rest of the table: **Translate to English**, **Compute** and the model catalog.
+The **Recognition engine** list on the **Voice typing** screen is where you add Whisper; **Add a provider** offers it in any build wherever whisper.cpp or LiteRT can run. Move it to the top to make it the engine for every language. Press its row to open Whisper's own screen, which holds the rest of the table: **Translate to English**, **Compute**, **CPU cores** and the model catalog.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -154,6 +154,7 @@ The **Recognition engine** list on the **Voice typing** screen is where you add 
 | Model per language | Automatic | Pins a specific downloaded model to a language, overriding automatic routing. One row per enabled language, each with a **Change** button. |
 | Model for other languages | Automatic | The fallback step 3 of the routing order uses. Only shown once more than one model is on disk. |
 | Compute | Automatic | Where the whisper.cpp models run: **Automatic**, **CPU** or **GPU**. Only shown once a whisper.cpp model is on disk. See [Running on the GPU](#running-on-the-gpu). |
+| CPU cores | Automatic | How many of the phone's cores the whisper.cpp models use while they run on the CPU: **Automatic**, 2, 4, 6 or 8, as far as the phone has them. Automatic uses up to 4, which is usually the fastest, because with more the phone's fast cores wait for its slow ones. 2 leaves more of the phone for other apps. Sits under Compute. |
 
 **Model for other languages** sets that fallback by hand. It sits under **Your models**, below the per-language list, and it only appears once you have more than one model on disk, where the choice means something. **Automatic** is the default and keeps the old behaviour: the best downloaded model that covers the language you're typing in. Pick a model instead and every unpinned language uses that one.
 

@@ -35,6 +35,21 @@ object WhisperCppPlan {
         WhisperSize.MEDIUM, WhisperSize.LARGE -> 1
     }
 
+    /** The "CPU cores" choice that leaves the count to [threads]. */
+    const val CORES_AUTO = 0
+
+    /** The counts "CPU cores" offers besides Automatic, on a phone that has as many. */
+    val CORE_CHOICES = listOf(2, 4, 6, 8)
+
+    /**
+     * How many of the phone's [available] cores a clip runs on for the "CPU
+     * cores" setting [cores]. Automatic takes up to four, a phone's big ones
+     * and not its little ones too: whisper.cpp waits for its slowest thread at
+     * every step, so eight are often slower than four.
+     */
+    fun threads(cores: Int, available: Int = Runtime.getRuntime().availableProcessors()): Int =
+        if (cores <= CORES_AUTO) available.coerceIn(2, 4) else cores.coerceAtMost(available).coerceAtLeast(1)
+
     /**
      * Whether [model] asks for the GPU under [compute] (a [WhisperCompute]
      * value). Auto leaves Tiny on the CPU: its encoder takes a few hundred

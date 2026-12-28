@@ -47,6 +47,15 @@ class WhisperCppPlanTest {
     }
 
     @Test
+    fun `automatic takes up to four cores, a count what the phone has of it`() {
+        assertEquals(4, WhisperCppPlan.threads(WhisperCppPlan.CORES_AUTO, available = 8))
+        assertEquals(2, WhisperCppPlan.threads(WhisperCppPlan.CORES_AUTO, available = 1))
+        assertEquals(2, WhisperCppPlan.threads(2, available = 8))
+        assertEquals(8, WhisperCppPlan.threads(8, available = 8))
+        assertEquals(6, WhisperCppPlan.threads(8, available = 6))
+    }
+
+    @Test
     fun `every dictation language is named, in order, in Whisper's spelling`() {
         assertEquals(listOf("bn", "en"), WhisperCppPlan.languages(model(WhisperSize.SMALL), listOf("bn", "en")))
         // Bokmål is Whisper's "no"; a language Whisper lacks is left out.

@@ -94,9 +94,6 @@ object WhisperCpp {
     /** The ARMv8.2 build is the one loaded, for the timing line in [transcribe]. */
     @Volatile private var fastCpu = false
 
-    /** Threads for one transcription: a phone's big cores, not its little ones too. */
-    private val threads: Int get() = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
-
     /**
      * Opens [modelFile] if it is not the model already open, on the GPU when
      * [gpu] asks for it and the phone can. Called while the phrase is still
@@ -125,6 +122,7 @@ object WhisperCpp {
      * @param gpu run it on the GPU where the phone can ([WhisperCppPlan.wantsGpu]).
      * @param suppressSymbols keep the decoder off symbol tokens
      *   ([WhisperSymbolTokens]), for "Suppress symbols".
+     * @param cores the "CPU cores" setting ([WhisperCppPlan.threads]).
      * Blocking; call off the main thread. Throws [WhisperException].
      */
     fun transcribe(
@@ -136,7 +134,9 @@ object WhisperCpp {
         beamSize: Int,
         gpu: Boolean = false,
         suppressSymbols: Boolean = false,
+        cores: Int = WhisperCppPlan.CORES_AUTO,
     ): Result? {
+        val threads = WhisperCppPlan.threads(cores)
         val asked = SystemClock.elapsedRealtime()
         lock.lock()
         try {
