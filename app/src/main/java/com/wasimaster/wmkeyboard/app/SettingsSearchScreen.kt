@@ -1092,12 +1092,13 @@ internal fun SettingsSearchScreen(
                 .also { SearchCorpusCache.put(locales, it) }
         }
     }
-    // What a provider list can hold on this phone. Finding out loads the
-    // voice engines' libraries, so it is read once, off the main thread;
-    // until then every kind is offered, or what the last visit found.
+    // What a provider list can hold on this phone, read once, off the main
+    // thread; until then every kind is offered, or what the last visit found.
+    // A downloaded voice engine counts without loading its library, which
+    // would then stay in the keyboard's process.
     val providerEnv by produceState(SearchCorpusCache.providerEnv) {
         value = withContext(Dispatchers.Default) {
-            ProviderEnvironment.current().copy(voiceEngines = availableVoiceEngines())
+            ProviderEnvironment.current().copy(voiceEngines = availableVoiceEngines(load = false))
         }.also { SearchCorpusCache.providerEnv = it }
     }
     val providerLists = settings.watch { it.providers }

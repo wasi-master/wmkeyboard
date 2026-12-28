@@ -436,6 +436,7 @@ private fun GridCell(entry: FileEntry, picked: Boolean, focused: Boolean, pickin
                 modifier = Modifier.fillMaxWidth().padding(horizontal = inset),
                 corner = 10.dp,
                 iconScale = 0.42f,
+                pictureInset = inset,
             )
             if (picking || picked) {
                 Box(

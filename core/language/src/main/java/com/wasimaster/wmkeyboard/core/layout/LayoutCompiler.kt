@@ -325,6 +325,17 @@ private val compileCache =
     HashMap<CompileKey, Pair<LayoutSpec, KeyboardLayout>>()
 
 /**
+ * Lets go of every compiled grid but those of the layouts in [keep], with the
+ * spec each was built from: the settings app's layout cards compile every
+ * layout they draw, and nothing else empties these. One asked for again is
+ * compiled again.
+ */
+fun releaseCompiled(keep: Set<String>) {
+    synchronized(compileCache) { compileCache.keys.removeAll { it.id !in keep } }
+    synchronized(namedCompileCache) { namedCompileCache.keys.removeAll { it.first !in keep } }
+}
+
+/**
  * The compiled built-in grids under the names the keyboard view has always used.
  *
  * Getters rather than vals so an edited built-in is picked up; the compile cache

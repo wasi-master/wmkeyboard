@@ -17,7 +17,6 @@
 # ART never compiles the method, unless it is a class initialiser.
 
 # ---- Run once, at class initialisation or on load ----
-com.wasimaster.wmkeyboard.app.SettingsRowIcons.<clinit>  33200  256  # class init: icon builders (lambdas), settings app only
 com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  17300  768  # class init: language table, once per process
 com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  14800  320  # class init: the DataStore keys, once per process
 com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10400  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
@@ -38,6 +37,7 @@ com.wasimaster.wmkeyboard.ime.ui.KbTheme.<init>  600  3392  # a theme resolved, 
 com.wasimaster.wmkeyboard.ime.ui.KbTheme.copy-zH8r9xc  400  3328  # a resolved theme adjusted on a theme or settings change, not per key
 
 # ---- Settings app screens: composed on open, not on the typing path ----
+com.wasimaster.wmkeyboard.app.SettingsRowIcons.build  33200  256  # the row icon table (lambdas), built once per visit to the settings app
 com.wasimaster.wmkeyboard.app.ToolDetailScreensKt.ToolDetailSettings  15700  832  # settings screen
 com.wasimaster.wmkeyboard.app.LayoutEditorScreensKt.KeyLayoutEditorScreen  23200  3520  # settings screen
 com.wasimaster.wmkeyboard.app.ThemeKeyboardPreviewKt.ThemeKeyboardPreview  3700  3264  # theme editor preview: settings app, not the typing keyboard

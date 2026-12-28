@@ -199,4 +199,11 @@ class GatedLibrary(private val gate: () -> ModuleGate, private val load: () -> B
      * [available].
      */
     val shipped: Boolean get() = (gate().onDemand && !absent && !gate().installed) || available
+
+    /**
+     * [shipped] without loading an on-demand library to prove it: yes until a
+     * load has failed. For a list that names it, not for running it. Where the
+     * library is in the APK or in no build, only a load tells, as before.
+     */
+    val listed: Boolean get() = (gate().onDemand && !absent) || available
 }

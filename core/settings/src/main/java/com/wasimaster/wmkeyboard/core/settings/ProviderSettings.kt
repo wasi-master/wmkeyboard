@@ -17,6 +17,12 @@ import com.wasimaster.wmkeyboard.core.providers.SameKind
 import com.wasimaster.wmkeyboard.core.homeassistant.backend.HomeAccount
 import com.wasimaster.wmkeyboard.core.homeassistant.backend.HomeKind
 import com.wasimaster.wmkeyboard.core.tools.CurrencyClient
+import com.wasimaster.wmkeyboard.core.voice.executorch.EtNative
+import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative
+import com.wasimaster.wmkeyboard.core.voice.vosk.VoskNative
+import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCpp
+import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperEngine
+import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine
 
 /**
  * The provider lists the user has edited, and the credentials they set up.
@@ -741,30 +747,36 @@ object AiProviders {
  * The dictation engines this build and phone can run, by engine id: what
  * the voice list's page offers and marks. Loads each engine's native library
  * to find out, so it is for that page, not for every settings read.
+ *
+ * With [load] false, for settings search, a downloaded library is taken at its
+ * word instead: a loaded one stays in the process for good, up to 1.4 MB for
+ * all of them, and search only lists the engines. One that turned out not to
+ * load is left out either way.
  */
-fun availableVoiceEngines(): Set<String> = buildSet {
+fun availableVoiceEngines(load: Boolean = true): Set<String> = buildSet {
     add(ProviderTypes.ENGINE_SYSTEM)
     add(ProviderTypes.ENGINE_SERVER)
     // A key and the network, like the server: nothing to download.
     add(ProviderTypes.ENGINE_GEMINI)
-    if (isWhisperEnabled()) add("whisper")
+    // WhisperCatalog, which isWhisperEnabled asks, loads whisper.cpp itself.
+    if (if (load) isWhisperEnabled() else WhisperEngine.AVAILABLE || WhisperCpp.listed) add("whisper")
     // No library off arm64 or where F-Droid stripped it (#548).
-    if (com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine.shipped) add("whistle")
+    if (if (load) WhistleEngine.shipped else WhistleEngine.listed) add("whistle")
     // The ExecuTorch runtime behind Asr4All, Parakeet and Moonshine (#289).
-    if (com.wasimaster.wmkeyboard.core.voice.executorch.EtNative.shipped) {
+    if (if (load) EtNative.shipped else EtNative.listed) {
         add("asr4all")
         add("parakeet")
         add("moonshine")
     }
     // sherpa-onnx on ONNX Runtime, the `onnx` gate: Sherpa's streaming
     // models, Meta's Omnilingual and Alibaba's Qwen3-ASR (#1437).
-    if (com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative.shipped) {
+    if (if (load) SherpaNative.shipped else SherpaNative.listed) {
         add("sherpa")
         add("omnilingual")
         add("qwen3")
     }
     // Alpha Cephei's library, the `vosk` gate (#1165); not in F-Droid's build.
-    if (com.wasimaster.wmkeyboard.core.voice.vosk.VoskNative.shipped) add("vosk")
+    if (if (load) VoskNative.shipped else VoskNative.listed) add("vosk")
 }
 
 /**

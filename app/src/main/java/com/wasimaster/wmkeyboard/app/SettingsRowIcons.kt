@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.HelpOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Cake
+import com.wasimaster.wmkeyboard.core.util.StartedActivities
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListBulleted
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.InvertColors
@@ -414,11 +415,20 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowF
  * format ("Row height: 1.2"): those are keyed by the format's resource.
  */
 internal object SettingsRowIcons {
+    /**
+     * The table, while a settings screen may ask for it. Not for the life of
+     * the process: that is the keyboard's, and some 2,600 entries take about
+     * 140 KB. Built when a row first asks, and let go once no screen of the
+     * app has been started for half a minute ([StartedActivities.onAllStopped]).
+     */
+    @Volatile
+    private var held: Map<Int, () -> ImageVector>? = null
+
     // Builders rather than built vectors. Materialising all ~450 glyphs used
     // to run at class init — path parsing for every icon in the app, paid in
     // one lump before the first settings row could draw. Each glyph is now
     // built (and cached by the icons library) when a row first draws it.
-    private val map: Map<Int, () -> ImageVector> = buildMap {
+    private fun build(): Map<Int, () -> ImageVector> = buildMap {
         putMoreRows()
         putLateRows()
 
@@ -2923,7 +2933,7 @@ internal object SettingsRowIcons {
         put(R.string.top_bar_search_title) { Icons.Outlined.Search }
     }
 
-    /** The last sections, kept out of the class initializer for the same reason. */
+    /** The last sections, kept out of [build] for the same reason. */
     private fun MutableMap<Int, () -> ImageVector>.putLateRows() {
         // ---- Clock ----
         put(R.string.clock_western_digits_title) { Icons.Outlined.Numbers }
@@ -3044,7 +3054,7 @@ internal object SettingsRowIcons {
         put(R.string.langemoji_lang_steps_languages_title) { Icons.Outlined.Language }
     }
 
-    /** More of the same, outside the class initializer, which is near the size ART can run well. */
+    /** More of the same, outside [build], which is long enough already. */
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
         put(R.string.typing_email_domains_title) { Icons.Outlined.AlternateEmail }
         put(R.string.theme_honeycomb_plain_bottom_title) { Icons.Outlined.Category }
@@ -3361,5 +3371,13 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_broadcast_more_title) { Icons.Outlined.Campaign }
     }
 
-    operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()
+    operator fun get(@StringRes id: Int): ImageVector? {
+        val map = held ?: build().also {
+            held = it
+            StartedActivities.onAllStopped(RELEASE_KEY) { held = null }
+        }
+        return map[id]?.invoke()
+    }
+
+    private const val RELEASE_KEY = "settings.rowIcons"
 }

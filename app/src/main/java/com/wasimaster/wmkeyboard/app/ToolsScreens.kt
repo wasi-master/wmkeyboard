@@ -79,24 +79,25 @@ import kotlinx.coroutines.launch
  * are the tools with options. The hand-kept list this replaces had drifted:
  * it left the media controls unmarked though their page has three rows.
  *
- * Built off the main thread from the index the path strip already keeps for
- * the process; empty until then, so the marks appear a moment after the
- * screen does rather than holding it up.
+ * Built off the main thread, once a process, from an index with no words in
+ * it ([SearchStringIds]): the marks read its routes and weights, which are the
+ * same in every language. Empty until then, so the marks appear a moment after
+ * the screen does rather than holding it up.
  */
 internal object ToolOptionMarks {
-    private val marks = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, Set<ToolbarTool>>?>(null)
+    private val marks = kotlinx.coroutines.flow.MutableStateFlow<Set<ToolbarTool>?>(null)
 
     @Composable
     fun current(): Set<ToolbarTool> {
         val res = LocalContext.current.resources
-        val locales = res.configuration.locales.toLanguageTags()
         val held by marks.collectAsState()
-        LaunchedEffect(locales) {
-            if (marks.value?.first == locales) return@LaunchedEffect
-            val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { derive(CrumbSiblingIndex.of(res)) }
-            marks.value = locales to found
+        LaunchedEffect(Unit) {
+            if (marks.value != null) return@LaunchedEffect
+            marks.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                derive(settingsSearchIndex(SearchStringIds(ResourceSearchStrings(res))))
+            }
         }
-        return held?.takeIf { it.first == locales }?.second.orEmpty()
+        return held.orEmpty()
     }
 
     /** The tools [index] files rows under, other than each tool's own entry. */

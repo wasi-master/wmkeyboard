@@ -35,6 +35,9 @@ object VoskNative {
     /** Whether this build has them, counting a module not fetched yet. */
     val shipped: Boolean get() = library.shipped
 
+    /** [shipped] for a list of engines: loads nothing it does not have to ([GatedLibrary.listed]). */
+    val listed: Boolean get() = library.listed
+
     /** Where the `vosk` module stands, for the settings screen's banner. */
     val moduleState: StateFlow<ModuleState> get() = FeatureModules.vosk.state
 

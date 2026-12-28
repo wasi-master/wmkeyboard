@@ -27,8 +27,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -140,7 +142,9 @@ internal val DownloadsIcon: ImageVector get() = Icons.Outlined.Download
 /**
  * A file's face: its own thumbnail for a photo or a video (when
  * [thumbnails] is on), else its kind's icon on a tint of its colour with the
- * extension as a badge. [picked] draws a tick in the accent instead.
+ * extension as a badge. [picked] draws a tick in the accent instead. A tile
+ * drawn smaller for a while says by how much on each side in [pictureInset],
+ * so that its picture is still made for the full size ([pictureInsetBy]).
  */
 @Composable
 internal fun KindTile(
@@ -152,6 +156,7 @@ internal fun KindTile(
     corner: Dp = 9.dp,
     iconScale: Float = 0.56f,
     badge: Boolean = true,
+    pictureInset: Dp = 0.dp,
 ) {
     val kb = LocalKbTheme.current
     val context = LocalContext.current
@@ -177,7 +182,7 @@ internal fun KindTile(
                         contentDescription = null,
                         imageLoader = rememberGalleryImageLoader(),
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().pictureInsetBy(pictureInset),
                     )
                 }
                 thumbnails && com.wasimaster.wmkeyboard.ime.files.FileThumbs.covers(entry) -> BuiltInThumb(entry, kind) {
@@ -209,6 +214,33 @@ internal fun KindTile(
                     .background(colour)
                     .padding(horizontal = 3.dp, vertical = 0.5.dp),
             )
+        }
+    }
+}
+
+/**
+ * Lays a picture out [inset] larger on each side than the room it has, and
+ * draws it scaled down to fill that room. A thumbnail is cut to the size its
+ * cell had when it was asked for and is not asked for again: one loaded while
+ * the cell was picked would be stretched once the cell is let go. The caller
+ * clips what the scale leaves over at an edge.
+ */
+internal fun Modifier.pictureInsetBy(inset: Dp): Modifier = layout { measurable, constraints ->
+    val edge = inset.roundToPx()
+    val w = constraints.maxWidth
+    val h = constraints.maxHeight
+    val fullW = w + edge * 2
+    val fullH = h + edge * 2
+    val picture = measurable.measure(Constraints.fixed(fullW, fullH))
+    layout(w, h) {
+        if (edge == 0) {
+            picture.place(0, 0)
+        } else {
+            val k = maxOf(w.toFloat() / fullW, h.toFloat() / fullH)
+            picture.placeWithLayer(-edge, -edge) {
+                scaleX = k
+                scaleY = k
+            }
         }
     }
 }

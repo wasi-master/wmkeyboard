@@ -56,6 +56,14 @@ object WhistleEngine {
     val shipped: Boolean
         get() = library.shipped && (gate.installed || Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a")
 
+    /**
+     * [shipped] for a list of engines: loads nothing it does not have to
+     * ([GatedLibrary.listed]). The gate serves armv7 too, without this
+     * library, so the ABI is asked even once the gate is installed.
+     */
+    val listed: Boolean
+        get() = library.listed && Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
+
     private var loadedModel: File? = null
 
     /** [loadedModel]'s time stamp when it was read: an imported model replaced under the same name loads again. */

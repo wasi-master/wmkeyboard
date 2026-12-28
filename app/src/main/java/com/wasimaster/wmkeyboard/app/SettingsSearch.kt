@@ -198,6 +198,30 @@ internal class ResourceSearchStrings(private val res: Resources) : SearchStrings
     override fun resourceName(@StringRes id: Int): String = res.getResourceEntryName(id)
 }
 
+/**
+ * Gives each string's id in place of its words, for a caller that needs the
+ * index's keys, routes and weights and not what the rows say. Android keeps
+ * every string an app reads until the process ends, which here is the
+ * keyboard's, so reading the whole index's words costs some 300 to 500 KB for
+ * good. [withWords] reads them for the rows that are kept.
+ */
+internal class SearchStringIds(private val strings: SearchStrings) : SearchStrings {
+    override fun getString(@StringRes id: Int): String = id.toString()
+    override fun getStringArray(@ArrayRes id: Int): Array<String> = strings.getStringArray(id)
+    override fun resourceName(@StringRes id: Int): String = strings.resourceName(id)
+}
+
+/** A row of an index built from [SearchStringIds], with its words read from [strings]. */
+internal fun SettingsSearchEntry.withWords(strings: SearchStrings): SettingsSearchEntry {
+    fun words(id: String) = if (id.isEmpty()) "" else strings.getString(id.toInt())
+    return copy(
+        title = words(title),
+        subtitle = words(subtitle),
+        screenPath = screenPath.map(::words),
+        keywords = words(keywords),
+    )
+}
+
 /** What separates the parts of a breadcrumb. Punctuation, not words. */
 private const val CRUMB_SEPARATOR = " › "
 

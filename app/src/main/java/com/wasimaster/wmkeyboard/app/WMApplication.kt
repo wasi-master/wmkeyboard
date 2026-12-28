@@ -130,6 +130,11 @@ open class WMApplication : Application() {
         // Lets the keyboard tell whether a screen of this app is up before it
         // recycles the process the two share. One callback registration.
         com.wasimaster.wmkeyboard.core.util.StartedActivities.install(this)
+        // A picture drawn with no loader named goes through the shared media
+        // loader too, not a second one of Coil's own: that one kept up to a
+        // fifth of the heap that no trim here reached, and fetched web pictures
+        // past the internet gate and the network log. Built when a picture first asks.
+        coil3.SingletonImageLoader.setSafe { context -> com.wasimaster.wmkeyboard.ime.ui.mediaImageLoader(context) }
         // Scans still waiting for the user's Paperless server (#1198): the
         // upload job does not outlive a reboot. One directory listing.
         com.wasimaster.wmkeyboard.ime.paperless.PaperlessQueue.resume(this)

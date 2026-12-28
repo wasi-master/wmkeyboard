@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.tools
 
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Random
@@ -67,6 +68,7 @@ class KeywordTailTest {
                     assertNull("$language $word", owner.put(word, tool))
                 }
             }
+            assertFalse("no words for $language", owner.isEmpty())
         }
     }
 

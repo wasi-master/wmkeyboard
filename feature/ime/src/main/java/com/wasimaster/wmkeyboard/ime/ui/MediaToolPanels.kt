@@ -2131,8 +2131,9 @@ private fun GifCell(
 /**
  * What a cell loads: the preview's address, or for a KLIPY or GIPHY GIF a
  * request that keeps it out of the cache on the disk, since neither lets an
- * app keep copies of its media. The memory cache still holds it while the
- * panel is open.
+ * app keep copies of its media. A still one stays in the memory cache while
+ * the panel is open; an animated one cannot be shared between cells, so it is
+ * fetched again when its row comes back.
  */
 @Composable
 private fun previewModel(item: GifItem): Any {

@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.ime.ui.gallery
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
@@ -21,6 +22,9 @@ import coil3.gif.GifDecoder
 import coil3.key.Keyer
 import coil3.memory.MemoryCache
 import coil3.request.Options
+import coil3.request.bitmapConfig
+import coil3.size.Scale
+import coil3.size.pxOrElse
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryItem
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryKind
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
@@ -36,8 +40,10 @@ import okio.Buffer
  *
  * Asked of MediaStore rather than decoded from the file, because MediaStore
  * keeps a thumbnail cache of its own and a video has no picture to decode at
- * all. [px] is the side the cell is drawn at, so a five-column grid asks for
- * less than a three-column one.
+ * all. [px] is the side asked of the system, more than the cell is drawn at so
+ * that a crop out of a wide picture stays sharp; a five-column grid asks for
+ * less than a three-column one. What is kept is little bigger than the cell
+ * ([MediaThumbFetcher.fitToCell]).
  */
 data class MediaThumb(
     val uri: Uri,
@@ -55,10 +61,11 @@ data class MediaThumb(
 private class MediaThumbFetcher(
     private val context: Context,
     private val thumb: MediaThumb,
+    private val options: Options,
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult? {
-        val bitmap = load() ?: return null
+        val bitmap = load()?.let(::fitToCell) ?: return null
         return ImageFetchResult(image = bitmap.asImage(), isSampled = true, dataSource = DataSource.DISK)
     }
 
@@ -77,6 +84,36 @@ private class MediaThumbFetcher(
         return if (thumb.video) frame(side) else MediaPrep.decode(context, thumb.uri, side)
     }
 
+    /**
+     * What a cropping cell shows of [source], a little over the cell's own size
+     * ([GROWTH_ROOM]) and as a hardware bitmap: the thumbnail call answers with
+     * the whole picture, two or three times the pixels drawn, in a config that
+     * is held once in memory and again as a texture. A picture shown whole
+     * ([Scale.FIT]) is left as it came, and nothing is enlarged.
+     */
+    private fun fitToCell(source: Bitmap): Bitmap {
+        val w = options.size.width.pxOrElse { 0 }
+        val h = options.size.height.pxOrElse { 0 }
+        if (options.scale != Scale.FILL || w <= 0 || h <= 0) return source
+        // All that can throw runs before the recycling, so [source] is still whole when it is the answer.
+        return runCatching {
+            val (cutW, cutH) = coverSize(source.width, source.height, w, h)
+            val k = (w * GROWTH_ROOM / cutW).coerceAtMost(1f)
+            val cut = Bitmap.createBitmap(
+                source, (source.width - cutW) / 2, (source.height - cutH) / 2, cutW, cutH,
+                Matrix().apply { setScale(k, k) }, true,
+            )
+            if (cut !== source) source.recycle()
+            // Coil's own word on whether this phone can have one more hardware bitmap.
+            val hardware = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && options.bitmapConfig == Bitmap.Config.HARDWARE) {
+                runCatching { cut.copy(Bitmap.Config.HARDWARE, false) }.getOrNull()
+            } else {
+                null
+            }
+            hardware?.also { cut.recycle() } ?: cut
+        }.getOrDefault(source)
+    }
+
     /** A video's first frame, scaled, where the thumbnail call is missing or failed. */
     private fun frame(side: Int): Bitmap? = runCatching {
         val r = MediaMetadataRetriever()
@@ -92,7 +129,7 @@ private class MediaThumbFetcher(
 
     class Factory(private val context: Context) : Fetcher.Factory<MediaThumb> {
         override fun create(data: MediaThumb, options: Options, imageLoader: ImageLoader): Fetcher =
-            MediaThumbFetcher(context, data)
+            MediaThumbFetcher(context, data, options)
     }
 
     companion object {
@@ -101,8 +138,23 @@ private class MediaThumbFetcher(
 
         /** Immich's `thumbnail` size is about 250 px; past that its `preview` is asked for. */
         const val IMMICH_SMALL_PX = 320
+
+        /**
+         * A cell that grows does not ask again: the viewer's strip makes the
+         * current pick a fifth larger, and a floating board that is docked
+         * widens its panel.
+         */
+        const val GROWTH_ROOM = 1.25f
     }
 }
+
+/** The largest middle part of a [srcW] by [srcH] picture with the shape of a [w] by [h] cell, all of them at least 1. */
+internal fun coverSize(srcW: Int, srcH: Int, w: Int, h: Int): Pair<Int, Int> =
+    if (srcW.toLong() * h > srcH.toLong() * w) {
+        (srcH.toLong() * w / h).toInt().coerceIn(1, srcW) to srcH
+    } else {
+        srcW to (srcW.toLong() * h / w).toInt().coerceIn(1, srcH)
+    }
 
 /** [bytes] decoded no bigger than [side] on its long edge. */
 private fun decodeBytes(bytes: ByteArray, side: Int): Bitmap? = runCatching {
@@ -136,9 +188,14 @@ private class ImmichPictureFetcher(private val uri: android.net.Uri, private val
     }
 }
 
-/** Keys a thumbnail by row and size, so the memory cache can hold it. */
+/**
+ * Keys a thumbnail by row, size and scale, so the memory cache can hold it: a
+ * cell's crop is not the picture for a caller that shows it whole. Not by the
+ * cell's own size, which differs by a pixel between columns; Coil checks that.
+ */
 private class MediaThumbKeyer : Keyer<MediaThumb> {
-    override fun key(data: MediaThumb, options: Options): String = "gthumb:${data.uri}:${data.px}:${data.version}"
+    override fun key(data: MediaThumb, options: Options): String =
+        "gthumb:${data.uri}:${data.px}:${data.version}:${options.scale}"
 }
 
 @Volatile

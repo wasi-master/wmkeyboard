@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import java.util.Locale
 
 /**
@@ -9,7 +10,7 @@ import java.util.Locale
  */
 object OwnRates {
 
-    private val ENTRY = Regex("""([A-Za-z]{3,10})[ \t]*[=:]?[ \t]*(\p{Nd}[\p{Nd}.,\u066B\u066C ]*)""")
+    private val ENTRY by releasable { Regex("""([A-Za-z]{3,10})[ \t]*[=:]?[ \t]*(\p{Nd}[\p{Nd}.,\u066B\u066C ]*)""") }
 
     /** The rates [text] names, by code in capitals, in units per US dollar. The dollar itself is skipped. */
     fun parse(text: String): Map<String, Double> {

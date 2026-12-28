@@ -41,8 +41,16 @@ internal object PairDropWebRtc {
 
     private const val NATIVE_LIBRARY = "jingle_peerconnection_so"
 
+    /**
+     * One for the process. A factory owns three native threads and a media
+     * engine that only an explicit dispose frees, and Nearby asks for one each
+     * time it comes into view.
+     */
+    private var bridge: Bridge? = null
+
     /** Null when the library would not load; the caller goes on without peer-to-peer. */
-    fun create(context: Context): PairDropRtc? = if (!supported) null else runCatching {
+    @Synchronized
+    fun create(context: Context): PairDropRtc? = if (!supported) null else bridge ?: runCatching {
         PeerConnectionFactory.initialize(
             PeerConnectionFactory.InitializationOptions.builder(context.applicationContext)
                 .setNativeLibraryName(NATIVE_LIBRARY)
@@ -52,7 +60,7 @@ internal object PairDropWebRtc {
                 .createInitializationOptions(),
         )
         Bridge(PeerConnectionFactory.builder().createPeerConnectionFactory())
-    }.getOrNull()
+    }.getOrNull()?.also { bridge = it }
 
     private class Bridge(private val factory: PeerConnectionFactory) : PairDropRtc {
 

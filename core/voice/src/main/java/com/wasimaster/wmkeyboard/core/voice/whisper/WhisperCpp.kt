@@ -64,6 +64,9 @@ object WhisperCpp {
     /** Whether this build has whisper.cpp, counting a Play module not fetched yet. */
     val shipped: Boolean get() = library.shipped
 
+    /** [shipped] for a list of engines: loads nothing it does not have to ([GatedLibrary.listed]). */
+    val listed: Boolean get() = library.listed
+
     /** Where the libraries' Play module stands. Always installed outside Play. */
     val moduleState: StateFlow<ModuleState> get() = FeatureModules.speech.state
 

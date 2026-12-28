@@ -649,6 +649,7 @@ import com.wasimaster.wmkeyboard.core.tools.page
 import com.wasimaster.wmkeyboard.core.tools.step
 import com.wasimaster.wmkeyboard.core.util.PlayServices
 import com.wasimaster.wmkeyboard.core.util.StartedActivities
+import com.wasimaster.wmkeyboard.core.layout.releaseCompiled
 import com.wasimaster.wmkeyboard.core.util.lowercaseKeepingLength
 import com.wasimaster.wmkeyboard.core.util.uppercaseKeepingLength
 import com.wasimaster.wmkeyboard.core.util.runCancellable
@@ -15677,14 +15678,9 @@ open class WMKeyboardService : InputMethodService() {
         // Theme card pictures, kept on disk too. Not while a settings screen
         // is up: the theme gallery there may be what is showing them.
         if (!onScreen && StartedActivities.count == 0) ThemePreviewCache.trim(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
-        // Parsed asset grids the settings app's layout cards left behind, up
-        // to 16 MB estimated; the layouts switched on and the one on screen
-        // stay parsed. Not while a settings screen is up: it may be showing them.
-        if (StartedActivities.count == 0) {
-            AssetLayouts.releaseParsed(_uiState.value.settings.enabledLayoutIds + _uiState.value.layoutId)
-        }
-        // What only settings screens use (search index, settings history), once
-        // none is started; the keyboard's own writes load the history too.
+        // What only settings screens use (search index, settings history, the
+        // layout cards' grids), once none is started; the keyboard's own
+        // writes load the history too.
         StartedActivities.releaseIfNoneStarted()
     }
 
@@ -16036,8 +16032,23 @@ open class WMKeyboardService : InputMethodService() {
     /** Pending [collectAfterScreens]. */
     private var afterScreensJob: Job? = null
 
-    /** [collectAfterScreens] as registered with [StartedActivities]: one object, so [onDestroy] can take it back. */
-    private val afterScreens: () -> Unit = { collectAfterScreens() }
+    /** What runs once the settings app is gone, as registered with [StartedActivities]: one object, so [onDestroy] can take it back. */
+    private val afterScreens: () -> Unit = {
+        releaseScreenLayouts()
+        collectAfterScreens()
+    }
+
+    /**
+     * The asset grids the settings app's layout cards left behind, parsed (up
+     * to 16 MB estimated) and compiled. The layouts switched on, the one on
+     * screen and the default, whose pages others borrow, stay.
+     */
+    private fun releaseScreenLayouts() {
+        val state = _uiState.value
+        val keep = state.settings.enabledLayoutIds.toSet() + state.layoutId + BuiltInLayouts.DEFAULT_ID
+        AssetLayouts.releaseParsed(keep)
+        releaseCompiled(keep)
+    }
 
     /**
      * The settings app has been gone for half a minute, and what only its
@@ -20206,7 +20217,7 @@ open class WMKeyboardService : InputMethodService() {
     /** Keeps the snippets told which language is on, for the ones kept to some languages. */
     private fun startSnippetLanguageWatcher() {
         serviceScope.launch {
-            _uiState
+            quietState
                 .map { it.language.id }
                 .distinctUntilChanged()
                 .collect { if (::snippetStore.isInitialized) snippetStore.setLanguage(it) }

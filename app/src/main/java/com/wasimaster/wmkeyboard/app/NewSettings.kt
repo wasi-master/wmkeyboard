@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -223,8 +224,7 @@ internal object NewSettings {
 
     /**
      * The settings index's destinations, its screens and tool pages, kept from
-     * [load] so a step can seed the path the page it opens really lives at,
-     * the way a search result does (#1111).
+     * [load] with no words on them; [wholeIndex] hands them out.
      *
      * Only those, because [settingsCrumbSeed] looks a step's route up among
      * them and reads nothing else of the index. The whole index is about a
@@ -233,8 +233,17 @@ internal object NewSettings {
      * about 130 KB (estimate: 750 rows at 170 bytes) held for days by a
      * settings app opened once.
      */
-    var wholeIndex: List<SettingsSearchEntry> = emptyList()
-        private set
+    private var destinations: List<SettingsSearchEntry> = emptyList()
+
+    /**
+     * The settings index's destinations with their names in the language of
+     * [res], so a step can seed the path the page it opens really lives at,
+     * the way a search result does (#1111). The names are read when a step
+     * asks: Android keeps each string read until the process ends, and most
+     * launches never ask. The names are the only words on these rows.
+     */
+    fun wholeIndex(res: Resources): List<SettingsSearchEntry> =
+        destinations.map { it.copy(title = res.getString(it.titleRes)) }
 
     /**
      * The installed version's release notes are waiting to open by themselves
@@ -277,8 +286,12 @@ internal object NewSettings {
             PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
         }.getOrDefault(0L)
         val res = context.resources
-        val whole = settingsSearchIndex(res)
-        wholeIndex = whole.filter { it.weight == EntryWeight.SECTION || it.weight == EntryWeight.TOOL }
+        // Keys and routes are all this needs of most rows, so the words are
+        // read only for the ones it shows, below.
+        val strings = ResourceSearchStrings(res)
+        val whole = settingsSearchIndex(SearchStringIds(strings))
+        destinations = whole.filter { it.weight == EntryWeight.SECTION || it.weight == EntryWeight.TOOL }
+            .map { it.copy(title = "", subtitle = "", screenPath = emptyList(), keywords = "") }
         val index = whole.filter { it.titleRes != 0 }
         val keyed = index.associateBy { entry ->
             "${entry.route}#${runCatching { res.getResourceEntryName(entry.titleRes) }.getOrDefault(entry.title)}"
@@ -312,7 +325,8 @@ internal object NewSettings {
         notesDue = !notesTaken && prefs.getLong(KEY_NOTES_DUE, -1L) == version && prefs.getBoolean(KEY_SHOW_NOTES, true)
         skipHidden = prefs.getBoolean(KEY_SKIP_HIDDEN, false)
         lastKeys = last
-        lastAdded = keyed.filterKeys { it in last }.values.distinctBy { it.titleRes }
+        val shown = keyed.filterKeys { it in fresh || it in last }.mapValues { (_, entry) -> entry.withWords(strings) }
+        lastAdded = shown.filterKeys { it in last }.values.distinctBy { it.titleRes }
         // Only the rows this update or the last one brought: [sighted] and
         // [touched] look up nothing else, since a row wears the border only
         // when its key is fresh or, after [replay], last. Every row's key was
@@ -327,8 +341,8 @@ internal object NewSettings {
             if (tab > 0) line.substring(tab + 1).toLongOrNull()?.let { seenAt[line.substring(0, tab)] = it }
         }
         val now = System.currentTimeMillis()
-        val rows = keyed.filterKeys { it in fresh }.values.distinctBy { it.titleRes }
-        val lasting = keyed.filterKeys { key -> key in fresh && seenAt[key]?.let { now - it < BORDER_MS } != false }
+        val rows = shown.filterKeys { it in fresh }.values.distinctBy { it.titleRes }
+        val lasting = shown.filterKeys { key -> key in fresh && seenAt[key]?.let { now - it < BORDER_MS } != false }
         show(
             bar = if (prefs.getBoolean(KEY_BAR, true)) rows else emptyList(),
             borders = lasting.values.distinctBy { it.titleRes },

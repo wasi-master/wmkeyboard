@@ -156,6 +156,9 @@ object EtNative {
     /** Whether this build has the runtime, counting a Play module not fetched yet. */
     val shipped: Boolean get() = library.shipped
 
+    /** [shipped] for a list of engines: loads nothing it does not have to ([GatedLibrary.listed]). */
+    val listed: Boolean get() = library.listed
+
     /** The one thread every program call runs on. */
     val dispatcher: CoroutineDispatcher by lazy {
         Executors.newSingleThreadExecutor { r -> Thread(r, "executorch").apply { isDaemon = true } }

@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.handwriting
 import android.content.Context
 import android.util.JsonReader
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
+import com.wasimaster.wmkeyboard.core.util.StartedActivities
 import com.wasimaster.wmkeyboard.core.util.runCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,6 +50,17 @@ object HandwritingModelSizes {
 
     @Volatile
     private var mappingCache: Map<String, Set<String>>? = null
+
+    init {
+        // Over half a megabyte between them, and [cache] answers for every tag
+        // asked before. Goes with the keyboard's idle release, or half a minute
+        // after the last settings screen; the next new tag, download or import
+        // reads the two files again.
+        StartedActivities.onAllStopped("handwriting.packLists") {
+            manifestCache = null
+            mappingCache = null
+        }
+    }
 
     /**
      * Bytes [tag]'s model occupies once installed, or 0 when ML Kit ships no

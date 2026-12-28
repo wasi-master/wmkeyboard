@@ -958,10 +958,10 @@ private fun SettingsNavHost(
     // and the path strip, and a favourite made on the way, name where the
     // page lives instead of the pages the walk passed through.
     val walkHomeTitle = stringResource(CommonR.string.common_settings)
-    val openNewSetting: (SettingsSearchEntry) -> Unit = remember(navController, crumbs, walkHomeTitle) {
+    val openNewSetting: (SettingsSearchEntry) -> Unit = remember(navController, crumbs, walkHomeTitle, context) {
         { entry ->
             SettingsHighlight.request(entry.titleRes, centre = true)
-            crumbs.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, walkHomeTitle))
+            crumbs.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex(context.resources), walkHomeTitle))
             navController.navigate(
                 routeWithExtensions(entry.openRoute(settings.value), settings.value.extensionsResolved()),
             ) {
@@ -3297,6 +3297,7 @@ private fun SettingsNavGraph(
             }
             val crumbs = LocalSettingsCrumbTrail.current
             val homeTitle = stringResource(CommonR.string.common_settings)
+            val resources = LocalContext.current.resources
             LockedRoute("ai_chat", onCancel = { navController.goBack() }) {
                 com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantScreen(
                     settings = settings,
@@ -3308,7 +3309,7 @@ private fun SettingsNavGraph(
                         // (Extensions › Settings assistant) is covered, not
                         // dropped: back still returns to the conversation.
                         SettingsHighlight.request(entry.titleRes)
-                        crumbs?.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, homeTitle), cover = true)
+                        crumbs?.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex(resources), homeTitle), cover = true)
                         navController.navigate(entry.openRoute(settings.value))
                     },
                     onOpenAiSettings = { navController.navigate("tool/${ToolbarTool.AI.name}") },
