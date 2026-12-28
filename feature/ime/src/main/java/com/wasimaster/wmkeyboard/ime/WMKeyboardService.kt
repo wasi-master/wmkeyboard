@@ -20051,6 +20051,7 @@ open class WMKeyboardService : InputMethodService() {
         val target = state.captureTarget()
         captureSuggestJob?.cancel()
         val caret = state.captureCaretText()
+        refreshBoxAnswer(state, target, caret)
         if (target != null && caret != null && refreshCaptureCandidates(state, caret)) return
         if (target != null && caret != null && (!state.offersWords(target) || !state.settings.suggestions)) {
             // No words here, but a snippet that asks first still offers itself
@@ -20099,6 +20100,66 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
         }
+    }
+
+    private var boxAnswerJob: Job? = null
+
+    /** A box as it read once its answer was written in: that text raises no other. */
+    private var boxAnswerMuted: CaretText? = null
+
+    /**
+     * The answer to a sum, an amount or a date in a box written in sentences,
+     * for the chip over its keys ([BoxAnswer]). Not while a reading is being
+     * converted there, since its candidates have the row.
+     */
+    private fun refreshBoxAnswer(state: KeyboardUiState, target: CaptureTarget?, caret: CaretText?) {
+        boxAnswerJob?.cancel()
+        if (target?.prose != true || caret == null || caret.hasSelection || caret.at == 0 ||
+            caret == boxAnswerMuted || !state.settings.smartSuggestions ||
+            (state.composer.isConversion && captureCompositionIfLive(state, caret) != null)
+        ) {
+            showBoxAnswer(null)
+            return
+        }
+        val key = state.captureKey()
+        val before = caret.text.substring(0, caret.at).takeLast(BOX_ANSWER_LOOKBEHIND)
+        boxAnswerJob = serviceScope.launch {
+            delay(SMART_SUGGEST_DEBOUNCE_MS)
+            var hit = boxAnswerHit(before)
+            // An amount with no rates yet: fetched where that needs no tap, then read again.
+            if (hit?.pending == true && _uiState.value.settings.rateSources.autoFetch) {
+                refreshCurrencyRates(wantCrypto = hit.pendingCrypto)
+                currencyJob?.join()
+                hit = boxAnswerHit(before)
+            }
+            val now = _uiState.value
+            if (now.captureKey() == key && now.captureCaretText() == caret) {
+                showBoxAnswer(BoxAnswer.of(hit, key, caret))
+            }
+        }
+    }
+
+    private suspend fun boxAnswerHit(before: String): SmartSuggest.SmartHit? {
+        val context = BoxAnswer.context(smartContext(_uiState.value))
+        return withContext(Dispatchers.Default) { SmartSuggest.detect(before, context) }
+    }
+
+    private fun showBoxAnswer(answer: BoxAnswer?) {
+        if (_uiState.value.stripOffers.boxAnswer == answer) return
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(boxAnswer = answer)) }
+    }
+
+    /** A tap on a box's answer chip. Nothing is written once the box reads something else. */
+    private fun onBoxAnswer(answer: BoxAnswer) {
+        val state = _uiState.value
+        val target = state.captureTarget() ?: return
+        val before = state.captureCaretText() ?: return
+        if (answer.key != state.captureKey() || answer.caret != before) return
+        vibrate()
+        val placed = answer.placed()
+        boxAnswerMuted = placed
+        if (captureWrite(target, before, placed)) boxAnswerMuted = _uiState.value.captureCaretText()
+        showBoxAnswer(null)
     }
 
     /**
@@ -55910,6 +55971,7 @@ open class WMKeyboardService : InputMethodService() {
             onEmojiQueryClear = ::onEmojiQueryClear,
             onClipWrite = ::onClipWriteDone,
             onSnippet = ::onCaptureSnippet,
+            onAnswer = ::onBoxAnswer,
             onTool = ::onCaptureTool,
         )
     }
@@ -81348,6 +81410,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** See the delay in [refreshSmartSuggestion]; one frame, near enough. */
         private const val SMART_SUGGEST_DEBOUNCE_MS = 24L
+
+        /** How much of a tool's own box an answer is read from. */
+        private const val BOX_ANSWER_LOOKBEHIND = 160
 
         /** How long after its clip expires a line from it is taken off the strip. */
         private const val NOTE_LINE_EXPIRY_SLACK_MS = 100L

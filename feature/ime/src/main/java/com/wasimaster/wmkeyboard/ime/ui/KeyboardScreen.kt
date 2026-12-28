@@ -18269,6 +18269,7 @@ private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureC
         else -> typing.suggestions
     }
     val appOffers = state.snippetOffers.takeIf { toApp }
+    val answer = state.stripOffers.boxAnswer?.takeIf { !toApp }
     val clipActions = LocalClipStripActions.current
     StripChipsAndWords(strip.chipsAtEnd) {
         if (clipActions != null && lastCopy != null) {
@@ -18310,6 +18311,13 @@ private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureC
                     )
                 }
             }
+        }
+        if (answer != null) {
+            SnippetOfferChip(
+                chip = SnippetChip(snippetId = 0, label = answer.label, text = answer.insert, cursorOffset = 0, drillable = false),
+                onAccept = { capture.onAnswer(answer) },
+                modifier = Modifier.widthIn(max = 220.dp).padding(horizontal = 4.dp),
+            )
         }
         // Its own row, so the words keep their order however the row around
         // them is laid out.

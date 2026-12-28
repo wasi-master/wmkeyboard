@@ -4014,6 +4014,8 @@ data class StripOffers(
      * first (#413), drawn as chips rather than as words. They lead that list.
      */
     val boxSnippets: List<String> = emptyList(),
+    /** The answer to what a tool's own box says before the caret, or null. Drawn over the box's keys only. */
+    val boxAnswer: BoxAnswer? = null,
 ) {
     companion object {
         /** Nothing offered. Shared, because the constructor of [KeyboardUiState] has no room left to build one. */
