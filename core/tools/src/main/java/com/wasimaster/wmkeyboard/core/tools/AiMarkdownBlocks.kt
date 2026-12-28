@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
+
 /**
  * Reads a model's answer, or a note, into blocks a reader can draw:
  * paragraphs, headings (ATX and setext), list items, task items, quotes,
@@ -109,27 +111,27 @@ object AiMarkdownBlocks {
      */
     data class TaskLine(val indent: String, val marker: Char, val checked: Boolean, val text: String)
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 176 KB across this file's patterns.
-    private val FENCE by lazy { Regex("""^ {0,3}(```|~~~)\s*([\w+#.-]*).*$""") }
-    private val HEADING by lazy { Regex("""^ {0,3}(#{1,6}) +(.*?)( +#+ *)?$""") }
-    private val BULLET by lazy { Regex("""^( *)[-*+] +(.*)$""") }
-    private val ORDERED by lazy { Regex("""^( *)(\d{1,3})[.)] +(.*)$""") }
-    private val QUOTE by lazy { Regex("""^ {0,3}((?:> ?)+)(.*)$""") }
-    private val RULE by lazy { Regex("""^ {0,3}([-*_])( *\1){2,} *$""") }
-    private val SETEXT_1 by lazy { Regex("""^ {0,3}=+ *$""") }
-    private val SETEXT_2 by lazy { Regex("""^ {0,3}-+ *$""") }
-    private val TABLE_DELIMITER by lazy { Regex("""^ *\|? *:?-+:? *(\| *:?-+:? *)*\|? *$""") }
+    // Built on first use and let go of when the keyboard has been away for a
+    // while: together this file's patterns hold about 176 KB of native ICU sets.
+    private val FENCE by releasable { Regex("""^ {0,3}(```|~~~)\s*([\w+#.-]*).*$""") }
+    private val HEADING by releasable { Regex("""^ {0,3}(#{1,6}) +(.*?)( +#+ *)?$""") }
+    private val BULLET by releasable { Regex("""^( *)[-*+] +(.*)$""") }
+    private val ORDERED by releasable { Regex("""^( *)(\d{1,3})[.)] +(.*)$""") }
+    private val QUOTE by releasable { Regex("""^ {0,3}((?:> ?)+)(.*)$""") }
+    private val RULE by releasable { Regex("""^ {0,3}([-*_])( *\1){2,} *$""") }
+    private val SETEXT_1 by releasable { Regex("""^ {0,3}=+ *$""") }
+    private val SETEXT_2 by releasable { Regex("""^ {0,3}-+ *$""") }
+    private val TABLE_DELIMITER by releasable { Regex("""^ *\|? *:?-+:? *(\| *:?-+:? *)*\|? *$""") }
 
     /** `[id]: url "title"`. The id may not start with `^`, which is a footnote. */
-    private val LINK_DEFINITION by lazy { Regex("""^ {0,3}\[([^\]^\n][^\]\n]*)]: *<?([^\s>]+)>?(?: +(?:"[^"]*"|'[^']*'|\([^)]*\)))? *$""") }
-    private val FOOTNOTE_DEFINITION by lazy { Regex("""^ {0,3}\[\^([^\]\s]+)]: ?(.*)$""") }
+    private val LINK_DEFINITION by releasable { Regex("""^ {0,3}\[([^\]^\n][^\]\n]*)]: *<?([^\s>]+)>?(?: +(?:"[^"]*"|'[^']*'|\([^)]*\)))? *$""") }
+    private val FOOTNOTE_DEFINITION by releasable { Regex("""^ {0,3}\[\^([^\]\s]+)]: ?(.*)$""") }
 
     /** Two or more images and nothing else on a line: a row of pictures side by side (#1586). */
-    private val IMAGES_LINE by lazy { Regex("""^ {0,3}(?:!\[[^\]\n]*]\(\s*<?[^\s)>]+>?(?:\s+"[^"]*")?\s*\) *){2,}$""") }
+    private val IMAGES_LINE by releasable { Regex("""^ {0,3}(?:!\[[^\]\n]*]\(\s*<?[^\s)>]+>?(?:\s+"[^"]*")?\s*\) *){2,}$""") }
 
     /** An image, linked or not, with nothing else on its line. */
-    private val IMAGE_LINE by lazy {
+    private val IMAGE_LINE by releasable {
         Regex("""^ {0,3}(?:\[!\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*")?\s*\)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*")?\s*\)|!\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*")?\s*\)) *$""")
     }
 
@@ -137,61 +139,61 @@ object AiMarkdownBlocks {
      * `- [ ] text`, `- [x] text`, or a bare `- [ ]` somebody has only just typed.
      * One to four spaces between the marker and the box, as CommonMark allows.
      */
-    private val TASK by lazy { Regex("""^( *)([-*+]) {1,4}\[([ xX])\](?: +(.*)|)$""") }
+    private val TASK by releasable { Regex("""^( *)([-*+]) {1,4}\[([ xX])\](?: +(.*)|)$""") }
 
     // Inline rules. Order matters where two can start at the same place: the
-    // first in [INLINE_RULES] wins, so a linked image beats the link around it.
-    private val CODE by lazy { Regex("""(`+)(.+?)\1(?!`)""") }
-    private val AUTOLINK by lazy { Regex("""<((?:https?|ftp)://[^\s<>]+|mailto:[^\s<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)>""") }
+    // first in [Kind] wins, so a linked image beats the link around it.
+    private val CODE by releasable { Regex("""(`+)(.+?)\1(?!`)""") }
+    private val AUTOLINK by releasable { Regex("""<((?:https?|ftp)://[^\s<>]+|mailto:[^\s<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)>""") }
     /**
      * The opening tag of an inline HTML pair; its close is found by counting,
      * so a `<span>` inside a `<span>` (how a note's rich text nests a size
      * inside a colour) closes where it should.
      */
-    private val HTML_PAIR by lazy {
+    private val HTML_PAIR by releasable {
         Regex("""<(b|strong|i|em|del|s|strike|u|ins|code|kbd|mark|sub|sup|span|font)((?:\s[^<>]*)?)>""", RegexOption.IGNORE_CASE)
     }
-    private val HTML_ATTRIBUTE by lazy { Regex("""([A-Za-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""") }
-    private val HTML_BREAK by lazy { Regex("""<br *\/?>""", RegexOption.IGNORE_CASE) }
-    private val LINKED_IMAGE by lazy {
+    private val HTML_ATTRIBUTE by releasable { Regex("""([A-Za-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""") }
+    private val HTML_BREAK by releasable { Regex("""<br *\/?>""", RegexOption.IGNORE_CASE) }
+    private val LINKED_IMAGE by releasable {
         Regex("""\[!\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*")?\s*\)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*")?\s*\)""")
     }
-    private val IMAGE by lazy { Regex("""!\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)""") }
-    private val LINK by lazy { Regex("""\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)""") }
-    private val REF_IMAGE by lazy { Regex("""!\[([^\]\n]*)]\[([^\]\n]*)]""") }
-    private val INLINE_FOOTNOTE by lazy { Regex("""\^\[([^\]\n]+)]""") }
-    private val FOOTNOTE_REF by lazy { Regex("""\[\^([^\]\s]+)](?!:)""") }
-    private val REF_LINK by lazy { Regex("""\[([^\]\n]+)](?:\[([^\]\n]*)])?""") }
-    private val BOLD by lazy { Regex("""(\*\*|__)(?=\S)(.+?)(?<=\S)\1""") }
-    private val STRIKE by lazy { Regex("""~~(?=\S)(.+?)(?<=\S)~~""") }
+    private val IMAGE by releasable { Regex("""!\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)""") }
+    private val LINK by releasable { Regex("""\[([^\]\n]*)]\(\s*<?([^\s)>]*)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)""") }
+    private val REF_IMAGE by releasable { Regex("""!\[([^\]\n]*)]\[([^\]\n]*)]""") }
+    private val INLINE_FOOTNOTE by releasable { Regex("""\^\[([^\]\n]+)]""") }
+    private val FOOTNOTE_REF by releasable { Regex("""\[\^([^\]\s]+)](?!:)""") }
+    private val REF_LINK by releasable { Regex("""\[([^\]\n]+)](?:\[([^\]\n]*)])?""") }
+    private val BOLD by releasable { Regex("""(\*\*|__)(?=\S)(.+?)(?<=\S)\1""") }
+    private val STRIKE by releasable { Regex("""~~(?=\S)(.+?)(?<=\S)~~""") }
     // The very pattern AiMarkdown.ITALIC compiles, so the two share one copy.
     private val ITALIC: Regex get() = AiMarkdown.ITALIC
-    private val BARE_URL by lazy { Regex("""(?<![\w/@.:])(?:https?://|www\.)[^\s<>()\[\]]*[^\s<>()\[\].,:;!?'"*_~]""") }
+    private val BARE_URL by releasable { Regex("""(?<![\w/@.:])(?:https?://|www\.)[^\s<>()\[\]]*[^\s<>()\[\].,:;!?'"*_~]""") }
 
+    /** In the order they win a tie: of two rules that match at the same place, the first here does. */
     private enum class Kind {
         CODE, MATH, AUTOLINK, HTML_PAIR, HTML_BREAK, LINKED_IMAGE, IMAGE, LINK, REF_IMAGE,
         INLINE_FOOTNOTE, FOOTNOTE_REF, REF_LINK, BOLD, STRIKE, ITALIC, BARE_URL,
     }
 
-    private val INLINE_RULES by lazy {
-        listOf(
-            Kind.CODE to CODE,
-            Kind.MATH to LatexMath.INLINE,
-            Kind.AUTOLINK to AUTOLINK,
-            Kind.HTML_PAIR to HTML_PAIR,
-            Kind.HTML_BREAK to HTML_BREAK,
-            Kind.LINKED_IMAGE to LINKED_IMAGE,
-            Kind.IMAGE to IMAGE,
-            Kind.LINK to LINK,
-            Kind.REF_IMAGE to REF_IMAGE,
-            Kind.INLINE_FOOTNOTE to INLINE_FOOTNOTE,
-            Kind.FOOTNOTE_REF to FOOTNOTE_REF,
-            Kind.REF_LINK to REF_LINK,
-            Kind.BOLD to BOLD,
-            Kind.STRIKE to STRIKE,
-            Kind.ITALIC to ITALIC,
-            Kind.BARE_URL to BARE_URL,
-        )
+    /** [kind]'s pattern. Asked for one at a time, so only a rule the text could match is compiled. */
+    private fun regexOf(kind: Kind): Regex = when (kind) {
+        Kind.CODE -> CODE
+        Kind.MATH -> LatexMath.INLINE
+        Kind.AUTOLINK -> AUTOLINK
+        Kind.HTML_PAIR -> HTML_PAIR
+        Kind.HTML_BREAK -> HTML_BREAK
+        Kind.LINKED_IMAGE -> LINKED_IMAGE
+        Kind.IMAGE -> IMAGE
+        Kind.LINK -> LINK
+        Kind.REF_IMAGE -> REF_IMAGE
+        Kind.INLINE_FOOTNOTE -> INLINE_FOOTNOTE
+        Kind.FOOTNOTE_REF -> FOOTNOTE_REF
+        Kind.REF_LINK -> REF_LINK
+        Kind.BOLD -> BOLD
+        Kind.STRIKE -> STRIKE
+        Kind.ITALIC -> ITALIC
+        Kind.BARE_URL -> BARE_URL
     }
 
     /** CommonMark's escapable characters: a backslash before one makes it literal. */
@@ -233,7 +235,7 @@ object AiMarkdownBlocks {
         )
     }
 
-    private val WHITESPACE by lazy { Regex("""\s+""") }
+    private val WHITESPACE by releasable { Regex("""\s+""") }
 
     private fun refKey(label: String) = label.trim().replace(WHITESPACE, " ").lowercase()
 
@@ -612,17 +614,17 @@ object AiMarkdownBlocks {
         // Each rule's next match, kept while it still lies ahead: a search from
         // any place before it finds the same one. Searching with every rule
         // again after each match was most of what a streamed answer cost.
-        val rules = INLINE_RULES
+        val rules = Kind.entries
         val ahead = arrayOfNulls<MatchResult>(rules.size)
-        val done = BooleanArray(rules.size) { !possible(rules[it].first, text) }
+        val done = BooleanArray(rules.size) { !possible(rules[it], text) }
         while (at < text.length) {
             var best: Pair<Kind, MatchResult>? = null
             for (r in rules.indices) {
                 if (done[r]) continue
-                val (rule, regex) = rules[r]
+                val rule = rules[r]
                 var m = ahead[r]
                 if (m == null || m.range.first < at) {
-                    m = find(rule, regex, text, at, ctx)
+                    m = find(rule, regexOf(rule), text, at, ctx)
                     ahead[r] = m
                 }
                 if (m == null) {

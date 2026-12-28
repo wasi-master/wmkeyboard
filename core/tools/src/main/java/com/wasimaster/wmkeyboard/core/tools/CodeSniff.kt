@@ -1,5 +1,8 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.regex.ReleasableRegex
+import com.wasimaster.wmkeyboard.core.regex.releasable
+
 /**
  * What a copied text is, when it is not prose: Markdown, a LaTeX formula, or
  * code in a language [CodeHighlight] can colour, or code in no language it can name.
@@ -77,10 +80,10 @@ object CodeSniff {
 
     // ---- JSON and markup: decided by the whole text's shape -------------------
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 341 KB across this file's patterns.
-    private val JSON_KEY by lazy { Regex("""^[{\[]\s*(?:\{\s*)?"[^"\n]{1,200}"\s*:""") }
-    private val JSON_ARRAY by lazy { Regex("""^\[\s*(?:[\[{"]|-?\d|true\b|false\b|null\b)""") }
+    // Built on first use and let go of when the keyboard has been away for a
+    // while: together this file's patterns hold about 341 KB of native ICU sets.
+    private val JSON_KEY by releasable { Regex("""^[{\[]\s*(?:\{\s*)?"[^"\n]{1,200}"\s*:""") }
+    private val JSON_ARRAY by releasable { Regex("""^\[\s*(?:[\[{"]|-?\d|true\b|false\b|null\b)""") }
 
     private fun looksLikeJson(t: String): Boolean {
         val first = t[0]
@@ -92,7 +95,7 @@ object CodeSniff {
         return JSON_ARRAY.containsMatchIn(t.take(400)) && (',' in t.take(SCAN_CHARS) || t.length < 40)
     }
 
-    private val HTML_TAG by lazy {
+    private val HTML_TAG by releasable {
         Regex("""(?i)^<(?:!doctype html|html|head|body|div|span|p|a|table|ul|ol|li|section|article|script|style|template)\b""")
     }
 
@@ -108,14 +111,14 @@ object CodeSniff {
 
     // ---- Markdown -------------------------------------------------------------
 
-    private val MD_HEADING by lazy { Regex("""^#{1,6} \S""") }
-    private val MD_LIST by lazy { Regex("""^\s{0,6}(?:[-*+]|\d{1,3}[.)]) \S""") }
-    private val MD_TASK by lazy { Regex("""^\s{0,6}[-*+] \[[ xX]\] """) }
-    private val MD_QUOTE by lazy { Regex("""^> ?\S""") }
-    private val MD_TABLE_RULE by lazy { Regex("""^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$""") }
-    private val MD_BOLD by lazy { Regex("""(\*\*|__)(?=\S).+?(?<=\S)\1""") }
-    private val MD_LINK by lazy { Regex("""\[[^\]\n]+\]\((?:https?://|/|#|mailto:)[^)\s]*\)""") }
-    private val MD_CODE_SPAN by lazy { Regex("""`[^`\n]+`""") }
+    private val MD_HEADING by releasable { Regex("""^#{1,6} \S""") }
+    private val MD_LIST by releasable { Regex("""^\s{0,6}(?:[-*+]|\d{1,3}[.)]) \S""") }
+    private val MD_TASK by releasable { Regex("""^\s{0,6}[-*+] \[[ xX]\] """) }
+    private val MD_QUOTE by releasable { Regex("""^> ?\S""") }
+    private val MD_TABLE_RULE by releasable { Regex("""^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$""") }
+    private val MD_BOLD by releasable { Regex("""(\*\*|__)(?=\S).+?(?<=\S)\1""") }
+    private val MD_LINK by releasable { Regex("""\[[^\]\n]+\]\((?:https?://|/|#|mailto:)[^)\s]*\)""") }
+    private val MD_CODE_SPAN by releasable { Regex("""`[^`\n]+`""") }
 
     /** How many different kinds of Markdown [head] uses: one is chance, two are intent. */
     private fun markdownFeatures(head: String, lines: List<String>): Int {
@@ -136,8 +139,8 @@ object CodeSniff {
 
     private val CODE_ENDINGS = charArrayOf(';', '{', '}')
     private val CODE_MARKS = listOf("=>", "->", "==", "!=", "&&", "||", "::", "();", "//", "/*", "+=", "-=", "?.", ":=")
-    private val ASSIGNMENT by lazy { Regex("""^\s*[A-Za-z_$][\w$.\[\]"']*\s*=\s*\S""") }
-    private val CALL_LINE by lazy { Regex("""^\s*[A-Za-z_$][\w$.]*\([^)]*\)\s*;?\s*$""") }
+    private val ASSIGNMENT by releasable { Regex("""^\s*[A-Za-z_$][\w$.\[\]"']*\s*=\s*\S""") }
+    private val CALL_LINE by releasable { Regex("""^\s*[A-Za-z_$][\w$.]*\([^)]*\)\s*;?\s*$""") }
 
     private fun hasCodeMark(line: String): Boolean {
         val t = line.trimEnd()
@@ -154,43 +157,69 @@ object CodeSniff {
             if (CALL_LINE.matches(t) || s.startsWith("def ") || s.startsWith("if ") || s.startsWith("for ")) return true
         }
         if (CODE_MARKS.any { it in t }) return true
-        return ASSIGNMENT.containsMatchIn(t) && !t.endsWith('.')
+        return '=' in t && !t.endsWith('.') && ASSIGNMENT.containsMatchIn(t)
     }
 
-    private class Rule(val language: String, val pattern: Regex, val weight: Int = 1)
+    /**
+     * What marks a line as [language]'s. A line with none of [needs] in it
+     * cannot match, so the pattern is not even compiled for it; empty when
+     * there is no such text.
+     */
+    private class Rule(val language: String, val weight: Int, private vararg val needs: String, build: () -> Regex) {
+        private val pattern: ReleasableRegex = releasable(build)
+
+        fun matches(line: String): Boolean = (needs.isEmpty() || needs.any { it in line }) && pattern.get().containsMatchIn(line)
+    }
 
     private val RULES by lazy {
         listOf(
-            Rule("python", Regex("""^\s*def \w+\(.*\)\s*(?:->.*)?:\s*$"""), 2),
-            Rule("python", Regex("""^\s*class \w+(?:\(.*\))?:\s*$"""), 2),
-            Rule("python", Regex("""^\s*(?:from [\w.]+ import [\w*, ]+|import [\w.]+(?: as \w+)?(?:, [\w.]+)*)\s*$""")),
-            Rule("python", Regex("""^\s*(?:if|elif|else|for|while|with|try|except|finally)\b[^;{]*:\s*$""")),
-            Rule("python", Regex("""\bself\.\w|^\s*print\(|\bif __name__ ==|\bis not None\b|^\s*return\b""")),
+            Rule("python", 2, "def ") { Regex("""^\s*def \w+\(.*\)\s*(?:->.*)?:\s*$""") },
+            Rule("python", 2, "class ") { Regex("""^\s*class \w+(?:\(.*\))?:\s*$""") },
+            Rule("python", 1, "import ") { Regex("""^\s*(?:from [\w.]+ import [\w*, ]+|import [\w.]+(?: as \w+)?(?:, [\w.]+)*)\s*$""") },
+            Rule("python", 1, ":") { Regex("""^\s*(?:if|elif|else|for|while|with|try|except|finally)\b[^;{]*:\s*$""") },
+            Rule("python", 1, "self.", "print(", "__name__", "is not None", "return") {
+                Regex("""\bself\.\w|^\s*print\(|\bif __name__ ==|\bis not None\b|^\s*return\b""")
+            },
 
-            Rule("kotlin", Regex("""^\s*(?:(?:private|internal|override|suspend|inline|public)\s+)*fun\s+[\w<>.,\s]+\(""")),
-            Rule("kotlin", Regex("""^\s*(?:val|var)\s+\w+\s*(?::\s*[\w<>?,. ]+)?\s*=""")),
-            Rule("kotlin", Regex("""^\s*(?:data class|object|companion object|sealed (?:class|interface)|when\s*\(|package [a-z][\w.]*\s*$)""")),
-            Rule("kotlin", Regex("""\w!!|\?\.let\b|\bit\.\w|\blistOf\(|\bmutableListOf\(""")),
+            Rule("kotlin", 1, "fun") { Regex("""^\s*(?:(?:private|internal|override|suspend|inline|public)\s+)*fun\s+[\w<>.,\s]+\(""") },
+            Rule("kotlin", 1, "=") { Regex("""^\s*(?:val|var)\s+\w+\s*(?::\s*[\w<>?,. ]+)?\s*=""") },
+            Rule("kotlin", 1, "data class", "object", "sealed ", "when", "package ") {
+                Regex("""^\s*(?:data class|object|companion object|sealed (?:class|interface)|when\s*\(|package [a-z][\w.]*\s*$)""")
+            },
+            Rule("kotlin", 1, "!!", "?.let", "it.", "listOf(", "mutableListOf(") {
+                Regex("""\w!!|\?\.let\b|\bit\.\w|\blistOf\(|\bmutableListOf\(""")
+            },
 
-            Rule("java", Regex("""^\s*(?:public|private|protected)\s+(?:static\s+)?(?:final\s+)?[\w<>\[\]]+\s+\w+\s*\(""")),
-            Rule("java", Regex("""^\s*(?:public\s+)?(?:final\s+)?class\s+\w+.*\{\s*$|^\s*@Override\b|System\.out\.print|^\s*import java\.""")),
-            Rule("java", Regex("""^\s*(?:String|int|long|boolean|double|List<.*>|Map<.*>)\s+\w+\s*=.*;\s*$""")),
+            Rule("java", 1, "public", "private", "protected") {
+                Regex("""^\s*(?:public|private|protected)\s+(?:static\s+)?(?:final\s+)?[\w<>\[\]]+\s+\w+\s*\(""")
+            },
+            Rule("java", 1, "class", "@Override", "System.out.print", "import java.") {
+                Regex("""^\s*(?:public\s+)?(?:final\s+)?class\s+\w+.*\{\s*$|^\s*@Override\b|System\.out\.print|^\s*import java\.""")
+            },
+            Rule("java", 1, ";") { Regex("""^\s*(?:String|int|long|boolean|double|List<.*>|Map<.*>)\s+\w+\s*=.*;\s*$""") },
 
-            Rule("javascript", Regex("""^\s*(?:export\s+)?(?:const|let|var)\s+[\w{}\[\], ]+\s*=""")),
-            Rule("javascript", Regex("""^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s*\w*\s*\(""")),
-            Rule("javascript", Regex("""console\.\w+\(|document\.\w|\brequire\(['"]|^\s*import .+ from ['"]|=>\s*[{(]|\bawait fetch\(""")),
+            Rule("javascript", 1, "=") { Regex("""^\s*(?:export\s+)?(?:const|let|var)\s+[\w{}\[\], ]+\s*=""") },
+            Rule("javascript", 1, "function") { Regex("""^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s*\w*\s*\(""") },
+            Rule("javascript", 1, "console.", "document.", "require(", "import ", "=>", "await fetch(") {
+                Regex("""console\.\w+\(|document\.\w|\brequire\(['"]|^\s*import .+ from ['"]|=>\s*[{(]|\bawait fetch\(""")
+            },
 
-            Rule("sql", Regex("""(?i)^\s*(?:select\s+.+\s+from\s+\w|insert\s+into\s+\w|update\s+\w+\s+set\s|delete\s+from\s+\w|create\s+(?:table|index|view)\s|alter\s+table\s|drop\s+table\s)"""), 2),
-            Rule("sql", Regex("""(?i)^\s*(?:where|from|join|left join|inner join|group by|order by|having|limit|values)\b""")),
+            Rule("sql", 2) {
+                Regex("""(?i)^\s*(?:select\s+.+\s+from\s+\w|insert\s+into\s+\w|update\s+\w+\s+set\s|delete\s+from\s+\w|create\s+(?:table|index|view)\s|alter\s+table\s|drop\s+table\s)""")
+            },
+            Rule("sql", 1) { Regex("""(?i)^\s*(?:where|from|join|left join|inner join|group by|order by|having|limit|values)\b""") },
 
-            Rule("css", Regex("""^\s*[\w.#:\-\[\]="'*>+~ ,()]+\{\s*$""")),
-            Rule("css", Regex("""^\s*-{0,2}[a-z][a-z-]*\s*:\s*[^;{}]+;\s*$""")),
-            Rule("css", Regex("""^\s*@(?:media|import|font-face|keyframes)\b""")),
+            Rule("css", 1, "{") { Regex("""^\s*[\w.#:\-\[\]="'*>+~ ,()]+\{\s*$""") },
+            Rule("css", 1, ";") { Regex("""^\s*-{0,2}[a-z][a-z-]*\s*:\s*[^;{}]+;\s*$""") },
+            Rule("css", 1, "@") { Regex("""^\s*@(?:media|import|font-face|keyframes)\b""") },
 
-            Rule("sh", Regex("""^#!/(?:usr/)?bin/(?:env )?(?:ba|z)?sh"""), 3),
-            Rule("sh", Regex("""^\s*\$ \S""")),
+            Rule("sh", 3, "#!/") { Regex("""^#!/(?:usr/)?bin/(?:env )?(?:ba|z)?sh""") },
+            Rule("sh", 1, "$ ") { Regex("""^\s*\$ \S""") },
         )
     }
+
+    /** The languages whose rules [line] matches, for the tests: the scores hide which rule gave them. */
+    internal fun languagesOf(line: String): Set<String> = RULES.filter { it.matches(line) }.mapTo(HashSet()) { it.language }
 
     /**
      * Commands a shell line starts with, unambiguous enough that one line is
@@ -203,7 +232,7 @@ object CodeSniff {
             "journalctl export echo am pm cmd settings setprop getprop logcat dumpsys flatpak snap dnf pacman yay"
         ).split(' ').toHashSet()
 
-    private val SHELL_ARGS by lazy { Regex("""\s(?:-{1,2}[\w-]+|[\w.~-]*/[\w./~-]*|\||&&|>|\$\w|[\w.-]+=[\w./-]+)""") }
+    private val SHELL_ARGS by releasable { Regex("""\s(?:-{1,2}[\w-]+|[\w.~-]*/[\w./~-]*|\||&&|>|\$\w|[\w.-]+=[\w./-]+)""") }
     private val SHELL_SUBCOMMANDS = setOf(
         "install", "uninstall", "clone", "commit", "push", "pull", "checkout", "shell", "devices", "reboot",
         "update", "upgrade", "run", "add", "remove", "list", "status", "log", "flash", "sideload", "init", "build",
@@ -221,7 +250,7 @@ object CodeSniff {
     private fun language(lines: List<String>, codeLines: Int): String? {
         val scores = HashMap<String, Int>()
         for (line in lines) {
-            for (rule in RULES) if (rule.pattern.containsMatchIn(line)) scores.merge(rule.language, rule.weight, Int::plus)
+            for (rule in RULES) if (rule.matches(line)) scores.merge(rule.language, rule.weight, Int::plus)
             if (shellLine(line)) scores.merge("sh", 2, Int::plus)
         }
         // Java's lines are Kotlin's too in places; Kotlin wins only on its own words.

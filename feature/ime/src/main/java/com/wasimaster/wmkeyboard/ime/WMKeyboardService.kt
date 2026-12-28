@@ -130,6 +130,7 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntityKind
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import com.wasimaster.wmkeyboard.core.selection.PersianCleanup
 import com.wasimaster.wmkeyboard.core.selection.RussianYo
 import com.wasimaster.wmkeyboard.core.selection.ScriptSwitch
@@ -1883,7 +1884,13 @@ open class WMKeyboardService : InputMethodService() {
                 delay(WARM_UP_LOAD_POLL_MS)
             }
             // Ready before the first press of the mic, not after it (#305).
-            refreshVoiceBias()
+            // Only where a dictation could start at all, by the two gates
+            // [openVoiceSession] has: most people never give the microphone.
+            if (_uiState.value.settings.voiceBar.enabled &&
+                checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            ) {
+                refreshVoiceBias()
+            }
         }
     }
 
@@ -13546,8 +13553,12 @@ open class WMKeyboardService : InputMethodService() {
         locationTool.onKeyboardShown()
         // And a clock grant (exact alarms, full screen) given on a system screen.
         if (clockToolDelegate.isInitialized()) clockTool.onKeyboardShown()
-        // And All files access, given on another.
-        if (filesToolDelegate.isInitialized()) filesTool.onKeyboardShown()
+        // And All files access, given on another. Only while the tool shows:
+        // left open by a change of field, it would read its folders again
+        // behind the keys at every one.
+        if (filesToolDelegate.isInitialized() && _uiState.value.let { it.panel == PanelMode.FILES || it.boxShows(PanelMode.FILES) }) {
+            filesTool.onKeyboardShown()
+        }
         // The shared board: a change made offline goes out, and a board not read for a while is read (#1201).
         if (_uiState.value.settings.clipboard.boardLocation.isNotEmpty()) clipBoardTool.onKeyboardShown()
         // And the microphone or music grant the Music ID panel asked for.
@@ -15614,6 +15625,7 @@ open class WMKeyboardService : InputMethodService() {
             trimMediaImageMemory()
             com.wasimaster.wmkeyboard.ime.ui.gallery.trimGalleryImageMemory()
             trimToolPictures()
+            if (filesToolDelegate.isInitialized() && !_uiState.value.boxShows(PanelMode.FILES)) filesTool.trimMemory()
             com.wasimaster.wmkeyboard.ime.ui.trimMapTiles()
             // The search boxes' stem cache: megabytes of clips', notes' and
             // emoji names' stems, stemmed again by the next search.
@@ -15803,12 +15815,22 @@ open class WMKeyboardService : InputMethodService() {
             com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech.isOpen || SherpaEngine.isOpen ||
             OmnilingualEngine.isOpen || Qwen3AsrEngine.isOpen || VoskEngine.isOpen
 
-    /** The file manager's thumbnails, its plugins' and Wikipedia's pictures, each on disk as well. */
+    /**
+     * The file manager's thumbnails, its plugins' and Wikipedia's pictures,
+     * each on disk as well, and the speed test's card, which is drawn again as
+     * its panel opens. Not under that panel: the idle release comes here with
+     * it still open behind a hidden keyboard, and it comes back without opening.
+     */
     private fun trimToolPictures() {
         com.wasimaster.wmkeyboard.ime.files.FileThumbs.trimMemory()
         // The field, not [filePluginsOrNull], which would make one to empty it.
         filePlugins?.trimMemory()
         com.wasimaster.wmkeyboard.ime.ui.trimWikipediaPictures()
+        if (speedTestDelegate.isInitialized() &&
+            _uiState.value.let { it.panel != PanelMode.SPEED_TEST && !it.boxShows(PanelMode.SPEED_TEST) }
+        ) {
+            speedTest.trimMemory()
+        }
     }
 
     /** Pending [schedulePanelTrim]'s trim. */
@@ -50416,6 +50438,9 @@ open class WMKeyboardService : InputMethodService() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
+            // Gathered while the user answers the permission dialog, so the
+            // very first dictation has their words too (#305).
+            refreshVoiceBias()
             fail(VoiceStatus.NEED_PERMISSION)
             return
         }
@@ -81512,8 +81537,8 @@ open class WMKeyboardService : InputMethodService() {
         /** A word of a punctuated phrase, for [withListCapitals]: letters, their marks and apostrophes. */
         // Lazy: only the voice list's capitalising reads it, and a compiled
         // \p{L}\p{M} class is about 42 KB of native ICU sets held from the
-        // service's start otherwise.
-        private val VOICE_CASED_WORD by lazy { Regex("[\\p{L}\\p{M}'’]+") }
+        // service's start otherwise. The idle release takes it back.
+        private val VOICE_CASED_WORD by releasable { Regex("[\\p{L}\\p{M}'’]+") }
 
         /** Enough of a WebP to read the header flag that says it is animated. */
         private const val WEBP_HEADER_BYTES = 32

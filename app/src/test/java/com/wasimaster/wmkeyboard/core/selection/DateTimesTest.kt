@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.selection
 
+import com.wasimaster.wmkeyboard.core.regex.ReleasableRegex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,6 +49,14 @@ class DateTimesTest {
             assertEquals(text, "Asia/Dhaka", hit.zoneId)
             assertFalse(text, hit.zoneNamed)
         }
+    }
+
+    @Test
+    fun `the patterns come back after the idle release let go of them`() {
+        val before = parse("14 Sep 5pm")!!
+        assertEquals(at(2026, 9, 14, 17, 0), before.startMillis)
+        ReleasableRegex.releaseAll()
+        assertEquals(before, parse("14 Sep 5pm"))
     }
 
     @Test

@@ -140,16 +140,34 @@ internal class MeaningSearch(private val context: Context, private val scope: Co
                 } else {
                     Embedder { inputs -> Embeddings.texts(context, inputs, EmbeddingInput.Role.DOCUMENT) }
                 }
-                val result = MeaningSync.sync(
-                    index,
-                    items,
-                    embedder,
-                    batch = if (space.pictures) PICTURE_BATCH else TEXT_BATCH,
-                    budget = if (space.pictures) PICTURE_BUDGET else TEXT_BUDGET,
-                    onBatch = { save(space, index) },
-                )
-                if (result.removed > 0 || result.embedded > 0) save(space, index)
-                result.removed > 0 || result.embedded > 0
+                // The whole file is written each time, 9 MB for 3,000 photos,
+                // so not after every batch of four.
+                var unsaved = false
+                var savedAt = System.nanoTime()
+                try {
+                    val result = MeaningSync.sync(
+                        index,
+                        items,
+                        embedder,
+                        batch = if (space.pictures) PICTURE_BATCH else TEXT_BATCH,
+                        budget = if (space.pictures) PICTURE_BUDGET else TEXT_BUDGET,
+                        onBatch = {
+                            unsaved = true
+                            if (System.nanoTime() - savedAt >= SAVE_EVERY_NS) {
+                                save(space, index)
+                                unsaved = false
+                                savedAt = System.nanoTime()
+                            }
+                        },
+                    )
+                    // A pass that only removed had no batch to mark it.
+                    if (result.removed > 0 && result.embedded == 0) unsaved = true
+                    result.removed > 0 || result.embedded > 0
+                } finally {
+                    // For a cancelled pass too. Not once the feature is off:
+                    // the folder is deleted, and a save would bring it back.
+                    if (unsaved && settings.enabled) save(space, index)
+                }
             }
             if (changed) onDone()
             queuedItems.remove(space)?.let { index(space, it, onDone) }
@@ -327,6 +345,9 @@ internal class MeaningSearch(private val context: Context, private val scope: Co
         private const val QUERY_CACHE = 8
         private const val TEXT_BATCH = 16
         private const val PICTURE_BATCH = 4
+
+        /** How often a pass writes its index before it ends: what a killed process has to embed again. */
+        private const val SAVE_EVERY_NS = 30_000_000_000L
 
         /** Texts embedded per pass: a few minutes of a phone's background time at most. */
         private const val TEXT_BUDGET = 400

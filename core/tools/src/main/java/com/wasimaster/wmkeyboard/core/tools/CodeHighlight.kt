@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
+
 /**
  * Colours for a fenced code block: comments, strings, numbers, keywords and
  * type names. One tokenizer for every language, told apart only by which
@@ -123,14 +125,14 @@ object CodeHighlight {
         return out
     }
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 40 KB across this file's patterns.
-    private val MD_HEADING by lazy { Regex("""(?m)^#{1,6} .*$""") }
-    private val MD_FENCE by lazy { Regex("""(?ms)^ {0,3}```.*?(?:^ {0,3}```[ \t]*$|\z)""") }
-    private val MD_CODE_SPAN by lazy { Regex("""`[^`\n]+`""") }
-    private val MD_STRONG by lazy { Regex("""(\*\*|__)(?=\S).+?(?<=\S)\1|(?<![\w*])\*(?=\S)[^*\n]+?(?<=\S)\*(?!\*)|~~[^~\n]+~~""") }
-    private val MD_LINK_TARGET by lazy { Regex("""(?<=\])\([^)\s]+(?: "[^"]*")?\)|<https?://[^>\s]+>""") }
-    private val MD_MARKER by lazy { Regex("""(?m)^\s{0,6}(?:[-*+]|\d{1,3}[.)]|>)(?= )|^\s*\|?(?:\s*:?-{3,}:?\s*\|?)+\s*$""") }
+    // Built on first use and let go of when the keyboard has been away for a
+    // while: together this file's patterns hold about 40 KB of native ICU sets.
+    private val MD_HEADING by releasable { Regex("""(?m)^#{1,6} .*$""") }
+    private val MD_FENCE by releasable { Regex("""(?ms)^ {0,3}```.*?(?:^ {0,3}```[ \t]*$|\z)""") }
+    private val MD_CODE_SPAN by releasable { Regex("""`[^`\n]+`""") }
+    private val MD_STRONG by releasable { Regex("""(\*\*|__)(?=\S).+?(?<=\S)\1|(?<![\w*])\*(?=\S)[^*\n]+?(?<=\S)\*(?!\*)|~~[^~\n]+~~""") }
+    private val MD_LINK_TARGET by releasable { Regex("""(?<=\])\([^)\s]+(?: "[^"]*")?\)|<https?://[^>\s]+>""") }
+    private val MD_MARKER by releasable { Regex("""(?m)^\s{0,6}(?:[-*+]|\d{1,3}[.)]|>)(?= )|^\s*\|?(?:\s*:?-{3,}:?\s*\|?)+\s*$""") }
 
     /**
      * Markdown's source, coloured by its marks rather than by words: headings

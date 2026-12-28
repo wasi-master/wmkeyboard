@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.clipboard
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
+
 /**
  * Links written as the tail of the link before them (#612), the way Combine
  * joins a few of one site's links: the host is written once, and each link
@@ -141,15 +143,15 @@ object ClipLinkChain {
         }
     }
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 21 KB across this file's patterns.
-    private val SchemePrefix by lazy { Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://") }
+    // Built on first use and given back at the idle release: the compiled
+    // patterns hold native ICU sets, about 21 KB across this file.
+    private val SchemePrefix by releasable { Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://") }
 
     /** A comma or semicolon that starts a tail inside what looked like one link. */
-    private val RunOn by lazy { Regex("""[,;](?=[=/_.-])""") }
+    private val RunOn by releasable { Regex("""[,;](?=[=/_.-])""") }
 
     /** A run of anything but the separators tails are written between. */
-    private val Token by lazy { Regex("""[^\s,;]+""") }
+    private val Token by releasable { Regex("""[^\s,;]+""") }
 
     private const val Leading = "([{\"'<"
 
@@ -157,9 +159,9 @@ object ClipLinkChain {
     private const val FolderMarks = "-_."
     private const val Trailing = ")]}\"'>.:!?"
 
-    private val QueryValue by lazy { Regex("""[A-Za-z0-9_.~%-]{1,200}""") }
-    private val PathChars by lazy { Regex("""[A-Za-z0-9_.~%@:+!$&'()*=/-]+""") }
-    private val BareId by lazy { Regex("""[A-Za-z0-9_-]+""") }
+    private val QueryValue by releasable { Regex("""[A-Za-z0-9_.~%-]{1,200}""") }
+    private val PathChars by releasable { Regex("""[A-Za-z0-9_.~%@:+!$&'()*=/-]+""") }
+    private val BareId by releasable { Regex("""[A-Za-z0-9_-]+""") }
 
     /** The shortest bare id read as a tail: anything shorter is a word or a number. */
     private const val MIN_BARE_ID = 6

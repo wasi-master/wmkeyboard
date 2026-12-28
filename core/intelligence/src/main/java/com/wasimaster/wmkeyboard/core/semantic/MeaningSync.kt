@@ -45,8 +45,10 @@ object MeaningSync {
      * Brings [index] up to [items]: drops what is gone, embeds at most
      * [budget] new or changed items in batches of [batch], newest-listed
      * first since a store lists its freshest first. [onBatch] runs after each
-     * batch is in, for saving progress. Stops early, keeping what it has,
-     * when the embedder fails or the coroutine is cancelled.
+     * batch that put something in, for saving progress: a picture that cannot
+     * be read comes back with no vector, and is asked for again every pass.
+     * Stops early, keeping what it has, when the embedder fails or the
+     * coroutine is cancelled.
      */
     suspend fun sync(
         index: VectorIndex,
@@ -66,13 +68,14 @@ object MeaningSync {
             if (vectors == null || vectors.size != chunk.size) {
                 return Result(embedded, plan.remove.size, complete = false)
             }
+            val before = embedded
             for ((item, vector) in chunk.zip(vectors)) {
                 if (vector.size == index.dimensions) {
                     index.put(item.key, item.stamp, vector)
                     embedded++
                 }
             }
-            onBatch()
+            if (embedded > before) onBatch()
         }
         return Result(embedded, plan.remove.size, complete = todo.size == plan.embed.size)
     }

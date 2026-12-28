@@ -212,36 +212,33 @@ internal class SettingLinkContext(
     private val resources: Resources,
 ) {
     /**
-     * The search index by title, built the first time a row without its own
-     * resource asks. A group heading is the usual one: most groups are named
-     * with a plain string, and the index is the only place that knows which
-     * resource that string came from.
+     * The search index's rows by title, built the first time a row without its
+     * own resource asks. A group heading is the usual one: most groups are
+     * named with a plain string, and the index is the only place that knows
+     * which resource that string came from. Only the titles are read: Android
+     * keeps every string an app reads until the process ends.
      */
     private val byTitle: Map<String, List<SettingsSearchEntry>> by lazy {
-        settingsSearchIndex(resources).groupBy { it.title }
+        settingsSearchRows(resources).groupBy { resources.getString(it.titleRes) }
     }
 
     /**
-     * A screen's name by its route, from the index's own destination entries,
-     * so a favourite screen reads in the language the app is in now rather
-     * than the one it was pinned in. Tool pages first, screens over them.
+     * A screen's title resource by its route, from the index's own destination
+     * entries, so a favourite screen reads in the language the app is in now
+     * rather than the one it was pinned in. The name is read when it is asked for.
      */
-    private val screenTitles: Map<String, String> by lazy {
-        val all = byTitle.values.flatten()
-        all.filter { it.weight == EntryWeight.TOOL }.associate { it.route to it.title } +
-            all.filter { it.weight == EntryWeight.SECTION }.associate { it.route to it.title }
-    }
+    private val screenTitles: Map<String, Int> by lazy { screenTitleIds(settingsSearchRows(resources)) }
 
     /** The name the index gives the screen at [route], or null when it has none. */
-    fun screenTitle(route: String): String? = screenTitles[route]
+    fun screenTitle(route: String): String? = screenTitles[route]?.let { resources.getString(it) }
 
     /** The screen the index puts the row [name] on, or null when it lists it nowhere or in several places. */
     fun routeOf(name: String): String? =
-        byTitle.values.flatten().filter { it.key.substringAfter('#') == name }.map { it.route }.distinct().singleOrNull()
+        settingsSearchRows(resources).filter { it.key.substringAfter('#') == name }.map { it.route }.distinct().singleOrNull()
 
     /** Every row name the index knows, for a link that has no screen to name. */
     private val indexed: Set<String> by lazy {
-        byTitle.values.flatten().mapTo(HashSet()) { it.key.substringAfter('#') }
+        settingsSearchRows(resources).mapTo(HashSet()) { it.key.substringAfter('#') }
     }
 
     /** The name of the title resource [key], or null for a row without one. Never builds the index. */

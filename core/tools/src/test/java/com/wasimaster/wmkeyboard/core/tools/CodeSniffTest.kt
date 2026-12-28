@@ -103,6 +103,40 @@ class CodeSniffTest {
         assertNull(CodeSniff.of("Meeting moved to 5pm (room 3).\nFrom: Alice\nWhere: office"))
     }
 
+    /** One line for each way a language's rules can match: a rule is only tried on a line that holds its literal text. */
+    @Test
+    fun everyRuleStillReadsItsLine() {
+        val samples = mapOf(
+            "python" to listOf(
+                "def size(path) -> int:", "class Foo(Bar):", "class Foo:", "import os.path as p, sys", "from os import path", "while True:",
+                "    self.x += 1", "    print(x)", "if __name__ == '__main__':", "if x is not None:", "    return",
+            ),
+            "kotlin" to listOf(
+                "private suspend fun size(path: String): Int {", "val x: List<Int>? = null", "var x = 1", "data class A(val b: Int)",
+                "object Foo {", "    companion object {", "sealed interface Shape", "when (x) {", "package com.example.app",
+                "x!!.y()", "x?.let { y(it) }", "it.name", "listOf(1, 2)", "mutableListOf(1)",
+            ),
+            "java" to listOf(
+                "public static void main(String[] args) {", "private int size(File f) {", "protected void a() {",
+                "final class Foo extends Bar {", "@Override", "System.out.println(x);", "import java.util.List;", "String s = a;", "List<String> s = a;",
+            ),
+            "javascript" to listOf(
+                "export const {a, b} = c;", "let x = 1;", "export default async function go() {", "function* go() {", "console.log(x);",
+                "document.body", "require('fs')", "import a from 'b';", "x.map(y => (y))", "await fetch(url)",
+            ),
+            "sql" to listOf(
+                "SELECT a FROM b", "insert into a values (1)", "Update a set b = 1", "delete from a", "CREATE TABLE a (b int)",
+                "alter table a add b int", "drop table a", "where a = 1", "GROUP BY a", "limit 5",
+            ),
+            "css" to listOf(".card > a:hover {", "  color: red;", "@media print {", "@import 'a.css';"),
+            "sh" to listOf("#!/bin/sh", "#!/usr/bin/env bash", "$ ls"),
+        )
+        for ((language, lines) in samples) {
+            for (line in lines) assertTrue("$language: $line", language in CodeSniff.languagesOf(line))
+        }
+        assertEquals(emptySet<String>(), CodeSniff.languagesOf("Hey, are we still on for dinner tonight?"))
+    }
+
     @Test
     fun genericCodeHasNoLanguage() {
         val rust = "fn main() {\n    let v: Vec<i32> = vec![1, 2];\n    for x in &v {\n        println!(\"{}\", x);\n    }\n}"

@@ -56,10 +56,11 @@ internal fun crumbSiblings(
  * screen's.
  *
  * Not for the life of the process: that is the keyboard's, and outlasts the
- * settings app by days. The index is one entry per searchable row, about a
- * thousand of them at some 170 bytes each (estimate), so once no screen of
- * the app has been started for half a minute ([StartedActivities.onAllStopped])
- * it goes, and the next long press builds it again.
+ * settings app by days. It holds the screens and the tool pages only, with
+ * their names and paths read and no other row's words ([SearchStringIds]). Once
+ * no screen of the app has been started for half a minute
+ * ([StartedActivities.onAllStopped]) it goes, and the next long press builds
+ * it again.
  */
 internal object CrumbSiblingIndex {
     @Volatile
@@ -69,7 +70,7 @@ internal object CrumbSiblingIndex {
     fun of(res: Resources): List<SettingsSearchEntry> {
         val locales = res.configuration.locales.toLanguageTags()
         held?.takeIf { it.first == locales }?.let { return it.second }
-        return settingsSearchIndex(res).also {
+        return crumbIndex(ResourceSearchStrings(res)).also {
             held = locales to it
             StartedActivities.onAllStopped(RELEASE_KEY) { held = null }
         }
@@ -77,3 +78,9 @@ internal object CrumbSiblingIndex {
 
     private const val RELEASE_KEY = "settings.crumbSiblingIndex"
 }
+
+/** The rows [crumbSiblings] looks at, with the words it compares and the menu draws. */
+internal fun crumbIndex(strings: SearchStrings): List<SettingsSearchEntry> =
+    settingsSearchIndex(SearchStringIds(strings))
+        .filter { it.weight == EntryWeight.SECTION || it.weight == EntryWeight.TOOL }
+        .map { it.copy(subtitle = "", keywords = "").withWords(strings) }

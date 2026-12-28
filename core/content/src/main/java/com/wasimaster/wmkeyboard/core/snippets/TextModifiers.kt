@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.snippets
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import com.wasimaster.wmkeyboard.core.selection.CodeCases
 import java.util.Locale
 
@@ -20,8 +21,9 @@ import java.util.Locale
  */
 internal object TextModifiers {
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 60 KB across this file's patterns.
+    // Built on first use: each compiled Regex holds native ICU sets, about 60 KB
+    // across this file's patterns. 44 of that is WORD, which the idle release
+    // takes back; the rest stays for the life of the process.
     /** `{clip:…}` or `{selection:…}`, with the chain in group 2. */
     val TOKEN by lazy { Regex("""\{(clip|selection):([^}\n]{1,200})\}""") }
 
@@ -113,6 +115,6 @@ internal object TextModifiers {
     private val SPACE_BEFORE_MARK by lazy { Regex(""" +([.,;:!?)])""") }
     private val SPACES by lazy { Regex("""[ \t]{2,}""") }
     private val URL by lazy { Regex("""(?:https?://|www\.)\S+""", RegexOption.IGNORE_CASE) }
-    private val WORD by lazy { Regex("""\p{L}[\p{L}\p{M}'’]*""") }
+    private val WORD by releasable { Regex("""\p{L}[\p{L}\p{M}'’]*""") }
     private val QUOTES = mapOf('"' to '"', '\'' to '\'', '“' to '”', '‘' to '’', '«' to '»', '„' to '“', '「' to '」')
 }

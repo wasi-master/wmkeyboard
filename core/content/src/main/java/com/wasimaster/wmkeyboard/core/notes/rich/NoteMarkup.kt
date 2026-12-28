@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.notes.rich
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import java.util.Locale
 
 /**
@@ -112,24 +113,25 @@ object NoteMarkup {
      */
     class Visible(val text: String, val marks: List<Range>, val source: IntArray)
 
-    // Built on first use, as everywhere in the notes code.
-    private val FENCE by lazy { Regex("""^ {0,3}(```|~~~)""") }
-    private val HEADING by lazy { Regex("""^ {0,3}(#{1,6})(?: +|$)""") }
-    private val TASK by lazy { Regex("""^( *)([-*+]) {1,4}\[([ xX])\](?: +|$)""") }
-    private val BULLET by lazy { Regex("""^( *)[-*+] +""") }
-    private val ORDERED by lazy { Regex("""^( *)(\d{1,9})[.)](?: +|$)""") }
-    private val QUOTE by lazy { Regex("""^ {0,3}> ?""") }
-    private val RULE by lazy { Regex("""^ {0,3}([-*_])( *\1){2,} *$""") }
-    private val TABLE_DELIMITER by lazy { Regex("""^ *\|? *:?-+:? *(\| *:?-+:? *)*\|? *$""") }
-    private val IMAGES_LINE by lazy { Regex("""^ {0,3}(?:!\[[^\]\n]*]\(\s*<?[^\s)>]+>?(?:\s+"[^"]*")?\s*\) *)+$""") }
-    private val IMAGE by lazy { Regex("""!\[([^\]\n]*)]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)""") }
-    private val TAG by lazy { Regex("""<(/?)([A-Za-z][A-Za-z0-9]*)((?:\s[^<>]*)?)>""") }
-    private val ATTRIBUTE by lazy { Regex("""([A-Za-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""") }
-    private val BLOCK_START by lazy { Regex("""^ {0,3}(?:#{1,6}(?: |$)|[-*+] |\d{1,9}[.)](?: |$)|>|\|)""") }
+    // Built on first use and given back at the idle release: the compiled
+    // patterns hold native ICU sets, up to 65 KB across this file.
+    private val FENCE by releasable { Regex("""^ {0,3}(```|~~~)""") }
+    private val HEADING by releasable { Regex("""^ {0,3}(#{1,6})(?: +|$)""") }
+    private val TASK by releasable { Regex("""^( *)([-*+]) {1,4}\[([ xX])\](?: +|$)""") }
+    private val BULLET by releasable { Regex("""^( *)[-*+] +""") }
+    private val ORDERED by releasable { Regex("""^( *)(\d{1,9})[.)](?: +|$)""") }
+    private val QUOTE by releasable { Regex("""^ {0,3}> ?""") }
+    private val RULE by releasable { Regex("""^ {0,3}([-*_])( *\1){2,} *$""") }
+    private val TABLE_DELIMITER by releasable { Regex("""^ *\|? *:?-+:? *(\| *:?-+:? *)*\|? *$""") }
+    private val IMAGES_LINE by releasable { Regex("""^ {0,3}(?:!\[[^\]\n]*]\(\s*<?[^\s)>]+>?(?:\s+"[^"]*")?\s*\) *)+$""") }
+    private val IMAGE by releasable { Regex("""!\[([^\]\n]*)]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)""") }
+    private val TAG by releasable { Regex("""<(/?)([A-Za-z][A-Za-z0-9]*)((?:\s[^<>]*)?)>""") }
+    private val ATTRIBUTE by releasable { Regex("""([A-Za-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""") }
+    private val BLOCK_START by releasable { Regex("""^ {0,3}(?:#{1,6}(?: |$)|[-*+] |\d{1,9}[.)](?: |$)|>|\|)""") }
 
     /** The subset's tags, for the readers that want the text without them ([strip], [blank]). */
-    private val STYLE_TAGS by lazy { Regex("""</?(?:u|ins|mark|span|font)(?:\s[^<>]*)?>""", RegexOption.IGNORE_CASE) }
-    private val ATTACHMENT_IMAGE by lazy { Regex("""!\[([^\]\n]*)]\(\s*<?attachments/[^\s)>]*>?\s*\)""") }
+    private val STYLE_TAGS by releasable { Regex("""</?(?:u|ins|mark|span|font)(?:\s[^<>]*)?>""", RegexOption.IGNORE_CASE) }
+    private val ATTACHMENT_IMAGE by releasable { Regex("""!\[([^\]\n]*)]\(\s*<?attachments/[^\s)>]*>?\s*\)""") }
 
     /** CommonMark's escapable characters. */
     private const val ESCAPABLE = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"

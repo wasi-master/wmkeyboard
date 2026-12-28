@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.snippets
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -307,7 +308,7 @@ class SnippetValues(private val file: File?) {
         private const val MAX_TAIL = 4
 
         /** What a name may be: a letter or `_` first, then letters, digits and `_`, 40 in all. */
-        private val NAME by lazy { Regex("""[\p{L}_][\p{L}\p{N}_]{0,39}""") }
+        private val NAME by releasable { Regex("""[\p{L}_][\p{L}\p{N}_]{0,39}""") }
 
         fun isName(name: String): Boolean = NAME.matches(name)
 

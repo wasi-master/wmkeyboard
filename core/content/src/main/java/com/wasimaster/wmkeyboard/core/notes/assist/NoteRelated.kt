@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.notes.assist
 
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntities
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.sqrt
@@ -60,9 +61,9 @@ object NoteRelated {
     /** Characters of a text that are read; the opening of a long note says what it is about. */
     private const val MAX_TEXT_CHARS = 8_000
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 52 KB across this file's patterns.
-    private val WORD by lazy { Regex("""[\p{L}\p{N}][\p{L}\p{N}\p{M}'’_-]*""") }
+    // Built on first use and given back at the idle release: the compiled
+    // patterns hold native ICU sets, about 52 KB across this file.
+    private val WORD by releasable { Regex("""[\p{L}\p{N}][\p{L}\p{N}\p{M}'’_-]*""") }
 
     /**
      * The commonest English words, which every note shares with every other.

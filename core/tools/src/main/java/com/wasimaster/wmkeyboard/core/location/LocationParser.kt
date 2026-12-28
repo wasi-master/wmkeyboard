@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.location
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import java.net.URLDecoder
 
 /** Where in some text a place was written, and how. */
@@ -30,48 +31,48 @@ data class ParsedLocation(
  */
 object LocationParser {
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 88 KB across this file's patterns.
-    private val URL by lazy { Regex("""(?:https?://|geo:)[^\s<>"'`]+""", RegexOption.IGNORE_CASE) }
+    // Built on first use and given back at the idle release: the compiled
+    // patterns hold native ICU sets, about 88 KB across this file.
+    private val URL by releasable { Regex("""(?:https?://|geo:)[^\s<>"'`]+""", RegexOption.IGNORE_CASE) }
 
     private const val NUM = """-?\d{1,3}(?:\.\d+)?"""
 
     /** Google's exact pin inside a place link's data blob. */
-    private val GOOGLE_PIN by lazy { Regex("""!3d($NUM)!4d($NUM)""") }
+    private val GOOGLE_PIN by releasable { Regex("""!3d($NUM)!4d($NUM)""") }
 
     /** A query parameter carrying "lat,lon". */
-    private val PAIR_PARAM by lazy {
+    private val PAIR_PARAM by releasable {
         Regex(
             """[?&#](?:q|query|ll|sll|daddr|destination|center|coordinate|coordinates|pin|point|loc)=\s*($NUM)\s*,\s*($NUM)""",
             RegexOption.IGNORE_CASE,
         )
     }
-    private val MLAT by lazy { Regex("""[?&#]mlat=($NUM)""", RegexOption.IGNORE_CASE) }
-    private val MLON by lazy { Regex("""[?&#]mlon=($NUM)""", RegexOption.IGNORE_CASE) }
+    private val MLAT by releasable { Regex("""[?&#]mlat=($NUM)""", RegexOption.IGNORE_CASE) }
+    private val MLON by releasable { Regex("""[?&#]mlon=($NUM)""", RegexOption.IGNORE_CASE) }
 
     /** Google's viewport, `/@lat,lon,15z`: where the map was looking, a fair answer when there is no pin. */
-    private val AT_VIEWPORT by lazy { Regex("""/@($NUM),($NUM)""") }
+    private val AT_VIEWPORT by releasable { Regex("""/@($NUM),($NUM)""") }
 
     /** OpenStreetMap and OsmAnd's `#map=zoom/lat/lon`. */
-    private val MAP_FRAGMENT by lazy { Regex("""#map=\d+(?:\.\d+)?/($NUM)/($NUM)""") }
+    private val MAP_FRAGMENT by releasable { Regex("""#map=\d+(?:\.\d+)?/($NUM)/($NUM)""") }
 
     /** Bing's `cp=lat~lon`. */
-    private val BING by lazy { Regex("""[?&]cp=($NUM)~($NUM)""", RegexOption.IGNORE_CASE) }
+    private val BING by releasable { Regex("""[?&]cp=($NUM)~($NUM)""", RegexOption.IGNORE_CASE) }
 
-    private val GOOGLE_PLACE_NAME by lazy { Regex("""/maps/place/([^/@?#]+)""") }
+    private val GOOGLE_PLACE_NAME by releasable { Regex("""/maps/place/([^/@?#]+)""") }
 
     /** WM Keyboard's own card: `…/place/#lat,lon;n=name`. */
-    private val CARD by lazy { Regex("""#($NUM),($NUM)(?:;n=([^;]*))?""") }
+    private val CARD by releasable { Regex("""#($NUM),($NUM)(?:;n=([^;]*))?""") }
 
-    private val GEO_URI by lazy {
+    private val GEO_URI by releasable {
         Regex(
             """geo:($NUM),($NUM)(?:[^?\s]*)(?:\?q=([^\s]*))?""",
             RegexOption.IGNORE_CASE,
         )
     }
-    private val GEO_QUERY by lazy { Regex("""^($NUM)\s*,\s*($NUM)(?:\(([^)]*)\)?)?""") }
+    private val GEO_QUERY by releasable { Regex("""^($NUM)\s*,\s*($NUM)(?:\(([^)]*)\)?)?""") }
 
-    private val DEGREES by lazy {
+    private val DEGREES by releasable {
         Regex(
             """(\d{1,2})\s*°\s*(\d{1,2})\s*['′’]\s*(\d{1,2}(?:\.\d+)?)\s*(?:"|″|”|'')?\s*([NSns])[\s,;]+""" +
                 """(\d{1,3})\s*°\s*(\d{1,2})\s*['′’]\s*(\d{1,2}(?:\.\d+)?)\s*(?:"|″|”|'')?\s*([EWew])""",
@@ -79,13 +80,13 @@ object LocationParser {
     }
 
     /** "23.7806, 90.4193", or with hemisphere letters, "23.7806 N, 90.4193 E". */
-    private val DECIMAL_PAIR by lazy {
+    private val DECIMAL_PAIR by releasable {
         Regex(
             """(?<![\w.\-])(-?\d{1,2}\.\d{3,})\s*°?\s*([NSns])?\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})\s*°?\s*([EWew])?(?![\w.])""",
         )
     }
 
-    private val PLUS_CODE by lazy {
+    private val PLUS_CODE by releasable {
         Regex(
             """(?<![\w+])[23456789CFGHJMPQRVWXcfghjmpqrvwx]{8}\+[23456789CFGHJMPQRVWXcfghjmpqrvwx]{2,7}(?!\w)""",
         )

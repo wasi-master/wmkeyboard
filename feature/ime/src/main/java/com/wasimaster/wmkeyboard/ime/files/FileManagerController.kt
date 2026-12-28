@@ -504,6 +504,19 @@ internal class FileManagerController(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Listed>?): Boolean = size > CACHE_MAX
     }
 
+    /**
+     * Lets go of the listings kept for going back; the next look at a folder
+     * reads it again. All but those on show or held for the way back
+     * ([holdForMove]): their lists are in memory either way, and [load] needs
+     * the entry here to keep the rows, and so the place in them, on return.
+     */
+    fun trimMemory() {
+        val inUse = listOfNotNull(_state.value.takeIf { open }, held).flatMapTo(HashSet<String>()) { s ->
+            s.panes.mapNotNull { pane -> (pane.view as? FileView.Folder)?.let { cacheKey(it.path, s) } }
+        }
+        synchronized(listed) { listed.keys.retainAll(inUse) }
+    }
+
     private fun cacheKey(path: String, s: FileManagerUi): String =
         "$path|${s.sort}|${s.descending}|${s.prefs.showHidden}|${s.prefs.foldersFirst}|${s.request?.mimes.orEmpty().joinToString(",")}"
 
@@ -840,12 +853,18 @@ internal class FileManagerController(
         refreshSelectionBytes()
     }
 
-    /** The picked files' sizes, from the rows that show them; a pick from another folder counts as its last known size. */
+    /**
+     * The picked files' sizes, from the rows that show them; a pick from another folder counts as its last known size.
+     * Only theirs: this outlives every listing, and would keep the path of every file ever listed.
+     */
     private val knownSizes = HashMap<String, Long>()
 
     private fun refreshSelectionBytes() {
         val s = _state.value
-        s.panes.forEach { pane -> pane.entries.forEach { if (!it.isDirectory) knownSizes[it.path] = it.size } }
+        s.panes.forEach { pane -> pane.entries.forEach { if (it.path in s.selection && !it.isDirectory) knownSizes[it.path] = it.size } }
+        // And those picked in the tool on its way to another window ([holdForMove]), which a pick made meanwhile would drop.
+        val waiting = held?.selection.orEmpty()
+        knownSizes.keys.retainAll { it in s.selection || it in waiting }
         val bytes = s.selection.sumOf { knownSizes[it] ?: 0L }
         if (bytes != s.selectionBytes) _state.update { it.copy(selectionBytes = bytes) }
     }

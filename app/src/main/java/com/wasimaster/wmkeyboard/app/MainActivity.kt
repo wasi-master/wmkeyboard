@@ -565,9 +565,10 @@ class MainActivity : FragmentActivity() {
      * links that don't need it — which is nearly all of them. When one does,
      * this is the same index the search screen ranks against, and the same
      * `route#resource_name` keys, so a link addresses exactly the rows search
-     * can find and nothing else needs a second table.
+     * can find and nothing else needs a second table. Its rows have no words
+     * on them: a link needs only their keys, routes and title resources.
      */
-    private val searchIndex: List<SettingsSearchEntry> by lazy { settingsSearchIndex(resources) }
+    private val searchIndex: List<SettingsSearchEntry> by lazy { settingsSearchRows(resources) }
 
     /**
      * What an intent asks for: a `wmkeyboard://` deep link, or one of the

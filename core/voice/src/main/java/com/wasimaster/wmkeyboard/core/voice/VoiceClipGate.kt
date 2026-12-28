@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.voice
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import kotlin.math.sqrt
 
 /**
@@ -113,12 +114,12 @@ object VoiceClipGate {
         return true
     }
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 50 KB across this file's patterns.
+    // Built on first use and given back at the idle release: the compiled
+    // patterns hold native ICU sets, about 50 KB across this file.
     /** A transcript that is nothing but one bracketed or starred sound caption. */
-    private val CAPTION by lazy { Regex("""^(\[[^\]]*\]|\([^)]*\)|\*[^*]*\*)[.!?]*$""") }
-    private val NOT_WORD by lazy { Regex("""[^\p{L}\p{N}]+""") }
-    private val SPACES by lazy { Regex(""" +""") }
+    private val CAPTION by releasable { Regex("""^(\[[^\]]*\]|\([^)]*\)|\*[^*]*\*)[.!?]*$""") }
+    private val NOT_WORD by releasable { Regex("""[^\p{L}\p{N}]+""") }
+    private val SPACES by releasable { Regex(""" +""") }
 
     /** Whisper's captions for silence, as they come out after [isStockPhrase] normalizes them. */
     private val STOCK_PHRASES = setOf(

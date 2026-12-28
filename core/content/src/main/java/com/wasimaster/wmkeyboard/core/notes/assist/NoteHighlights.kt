@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.core.notes.assist
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntities
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntityKind
 import com.wasimaster.wmkeyboard.core.notes.Note
+import com.wasimaster.wmkeyboard.core.regex.ReleasableRegex
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import com.wasimaster.wmkeyboard.core.selection.DateTimes
 import com.wasimaster.wmkeyboard.core.tools.CalendarSystems
 import com.wasimaster.wmkeyboard.core.tools.DatePhrases
@@ -98,9 +100,9 @@ object NoteHighlights {
     /** A clock time that may follow a date: "at 5pm", ", 14:30". */
     private const val TIME_TAIL = """(?:,?\s*(?:at\s+|@\s*)?(?:\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\d{1,2}:\d{2}))?"""
 
-    // Built on first use: each compiled Regex holds native ICU sets for the
-    // life of the process, about 64 KB across this file's patterns.
-    private val DATE_SHAPES: List<Regex> by lazy {
+    // Built on first use and given back at the idle release: the compiled
+    // patterns hold native ICU sets, about 208 KB across this file.
+    private val DATE_SHAPES: List<ReleasableRegex> by lazy {
         listOf(
             // 2026-11-20
             """(?<![\d/.-])\d{4}[-/.]\d{1,2}[-/.]\d{1,2}(?![\d/.-])""",
@@ -113,21 +115,21 @@ object NoteHighlights {
             // tomorrow, day after tomorrow, next week, next friday, this sat, friday
             """(?<![\p{L}])(?:day after tomorrow|tomorrow|tonight|today|next week|next month|""" +
                 """(?:next|this|coming)\s+(?:$WEEKDAYS|$SHORT_WEEKDAYS)|(?:$WEEKDAYS))(?![\p{L}])""",
-        ).map { Regex(it + TIME_TAIL, RegexOption.IGNORE_CASE) } +
+        ).map { releasable { Regex(it + TIME_TAIL, RegexOption.IGNORE_CASE) } } +
             // ২০/১১/২০২৬: DateTimes reads the digits of any script, but the
             // shapes above only find ASCII ones. Bengali's words are DatePhrases'.
-            Regex("""(?<![\d০-৯/.-])[০-৯]{1,2}([/.\-])[০-৯]{1,2}\1(?:[০-৯]{4}|[০-৯]{2})(?![\d০-৯/.-])""")
+            releasable { Regex("""(?<![\d০-৯/.-])[০-৯]{1,2}([/.\-])[০-৯]{1,2}\1(?:[০-৯]{4}|[০-৯]{2})(?![\d০-৯/.-])""") }
     }
 
     /** A clock time right after a phrase [DatePhrases] found: "morgen 14:30", "আগামীকাল at 5pm". */
-    private val TIME_AFTER by lazy { Regex("^$TIME_TAIL", RegexOption.IGNORE_CASE) }
+    private val TIME_AFTER by releasable { Regex("^$TIME_TAIL", RegexOption.IGNORE_CASE) }
 
     /**
      * The words that make a date a deadline, read on the date's own line
      * before it. "by" and "before" are deliberately in: "pay by Friday" is
      * the commonest deadline there is.
      */
-    private val DEADLINE_WORDS by lazy {
+    private val DEADLINE_WORDS by releasable {
         Regex(
             """(?<![\p{L}])(?:due|deadline|deadlines|submit|submission|submissions|apply|application|applications|""" +
                 """last date|last day|closing date|closes|close|closing|expires|expire|expiry|expiring|renew|renewal|""" +
@@ -138,7 +140,7 @@ object NoteHighlights {
     }
 
     /** Words that make every date on their line a birthday or an anniversary. */
-    private val BIRTHDAY_WORDS by lazy {
+    private val BIRTHDAY_WORDS by releasable {
         Regex(
             """(?<![\p{L}])(?:birthday|birthdays|bday|b'day|b-day|anniversary|born on|dob|date of birth)(?![\p{L}])""" +
                 """|জন্মদিন|বার্ষিকী|জন্ম তারিখ""",
@@ -149,7 +151,7 @@ object NoteHighlights {
     private const val CURRENCY_CODES = "usd|eur|gbp|inr|bdt|pkr|npr|lkr|jpy|cny|rmb|aud|cad|chf|sgd|aed|sar|myr|idr|php|thb|krw|try|rub|ngn|zar|brl|mxn"
     private const val CURRENCY_WORDS = "dollars|dollar|euros|euro|pounds|pound|rupees|rupee|taka|tk|yen|yuan|riyal|ringgit|baht|won|lira|rand|naira|pesos|peso"
 
-    private val AMOUNT by lazy {
+    private val AMOUNT by releasable {
         Regex(
             // £12, $1,200.50, ৳ 500, Rs. 300, USD 40, 2.5k
             """(?:[$€£¥₹৳₽₩₺₦₱]|(?<![\p{L}])(?:$CURRENCY_CODES|rs\.?|tk\.?)\s?)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|m|bn|million|billion|lakh|lakhs|crore|crores)(?![\p{L}]))?""" +
@@ -238,7 +240,7 @@ object NoteHighlights {
     ): List<NoteHighlight> {
         val spans = ArrayList<NoteHighlight>()
         for (shape in DATE_SHAPES) {
-            for (match in shape.findAll(text)) {
+            for (match in shape.get().findAll(text)) {
                 val raw = match.value.trimEnd()
                 val start = match.range.first
                 val end = start + raw.length

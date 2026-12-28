@@ -222,6 +222,26 @@ internal fun SettingsSearchEntry.withWords(strings: SearchStrings): SettingsSear
     )
 }
 
+/**
+ * The index's rows with no words on them: keys, routes, weights and title
+ * resources, for a caller that looks a row up and reads at most its title.
+ * See [SearchStringIds] for what reading the words costs.
+ */
+internal fun settingsSearchRows(strings: SearchStrings): List<SettingsSearchEntry> =
+    settingsSearchIndex(SearchStringIds(strings))
+        .map { it.copy(title = "", subtitle = "", screenPath = emptyList(), keywords = "") }
+
+internal fun settingsSearchRows(res: Resources): List<SettingsSearchEntry> = settingsSearchRows(ResourceSearchStrings(res))
+
+/**
+ * Each screen's title resource by its route, out of the index's own
+ * destination [rows]. Tool pages first, screens over them, and the last row
+ * of a route wins.
+ */
+internal fun screenTitleIds(rows: List<SettingsSearchEntry>): Map<String, Int> =
+    rows.filter { it.weight == EntryWeight.TOOL }.associate { it.route to it.titleRes } +
+        rows.filter { it.weight == EntryWeight.SECTION }.associate { it.route to it.titleRes }
+
 /** What separates the parts of a breadcrumb. Punctuation, not words. */
 private const val CRUMB_SEPARATOR = " › "
 

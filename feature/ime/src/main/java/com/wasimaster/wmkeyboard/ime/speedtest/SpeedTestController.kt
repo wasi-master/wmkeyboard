@@ -120,6 +120,13 @@ class SpeedTestController(
         previewJob = null
     }
 
+    /** Lets go of the card, a megabyte or more of bitmap, while the panel is away: [onOpen] draws it again. */
+    fun trimMemory() {
+        previewJob?.cancel()
+        previewJob = null
+        if (ui.preview != null) publish { it.copy(preview = null, previewSpec = null) }
+    }
+
     /** Stops a run under way, if any. */
     fun cancel() {
         val job = runJob ?: return

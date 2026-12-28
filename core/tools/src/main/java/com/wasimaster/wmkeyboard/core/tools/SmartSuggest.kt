@@ -473,7 +473,8 @@ object SmartSuggest {
     /**
      * Lets go of the patterns behind the chips, the dates' and the clip
      * entities' as well: about 125 KB of native memory after plain words, 530
-     * once a number was typed. The next chip compiles what it needs again.
+     * once a number was typed. Those of notes, places and dictation go too.
+     * The next chip compiles what it needs again.
      */
     fun releasePatterns() = ReleasableRegex.releaseAll()
 
@@ -495,6 +496,22 @@ object SmartSuggest {
             RegexOption.IGNORE_CASE,
         )
     }
+
+    /** What joins the parts of a sum with units; the "-" is also the start of "->". */
+    private const val SUM_JOINS = "+-*/×÷−·^→"
+
+    /**
+     * Whether [text] can hold a sum with units. [CalcRouting.chipShaped] takes
+     * only text with an operator or an arrow in it, since "to", "in", "into"
+     * and "as" count as prose there.
+     */
+    internal fun hasSumJoin(text: CharSequence): Boolean = text.any { it in SUM_JOINS }
+
+    /** The most breaks between words that an amount with its unit has after its last digit. */
+    private const val AMOUNT_GAPS = 4
+
+    /** The same for a sum in words, see [detectCalcPhrase]. */
+    private const val PHRASE_GAPS = 1
 
     fun detect(text: String, ctx: Context): SmartHit? {
         if (text.isEmpty()) return null
@@ -522,18 +539,22 @@ object SmartSuggest {
         // they are skipped, and never compiled for a session of plain words.
         // A sum also needs a √ or π to stand in for its digits (see calcHit).
         val digit = hasDecimalDigit(tail)
+        // Those patterns end at the cursor too, so a number too many words
+        // back cannot match either. The longest an amount and its unit get is
+        // "5 lakh bdt to usd", and a sum in words "split 4500 3 ways".
+        val gaps = if (digit) gapsSinceDigit(tail) else Int.MAX_VALUE
         // Ahead of currency and units: "5 ft + 30 cm" ends in "30 cm", which
         // the unit chip would answer alone, and the sum is what was meant.
         // A bracketed sum with a unit after it converts (#1536), ahead of the
         // sums: Numbat would answer "(5 * 5)m" with "25 m" and stop there.
         if (ctx.unitsEnabled && digit && ')' in tail) detectUnitExpression(tail, ctx)?.let { return it }
-        if (ctx.calcEnabled && ctx.numbat != null && (digit || '(' in tail)) {
+        if (ctx.calcEnabled && ctx.numbat != null && (digit || '(' in tail) && hasSumJoin(tail)) {
             detectNumbat(tail, ctx, ctx.numbat, text)?.let { return sumHit(it, tail, ctx) }
         }
-        if (ctx.currencyEnabled && digit) detectCurrency(tail, ctx)?.let { return it }
-        if (ctx.unitsEnabled && digit) detectUnit(tail, ctx)?.let { return spanHit(it, tail, ctx) }
-        if (ctx.calcEnabled && digit) detectCalcPhrase(tail, ctx)?.let { return it }
-        if (ctx.calcEnabled && (digit || '√' in tail || 'π' in tail)) {
+        if (ctx.currencyEnabled && gaps <= AMOUNT_GAPS) detectCurrency(tail, ctx)?.let { return it }
+        if (ctx.unitsEnabled && gaps <= AMOUNT_GAPS) detectUnit(tail, ctx)?.let { return spanHit(it, tail, ctx) }
+        if (ctx.calcEnabled && gaps <= PHRASE_GAPS) detectCalcPhrase(tail, ctx)?.let { return it }
+        if (ctx.calcEnabled && endsInSum(tail)) {
             detectCalc(tail, ctx, text)?.let { return sumHit(it, tail, ctx) }
         }
         if (ctx.numberChips) detectNumber(tail, ctx)?.let { return it }
@@ -2979,6 +3000,44 @@ internal fun hasDecimalDigit(text: CharSequence): Boolean {
         val cp = Character.codePointAt(text, i)
         if (Character.isDigit(cp)) return true
         i += Character.charCount(cp)
+    }
+    return false
+}
+
+/**
+ * How many runs of whitespace follow the last decimal digit of [text], digits
+ * as in [hasDecimalDigit]; all the runs in it when it holds no digit. Counts
+ * every space ICU's `\s` matches: Char.isWhitespace leaves out U+0085.
+ */
+internal fun gapsSinceDigit(text: CharSequence): Int {
+    var gaps = 0
+    var inSpace = false
+    var i = text.length
+    while (i > 0) {
+        val cp = Character.codePointBefore(text, i)
+        if (Character.isDigit(cp)) return gaps
+        val c = text[i - 1]
+        val space = c.isWhitespace() || c == '\u0085'
+        if (space && !inSpace) gaps++
+        inSpace = space
+        i -= Character.charCount(cp)
+    }
+    return gaps
+}
+
+/**
+ * Whether [text] could end in a sum: nothing but a sum's own characters after
+ * its last digit, root or pi. A sum has to hold one of those three, so any
+ * other text is no match for the sum pattern, whose characters these are.
+ */
+internal fun endsInSum(text: CharSequence): Boolean {
+    var i = text.length
+    while (i > 0) {
+        val cp = Character.codePointBefore(text, i)
+        val c = text[i - 1]
+        if (Character.isDigit(cp) || c == '√' || c == 'π') return true
+        if (c !in ".,()+-*/^%×÷−ePpCc =") return false
+        i -= Character.charCount(cp)
     }
     return false
 }

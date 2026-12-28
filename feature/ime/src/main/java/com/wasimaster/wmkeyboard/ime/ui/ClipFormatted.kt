@@ -24,6 +24,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import com.wasimaster.wmkeyboard.core.tools.CodeSniff
 import com.wasimaster.wmkeyboard.core.tools.LatexMath
 import kotlin.math.ceil
@@ -202,16 +203,16 @@ private fun AnnotatedString.Builder.appendInline(line: String, accent: Color, di
     append(line, at, line.length)
 }
 
-// Built on first use: each compiled Regex holds native ICU sets for the
-// life of the process, about 53 KB across this file's patterns.
-private val MdHeading by lazy { Regex("""^#{1,6} (.*)$""") }
-private val MdTask by lazy { Regex("""^(\s*)[-*+] \[([ xX])\] (.*)$""") }
-private val MdBullet by lazy { Regex("""^(\s*)[-*+] (.*)$""") }
-private val MdQuote by lazy { Regex("""^> ?(.*)$""") }
-private val MdTableRule by lazy { Regex("""^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$""") }
+// Built on first use and let go of when the keyboard has been away for a
+// while: together this file's patterns hold about 53 KB of native ICU sets.
+private val MdHeading by releasable { Regex("""^#{1,6} (.*)$""") }
+private val MdTask by releasable { Regex("""^(\s*)[-*+] \[([ xX])\] (.*)$""") }
+private val MdBullet by releasable { Regex("""^(\s*)[-*+] (.*)$""") }
+private val MdQuote by releasable { Regex("""^> ?(.*)$""") }
+private val MdTableRule by releasable { Regex("""^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$""") }
 
 /** Groups: 1 image alt, 2 link text, 3 code, 4 bold mark, 5 bold, 6 strikethrough, 7 and 8 italics. */
-private val MdInline by lazy {
+private val MdInline by releasable {
     Regex(
         """!\[([^\]\n]*)\]\([^)\n]*\)""" +
             """|\[([^\]\n]+)\]\([^)\n]*\)""" +

@@ -87,9 +87,14 @@ internal class DynStickerController(
         fun refreshGrid()
     }
 
-    val store: DynStickerStore = DynStickerStore.get(context)
-    private val fonts = DynFonts(context, store) { id -> host.typeface(id) }
-    private val renderer = DynRenderer(store, fonts)
+    /**
+     * Read at the first offer or the first grid, off the main thread: the
+     * feature is off for most people, and this controller is made with the
+     * keyboard's first view.
+     */
+    private val store: DynStickerStore by lazy { DynStickerStore.get(context).also(::watch) }
+    private val fonts by lazy { DynFonts(context, store) { id -> host.typeface(id) } }
+    private val renderer by lazy { DynRenderer(store, fonts) }
 
     private val _ui = MutableStateFlow(DynPanelUi())
     val ui: StateFlow<DynPanelUi> = _ui.asStateFlow()
@@ -124,13 +129,25 @@ internal class DynStickerController(
 
     init {
         DynThumbs.source = this
-        scope.launch {
-            // A pack installed, a template edited or switched off: new faces,
-            // new chips, and a grid that may show something else now.
-            store.revision.collect {
+    }
+
+    /**
+     * A pack installed, a template edited or switched off: new faces, new
+     * chips, and a grid that may show something else now. The first round is
+     * for the chips alone: the grid that made the store is being filled.
+     */
+    private fun watch(store: DynStickerStore) {
+        var shown = store.revision.value
+        // Never in place, as [scope] itself would: this runs inside the lazy
+        // above, which the collector reads.
+        scope.launch(Dispatchers.Default) {
+            store.revision.collect { revision ->
                 fonts.clear()
                 publishPacks()
-                host.refreshGrid()
+                if (revision != shown) {
+                    shown = revision
+                    withContext(Dispatchers.Main) { host.refreshGrid() }
+                }
             }
         }
     }

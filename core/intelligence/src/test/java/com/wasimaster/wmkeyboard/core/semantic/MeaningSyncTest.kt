@@ -90,6 +90,24 @@ class MeaningSyncTest {
         assertEquals(2, index.size)
     }
 
+    /** An unreadable picture comes back as an empty vector: nothing new to save. */
+    @Test
+    fun aBatchWithNothingToKeepIsNotReported() = runBlocking {
+        val index = VectorIndex(DIMS)
+        val items = (1..6).map { item("k$it", "word$it") }
+        val unreadable = setOf("word3", "word4", "word5")
+        val embedder = Embedder { inputs -> inputs.map { if (it in unreadable) FloatArray(0) else vectorOf(it) } }
+        var saves = 0
+        val result = MeaningSync.sync(index, items, embedder, batch = 2) { saves++ }
+        // word1 and word2, then word6 beside an unreadable one.
+        assertEquals(2, saves)
+        assertEquals(3, result.embedded)
+        assertEquals(3, index.size)
+        // Next time only the unreadable ones are left to try.
+        MeaningSync.sync(index, items, embedder, batch = 2) { saves++ }
+        assertEquals(2, saves)
+    }
+
     @Test
     fun aQueryFindsTheTextThatSharesItsMeaning() = runBlocking {
         val index = VectorIndex(DIMS)

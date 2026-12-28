@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
+
 /**
  * LaTeX math, the part of it models write (#811): `$x^2$` in a sentence,
  * `$$\frac{a}{b}$$` on a line of its own, and the usual environments
@@ -103,9 +105,11 @@ object LatexMath {
      * opening `$` has a non-space after it, the closing one a non-space before
      * it and no digit after it. `$5 and $10` stays text, `$x$` is math.
      */
-    val INLINE = Regex(
-        """\$\$(.+?)\$\$|\\\((.+?)\\\)|(?<![\\$])\$(?![\s$])((?:\\.|[^$\\\n])+?)(?<![\s\\])\$(?![\d$])""",
-    )
+    val INLINE by releasable {
+        Regex(
+            """\$\$(.+?)\$\$|\\\((.+?)\\\)|(?<![\\$])\$(?![\s$])((?:\\.|[^$\\\n])+?)(?<![\s\\])\$(?![\d$])""",
+        )
+    }
 
     /** The source of an [INLINE] match. */
     fun source(match: MatchResult): String =
@@ -124,7 +128,9 @@ object LatexMath {
         return when {
             t.startsWith("$$") -> "$$"
             t.startsWith("\\[") -> "\\]"
-            else -> DISPLAY_ENV.matchEntire(t)?.let { "\\end{${it.groupValues[1]}}" }
+            // Asked first, so a text with no environment in it compiles nothing.
+            t.startsWith("\\begin{") -> DISPLAY_ENV.matchEntire(t)?.let { "\\end{${it.groupValues[1]}}" }
+            else -> null
         }
     }
 
@@ -174,7 +180,9 @@ object LatexMath {
 
     // `\}` escaped: Android's ICU refuses a bare `}` that the JVM accepts, and
     // this object would then fail to load on a phone while every test passed.
-    private val DISPLAY_ENV = Regex("""\\begin\{(equation\*?|align\*?|aligned|gather\*?|gathered|multline\*?|eqnarray\*?|cases|[pbBvV]?matrix|split)\}.*""")
+    private val DISPLAY_ENV by releasable {
+        Regex("""\\begin\{(equation\*?|align\*?|aligned|gather\*?|gathered|multline\*?|eqnarray\*?|cases|[pbBvV]?matrix|split)\}.*""")
+    }
 
     // ------------------------------------------------------------------ parsing
 

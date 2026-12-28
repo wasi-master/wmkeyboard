@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
+
 /**
  * Whether a word picked in a field of [fieldKind] holds its space back for
  * whatever comes next (#679), with "Space after a pick in address bars waits"
@@ -48,4 +50,6 @@ internal fun addressWordsJoined(before: CharSequence): String? {
     return text.replace(" ", "")
 }
 
-private val SPACED_ADDRESS_WORDS = Regex("[\\p{L}\\p{M}\\p{N}-]+(?: [\\p{L}\\p{M}\\p{N}-]+)+")
+// Compiled only when "Join words before a full stop in address bars" is on: a
+// plain val would cost every typist about 66 KB, built with this file's class.
+private val SPACED_ADDRESS_WORDS by releasable { Regex("[\\p{L}\\p{M}\\p{N}-]+(?: [\\p{L}\\p{M}\\p{N}-]+)+") }

@@ -5,6 +5,7 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
+import java.nio.ByteBuffer
 
 /**
  * Vectors for one kind of thing (clips, notes, snippets, emoji, stickers),
@@ -166,6 +167,9 @@ class VectorIndex(val dimensions: Int = EmbeddingInput.DIMENSIONS) {
     fun write(file: File) {
         file.parentFile?.mkdirs()
         val temp = File(file.parentFile, file.name + ".tmp")
+        // A row at a time, big endian as writeFloat writes it: a call for every
+        // number took several times as long.
+        val bytes = ByteBuffer.allocate(dimensions * Float.SIZE_BYTES)
         DataOutputStream(temp.outputStream().buffered()).use { out ->
             out.writeInt(MAGIC)
             out.writeInt(VERSION)
@@ -174,7 +178,9 @@ class VectorIndex(val dimensions: Int = EmbeddingInput.DIMENSIONS) {
             for ((key, row) in rows) {
                 out.writeUTF(key)
                 out.writeLong(stamps[row])
-                for (k in row * dimensions until (row + 1) * dimensions) out.writeFloat(matrix[k])
+                // A new view each row, for its position: FloatBuffer.clear() does not link on older Androids.
+                bytes.asFloatBuffer().put(matrix, row * dimensions, dimensions)
+                out.write(bytes.array())
             }
         }
         if (!temp.renameTo(file)) {
@@ -201,13 +207,15 @@ class VectorIndex(val dimensions: Int = EmbeddingInput.DIMENSIONS) {
                     val count = input.readInt()
                     if (count < 0 || count > file.length() / (dimensions * 4L)) return index
                     index.reserve(count)
+                    val bytes = ByteBuffer.allocate(dimensions * Float.SIZE_BYTES)
                     repeat(count) {
                         val key = input.readUTF()
                         val stamp = input.readLong()
                         val row = index.rows.getOrPut(key) { index.grow(index.size) }
                         index.keyAt[row] = key
                         index.stamps[row] = stamp
-                        for (k in row * dimensions until (row + 1) * dimensions) index.matrix[k] = input.readFloat()
+                        input.readFully(bytes.array())
+                        bytes.asFloatBuffer().get(index.matrix, row * dimensions, dimensions)
                     }
                 }
             } catch (_: IOException) {

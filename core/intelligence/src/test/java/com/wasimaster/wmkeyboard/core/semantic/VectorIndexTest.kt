@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.semantic
 
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -45,6 +47,43 @@ class VectorIndexTest {
         assertEquals(-7L, back.stampOf("ünïcode 🐈"))
         assertArrayEquals(index.vectorOf("x"), back.vectorOf("x"), 0f)
         assertTrue(!File(folder.root, "sub/x.vec.tmp").exists())
+    }
+
+    /** The file as it was written one float at a time, which files on phones still are. */
+    @Test
+    fun theFileIsTheSameBytesAsFloatByFloat() {
+        val dims = 5
+        val index = VectorIndex(dims)
+        for (i in 0 until 40) index.put("key $i বাংলা", i * 31L - 7, FloatArray(dims) { k -> (i - 20) * 0.37f + k * k })
+        // Rows out of the order the keys came in.
+        index.remove("key 3 বাংলা")
+        index.remove("key 17 বাংলা")
+        index.put("last", Long.MIN_VALUE, floatArrayOf(-0f, 1e-30f, 1f, -1f, 0.5f))
+        val expected = ByteArrayOutputStream()
+        DataOutputStream(expected).use { out ->
+            out.writeInt(0x574D5649)
+            out.writeInt(1)
+            out.writeInt(dims)
+            out.writeInt(index.size)
+            for (key in index.keys) {
+                out.writeUTF(key)
+                out.writeLong(index.stampOf(key)!!)
+                for (value in index.vectorOf(key)!!) out.writeFloat(value)
+            }
+        }
+        val file = File(folder.root, "bytes.vec")
+        index.write(file)
+        assertArrayEquals(expected.toByteArray(), file.readBytes())
+
+        val back = VectorIndex.read(file, dims)
+        assertEquals(index.keys.toList(), back.keys.toList())
+        for (key in index.keys) {
+            assertEquals(index.stampOf(key), back.stampOf(key))
+            assertArrayEquals(index.vectorOf(key), back.vectorOf(key), 0f)
+        }
+        // Cut inside the last row.
+        file.writeBytes(file.readBytes().copyOf(file.length().toInt() - 6))
+        assertEquals(0, VectorIndex.read(file, dims).size)
     }
 
     @Test
