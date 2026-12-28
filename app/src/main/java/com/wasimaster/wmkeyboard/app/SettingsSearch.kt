@@ -960,6 +960,7 @@ private fun SearchStrings.typingSpacebarRows(): List<SettingsSearchEntry> {
         row(R.string.typing_space_swipe_up_title, R.string.typing_space_swipe_up_subtitle),
         row(R.string.typing_space_cursor_2d_title, R.string.typing_space_cursor_2d_subtitle),
         row(R.string.typing_space_cursor_motion_title, R.string.typing_space_cursor_motion_subtitle),
+        row(R.string.typing_space_cursor_edge_stay_title, R.string.typing_space_cursor_edge_stay_subtitle),
         row(R.string.typing_space_cursor_step_title, R.string.typing_space_cursor_step_subtitle),
         row(R.string.typing_space_cursor_accelerate_title, R.string.typing_space_cursor_accelerate_subtitle),
         row(R.string.typing_space_cursor_direct_title, R.string.typing_space_cursor_direct_subtitle),

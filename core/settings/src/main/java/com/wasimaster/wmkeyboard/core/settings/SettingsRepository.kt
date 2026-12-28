@@ -9103,6 +9103,13 @@ data class TextEditingSettings(
      */
     val spaceCursorDirect: Boolean = false,
     /**
+     * Whether a spacebar touchpad step up on the first line, or down on the
+     * last one, leaves the caret where it is. Off by default: the arrow key
+     * goes to the app, and a text box answers one with no line to go to by
+     * putting the caret at the start or the end of the text.
+     */
+    val spaceCursorStaysAtEdge: Boolean = false,
+    /**
      * Whether a shift that is up turns a spacebar cursor swipe (and the volume
      * keys' caret moves) into a selection. On by default, as it always was;
      * off for the people who scrub with a shift still up from a capital and
@@ -19738,6 +19745,7 @@ class SettingsRepository(private val context: Context) {
             spaceCursorAccelerate = p[SPACE_CURSOR_ACCELERATE]
                 ?: defaults.textEditing.spaceCursorAccelerate,
             spaceCursorDirect = p[SPACE_CURSOR_DIRECT] ?: defaults.textEditing.spaceCursorDirect,
+            spaceCursorStaysAtEdge = BoardMotionPrefs.cursorStaysAtEdge(p) ?: defaults.textEditing.spaceCursorStaysAtEdge,
             spaceCursorShiftSelects = p[SPACE_CURSOR_SHIFT_SELECTS] ?: defaults.textEditing.spaceCursorShiftSelects,
             spaceCursorEdgeRepeat = p[SPACE_CURSOR_EDGE_REPEAT] ?: defaults.textEditing.spaceCursorEdgeRepeat,
             spaceCursorWholeKeyboard = p[SPACE_CURSOR_WHOLE_KEYBOARD]
@@ -22019,6 +22027,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSpaceCursorDirect(value: Boolean) =
         editPrefs { it[SPACE_CURSOR_DIRECT] = value }
+
+    suspend fun setSpaceCursorStaysAtEdge(value: Boolean) =
+        editPrefs { BoardMotionPrefs.setCursorStaysAtEdge(it, value) }
 
     suspend fun setSpaceCursorShiftSelects(value: Boolean) =
         editPrefs { it[SPACE_CURSOR_SHIFT_SELECTS] = value }

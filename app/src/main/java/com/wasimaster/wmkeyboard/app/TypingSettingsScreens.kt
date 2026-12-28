@@ -3905,6 +3905,20 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.textEditing.spaceCursorMotion,
                 ) { scope.launch { repository.setSpaceCursorMotion(it) } }
             }
+            // Up and down are the touchpad's alone.
+            item(
+                visible = settings.watch { it.layoutBehavior.spaceCursor2d },
+                key = "space_cursor_edge_stay",
+                level = SettingLevel.ADVANCED,
+            ) {
+                ToggleSetting(
+                    R.string.typing_space_cursor_edge_stay_title,
+                    stringResource(R.string.typing_space_cursor_edge_stay_subtitle),
+                    settings.watch { it.textEditing.spaceCursorStaysAtEdge },
+                    info = stringResource(R.string.typing_space_cursor_edge_stay_info),
+                    default = SettingsDefaults.textEditing.spaceCursorStaysAtEdge,
+                ) { scope.launch { repository.setSpaceCursorStaysAtEdge(it) } }
+            }
             item(level = SettingLevel.ADVANCED) {
                 SliderSetting(
                     R.string.typing_space_cursor_step_title,
