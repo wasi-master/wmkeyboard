@@ -45,6 +45,8 @@ class MprisRemotePlugin internal constructor(
             return total > MAX_ART_TOTAL_BYTES && size > 1
         }
     }
+
+    /** Covers asked for and not here yet, so one is not fetched twice at once. */
     private val artRequested = HashSet<String>()
 
     /** The bytes of [url]'s artwork if they have arrived. The UI decodes them. */
@@ -88,6 +90,8 @@ class MprisRemotePlugin internal constructor(
 
     override fun onDisconnected(deviceId: String) {
         host.update(deviceId) { it.copy(mpris = KdeMpris()) }
+        // A cover the computer had still to send is not coming any more.
+        synchronized(artLock) { artRequested.clear() }
     }
 
     override fun onPacket(deviceId: String, packet: KdePacket) {
@@ -125,7 +129,6 @@ class MprisRemotePlugin internal constructor(
             }
             d.copy(mpris = d.mpris.copy(players = players, status = d.mpris.status + (name to merged), selected = selected))
         }
-        host.device(deviceId)?.mpris?.status?.get(name)?.albumArtUrl?.let { wantArt(deviceId, name, it) }
     }
 
     private fun merge(old: KdePlayer, p: KdePacket): KdePlayer {
@@ -165,27 +168,52 @@ class MprisRemotePlugin internal constructor(
         host.send(deviceId, request { put("player", player); put("requestNowPlaying", true); put("requestVolume", true) })
     }
 
-    private fun wantArt(deviceId: String, player: String, url: String) {
-        if (url.isEmpty()) return
-        synchronized(artLock) {
-            if (url in art || !artRequested.add(url)) return
-            if (artRequested.size > 64) artRequested.clear()
-        }
-        val scheme = url.substringBefore(':', "").lowercase()
-        when (scheme) {
+    /**
+     * Fetches the cover of what [player] plays now, unless it is here or on
+     * its way. Called by whoever shows it, not for every song that starts: the
+     * link is up while the user types, and most of those covers are never seen.
+     */
+    fun requestArt(deviceId: String, player: String) {
+        val mpris = host.device(deviceId)?.mpris ?: return
+        val url = mpris.status[player]?.albumArtUrl.orEmpty()
+        when (url.substringBefore(':', "").lowercase()) {
             "http", "https" -> {
                 val fetch = fetchArt ?: return
+                if (!claimArt(url)) return
                 host.launch {
                     val bytes = runCatching { fetch(url) }.getOrNull()
-                    if (bytes != null && bytes.isNotEmpty()) storeArt(deviceId, url, bytes)
+                    if (bytes != null && bytes.isNotEmpty()) storeArt(deviceId, url, bytes) else releaseArt(url)
                 }
             }
             // Local to the PC: only it can read the file, and it sends the
             // bytes only for the exact URL it last announced.
-            "file", "kdeconnect" -> if (host.device(deviceId)?.mpris?.supportsArtTransfer == true) {
-                host.send(deviceId, request { put("player", player); put("albumArtUrl", url) })
+            "file", "kdeconnect" -> {
+                if (!mpris.supportsArtTransfer || !claimArt(url)) return
+                if (!host.send(deviceId, request { put("player", player); put("albumArtUrl", url) })) releaseArt(url)
             }
         }
+    }
+
+    /** Lets every cover go: the engine stopped, and nothing shows one. */
+    internal fun forgetArt() {
+        synchronized(artLock) {
+            art.clear()
+            artRequested.clear()
+        }
+    }
+
+    /** True when [url] is neither here nor asked for, and is the caller's to fetch. */
+    private fun claimArt(url: String): Boolean {
+        synchronized(artLock) {
+            if (url in art || !artRequested.add(url)) return false
+            if (artRequested.size > MAX_ART_REQUESTS) artRequested.clear()
+        }
+        return true
+    }
+
+    /** The fetch of [url] came to nothing, so it may be asked for again. */
+    private fun releaseArt(url: String) {
+        synchronized(artLock) { artRequested.remove(url) }
     }
 
     private fun receiveArt(deviceId: String, packet: KdePacket) {
@@ -196,12 +224,20 @@ class MprisRemotePlugin internal constructor(
             val buffer = ByteArrayOutputStream()
             if (host.download(deviceId, packet, buffer, cancelled = { buffer.size() > MAX_ART_BYTES }, onProgress = {})) {
                 storeArt(deviceId, url, buffer.toByteArray())
+            } else {
+                releaseArt(url)
             }
         }
     }
 
     private fun storeArt(deviceId: String, url: String, bytes: ByteArray) {
-        synchronized(artLock) { art[url] = bytes }
+        synchronized(artLock) {
+            // A download that ends after the stop. Asked inside the lock: the
+            // stop empties the state first, then the covers.
+            if (host.device(deviceId) == null) return
+            artRequested.remove(url)
+            art[url] = bytes
+        }
         host.update(deviceId) { d -> d.copy(mpris = d.mpris.copy(artRevision = d.mpris.artRevision + 1)) }
     }
 
@@ -215,6 +251,9 @@ class MprisRemotePlugin internal constructor(
 
     private companion object {
         const val MAX_ART = 8
+
+        /** A computer that never answers leaves its URLs behind; past this many they are dropped. */
+        const val MAX_ART_REQUESTS = 64
         const val MAX_ART_BYTES = 6L * 1024 * 1024
 
         /** The whole cache's ceiling, against [MAX_ART_BYTES] for one cover. */

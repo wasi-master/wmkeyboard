@@ -341,22 +341,24 @@ object SyncRunner {
         // the common pass, the one a synced change sets off on the phone that
         // just received it, and it should cost a listing, not an upload.
         val unchanged = remembered != null && nextState == rememberedHere
-        val file = SyncFile(me, device, nowMs, result.merged)
-        // Staged on disk and copied to each place from there: held in memory,
-        // the buffer that grew to fit it was the allocation that ran out of
-        // heap (#1080).
-        val staged = File.createTempFile(STAGING_PREFIX, null, context.cacheDir)
-        try {
-            encodeFile(file, auto, encrypt, staged)
-            for ((location, sink) in readable) {
-                if (unchanged && location.id in hasMine) continue
-                writeOwn(sink, names.getValue(location.id), staged, me)
-                    .onFailure { failure ->
-                        failed[location.id] = ((failure as? BackupSinkException)?.reason ?: SinkError.IO).name
-                    }
+        val stale = readable.filterNot { (location, _) -> unchanged && location.id in hasMine }
+        if (stale.isNotEmpty()) {
+            val file = SyncFile(me, device, nowMs, result.merged)
+            // Staged on disk and copied to each place from there: held in memory,
+            // the buffer that grew to fit it was the allocation that ran out of
+            // heap (#1080).
+            val staged = File.createTempFile(STAGING_PREFIX, null, context.cacheDir)
+            try {
+                encodeFile(file, auto, encrypt, staged)
+                for ((location, sink) in stale) {
+                    writeOwn(sink, names.getValue(location.id), staged, me)
+                        .onFailure { failure ->
+                            failed[location.id] = ((failure as? BackupSinkException)?.reason ?: SinkError.IO).name
+                        }
+                }
+            } finally {
+                staged.delete()
             }
-        } finally {
-            staged.delete()
         }
         runCatching { stateFile.writeText(SyncStateCodec.encode(nextState)) }
         runCatching { filterFile.writeText(SyncFilter.encode(filter)) }

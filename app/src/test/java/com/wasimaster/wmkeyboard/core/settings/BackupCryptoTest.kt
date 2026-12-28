@@ -133,6 +133,66 @@ class BackupCryptoTest {
         }
     }
 
+    // ---- the remembered keys ----
+
+    @Test
+    fun `a second file under the same key is sealed under a fresh nonce`() {
+        val first = seal()
+        val second = seal()
+        assertFalse(first.contentEquals(second))
+        assertFalse(
+            first.copyOfRange(NONCE_OFFSET, NONCE_OFFSET + 12)
+                .contentEquals(second.copyOfRange(NONCE_OFFSET, NONCE_OFFSET + 12)),
+        )
+        assertEquals(BackupCrypto.DecryptResult.Ok(bundle), open(first))
+        assertEquals(BackupCrypto.DecryptResult.Ok(bundle), open(second))
+    }
+
+    @Test
+    fun `a remembered key never answers for another passphrase`() {
+        val wrong = "correct horse battery stapler".toCharArray()
+        val sealed = seal()
+        repeat(2) {
+            assertEquals(BackupCrypto.DecryptResult.Ok(bundle), open(sealed))
+            assertEquals(BackupCrypto.DecryptResult.BadPassphraseOrCorrupt, open(sealed, wrong))
+        }
+    }
+
+    @Test
+    fun `a remembered key is the one for its salt, rounds and hash`() {
+        // Every file here is opened by hand under a key derived afresh, so a
+        // key handed out for the wrong salt, count or hash fails its tag.
+        // More combinations than are kept, twice over, so some come from
+        // memory and some were pushed out and worked out again.
+        val salts = List(4) { s -> ByteArray(16) { (s * 16 + it).toByte() } }
+        repeat(2) {
+            for (salt in salts) for (iterations in listOf(7, 8, 9)) {
+                val sealed = ByteArrayOutputStream()
+                    .also { BackupCrypto.encrypt(it, passphrase, salt, bundle, iterations, iterations) }
+                    .toByteArray()
+                assertEquals(bundle, openByHand(sealed, salt, iterations, "HmacSHA256"))
+            }
+        }
+        // The same passphrase, salt and rounds, over the other hash.
+        for (kdf in listOf<Byte>(1, 2, 1, 2)) {
+            assertEquals(BackupCrypto.DecryptResult.Ok(bundle), open(singlePiece(bundle, kdf)))
+        }
+    }
+
+    private fun openByHand(sealed: ByteArray, salt: ByteArray, iterations: Int, mac: String): String {
+        val header = sealed.copyOf(HEADER_SIZE)
+        val key = BackupCrypto.pbkdf2(passphrase, salt, iterations, 32, mac)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(
+                Cipher.DECRYPT_MODE,
+                SecretKeySpec(key, "AES"),
+                GCMParameterSpec(128, header.copyOfRange(NONCE_OFFSET, NONCE_OFFSET + 12)),
+            )
+            updateAAD(header)
+        }
+        return cipher.doFinal(sealed, HEADER_SIZE, sealed.size - HEADER_SIZE).toString(Charsets.UTF_8)
+    }
+
     // ---- round trip ----
 
     @Test

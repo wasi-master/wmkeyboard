@@ -494,6 +494,11 @@ private fun PairingCard(kb: KbTheme, device: KdeDevice) {
 @Composable
 private fun Connected(kb: KbTheme, state: KeyboardUiState, device: KdeDevice, capture: CaptureCallbacks) {
     val engine = KdeConnectHub.engine ?: return
+    // On any tab, so the cover is there by the time the media tab is opened.
+    val playing = device.mpris.current
+    LaunchedEffect(device.id, playing?.name, playing?.albumArtUrl, device.mpris.supportsArtTransfer) {
+        playing?.let { engine.mpris.requestArt(device.id, it.name) }
+    }
     val onKde = capture.onKde
     val typing = state.kdeTypingActive
     val tabs = remember(device.accepts) {

@@ -7,8 +7,10 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.io.OutputStreamWriter
 import java.io.PushbackInputStream
+import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.security.GeneralSecurityException
+import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.Mac
@@ -88,6 +90,9 @@ object BackupCrypto {
     private const val SALT_SIZE = 16
     private const val NONCE_SIZE = 12
     private const val KEY_SIZE = 32
+
+    /** How many keys [masterKey] keeps: enough for a handful of devices, in both hashes. */
+    private const val MASTER_KEYS = 8
     private const val TAG_BITS = 128
 
     /**
@@ -205,7 +210,7 @@ object BackupCrypto {
      * One salt for all of an install's own files is fine: a salt defeats
      * precomputation across users, and the per-message requirement GCM actually
      * has is a fresh *nonce*, which [encrypt] takes from [SecureRandom] every
-     * time. Keeping it stable is what lets the derived key be computed once.
+     * time. Keeping it stable is what lets [masterKey] derive the key once.
      */
     fun newSalt(): ByteArray = ByteArray(SALT_SIZE).also { SecureRandom().nextBytes(it) }
 
@@ -260,7 +265,7 @@ object BackupCrypto {
     private fun chunked(out: OutputStream, passphrase: CharArray, salt: ByteArray, iterations: Int): ChunkSealer {
         val nonce = ByteArray(NONCE_SIZE).also { SecureRandom().nextBytes(it) }
         val header = header(CONTAINER_CHUNKED, KDF_PBKDF2_SHA512, iterations, salt, nonce)
-        val key = chunkKey(pbkdf2(passphrase, salt, iterations, KEY_SIZE, "HmacSHA512"), header)
+        val key = chunkKey(masterKey(passphrase, salt, iterations, "HmacSHA512"), header)
         out.write(header)
         return ChunkSealer(out, key, header)
     }
@@ -276,7 +281,7 @@ object BackupCrypto {
     ) {
         val nonce = ByteArray(NONCE_SIZE).also { SecureRandom().nextBytes(it) }
         val header = header(CONTAINER_SINGLE, KDF_PBKDF2_SHA256, iterations, salt, nonce)
-        val key = pbkdf2(passphrase, salt, iterations, KEY_SIZE, "HmacSHA256")
+        val key = masterKey(passphrase, salt, iterations, "HmacSHA256")
         val sealed = try {
             Cipher.getInstance(TRANSFORMATION).run {
                 init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
@@ -409,7 +414,7 @@ object BackupCrypto {
         val salt = header.copyOfRange(SALT_OFFSET, SALT_OFFSET + SALT_SIZE)
         val nonce = header.copyOfRange(NONCE_OFFSET, NONCE_OFFSET + NONCE_SIZE)
         val mac = macFor(header[KDF_OFFSET]) ?: return refuse(DecryptResult.UnsupportedVersion)
-        val master = pbkdf2(passphrase, salt, iterations, KEY_SIZE, mac)
+        val master = masterKey(passphrase, salt, iterations, mac)
 
         if (header[VERSION_OFFSET] == CONTAINER_CHUNKED) {
             val opener = ChunkOpener(input, chunkKey(master, header), header)
@@ -454,6 +459,38 @@ object BackupCrypto {
         System.arraycopy(bigEndian(index), 0, nonce, NONCE_INDEX_OFFSET, Int.SIZE_BYTES)
         nonce[NONCE_LAST_OFFSET] = if (last) 1 else 0
         return GCMParameterSpec(TAG_BITS, nonce)
+    }
+
+    /**
+     * The passphrase keys last worked out, least recently used first, by a
+     * SHA-256 over everything that goes into one: see [masterKey].
+     */
+    private val masterKeys = object : LinkedHashMap<ByteBuffer, ByteArray>(MASTER_KEYS, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ByteBuffer, ByteArray>?): Boolean =
+            size > MASTER_KEYS
+    }
+
+    /**
+     * [pbkdf2] for a file's key, remembered: a sync pass opens every other
+     * device's file and may seal this one's, and each install keeps its salt,
+     * so without this the same keys were worked out on every pass.
+     *
+     * The id covers the hash, the rounds, the salt and the passphrase, so a
+     * changed one can only miss. The caller gets a copy, which it may wipe.
+     */
+    private fun masterKey(passphrase: CharArray, salt: ByteArray, iterations: Int, mac: String): ByteArray {
+        val secret = passphrase.utf8()
+        val id = MessageDigest.getInstance("SHA-256").run {
+            update("$mac:$iterations:${salt.size}:".toByteArray(Charsets.US_ASCII))
+            update(salt)
+            ByteBuffer.wrap(digest(secret))
+        }
+        secret.fill(0)
+        synchronized(masterKeys) { masterKeys[id] }?.let { return it.copyOf() }
+        // Outside the lock: this takes seconds on a slow phone.
+        val key = pbkdf2(passphrase, salt, iterations, KEY_SIZE, mac)
+        synchronized(masterKeys) { masterKeys[id] = key.copyOf() }
+        return key
     }
 
     /**

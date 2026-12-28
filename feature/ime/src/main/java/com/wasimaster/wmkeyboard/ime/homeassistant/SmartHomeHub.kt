@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /** One listed home as the panel, the settings page and the AI tools see it. */
 data class HomeStatus(
@@ -143,11 +144,13 @@ object SmartHomeHub {
     private var reconcileOwed = false
     private var cacheJob: Job? = null
 
-    private class Entry(val account: HomeAccount, val backend: HomeBackend) {
+    /** One home for as long as it is listed: [addEntry]'s collectors hold on to it, so it is changed in place. */
+    private class Entry(var account: HomeAccount, val backend: HomeBackend) {
         var jobs: List<Job> = emptyList()
         var fromCache = false
         var cacheDirty = false
         var cacheLoaded = false
+        var cacheLoad: Job? = null
     }
 
     private val entries = LinkedHashMap<String, Entry>()
@@ -192,14 +195,14 @@ object SmartHomeHub {
             if (existing == null) {
                 if (context != null) addEntry(context, account)
             } else if (existing.account != account) {
-                val changed = existing.backend.update(account)
-                entries[account.key] = Entry(account, existing.backend).also { e ->
-                    e.jobs = existing.jobs
-                    e.fromCache = if (changed) false else existing.fromCache
-                    e.cacheDirty = existing.cacheDirty
-                    e.cacheLoaded = existing.cacheLoaded
+                existing.account = account
+                if (existing.backend.update(account)) {
+                    existing.fromCache = false
+                    // A read still under way holds the old sign-in's states.
+                    existing.cacheLoad?.cancel()
+                    cached.remove(account.key)
+                    context?.let { cacheFile(it, account.key).delete() }
                 }
-                if (changed) context?.let { cacheFile(it, account.key).delete() }
             }
         }
         (entries.values.firstOrNull { it.backend is HaBackend }?.backend as? HaBackend)?.assistAgentId = settings.assistAgentId
@@ -226,6 +229,8 @@ object SmartHomeHub {
                     if (map.isNotEmpty()) {
                         entry.fromCache = false
                         entry.cacheDirty = true
+                        // The live copy has taken over; the file's would only sit beside it.
+                        cached.remove(account.key)
                     }
                     recompute()
                 }
@@ -246,6 +251,8 @@ object SmartHomeHub {
     private fun removeEntry(key: String) {
         val entry = entries.remove(key) ?: return
         entry.jobs.forEach { it.cancel() }
+        entry.cacheLoad?.cancel()
+        cached.remove(key)
         entry.backend.stop()
         entry.backend.clear()
         app?.let { cacheFile(it, key).delete() }
@@ -378,7 +385,7 @@ object SmartHomeHub {
         if (entry.cacheLoaded || !prefs.cacheStates) return
         entry.cacheLoaded = true
         val file = cacheFile(context, entry.account.key)
-        io.launch {
+        entry.cacheLoad = io.launch {
             val snap = runCatching { file.takeIf { it.exists() }?.readText()?.let(HaCache::decode) }.getOrNull() ?: return@launch
             withContext(Dispatchers.Main.immediate) {
                 if (entry.backend.entities.value.isNotEmpty()) return@withContext
@@ -389,8 +396,12 @@ object SmartHomeHub {
         }
     }
 
-    /** Snapshots loaded from disk, read into the merged state until the home confirms. */
-    private val cached = HashMap<String, HaSnapshot>()
+    /**
+     * Snapshots loaded from disk, read into the merged state until the home
+     * confirms. Changed on the main thread only, but the AI's tools read it
+     * from their own.
+     */
+    private val cached = ConcurrentHashMap<String, HaSnapshot>()
 
     private fun saveDirtyCaches() {
         if (!prefs.cacheStates) return

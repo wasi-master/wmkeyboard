@@ -240,6 +240,7 @@ class KdeConnectEngine(
         }
         open.forEach { it.close() }
         _state.value = KdeState()
+        mpris.forgetArt()
     }
 
     /** [stop], and the coroutines with it. The engine is unusable afterwards. */

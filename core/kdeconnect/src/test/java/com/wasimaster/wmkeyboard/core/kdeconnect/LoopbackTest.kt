@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,6 +52,7 @@ class LoopbackTest {
         sink: KdeFileSink? = null,
         dir: File? = null,
         binder: KdeSocketBinder? = null,
+        fetchArt: ((String) -> ByteArray?)? = null,
         now: () -> Long = System::currentTimeMillis,
     ): Peer {
         val folder = dir ?: Files.createTempDirectory("kde-$name").toFile().also { dirs += it }
@@ -58,6 +60,7 @@ class LoopbackTest {
             dir = folder,
             ports = KdePorts.Ephemeral,
             fileSink = sink,
+            fetchArt = fetchArt,
             allowLoopback = true,
             now = now,
             log = { println("[$name] $it") },
@@ -158,6 +161,24 @@ class LoopbackTest {
         await("paired event") { phone.events.any { it is KdeEvent.Paired } }
         assertNull(phone.engine.state.value.device(pc.id)!!.verificationKey)
         assertTrue(phone.engine.hasPairedDevices())
+    }
+
+    @Test
+    fun `stopping lets the covers go`() {
+        val phone = peer("Phone", fetchArt = { byteArrayOf(1, 2, 3) })
+        val pc = peer("PC")
+        pair(phone, pc)
+        val url = "https://example.org/cover"
+        // Fed in by hand: a phone's own player, all this pc has, announces no cover.
+        phone.engine.mpris.onPacket(
+            pc.id,
+            kdePacket(KdeTypes.MPRIS) { put("player", "Music"); put("isPlaying", true); put("albumArtUrl", url) },
+        )
+        phone.engine.mpris.requestArt(pc.id, "Music")
+        await("the cover") { phone.engine.mpris.art(url) != null }
+
+        phone.engine.stop()
+        assertNull(phone.engine.mpris.art(url))
     }
 
     @Test
