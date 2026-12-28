@@ -6777,59 +6777,8 @@ private fun ThemeEditorContent(
                     info = stringResource(R.string.theme_board_effect_reactive_body),
                 ) { v -> updateBoardEffect { it.copy(reactive = (v * 20).roundToInt() / 20f) } }
             }
-            if (effectKind != null && effectKind.onPress) {
-                val pressedKind = effectKind
-                item {
-                    // Rainbow (empty colours) or the shared four-colour sets (#1930);
-                    // editing any slot below turns a set into the user's own colours.
-                    val palette = LightingPalette.matching(boardEffect.colors)
-                    val selected = when {
-                        boardEffect.colors.isEmpty() -> BOARD_EFFECT_PALETTE_RAINBOW
-                        palette != null -> LIGHTING_PALETTE_PREFIX + palette.name
-                        else -> LIGHTING_OWN_COLOURS
-                    }
-                    val keys = listOf(BOARD_EFFECT_PALETTE_RAINBOW) +
-                        LightingPalette.entries.map { LIGHTING_PALETTE_PREFIX + it.name } +
-                        listOfNotNull(LIGHTING_OWN_COLOURS.takeIf { selected == LIGHTING_OWN_COLOURS })
-                    ChoiceSetting(
-                        title = R.string.theme_board_effect_palette_title,
-                        info = stringResource(R.string.theme_board_effect_palette_body),
-                        options = keys.map { key -> key to stringResource(boardEffectPaletteKeyLabel(key)) },
-                        selected = selected,
-                        detail = { key ->
-                            ChoiceDetail(
-                                leading = {
-                                    BoardEffectPickerTile(
-                                        pressedKind,
-                                        boardEffectForPaletteKey(boardEffect, key),
-                                        swatchColors,
-                                        swatchesMove,
-                                    )
-                                },
-                            )
-                        },
-                    ) { key ->
-                        if (key != LIGHTING_OWN_COLOURS) updateBoardEffect { boardEffectForPaletteKey(it, key) }
-                    }
-                }
-            }
-            if (effectKind == BoardEffectKind.WATERCOLOR || effectKind == BoardEffectKind.WATERCOLOR_WAVE) {
-                item {
-                    ToggleSetting(
-                        title = R.string.theme_board_effect_keycap_wash_title,
-                        subtitle = null,
-                        checked = boardEffect.keycapWash,
-                        info = stringResource(R.string.theme_board_effect_keycap_wash_body),
-                    ) { on -> updateBoardEffect { it.copy(keycapWash = on) } }
-                }
-                if (boardEffect.keycapWash) item {
-                    SliderRow(
-                        R.string.theme_board_effect_keycap_wash_intensity_title,
-                        value = boardEffect.keycapWashIntensity,
-                        range = BOARD_EFFECT_INTENSITY_RANGE,
-                        display = { "%d%%".format((it * 100).roundToInt()) },
-                    ) { v -> updateBoardEffect { it.copy(keycapWashIntensity = (v * 20).roundToInt() / 20f) } }
-                }
+            if (effectKind?.onPress == true) {
+                pressEffectRows(boardEffect, effectKind, swatchColors, swatchesMove) { updateBoardEffect(it) }
             }
             // Two colours always; a third and a fourth once the one before is set.
             for (slot in 0 until MAX_BOARD_EFFECT_COLORS) {
@@ -10319,6 +10268,67 @@ private fun lightingColorModeLabel(value: KeyLightingColorMode): Int = when (val
 private const val LIGHTING_PALETTE_PREFIX = "palette:"
 private const val LIGHTING_OWN_COLOURS = "own"
 private const val BOARD_EFFECT_PALETTE_RAINBOW = "rainbow"
+
+/**
+ * The Moving background rows only a press effect has: its palette, and the
+ * watercolour kinds' wash on the pressed key. Their own function, so the
+ * editor's stays inside its dex budget.
+ */
+private fun SettingsGroupScope.pressEffectRows(
+    effect: BoardEffectSpec,
+    kind: BoardEffectKind,
+    swatchColors: SwatchColors,
+    swatchesMove: Boolean,
+    update: ((BoardEffectSpec) -> BoardEffectSpec) -> Unit,
+) {
+    // Meld on Auto is one quiet glass tint, not a wheel of colours, so
+    // Rainbow would name something it never does.
+    if (kind != BoardEffectKind.MELD) item(level = SettingLevel.STANDARD) {
+        // Rainbow (empty colours) or the shared four-colour sets (#1930);
+        // editing any colour under this turns a set into the user's own colours.
+        val palette = LightingPalette.matching(effect.colors)
+        val selected = when {
+            effect.colors.isEmpty() -> BOARD_EFFECT_PALETTE_RAINBOW
+            palette != null -> LIGHTING_PALETTE_PREFIX + palette.name
+            else -> LIGHTING_OWN_COLOURS
+        }
+        val keys = listOf(BOARD_EFFECT_PALETTE_RAINBOW) +
+            LightingPalette.entries.map { LIGHTING_PALETTE_PREFIX + it.name } +
+            listOfNotNull(LIGHTING_OWN_COLOURS.takeIf { selected == LIGHTING_OWN_COLOURS })
+        ChoiceSetting(
+            title = R.string.theme_board_effect_palette_title,
+            info = stringResource(R.string.theme_board_effect_palette_body),
+            options = keys.map { key -> key to stringResource(boardEffectPaletteKeyLabel(key)) },
+            selected = selected,
+            detail = { key ->
+                ChoiceDetail(
+                    leading = {
+                        BoardEffectPickerTile(kind, boardEffectForPaletteKey(effect, key), swatchColors, swatchesMove)
+                    },
+                )
+            },
+        ) { key ->
+            if (key != LIGHTING_OWN_COLOURS) update { boardEffectForPaletteKey(it, key) }
+        }
+    }
+    if (!kind.behindKeys) return
+    item(level = SettingLevel.STANDARD) {
+        ToggleSetting(
+            title = R.string.theme_board_effect_keycap_wash_title,
+            subtitle = null,
+            checked = effect.keycapWash,
+            info = stringResource(R.string.theme_board_effect_keycap_wash_body),
+        ) { on -> update { it.copy(keycapWash = on) } }
+    }
+    if (effect.keycapWash) item(level = SettingLevel.STANDARD) {
+        SliderRow(
+            R.string.theme_board_effect_keycap_wash_intensity_title,
+            value = effect.keycapWashIntensity,
+            range = BOARD_EFFECT_INTENSITY_RANGE,
+            display = { "%d%%".format((it * 100).roundToInt()) },
+        ) { v -> update { it.copy(keycapWashIntensity = (v * 20).roundToInt() / 20f) } }
+    }
+}
 
 @StringRes
 private fun boardEffectPaletteKeyLabel(key: String): Int {

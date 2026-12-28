@@ -322,6 +322,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewWeek
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Wallpaper
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.WaterDrop
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Waves
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.WbSunny
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Weekend
@@ -3348,6 +3349,9 @@ internal object SettingsRowIcons {
         put(R.string.languages_other_digits_title) { Icons.Outlined.Numbers }
         put(R.string.langemoji_emoji_bar_panel_button_title) { Icons.Outlined.EmojiEmotions }
         put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
+        put(R.string.theme_board_effect_palette_title) { Icons.Outlined.Palette }
+        put(R.string.theme_board_effect_keycap_wash_title) { Icons.Outlined.WaterDrop }
+        put(R.string.theme_board_effect_keycap_wash_intensity_title) { Icons.Outlined.Tune }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()

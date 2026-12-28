@@ -1497,6 +1497,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Custom images — Up to 6 user PNGs as particle kinds
     - Intensity 0.4–2.4x — Base burst of 5 particles, clamped 1–12
     - Allocation-free field — Preallocated arrays, stateless physics, loop exits when the last particle dies
+  - Watercolour press effects `RARE` — Watercolour cloud and Watercolour wave in Moving background bloom behind the keys on each press (BoardEffectKind.behindKeys), with an optional wash clipped to the pressed key; every press effect but Meld takes a colour palette
     - Motion gating — Never plays under reduce motion, power saving or high contrast
   - Board animation `RARE` — 2 live animations plus a 0.25–3x speed multiplier
     - FLOW — Slides a linear gradient (mirror-tiled), orbits a radial centre, spins a sweep

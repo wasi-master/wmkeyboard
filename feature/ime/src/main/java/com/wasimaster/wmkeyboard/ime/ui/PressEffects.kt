@@ -79,14 +79,17 @@ internal class PressKit(val effect: KbBoardEffect) {
     /** The same spots greyed down, for smoke. */
     val smokes: Array<Brush> = Array(colors.size) { softBrush(lerp(colors[it], Color.Gray, 0.55f)) }
 
+    /** How many colours the watercolour brushes are made for: none unless this is one of those kinds. */
+    private val washes: Int = if (effect.kind.behindKeys) colors.size else 0
+
     /** Wide, velvety radial washes for overlapping watercolour clouds. */
-    val watercolors: Array<Brush> = Array(colors.size) { watercolorBrush(colors[it]) }
+    val watercolors: Array<Brush> = Array(washes) { watercolorBrush(colors[it]) }
 
     /** Feathered circular ring washes for watercolour waves, expanding cleanly from the pressed key. */
-    val watercolorWaves: Array<Brush> = Array(colors.size) { watercolorWaveBrush(colors[it]) }
+    val watercolorWaves: Array<Brush> = Array(washes) { watercolorWaveBrush(colors[it]) }
 
     /** Multi-hue circular washes clipped inside the pressed keycap behind its label. */
-    val keycapWashes: Array<Brush> = Array(colors.size) { i ->
+    val keycapWashes: Array<Brush> = Array(washes) { i ->
         val n = colors.size
         keycapWashBrush(colors[i], colors[(i + 1) % n], colors[(i + 2) % n])
     }
