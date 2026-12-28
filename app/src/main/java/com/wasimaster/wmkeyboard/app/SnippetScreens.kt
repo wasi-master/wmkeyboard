@@ -606,6 +606,15 @@ internal fun SnippetSettings(
                 ) { scope.launch { repository.setSnippetsInSecureFields(it) } }
             }
             item(level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.expander_number_fields_title,
+                    stringResource(R.string.expander_number_fields_subtitle),
+                    settings.watch { it.suggestionStrip.snippetsInNumberFields },
+                    info = stringResource(R.string.expander_number_fields_info),
+                    default = SettingsDefaults.suggestionStrip.snippetsInNumberFields,
+                ) { scope.launch { repository.setSnippetsInNumberFields(it) } }
+            }
+            item(level = SettingLevel.ADVANCED) {
                 ChoiceSetting(
                     title = R.string.expander_escape_title,
                     subtitle = stringResource(R.string.expander_escape_subtitle),

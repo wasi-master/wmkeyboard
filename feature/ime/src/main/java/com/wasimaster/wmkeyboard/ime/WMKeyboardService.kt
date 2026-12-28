@@ -30925,6 +30925,17 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Whether [keypadSnippetOffer]'s chips may stand over this field. They
+     * come up before anything is typed and show what the snippets hold, and an
+     * app's PIN or code box is often a number field that says nothing about
+     * itself (#1404). So the user can turn them off, and the phone's password
+     * manager never gets them in its own app, where a number field is its PIN.
+     */
+    private fun keypadOffersSnippets(state: KeyboardUiState): Boolean =
+        state.settings.suggestionStrip.snippetsInNumberFields &&
+            (currentPackage == null || currentPackage != autofillService()?.packageName)
+
+    /**
      * The snippets a number, phone, date or time field can take, as chips
      * (#1020). A keypad has no way to type most triggers, so these are offered
      * outright rather than matched against anything, and only those whose text
@@ -31001,7 +31012,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (keypadSum != null || snippetChipsBarred(state)) {
                     null
                 } else {
-                    uncomposedStartOffer(state) ?: keypadSnippetOffer(state)
+                    uncomposedStartOffer(state) ?: if (keypadOffersSnippets(state)) keypadSnippetOffer(state) else null
                 },
             )
             return
