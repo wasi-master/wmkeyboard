@@ -49,11 +49,16 @@ object KaikkiClient : VocabAutofill.Source {
         "rare", "slang", "colloquial", "literary", "obsolete", "countable", "uncountable", "reflexive",
     )
 
-    fun url(word: String): String {
-        val w = word.lowercase(Locale.ROOT)
+    /**
+     * The page of [word] as a word of [language], a [VocabLanguages] code. The
+     * English pages are asked for in lower case, as they always were; another
+     * language's as typed, since German's nouns are filed with their capital.
+     */
+    fun url(word: String, language: String = "en"): String {
+        val w = if (language == "en") word.lowercase(Locale.ROOT) else word
         fun q(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
         return ServiceEndpoints.base(ServiceEndpoint.KAIKKI) +
-            "/dictionary/English/meaning/${q(w.take(1))}/${q(w.take(2))}/${q(w)}.jsonl"
+            "/dictionary/${q(VocabLanguages.englishName(language))}/meaning/${q(w.take(1))}/${q(w.take(2))}/${q(w)}.jsonl"
     }
 
     /** Blocking; call on an IO dispatcher. Null when kaikki has no page for the word; throws when it could not be asked. */
@@ -61,9 +66,10 @@ object KaikkiClient : VocabAutofill.Source {
         lookup(lemma, translationCodes, NetSource.VOCABULARY)
 
     /** [lookup], logged under [netSource]: the synonym look-up (#321) and the Dictionary tool ask the same page. */
-    fun lookup(lemma: String, translationCodes: List<String>, netSource: NetSource): VocabWord? {
-        val connection = URL(url(lemma)).openConnection() as HttpURLConnection
-        val netCall = NetLog.call(netSource, "GET", url(lemma), route = "/dictionary")
+    fun lookup(lemma: String, translationCodes: List<String>, netSource: NetSource, language: String = "en"): VocabWord? {
+        val address = url(lemma, language)
+        val connection = URL(address).openConnection() as HttpURLConnection
+        val netCall = NetLog.call(netSource, "GET", address, route = "/dictionary")
         try {
             connection.connectTimeout = 8_000
             connection.readTimeout = 12_000
@@ -84,7 +90,7 @@ object KaikkiClient : VocabAutofill.Source {
                 }
                 text.toString()
             }
-            return parse(body, lemma, translationCodes)
+            return parse(body, lemma, translationCodes, language)
         } catch (t: Throwable) {
             netCall.fail(t)
             throw t
@@ -140,13 +146,15 @@ object KaikkiClient : VocabAutofill.Source {
         }
     }
 
-    /** The JSONL page folded into one record, or null when it holds no usable English entry. */
-    fun parse(body: String, lemma: String, translationCodes: List<String> = emptyList()): VocabWord? {
+    /** The JSONL page folded into one record, or null when it holds no usable entry in [language]. */
+    fun parse(body: String, lemma: String, translationCodes: List<String> = emptyList(), language: String = "en"): VocabWord? {
+        // Its Chinese pages say `zh` whichever Chinese is asked for.
+        val code = if (language == "cmn" || language == "yue") "zh" else language
         val entries = body.lineSequence()
             .map { it.trim() }
             .filter { it.startsWith("{") }
             .mapNotNull { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
-            .filter { (it.str("lang_code") ?: "en") == "en" }
+            .filter { (it.str("lang_code") ?: code) == code }
             .toList()
         if (entries.isEmpty()) return null
         val draft = Draft(lemma, translationCodes)

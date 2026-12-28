@@ -55,6 +55,12 @@ object VocabLanguages {
         "az" to "Azerbaijani",
     )
 
+    /** What English Wiktionary calls the language [code] stands for: `de` is "German". Every Chinese is "Chinese" there. */
+    fun englishName(code: String): String = when (code) {
+        "cmn", "yue", "zh" -> "Chinese"
+        else -> NAMES[code] ?: Locale.forLanguageTag(code).getDisplayLanguage(Locale.ENGLISH)
+    }
+
     /** The sidecar codes a keyboard language reads, best first: `bn_rom` → `[bn]`, `hr` → `[hr, sh]`. */
     fun codesFor(languageId: String): List<String> {
         val base = languageId.substringBefore('_').substringBefore('-').lowercase(Locale.ROOT)

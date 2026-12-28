@@ -310,23 +310,23 @@
     <string name="core_tools_dictionary_source_vocab_packs">Vocabulary packs</string>
     <string name="core_tools_dictionary_source_vocab_packs_desc">On this device. Only the words in the packs you downloaded.</string>
     <string name="core_tools_dictionary_source_wiktionary">Wiktionary</string>
-    <string name="core_tools_dictionary_source_wiktionary_desc">Online, through kaikki.org. Definitions, examples and pronunciation.</string>
+    <string name="core_tools_dictionary_source_wiktionary_desc">Online, through kaikki.org. Definitions, examples and pronunciation, for English words and words of your keyboard languages.</string>
     <string name="core_tools_dictionary_source_wiktionary_rest">Wiktionary definitions</string>
-    <string name="core_tools_dictionary_source_wiktionary_rest_desc">Online, from wiktionary.org. Definitions and examples only.</string>
+    <string name="core_tools_dictionary_source_wiktionary_rest_desc">Online, from wiktionary.org. Definitions and examples only, for English words and words of your keyboard languages.</string>
     <string name="core_tools_dictionary_source_dictionary_api">Free Dictionary API</string>
     <string name="core_tools_dictionary_source_dictionary_api_desc">Online, from dictionaryapi.dev. This service is often down.</string>
-    <string name="core_tools_dictionary_source_offline_wiktionary">Wiktionary, offline</string>
+    <string name="core_tools_dictionary_source_offline_wiktionary">Wiktionary in English, offline</string>
     <string name="core_tools_dictionary_source_offline_wiktionary_desc">On this device, once downloaded. Common English words from Wiktionary, with pronunciation.</string>
     <string name="core_tools_dictionary_source_offline_wordnet">Open English WordNet</string>
     <string name="core_tools_dictionary_source_offline_wordnet_desc">On this device, once downloaded. Every English word in WordNet, with short definitions.</string>
     <string name="core_tools_dictionary_source_offline_bengali">Bengali–English Wiktionary</string>
     <string name="core_tools_dictionary_source_offline_bengali_desc">On this device, once downloaded. Bengali words with their English meanings and how they are said.</string>
-    <string name="core_tools_dictionary_source_offline_languages">Other languages, offline</string>
-    <string name="core_tools_dictionary_source_offline_languages_desc">On this device, once downloaded. One download per language: its words with their English meanings.</string>
+    <string name="core_tools_dictionary_source_offline_languages">Wiktionary in other languages, offline</string>
+    <string name="core_tools_dictionary_source_offline_languages_desc">On this device, once downloaded. One download per language, and the dict.cc word lists you import.</string>
     <string name="core_tools_dictionary_source_urban_dictionary">Urban Dictionary</string>
     <string name="core_tools_dictionary_source_urban_dictionary_desc">Online, from urbandictionary.com. Slang, written by anyone, and often crude.</string>
-    <string name="core_tools_dictionary_source_imported">Imported dictionaries</string>
-    <string name="core_tools_dictionary_source_imported_desc">On this device. The Yomichan and Yomitan dictionaries you import, in any language, with readings and pitch accent.</string>
+    <string name="core_tools_dictionary_source_imported">Yomitan and StarDict dictionaries</string>
+    <string name="core_tools_dictionary_source_imported_desc">On this device. The Yomitan, Yomichan and StarDict dictionaries you import, in any language, with readings and pitch accent.</string>
 
     <!-- The Location tool (#350): precision and format names, shared by the panel and the settings page. -->
     <string name="core_tools_location_precision_exact">Exact</string>

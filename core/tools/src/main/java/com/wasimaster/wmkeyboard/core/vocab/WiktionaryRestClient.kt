@@ -35,7 +35,29 @@ object WiktionaryRestClient : VocabAutofill.Source {
         lookup(lemma, NetSource.VOCABULARY)
 
     /** [lookup], logged under [netSource]: the Dictionary tool asks the same endpoint. */
-    fun lookup(lemma: String, netSource: NetSource): VocabWord? {
+    fun lookup(lemma: String, netSource: NetSource): VocabWord? =
+        fetch(lemma, netSource)?.let { parse(it, lemma) }
+
+    /**
+     * [lemma] as an English word and as a word of each of [languages] (#1949),
+     * English first, then in [languages]' order. The page holds every
+     * language's entries, defined in English, so this is still one request; a
+     * second only for a spelling Wiktionary has under the other case, `haus`
+     * for `Haus` or `Schnell` for `schnell`. A language is a code of
+     * [VocabLanguages].
+     */
+    fun lookupLanguages(lemma: String, netSource: NetSource, languages: List<String>): List<Pair<String, VocabWord>> {
+        val wanted = listOf("en") + languages
+        val found = fetch(lemma, netSource)?.let { parseLanguages(it, lemma, wanted) }.orEmpty()
+        val first = lemma.firstOrNull()
+        if (found.isNotEmpty() || languages.isEmpty() || first == null) return found
+        val other = (if (first.isUpperCase()) first.lowercaseChar() else first.uppercaseChar()) + lemma.drop(1)
+        if (other == lemma) return found
+        return fetch(other, netSource)?.let { parseLanguages(it, other, wanted) }.orEmpty()
+    }
+
+    /** The endpoint's answer for [lemma], or null when it has no page. */
+    private fun fetch(lemma: String, netSource: NetSource): String? {
         val connection = URL(url(lemma)).openConnection() as HttpURLConnection
         val netCall = NetLog.call(netSource, "GET", url(lemma), route = "/api/rest_v1/page/definition")
         try {
@@ -48,8 +70,7 @@ object WiktionaryRestClient : VocabAutofill.Source {
             val status = connection.responseCode
             if (status == HttpURLConnection.HTTP_NOT_FOUND) return null
             if (status != HttpURLConnection.HTTP_OK) throw IOException("wiktionary HTTP $status")
-            val body = netCall.countIn(connection.inputStream).bufferedReader().use { it.readText() }
-            return parse(body, lemma)
+            return netCall.countIn(connection.inputStream).bufferedReader().use { it.readText() }
         } catch (t: Throwable) {
             netCall.fail(t)
             throw t
@@ -61,11 +82,32 @@ object WiktionaryRestClient : VocabAutofill.Source {
 
     fun parse(body: String, lemma: String): VocabWord? {
         val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return null
-        val english = root["en"] as? JsonArray ?: return null
+        return wordOf(blocksOf(root, "en"), lemma)
+    }
+
+    /** [parse] for each of [languages] the page has the word in, in their order. */
+    fun parseLanguages(body: String, lemma: String, languages: List<String>): List<Pair<String, VocabWord>> {
+        val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return emptyList()
+        return languages.distinct().mapNotNull { code -> wordOf(blocksOf(root, code), lemma)?.let { code to it } }
+    }
+
+    /**
+     * The page's blocks for one language. Most languages have a list under
+     * their code; Chinese is under `zh` whichever Chinese is asked for, and
+     * the ones the endpoint has no code for are together under `other`, told
+     * apart by name.
+     */
+    private fun blocksOf(root: JsonObject, code: String): List<JsonObject> {
+        val key = if (code == "cmn" || code == "yue") "zh" else code
+        (root[key] as? JsonArray)?.let { list -> return list.mapNotNull { it as? JsonObject } }
+        val name = VocabLanguages.englishName(code)
+        return (root["other"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { it.str("language") == name }
+    }
+
+    private fun wordOf(blocks: List<JsonObject>, lemma: String): VocabWord? {
         val pos = ArrayList<String>()
         val senses = ArrayList<VocabSense>()
-        for (element in english) {
-            val block = element as? JsonObject ?: continue
+        for (block in blocks) {
             val partOfSpeech = block.str("partOfSpeech")?.lowercase(Locale.ROOT).orEmpty()
             if (partOfSpeech.isNotEmpty() && partOfSpeech !in pos) pos += partOfSpeech
             var kept = 0

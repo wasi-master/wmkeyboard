@@ -206,6 +206,13 @@ object DictionaryLookup {
     /** One source asked for one word: its entries, empty for none; throws when it could not be asked. */
     fun interface Fetch {
         fun entries(source: DictionarySource, word: String): List<DictEntry>
+
+        /**
+         * The word as [source] has it in the user's other languages, after an
+         * English answer from somewhere else (#1949); empty where that would
+         * be another request for nothing.
+         */
+        fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> = emptyList()
     }
 
     suspend fun resolve(word: String, sources: List<DictionarySource>, fetch: Fetch): Result =
@@ -258,6 +265,9 @@ object DictionaryLookup {
      * one, "Gift" a present in English and poison in German. Only when the
      * language packs are one of [sources] the user left on and did not answer
      * already, and only entries whose language is not one [found] has.
+     * After an online answer Wiktionary's own site is asked for the user's
+     * languages too (#1949), when it is one of [sources]; not after one from
+     * the device, which would send the word out for nothing asked.
      * Nothing when they cannot be read.
      */
     private suspend fun otherLanguages(
@@ -267,16 +277,26 @@ object DictionaryLookup {
         sources: List<DictionarySource>,
         fetch: Fetch,
     ): List<DictEntry> {
-        if (answered == DictionarySource.OFFLINE_LANGUAGES || DictionarySource.OFFLINE_LANGUAGES !in sources) return emptyList()
-        val extra = try {
-            withContext(Dispatchers.IO) { fetch.entries(DictionarySource.OFFLINE_LANGUAGES, word) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return emptyList()
+        val have = found.mapTo(HashSet()) { it.language.ifEmpty { "en" } }
+        val out = ArrayList<DictEntry>()
+        for (source in listOf(DictionarySource.OFFLINE_LANGUAGES, DictionarySource.WIKTIONARY_REST)) {
+            if (source == answered || source !in sources) continue
+            // Slang and a plugin's answer say nothing of which language the word is in.
+            if (source.online && answered != DictionarySource.WIKTIONARY && answered != DictionarySource.DICTIONARY_API) continue
+            val extra = try {
+                withContext(Dispatchers.IO) {
+                    if (source.online) fetch.otherLanguages(source, word) else fetch.entries(source, word)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                continue
+            }
+            val fresh = extra.filter { it.language.isNotEmpty() && it.language !in have }
+            fresh.mapTo(have) { it.language }
+            out += fresh
         }
-        val have = found.map { it.language.ifEmpty { "en" } }.toSet()
-        return extra.filter { it.language.isNotEmpty() && it.language !in have }
+        return out
     }
 
     /**
@@ -284,15 +304,39 @@ object DictionaryLookup {
      * none is loaded (the packs source then has nothing). [translationCodes]
      * are the languages Wiktionary's entry should bring translations in
      * (#764); the same page carries them, so they cost no extra request.
+     *
+     * [languages] are the ones the user types in besides English (#1949), as
+     * [com.wasimaster.wmkeyboard.core.vocab.VocabLanguages.wantedCodes] lists
+     * them: Wiktionary defines their words too. Its own site has every
+     * language on one page. kaikki.org has a page per language, so it is asked
+     * for them only without that site among [rows], and for the first few.
      */
-    fun fetcher(index: () -> VocabIndex?, translationCodes: List<String> = emptyList()): Fetch = Fetch { source, word ->
-        when (source) {
+    fun fetcher(
+        index: () -> VocabIndex?,
+        translationCodes: List<String> = emptyList(),
+        languages: List<String> = emptyList(),
+        rows: List<DictionaryRow> = emptyList(),
+    ): Fetch = SourceFetch(index, translationCodes, languages, siteAsked = rows.any { it.source == DictionarySource.WIKTIONARY_REST })
+
+    private class SourceFetch(
+        private val index: () -> VocabIndex?,
+        private val translationCodes: List<String>,
+        private val languages: List<String>,
+        private val siteAsked: Boolean,
+    ) : Fetch {
+
+        override fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> =
+            if (languages.isEmpty()) emptyList() else entries(source, word)
+
+        override fun entries(source: DictionarySource, word: String): List<DictEntry> = when (source) {
             DictionarySource.VOCAB_PACKS ->
-                index()?.lookupAnyForm(word.lowercase(Locale.ROOT))?.let(::fromVocabWord).orEmpty()
+                index()?.lookupAnyForm(word.lowercase(Locale.ROOT))?.let { fromVocabWord(it) }.orEmpty()
             DictionarySource.WIKTIONARY ->
-                KaikkiClient.lookup(word, translationCodes, NetSource.DICTIONARY)?.let(::fromVocabWord).orEmpty()
+                KaikkiClient.lookup(word, translationCodes, NetSource.DICTIONARY)?.let { fromVocabWord(it) }.orEmpty()
+                    .ifEmpty { if (siteAsked) emptyList() else kaikkiLanguages(word) }
             DictionarySource.WIKTIONARY_REST ->
-                WiktionaryRestClient.lookup(word, NetSource.DICTIONARY)?.let(::fromVocabWord).orEmpty()
+                WiktionaryRestClient.lookupLanguages(word, NetSource.DICTIONARY, languages)
+                    .flatMap { (code, record) -> fromVocabWord(record).inLanguage(code) }
             DictionarySource.DICTIONARY_API -> try {
                 DictionaryClient.lookup(word)
             } catch (_: DictionaryClient.NotFoundException) {
@@ -306,7 +350,18 @@ object DictionaryLookup {
             // Asked by resolveRows itself, which knows which plugin.
             DictionarySource.PLUGIN -> emptyList()
         }
+
+        private fun kaikkiLanguages(word: String): List<DictEntry> = languages.take(MAX_LANGUAGE_PAGES).flatMap { code ->
+            KaikkiClient.lookup(word, emptyList(), NetSource.DICTIONARY, code)?.let { fromVocabWord(it) }.orEmpty().inLanguage(code)
+        }
+
+        /** The entries marked as [code]'s words, so the card names the language and reads them in it. */
+        private fun List<DictEntry>.inLanguage(code: String): List<DictEntry> =
+            if (code == "en") this else map { it.copy(language = if (code == "cmn") "zh" else code) }
     }
+
+    /** How many languages kaikki.org is asked for one word in, a page each. */
+    private const val MAX_LANGUAGE_PAGES = 3
 
     /**
      * [word]'s translations into [codes] from Wiktionary (#764), for an entry

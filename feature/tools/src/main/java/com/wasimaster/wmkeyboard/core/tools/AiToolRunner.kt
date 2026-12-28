@@ -679,7 +679,8 @@ class AiToolRunner(
             } else {
                 null
             }
-            DictionaryLookup.resolveRows(word, sources, DictionaryLookup.fetcher({ index }))
+            val languages = VocabLanguages.wantedCodes(emptyList(), settings.enabledLanguages.map { it.id })
+            DictionaryLookup.resolveRows(word, sources, DictionaryLookup.fetcher({ index }, languages = languages, rows = sources))
         }
         return when (result) {
             is DictionaryLookup.Result.Found -> AiToolResult(call, formatDefinitions(result.entries))

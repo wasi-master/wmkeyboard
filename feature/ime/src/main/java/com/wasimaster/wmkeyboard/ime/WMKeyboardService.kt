@@ -48175,6 +48175,7 @@ open class WMKeyboardService : InputMethodService() {
                     prefillTranslateFromHint()
                     prefillTranslateFromSelection()
                     prefillTranslateFromCaret()
+                    restoreLastTranslation()
                 }
                 beginLiveTranslation()
             }
@@ -60216,15 +60217,19 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Dictionary panel just opened: look up the selected word (or the word
      * around the cursor) per the auto-lookup setting; with nothing to look
-     * up, drop straight into the search field so typing starts a query.
+     * up, drop straight into the search field so typing starts a query. The
+     * last word looked up stays there, selected, with its entry under it
+     * (#1085): typing replaces it.
      */
     private fun openDictionary() {
         val word = if (_uiState.value.settings.dictionaryAutoLookup) currentWordForLookup() else null
         if (word != null) {
             onDictionaryLookup(word)
         } else if (_uiState.value.dictionary is DictionaryUi.Ready) {
-            // No word at the cursor but a previous lookup is still on
-            // screen — keep it; the search chip is one tap away.
+            // The floating box leaves the keys with the app until its field is tapped.
+            if (_uiState.value.panel != PanelMode.DICTIONARY) return
+            updateQuery { it.copy(dictionarySearchActive = true) }
+            captureSelect { it.selectedAll() }
         } else {
             updateQuery { it.copy(dictionarySearchActive = true, dictionaryQuery = "") }
         }
@@ -60322,7 +60327,8 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 null
             }
-            val fetch = DictionaryLookup.fetcher({ index }, translationCodes)
+            val languages = com.wasimaster.wmkeyboard.ime.lookup.WordLookup.languageCodes(settings)
+            val fetch = DictionaryLookup.fetcher({ index }, translationCodes, languages, sources)
             val ui = when (val result = DictionaryLookup.resolveRows(word, sources, fetch)) {
                 is DictionaryLookup.Result.Found -> {
                     val translations = result.entries.firstOrNull()
@@ -60334,6 +60340,7 @@ open class WMKeyboardService : InputMethodService() {
                         dictionaryMeaning(result.entries.firstOrNull()?.word ?: word, index, codes, settings),
                         translations = translations,
                         translationsLoading = translations.isEmpty() &&
+                            com.wasimaster.wmkeyboard.ime.lookup.WordLookup.hasEnglishFirst(result.entries) &&
                             askWiktionaryForTranslations(result.source, translationCodes, settings),
                     )
                 }
@@ -63018,6 +63025,7 @@ open class WMKeyboardService : InputMethodService() {
                 val moved = manual && it.mediaQuery.trim() != source
                 it.copy(translate = outcome(it.translate).copy(stale = moved))
             }
+            keepLastTranslation(source, target)
             typeLiveTranslation()
         }
     }
@@ -63713,6 +63721,35 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(mediaQuery = span.word, translate = it.translate.copy(selection = "")) }
         // Translate only when asked (#1226): the word waits in the box for the button.
         if (!state.settings.translate.manual) runMediaSearch()
+    }
+
+    /** The last text Translate translated, its result, and the language it went into. In memory only. */
+    private var lastTranslation: Pair<TranslateCarry, String>? = null
+
+    /** Keeps what Translate has just answered for [restoreLastTranslation]; never from a password field. */
+    private fun keepLastTranslation(source: String, target: String) {
+        val ui = _uiState.value.translate
+        if (ui.translated.isEmpty() || ui.error != null || isSecretField(currentInputEditorInfo)) return
+        lastTranslation = TranslateCarry(source, ui.copy(selection = "", translating = false, liveTyping = false)) to target
+    }
+
+    /**
+     * With nothing selected and no word at the caret to open on, Translate
+     * opens on the last text it translated (#1085), as the Dictionary does on
+     * its last word: selected, so typing replaces it. Not while translations
+     * are typed into the field as they come (#1624), which starts from an
+     * empty box.
+     */
+    private fun restoreLastTranslation() {
+        val (last, target) = lastTranslation ?: return
+        val state = _uiState.value
+        if (state.panel != PanelMode.TRANSLATE || state.mediaQuery.isNotEmpty() || state.settings.translate.typeIntoField) return
+        if (isSecretField(currentInputEditorInfo)) return
+        val same = target == state.settings.translateTargetLang
+        _uiState.update { it.copy(mediaQuery = last.query, translate = if (same) last.ui else TranslateUi()) }
+        captureSelect { it.selectedAll() }
+        // The language was changed since, somewhere else.
+        if (!same) scheduleTranslate(immediate = true)
     }
 
     /** The caret word [prefillTranslateFromCaret] put in the box, for Replace; null once the box is another text. */

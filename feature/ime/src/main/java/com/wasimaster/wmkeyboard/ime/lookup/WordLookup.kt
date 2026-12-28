@@ -76,6 +76,17 @@ object WordLookup {
         return sources(settings).any { it.source == DictionarySource.WIKTIONARY }
     }
 
+    /**
+     * The languages besides English a word may be one of (#1949): the
+     * keyboard's own. Wiktionary's online sources look it up in them too.
+     */
+    fun languageCodes(settings: KeyboardSettings): List<String> =
+        VocabLanguages.wantedCodes(emptyList(), settings.enabledLanguages.map { it.id })
+
+    /** The first of [entries] is an English word, the only kind Wiktionary's translation tables are for. */
+    fun hasEnglishFirst(entries: List<DictEntry>): Boolean =
+        entries.firstOrNull()?.language.orEmpty().let { it.isEmpty() || it == "en" }
+
     /** The codes the vocabulary packs' index is read with. */
     fun indexCodes(settings: KeyboardSettings): List<String> =
         VocabLanguages.wantedCodes(settings.vocabulary.translationLangList, settings.enabledLanguages.map { it.id })
@@ -101,7 +112,7 @@ object WordLookup {
         } else {
             null
         }
-        val fetch = DictionaryLookup.fetcher({ index }, translationCodes)
+        val fetch = DictionaryLookup.fetcher({ index }, translationCodes, languageCodes(settings), sources)
         return when (val result = DictionaryLookup.resolveRows(word, sources, fetch)) {
             is DictionaryLookup.Result.Found -> found(result.entries, result.source, settings)
             DictionaryLookup.Result.NotFound -> Outcome.NotFound
@@ -118,7 +129,8 @@ object WordLookup {
             entries = entries,
             source = source,
             translations = translations,
-            translationsPending = translations.isEmpty() && asksWiktionaryForTranslations(source, codes, settings),
+            translationsPending = translations.isEmpty() && hasEnglishFirst(entries) &&
+                asksWiktionaryForTranslations(source, codes, settings),
         )
     }
 

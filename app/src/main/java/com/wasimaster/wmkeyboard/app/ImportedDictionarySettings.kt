@@ -27,7 +27,7 @@ import com.wasimaster.wmkeyboard.core.ui.stringResource
  * The Yomichan / Yomitan dictionaries the user imported (#765): a row per
  * dictionary with its switch, its place in the order and its Delete, then the
  * import row. The Dictionary tool's source list asks them as one source,
- * "Imported dictionaries", wherever the user puts it; within it they are
+ * "Yomitan and StarDict dictionaries", wherever the user puts it; within it they are
  * asked in this order, and every one that knows the word answers.
  */
 @Composable

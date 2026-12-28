@@ -146,6 +146,24 @@ class DictionarySourcesTest {
     }
 
     @Test
+    fun `an online English answer brings the user's languages from Wiktionary's site`() = runBlocking {
+        val german = DictEntry("Gift", "", null, found.single().meanings, language = "de")
+        val asked = ArrayList<DictionarySource>()
+        val fetch = object : DictionaryLookup.Fetch {
+            override fun entries(source: DictionarySource, word: String) = found
+            override fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> {
+                asked += source
+                return found + german
+            }
+        }
+        val online = DictionaryLookup.resolve("gift", listOf(DictionarySource.WIKTIONARY, DictionarySource.WIKTIONARY_REST), fetch)
+        assertEquals(DictionaryLookup.Result.Found(found + german, DictionarySource.WIKTIONARY), online)
+        // An answer from the device keeps the word on it.
+        DictionaryLookup.resolve("gift", listOf(DictionarySource.OFFLINE_WIKTIONARY, DictionarySource.WIKTIONARY_REST), fetch)
+        assertEquals(listOf(DictionarySource.WIKTIONARY_REST), asked)
+    }
+
+    @Test
     fun `lookup tells no entry from nothing reached`() = runBlocking {
         val sources = listOf(DictionarySource.WIKTIONARY, DictionarySource.DICTIONARY_API)
         assertEquals(

@@ -307,8 +307,8 @@
     <string name="video_gif_error_no_memory">No GIF was made, because the phone ran out of memory. Close some apps, then try again.</string>
     <string name="video_gif_error_not_saved">The GIF couldn\'t be made or saved, so nothing was added. Check that there\'s enough free space, then try again.</string>
     <string name="storage_gif_packs_title">GIF packs</string>
-    <string name="storage_yomichan_title">Imported dictionaries</string>
-    <string name="storage_yomichan_subtitle">Yomichan and Yomitan dictionaries you imported for the Dictionary tool and Look up</string>
+    <string name="storage_yomichan_title">Yomitan and StarDict dictionaries</string>
+    <string name="storage_yomichan_subtitle">Dictionaries you imported for the Dictionary tool and Look up</string>
     <string name="storage_gif_packs_subtitle">Offline GIF packs you imported, and the GIFs you saved from the GIF panel</string>
     <string name="file_picker_missing">This phone has no app for picking files. Turn on or install the Files app, then try again.</string>
 </resources>

@@ -56,6 +56,19 @@ class OnlineSourcesTest {
     }
 
     @Test
+    fun `wiktionary rest reads the other languages of a page`() {
+        val body = """{"en": [{"partOfSpeech": "Noun", "language": "English", "definitions": [{"definition": "A present."}]}],
+            "de": [{"partOfSpeech": "Noun", "language": "German", "definitions": [{"definition": "poison"}]}],
+            "other": [{"partOfSpeech": "Noun", "language": "Norwegian Bokmål", "definitions": [{"definition": "poison"}]},
+                {"partOfSpeech": "Noun", "language": "Hunsrik", "definitions": [{"definition": "poison"}]}]}"""
+        val words = WiktionaryRestClient.parseLanguages(body, "gift", listOf("en", "nb", "de", "fr"))
+        assertEquals(listOf("en", "nb", "de"), words.map { it.first })
+        assertEquals("A present.", words[0].second.definition)
+        assertEquals("poison", words[2].second.definition)
+        assertEquals("https://kaikki.org/dictionary/German/meaning/H/Ha/Haus.jsonl", KaikkiClient.url("Haus", "de"))
+    }
+
+    @Test
     fun `sources are asked in turn and a dead one is skipped`() = runBlocking {
         val index = VocabIndex.EMPTY
         val found = VocabWord("abhor", senses = listOf(VocabSense(definition = "x")))

@@ -322,7 +322,7 @@
     <!-- Dictionary tool. -->
     <string name="tooldetail_dictionary_auto_title">Look up the word at the cursor</string>
     <string name="tooldetail_dictionary_auto_subtitle">The tool searches the selected word, or the word at the cursor or just before it, when it opens</string>
-    <string name="tooldetail_dictionary_auto_info">When the Dictionary tool opens, it searches at once for the selected word, or for the word at the cursor or just before it. With this off, the tool opens empty and waits for you to type. This setting is on by default.</string>
+    <string name="tooldetail_dictionary_auto_info">When the Dictionary tool opens, it searches at once for the selected word, or for the word at the cursor or just before it. With this off, the tool waits for you to type. This setting is on by default.</string>
     <string name="tooldetail_dictionary_translations_group">Translations</string>
     <string name="tooldetail_dictionary_translations_info">Translations come from Wiktionary. When the word was found in Wiktionary, its translations come on the same page, so nothing more is sent. When another source found the word, the tool asks Wiktionary for the translations as well, but only if Wiktionary is on in the dictionary sources.</string>
     <string name="tooldetail_dictionary_translations_title">Show translations</string>
@@ -330,7 +330,7 @@
     <string name="tooldetail_dictionary_translation_langs_title">Translate into</string>
     <string name="tooldetail_dictionary_translation_langs_none_subtitle">Your keyboard languages. Add a language other than English, or pick some here</string>
     <string name="tooldetail_dictionary_translation_langs_dialog_body">The tool shows the translations that Wiktionary has for these languages, in this order. Pick none to follow your keyboard languages.</string>
-    <string name="tooldetail_dictionary_info">Definitions come from the sources below, in their order, and the built-in ones define English words. For another language, add a dictionary under Imported dictionaries or use a dictionary app on the phone. Word lists downloaded under Languages &amp; layouts are for typing: they hold spellings, not definitions, so they don\'t help here. The keyboard sends the word that you look up to an online source only when you use the tool.</string>
+    <string name="tooldetail_dictionary_info">Definitions come from the sources below, in their order, most of them for English words. The two online Wiktionary sources also know words of your other keyboard languages, explained in English. For more, download a language under Wiktionary in other languages, import a Yomitan or StarDict dictionary, or use a dictionary app on the phone. Word lists downloaded under Languages &amp; layouts are for typing: they hold spellings, not definitions, so they don\'t help here. The keyboard sends the word that you look up to an online source only when you use the tool.</string>
     <string name="tooldetail_dictionary_sources_title">Dictionary sources</string>
     <string name="tooldetail_dictionary_sources_subtitle">Where the tool looks for definitions, in order</string>
     <string name="tooldetail_dictionary_sources_info">The tool asks the first source that is on. When that source does not know the word, or cannot be reached, the tool asks the next one. Drag a source to change the order, and turn off a source to never ask it. Online sources receive only the word you look up.</string>
@@ -346,8 +346,8 @@
     <string name="tooldetail_dictcc_not_a_list">That file is not a dict.cc word list. Its first lines should name the pair, like DE-EN.</string>
     <string name="tooldetail_dictcc_failed">The list could not be read. Check there is room on the phone and try again.</string>
     <string name="tooldetail_dictcc_installed">On this device, %1$s</string>
-    <string name="tooldetail_dictionary_imported_group">Imported dictionaries</string>
-    <string name="tooldetail_dictionary_imported_info">Yomichan and Yomitan dictionaries, in any language: Japanese with readings and pitch accent (JMdict, Jitendex), Chinese, Korean, and the Wiktionary dictionaries for many other languages. StarDict dictionaries work too, as plain text. Import the dictionary\'s zip or tar file. Inflected Japanese words find their dictionary form. The source list above asks them as one source, Imported dictionaries; inside it they answer in this order.</string>
+    <string name="tooldetail_dictionary_imported_group">Yomitan and StarDict dictionaries</string>
+    <string name="tooldetail_dictionary_imported_info">Yomichan and Yomitan dictionaries, in any language: Japanese with readings and pitch accent (JMdict, Jitendex), Chinese, Korean, and the Wiktionary dictionaries for many other languages. StarDict dictionaries work too, as plain text. Import the dictionary\'s zip or tar file. Inflected Japanese words find their dictionary form. The source list above asks them as one source, Yomitan and StarDict dictionaries; inside it they answer in this order.</string>
     <plurals name="tooldetail_dictionary_imported_entries">
         <item quantity="one">%1$s entry</item>
         <item quantity="other">%1$s entries</item>
@@ -357,7 +357,7 @@
     <string name="tooldetail_dictionary_imported_import_title">Import a dictionary</string>
     <string name="tooldetail_dictionary_imported_import_subtitle">A Yomichan or Yomitan dictionary zip, or a StarDict dictionary in a zip or tar. A large one takes some minutes.</string>
     <string name="tooldetail_dictionary_imported_link">Yomitan dictionaries</string>
-    <string name="tooldetail_dictionary_offline_info">Whole English dictionaries kept on the phone, so the Dictionary tool can define ordinary words with no connection, and in the build without internet access. The vocabulary packs know only their own lists\' words. Once one is here, the source list above asks it wherever you put it; by default after the online sources, so it answers when they cannot be reached. Wiktionary, offline, is every English word and phrase in Wiktionary, idioms and hyphenated words included, with pronunciation (CC BY-SA 4.0). Open English WordNet has every single English word in WordNet, with shorter definitions (CC BY 4.0).</string>
+    <string name="tooldetail_dictionary_offline_info">Whole English dictionaries kept on the phone, so the Dictionary tool can define ordinary words with no connection, and in the build without internet access. The vocabulary packs know only their own lists\' words. Once one is here, the source list above asks it wherever you put it; by default after the online sources, so it answers when they cannot be reached. Wiktionary in English, offline, is every English word and phrase in Wiktionary, idioms and hyphenated words included, with pronunciation (CC BY-SA 4.0). Open English WordNet has every single English word in WordNet, with shorter definitions (CC BY 4.0).</string>
     <string name="tooldetail_dictionary_offline_available">%1$s download, %2$s</string>
     <string name="tooldetail_dictionary_offline_installed">On this device, %1$s, %2$s</string>
     <string name="tooldetail_dictionary_offline_outdated">On this device, %1$s. A newer version is out: download it to replace this one</string>
