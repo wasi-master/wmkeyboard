@@ -8499,6 +8499,12 @@ data class WhisperSettings(
      */
     val engine: String = "system",
     /**
+     * Every engine that is on in the Recognition engine list, in its order,
+     * [engine] the first. Worked out from the list on every read
+     * ([withProviderChoices]), never stored; empty before that.
+     */
+    val engines: List<String> = emptyList(),
+    /**
      * The fallback Whisper catalog id — the model used for any language without
      * an entry in [modelByLang]. Blank falls back to the best downloaded model
      * for the language being typed in.

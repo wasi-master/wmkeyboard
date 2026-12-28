@@ -56,6 +56,20 @@ class VoiceChoicesTest {
         assertEquals(VoiceChoices.ON_DEVICE, VoiceChoices.standInOrder("server"))
     }
 
+    @Test fun aLanguageTheFirstEngineLacksGoesDownTheList() {
+        val listed = listOf("whistle", "moonshine", "server", "sherpa", "vosk", "system", "omnilingual")
+        fun engine(first: String, knows: Set<String> = emptySet(), ready: Set<String> = emptySet()) =
+            VoiceChoices.engineFor(first, listed, knows::contains, ready::contains)
+        assertEquals("sherpa", engine("whistle", ready = setOf("sherpa", "vosk")))
+        // The engine that knows the language keeps it, and asks for its model if it has to.
+        assertEquals("whistle", engine("whistle", knows = setOf("whistle"), ready = setOf("sherpa")))
+        // Nothing on the phone above the phone's recognizer: left to that, never sent to the server.
+        assertEquals("whistle", engine("whistle", ready = setOf("omnilingual")))
+        assertEquals("server", engine("server", ready = setOf("sherpa")))
+        assertEquals("system", engine("system", ready = setOf("omnilingual")))
+        assertEquals("parakeet", engine("parakeet", ready = setOf("sherpa")))
+    }
+
     @Test fun sherpaOffersOnlyTheModelForTheLanguage() {
         assertFalse(choices("en").any { it.modelId == sherpaBangla.id })
         assertFalse(choices("bn").any { it.modelId == sherpaEnglish.id })

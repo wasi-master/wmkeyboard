@@ -52,6 +52,23 @@ object VoiceChoices {
         if (first in ON_DEVICE) listOf(first) + (ON_DEVICE - first) else ON_DEVICE
 
     /**
+     * The engine a dictation with no pick of its own runs on: [first], the
+     * one in use on the Recognition engine list, or, when that one runs on
+     * the phone and does not know what is spoken ([knows]), the next one
+     * down the list that does and has a model for it here ([ready]). [listed]
+     * is the whole list, in order.
+     *
+     * Only engines on the phone step in, and only those above the phone's
+     * recognizer: the audio goes nowhere it did not go before. With none,
+     * [first] stays, which leaves the language to the phone's recognizer.
+     */
+    fun engineFor(first: String, listed: List<String>, knows: (String) -> Boolean, ready: (String) -> Boolean): String {
+        if (first !in ON_DEVICE || knows(first)) return first
+        return listed.dropWhile { it != first }.drop(1).takeWhile { it != SYSTEM }
+            .firstOrNull { it in ON_DEVICE && ready(it) } ?: first
+    }
+
+    /**
      * The choices for [languageId] on this device. [whisperEnabled] is the
      * build's own switch for offline Whisper; [serverConfigured] is whether the
      * transcription server has an address; [geminiConfigured] whether the

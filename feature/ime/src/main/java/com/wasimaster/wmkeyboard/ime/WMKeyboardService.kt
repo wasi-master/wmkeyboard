@@ -49507,10 +49507,26 @@ open class WMKeyboardService : InputMethodService() {
      * The engine, and the model when one is pinned, that dictation in
      * [voiceLanguageId] uses: the one a press and hold started it in, else
      * that language's own pick from settings or the panel's engine chip, else
-     * the engine picked for every language.
+     * the engine picked for every language, or the next on the list when that
+     * one does not know the language ([VoiceChoices.engineFor]).
      */
-    private fun voiceChoice(): VoiceChoiceRef =
-        heldVoice ?: _uiState.value.settings.whisper.voiceFor(voiceLanguageId())
+    private fun voiceChoice(): VoiceChoiceRef {
+        heldVoice?.let { return it }
+        val whisper = _uiState.value.settings.whisper
+        val languageId = voiceLanguageId()
+        if (!whisper.voiceByLang[languageId].isNullOrBlank()) return whisper.voiceFor(languageId)
+        val engine = VoiceChoices.engineFor(
+            whisper.engine, whisper.engines, knows = ::voiceEngineCovers, ready = { standInVoice(it) != null },
+        )
+        return VoiceChoiceRef(engine, null)
+    }
+
+    /** Whether the on-device [engine] knows every language the dictation listens for, model or not. */
+    private fun voiceEngineCovers(engine: String): Boolean = when (engine) {
+        VoiceChoices.WHISTLE -> whistleCoversVoice()
+        VoiceChoices.WHISPER -> WhisperLanguages.codeForLanguage(voiceLanguageId()) != null
+        else -> EtEngine.byId(engine)?.let(::etCoversVoice) == true
+    }
 
     /**
      * The engine the dictation running now was started in by a press and hold

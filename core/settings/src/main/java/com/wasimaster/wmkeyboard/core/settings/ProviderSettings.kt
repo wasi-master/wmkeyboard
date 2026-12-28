@@ -943,8 +943,10 @@ fun KeyboardSettings.withProviderChoices(env: ProviderEnv = choiceEnv()): Keyboa
     val voices = stored.voiceRows(env)
     // A plugin's voice row is a server whose address is its key.
     val server = voices.firstOrNull { it.typeId == ProviderTypes.TRANSCRIPTION_SERVER.id || it.typeId == ProviderTypes.PLUGIN.id }
+    val engines = voices.mapNotNull { ProviderTypes.VOICE_ENGINES[it.typeId] }.distinct()
     val whisper = stored.whisper.copy(
-        engine = voices.firstNotNullOfOrNull { ProviderTypes.VOICE_ENGINES[it.typeId] } ?: ProviderTypes.ENGINE_SYSTEM,
+        engine = engines.firstOrNull() ?: ProviderTypes.ENGINE_SYSTEM,
+        engines = engines,
         serverUrl = server?.let { if (it.type === ProviderTypes.PLUGIN) it.key else it.url }.orEmpty(),
         serverKey = server?.apiKey.orEmpty(),
         serverModel = server?.model.orEmpty(),

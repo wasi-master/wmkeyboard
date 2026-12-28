@@ -777,6 +777,7 @@ class ProviderFrameworkTest {
         )
         val live = s.withProviderChoices(github).whisper
         assertEquals("server", live.engine)
+        assertEquals(listOf("server"), live.engines)
         assertEquals("http://box", live.serverUrl)
         assertEquals("large", live.serverModel)
         val empty = s.copy(providers = s.providers.copy(chains = mapOf(ProviderTool.VOICE to ProviderChain())))

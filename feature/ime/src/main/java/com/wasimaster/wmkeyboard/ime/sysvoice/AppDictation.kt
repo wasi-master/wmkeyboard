@@ -13,6 +13,7 @@ import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.script.RomanizedSpeech
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings
+import com.wasimaster.wmkeyboard.core.settings.VoiceChoiceRef
 import com.wasimaster.wmkeyboard.core.settings.geminiVoice
 import com.wasimaster.wmkeyboard.core.settings.isWhisperEnabled
 import com.wasimaster.wmkeyboard.core.settings.serverFor
@@ -222,7 +223,7 @@ class AppDictation(
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             SpeechRecognizer.isOnDeviceRecognitionAvailable(app)
         val route = AppDictationPlan.route(
-            engine = if (forwardOnly) AppDictationPlan.ENGINE_SYSTEM else settings.whisper.voiceFor(languageIds.first()).engine,
+            engine = if (forwardOnly) AppDictationPlan.ENGINE_SYSTEM else voiceChoice.engine,
             onDeviceReady = local != null,
             fallbackReady = fallback != null,
             serverReady = !forwardOnly && settings.whisper.serverFor(languageIds.first()).url.isNotBlank(),
@@ -262,9 +263,36 @@ class AppDictation(
 
     // ---- choosing the engine ----
 
+    /**
+     * The engine, and the model when one is pinned, for the language the
+     * request starts in: its own pick, else the first on the Recognition
+     * engine list that knows it, as in the keyboard ([VoiceChoices.engineFor]).
+     */
+    private val voiceChoice: VoiceChoiceRef by lazy {
+        val whisper = settings.whisper
+        val languageId = languageIds.first()
+        if (!whisper.voiceByLang[languageId].isNullOrBlank()) {
+            whisper.voiceFor(languageId)
+        } else {
+            VoiceChoiceRef(
+                VoiceChoices.engineFor(
+                    whisper.engine, whisper.engines, knows = ::engineCovers, ready = { standIn(it)?.let(::runtimeHere) == true },
+                ),
+                null,
+            )
+        }
+    }
+
+    /** Whether the on-device [engine] knows the request's languages, model or not. */
+    private fun engineCovers(engine: String): Boolean = when (engine) {
+        VoiceChoices.WHISTLE -> whistleCovers()
+        VoiceChoices.WHISPER -> WhisperLanguages.codeForLanguage(languageIds.first()) != null
+        else -> EtEngine.byId(engine)?.let(::etCovers) == true
+    }
+
     /** The model on the phone that the language's engine runs, when it is there and can run now. */
     private fun localVoice(): Local? {
-        val choice = settings.whisper.voiceFor(languageIds.first())
+        val choice = voiceChoice
         val voice = when (choice.engine) {
             "whisper" -> if (!isWhisperEnabled()) {
                 null
@@ -659,7 +687,7 @@ class AppDictation(
         // Gemini takes the clip in place of the server, cleaned unless the
         // typing mode is plain; there is no text of the app's to edit.
         val gemini = settings.geminiVoice()
-        if (gemini != null && whisper.voiceFor(languageId).engine == AppDictationPlan.ENGINE_GEMINI) {
+        if (gemini != null && voiceChoice.engine == AppDictationPlan.ENGINE_GEMINI) {
             return@withContext GeminiTranscribe.transcribe(
                 gemini.apiKey,
                 gemini.model,
