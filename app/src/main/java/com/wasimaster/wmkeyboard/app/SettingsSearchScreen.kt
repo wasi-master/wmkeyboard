@@ -1031,6 +1031,16 @@ private object SearchCorpusCache {
         // been started for half a minute; an open search screen keeps its own.
         com.wasimaster.wmkeyboard.core.util.StartedActivities.onAllStopped("settings.searchCorpus") { held = null }
     }
+
+    /**
+     * What the provider lists could hold when search last looked. Finding out
+     * takes a while, and the results are a little longer until it is known, so
+     * a list come back to started out with other rows than it was left with
+     * and its saved position pointed at the wrong one (#1969). Looked at again
+     * on every visit; this only fills the wait.
+     */
+    @Volatile
+    var providerEnv: ProviderEnv? = null
 }
 
 /**
@@ -1078,11 +1088,11 @@ internal fun SettingsSearchScreen(
     }
     // What a provider list can hold on this phone. Finding out loads the
     // voice engines' libraries, so it is read once, off the main thread;
-    // until then every kind is offered.
-    val providerEnv by produceState<ProviderEnv?>(null) {
+    // until then every kind is offered, or what the last visit found.
+    val providerEnv by produceState(SearchCorpusCache.providerEnv) {
         value = withContext(Dispatchers.Default) {
             ProviderEnvironment.current().copy(voiceEngines = availableVoiceEngines())
-        }
+        }.also { SearchCorpusCache.providerEnv = it }
     }
     val providerLists = settings.watch { it.providers }
     // The index as this phone can open it: no provider it cannot run unless
@@ -1303,6 +1313,7 @@ internal fun SettingsSearchScreen(
                 )
                 SearchStage.EMPTY -> EmptyResults(query)
                 SearchStage.RESULTS -> ResultList(
+                    query = query,
                     results = results,
                     settings = settings,
                     tokens = tokens,
@@ -1329,6 +1340,7 @@ private enum class SearchStage { PICKS, LOADING, EMPTY, RESULTS }
  */
 @Composable
 private fun ResultList(
+    query: String,
     results: SearchResults,
     settings: LiveSettings,
     tokens: List<String>,
@@ -1347,12 +1359,19 @@ private fun ResultList(
     // than scrolled, so it lands in the same pass that lays the new rows out,
     // and at the top already it moves nothing and the rows still glide.
     // Not on the first composition: coming back from a result, the list is
-    // meant to stand where the reader left it.
+    // meant to stand where the reader left it. Nor when the same words are
+    // ranked again, which happens moments later, once it is known which
+    // providers this phone can run: that sent the list to the top just after
+    // it had been put back (#1969). A list still at its top stays there.
     val shownResults = remember { arrayOf(results) }
+    val shownQuery = remember { arrayOf(query) }
     SideEffect {
         if (shownResults[0] !== results) {
+            val typed = shownQuery[0] != query
             shownResults[0] = results
-            list.requestScrollToItem(0)
+            shownQuery[0] = query
+            val atTop = list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0
+            if (typed || atTop) list.requestScrollToItem(0)
         }
     }
     // Two stops rather than an alphabet: the hits are ranked, and
