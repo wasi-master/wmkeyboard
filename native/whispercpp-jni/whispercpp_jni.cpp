@@ -137,6 +137,14 @@ void watchBackend(ggml_log_level, const char* text, void*) {
     if (std::strstr(text, "whisper_backend_init_gpu: using ")) g_gpu_taken = true;
     if (std::strstr(text, "whisper_backend_init_gpu: failed to initialize")) g_gpu_taken = false;
 }
+
+// The OpenCL backend, started by nativeGpuInit and kept for the life of the
+// process. whisper.cpp allocates a model's weights before it starts a backend,
+// and ggml's OpenCL backend at this pin answers get_alignment from the started
+// one, a null pointer until then: the first model opened took the process
+// down (fixed upstream in llama.cpp 171cb365952e, #34483). With this one
+// started, it is there to be asked, and whisper.cpp shares it.
+ggml_backend_t g_opencl = nullptr;
 #endif
 
 }  // namespace
@@ -145,9 +153,10 @@ void watchBackend(ggml_log_level, const char* text, void*) {
 /**
  * Starts ggml's GPU backend (OpenCL or Vulkan) and lists the GPU devices it
  * accepted, one description a line ("QUALCOMM Adreno(TM) 740", "Mali-G57"),
- * as UTF-8; empty when it found none. [cacheDir] keeps the kernels the
- * OpenCL driver compiles, which takes seconds on first use, for the next
- * process; the Vulkan build ships its shaders compiled and ignores it.
+ * as UTF-8; empty when it found none. A first line "started" says the OpenCL
+ * backend is up (g_opencl); Kotlin opens no model on an Adreno without it.
+ * [cacheDir] keeps the kernels the OpenCL driver compiles, which takes
+ * seconds on first use, for the next process; the Vulkan build ships its shaders compiled and ignores it.
  */
 extern "C" JNIEXPORT jbyteArray JNICALL
 JNI_FN(nativeGpuInit)(JNIEnv* env, jclass, jstring cacheDir) {
@@ -164,10 +173,15 @@ JNI_FN(nativeGpuInit)(JNIEnv* env, jclass, jstring cacheDir) {
         ggml_backend_dev_t dev = ggml_backend_dev_get(i);
         const auto type = ggml_backend_dev_type(dev);
         if (type != GGML_BACKEND_DEVICE_TYPE_GPU && type != GGML_BACKEND_DEVICE_TYPE_IGPU) continue;
+        // Vulkan answers for its buffers without a started backend.
+        if (!g_opencl && std::strcmp(ggml_backend_dev_name(dev), "GPUOpenCL") == 0) {
+            g_opencl = ggml_backend_dev_init(dev, nullptr);
+        }
         const char* desc = ggml_backend_dev_description(dev);
         out += desc ? desc : ggml_backend_dev_name(dev);
         out += '\n';
     }
+    if (g_opencl) out.insert(0, "started\n");
     return bytes(env, out);
 }
 

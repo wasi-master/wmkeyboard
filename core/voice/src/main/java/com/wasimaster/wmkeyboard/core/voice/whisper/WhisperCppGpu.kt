@@ -42,6 +42,15 @@ object WhisperCppGpu {
     /** The key of the step under way, while it is under way. */
     private const val ATTEMPT_FILE = "whispercpp-gpu-attempt"
 
+    /**
+     * The line [nativeGpuInit] puts first when it has started the backend, not
+     * only listed the devices. whisper.cpp makes room for a model before it
+     * starts one, and the OpenCL backend it is pinned to answers that from the
+     * started backend: without this, the first model opened on an Adreno GPU
+     * took the process down, and the keyboard with it.
+     */
+    private const val STARTED = "started"
+
     /** The verdict key of the library and driver as such, model aside. */
     private const val LIBRARY_KEY = "library"
 
@@ -189,9 +198,12 @@ object WhisperCppGpu {
             return false
         }
         val found = devices ?: run {
-            val list = attempt(LIBRARY_KEY) {
+            val lines = attempt(LIBRARY_KEY) {
                 String(nativeGpuInit(cacheDir?.path), Charsets.UTF_8).lines().filter { it.isNotBlank() }
             }
+            // An OpenCL library built before it started the backend crashes on
+            // the first model, so an Adreno phone that has one stays on the CPU.
+            val list = if (PhoneGpu.adreno && STARTED !in lines) emptyList() else lines - STARTED
             devices = list
             list
         }

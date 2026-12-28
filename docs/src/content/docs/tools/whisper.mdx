@@ -173,6 +173,8 @@ On Qualcomm's Adreno, the GPU in Snapdragon phones, whisper.cpp runs through the
 
 The first dictation on the GPU after an install or an update can take some seconds longer while the GPU prepares itself; the app keeps what it prepared, so later ones start at once. If the GPU won't start, has no room for the model, or stops in the middle of a phrase, that phrase goes to the CPU and comes out as usual, and from then on the CPU runs that model on this phone. The subtitle says when that has happened. Pick **GPU** again to give it another try; an update of the app or of Android does the same.
 
+Up to version 0.6.9, a Snapdragon phone never got this far. The first Base or larger model opened on its GPU stopped the keyboard once, and every phrase after that went to the CPU.
+
 ### On the NPU
 
 On a phone with a Snapdragon 8 Gen 2, 8 Gen 3, 8 Elite or 8 Elite Gen 5, or a Dimensity 9300, 9400 or 9500, **Whisper Tiny on the NPU** appears once the multilingual Whisper Tiny (LiteRT) model is downloaded. It has two choices:

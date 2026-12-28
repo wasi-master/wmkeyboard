@@ -79,6 +79,16 @@ and dictates on the CPU. `WhisperCppGpu` loads it only on Adreno (the kgsl
 node, `SOC_MANUFACTURER` QTI or `HARDWARE` qcom) with ARMv8.2 cores, since
 the backend refuses every GPU but Adreno and Intel.
 
+whisper.cpp allocates the weights before it starts a backend, and at this pin
+ggml's OpenCL backend reads its buffer alignment from the started one, so the
+first model opened in a process was a null dereference on every Adreno. It is
+fixed upstream (llama.cpp `171cb365952e`, #34483, 2026-12-14; whisper.cpp
+v1.9.6 does not have it). Until the pin has it, `nativeGpuInit` starts the
+backend itself and holds it, and says so with a first line `started`.
+`WhisperCppGpu` keeps an Adreno phone on the CPU when that line is missing,
+which is what a `libwmwhispercpp_opencl.so` built before this change gives:
+rebuild it to turn the GPU back on.
+
 What a GPU failure looks like, and what catches it:
 
 - No device, or the backend will not start: whisper.cpp falls back to its CPU
@@ -163,7 +173,8 @@ The OpenCL build binds the same functions to `WhisperCppGpu`, with
 `nativeOpen(path, useGpu)` in place of `nativeOpen(path)`, and two more:
 
 - `nativeGpuInit(cacheDir) -> ByteArray`: starts the OpenCL backend and lists
-  the GPU devices it accepted, one description a line; empty for none.
+  the GPU devices it accepted, one description a line; empty for none. The
+  first line is `started` once the OpenCL backend is up and held.
 - `nativeOnGpu(handle) -> Boolean`: whether the model went to the GPU.
 
 Text crosses as UTF-8 bytes, never `NewStringUTF`: Whisper's byte-level tokens
