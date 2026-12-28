@@ -3658,6 +3658,12 @@ data class AutocorrectSettings(
      */
     val spaceTakesTop: Boolean = false,
     /**
+     * Whether [spaceTakesTop] also replaces a word the keyboard knows, so the
+     * bold word goes in every time. Off, a known word goes in as typed even
+     * when the strip ranks another one first.
+     */
+    val spaceTakesTopKnown: Boolean = false,
+    /**
      * Whether the spacebar shows the word a space will put in, in place of its
      * label, while that word differs from the one typed. Only a change that is
      * certain is shown. Off, the spacebar keeps its label.
@@ -17722,6 +17728,7 @@ class SettingsRepository(private val context: Context) {
             enabled = p[AUTOCORRECT] ?: defaults.correction.enabled,
             confidence = p[AUTOCORRECT_CONFIDENCE] ?: defaults.correction.confidence,
             spaceTakesTop = p[AUTOCORRECT_SPACE_TAKES_TOP] ?: defaults.correction.spaceTakesTop,
+            spaceTakesTopKnown = SpaceTakesTopPrefs.known(p) ?: defaults.correction.spaceTakesTopKnown,
             spacebarPreview = SpacebarPreviewPrefs.correction(p) ?: defaults.correction.spacebarPreview,
             adaptive = p[AUTOCORRECT_ADAPTIVE] ?: defaults.correction.adaptive,
             revertOnBackspace = p[REVERT_AUTOCORRECT_ON_BACKSPACE]
@@ -27295,6 +27302,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutocorrectSpaceTakesTop(value: Boolean) =
         editPrefs { it[AUTOCORRECT_SPACE_TAKES_TOP] = value }
+
+    suspend fun setSpaceTakesTopKnown(value: Boolean) =
+        editPrefs { SpaceTakesTopPrefs.setKnown(it, value) }
 
     suspend fun setSpacebarPreview(value: Boolean) =
         editPrefs { SpacebarPreviewPrefs.setCorrection(it, value) }

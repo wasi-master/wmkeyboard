@@ -29633,8 +29633,9 @@ open class WMKeyboardService : InputMethodService() {
      * ([com.wasimaster.wmkeyboard.core.settings.AutocorrectSettings.spaceTakesTop]):
      * what a space puts in for [typed] when the confidence gate made no fix,
      * cased like [typed]. Null when the setting is off, when [typed] is a word
-     * the keyboard knows (it goes in as typed, as SwiftKey keeps a real word),
-     * or when the head is not a plain word: [typed] itself, an emoji, an
+     * the keyboard knows (it goes in as typed, unless
+     * [com.wasimaster.wmkeyboard.core.settings.AutocorrectSettings.spaceTakesTopKnown]
+     * says otherwise), or when the head is not a plain word: [typed] itself, an emoji, an
      * address or a phrase. [suggestions] must be the strip for [typed].
      */
     private fun stripHeadForSpace(state: KeyboardUiState, typed: String, suggestions: List<String>?): String? {
@@ -29645,7 +29646,11 @@ open class WMKeyboardService : InputMethodService() {
         if (head.equals(typed, ignoreCase = true) || head.any { it.isWhitespace() } || '@' in head) return null
         if (EmojiGraphemes.isEmojiOnly(head)) return null
         val engine = suggestionEngine ?: return null
-        if (engine.isKnownWord(typed) || engine.keepsOldSpelling(typed)) return null
+        // A strip told to leave the typed word out never has it first, so its
+        // head says nothing about which of the two is likelier.
+        val overKnown = state.settings.correction.spaceTakesTopKnown &&
+            !state.settings.suggestionStrip.skipTypedWord
+        if (!overKnown && engine.isKnownWord(typed) || engine.keepsOldSpelling(typed)) return null
         return caseLike(head, typed, state.language.letterCaseIsSpelling)
     }
 

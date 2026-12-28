@@ -348,6 +348,7 @@ internal fun TypingCorrectionsSettings(
     val scope = rememberCoroutineScope()
     // What decides which rows the group holds; each row reads its own value.
     val autocorrectOn = settings.watch { it.correction.enabled }
+    val spaceTakesTopOn = settings.watch { it.correction.spaceTakesTop }
     val undoChipOn = settings.watch { it.suggestionStrip.undoCorrectionChip }
     val detectionOn = settings.watch { it.suggestionStrip.languageDetection }
     val neuralOn = settings.watch { it.suggestionStrip.neuralContext }
@@ -390,6 +391,15 @@ internal fun TypingCorrectionsSettings(
                     info = stringResource(R.string.typing_space_takes_top_info),
                     default = SettingsDefaults.correction.spaceTakesTop,
                 ) { scope.launch { repository.setAutocorrectSpaceTakesTop(it) } }
+            }
+            item(visible = spaceTakesTopOn) {
+                ToggleSetting(
+                    R.string.typing_space_takes_top_known_title,
+                    stringResource(R.string.typing_space_takes_top_known_subtitle),
+                    settings.watch { it.correction.spaceTakesTopKnown },
+                    info = stringResource(R.string.typing_space_takes_top_known_info),
+                    default = SettingsDefaults.correction.spaceTakesTopKnown,
+                ) { scope.launch { repository.setSpaceTakesTopKnown(it) } }
             }
             item {
                 ToggleSetting(
