@@ -24471,7 +24471,19 @@ private fun KeyRows(
                         letterDelete.reset()
                         tracker.track(first.id.value, first.position.x, first.position.y, pressed = true, uptimeMs = first.uptimeMillis)
                         while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            // Resting at the side of the board goes on deleting,
+                            // or putting back (#1822): a still finger sends
+                            // nothing, so the wait is timed.
+                            val wait = letterDelete.waitMs()
+                            val event = if (wait == null) {
+                                awaitPointerEvent(PointerEventPass.Initial)
+                            } else {
+                                this.withTimeoutOrNull(wait) { awaitPointerEvent(PointerEventPass.Initial) }
+                            }
+                            if (event == null) {
+                                letterDelete.tick()
+                                continue
+                            }
                             // A multi-finger swipe or a pinch took the touch, or the
                             // alternates popup has the finger.
                             if (fingerGate.claimed && !tracker.claimed) tracker.abandon()
@@ -24483,7 +24495,10 @@ private fun KeyRows(
                                 if (claimedNow) {
                                     fingerGate.claimed = true
                                     heldGate = true
-                                    letterDelete.begin(tracker.claimedAs, change.position.x, dpPx, change.uptimeMillis)
+                                    letterDelete.begin(
+                                        tracker.claimedAs, change.position.x, dpPx, change.uptimeMillis,
+                                        widthPx = size.width.toFloat(),
+                                    )
                                 } else if (change.id == first.id && change.pressed) {
                                     letterDelete.move(change.position.x, change.uptimeMillis)
                                 }

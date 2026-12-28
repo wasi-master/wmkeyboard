@@ -110,6 +110,52 @@ class LetterDeleteSwipeTest {
     }
 
     @Test
+    fun `resting at the side goes on by itself until there is nothing left`() {
+        val field = Field("hello")
+        val swipe = swipe(field)
+        swipe.begin(SwipeDirection.LEFT, x = 100f, dpPx = 1f, uptimeMs = 0L, widthPx = 400f)
+        assertEquals("hell", field.text)
+        assertEquals(null, swipe.waitMs())
+        swipe.move(18f, uptimeMs = 100L)
+        assertEquals("", field.text)
+        field.text = "abc"
+        field.cut.clear()
+        assertEquals(LetterDeleteSideWaitMs, swipe.waitMs())
+        swipe.tick()
+        assertEquals("ab", field.text)
+        swipe.tick()
+        swipe.tick()
+        assertEquals("", field.text)
+        // One more finds nothing, and the timer stops.
+        swipe.tick()
+        assertEquals(null, swipe.waitMs())
+        // The other side puts it back the same way.
+        swipe.move(390f, uptimeMs = 5_000L)
+        assertEquals("abc", field.text)
+    }
+
+    @Test
+    fun `a swipe left off the right side does not put text back there`() {
+        val field = Field("hello")
+        val swipe = swipe(field)
+        swipe.begin(SwipeDirection.LEFT, x = 390f, dpPx = 1f, uptimeMs = 0L, widthPx = 400f)
+        swipe.move(389f, uptimeMs = 10L)
+        assertEquals(null, swipe.waitMs())
+        assertEquals("hell", field.text)
+    }
+
+    @Test
+    fun `a still finger starts deleting once the hold is over`() {
+        val field = Field("hello")
+        val swipe = swipe(field, bound = true)
+        swipe.begin(SwipeDirection.LEFT, x = 200f, dpPx = 1f, uptimeMs = 1_000L, widthPx = 400f)
+        assertEquals(LetterDeleteHoldMs, swipe.waitMs())
+        swipe.tick()
+        assertTrue(swipe.active)
+        assertEquals("hell", field.text)
+    }
+
+    @Test
     fun `up, down and the setting off leave the swipe to its action`() {
         val field = Field("hello")
         swipe(field).run {
