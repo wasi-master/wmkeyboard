@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.clipboard
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClipRulesTest {
@@ -143,6 +144,37 @@ class ClipRulesTest {
             assertEquals(kept, plain(kept))
             assertEquals("$kept BC", plain("$kept 𐌁𐌂"))
         }
+    }
+
+    @Test fun `lookalikes from other alphabets fold where a word mixes them`() {
+        assertEquals("ehkimrv", ClipPlainLetters.plain("єнкιмяν"))
+        assertEquals("acond", ClipPlainLetters.plain("α¢ση∂"))
+        assertEquals("MRW", ClipPlainLetters.plain("ᛖᚱⰞ"))
+        assertEquals("HELLO", ClipPlainLetters.plain("ᕼEᒪᒪO"))
+        assertEquals("HELLO", ClipPlainLetters.plain("卄乇ㄥㄥㄖ"))
+        // A word of one alphabet goes with the ones that gave the copy away.
+        assertEquals("the hello world", ClipPlainLetters.plain("тнє нєℓℓσ ωσяℓ∂"))
+        assertEquals("STORE", ClipPlainLetters.plain("₴₮ØⱤɆ"))
+        for (kept in listOf(
+            "μm kΩ Δx ∂ρ/∂t αβγ", "привет, нет", "SMSка", "µА", "β版", "T恤", "βɛθ", "нет",
+            "50₴", "łąka", "καλημέρα",
+        )) {
+            assertEquals(kept, ClipPlainLetters.plain(kept))
+        }
+        // Real Russian beside a dressed-up word keeps its short words.
+        assertEquals("ehkimrv нет, привет", ClipPlainLetters.plain("єнкιмяν нет, привет"))
+    }
+
+    @Test fun `a search reads fancy letters and curly quotes as what they look like`() {
+        assertEquals("the", ClipPlainLetters.forSearch("тнє"))
+        assertEquals("don't", ClipPlainLetters.forSearch("don’t"))
+        assertEquals("BC", ClipPlainLetters.forSearch("𐌁𐌂"))
+        // Not in a clip with real words in that alphabet.
+        assertEquals("не привет", ClipPlainLetters.forSearch("не привет"))
+        val fancy = ClipItem(id = 1, text = "α¢ση∂ don’t", timestamp = 1_000)
+        assertTrue(fancy.matchesQuery("acon"))
+        assertTrue(fancy.matchesQuery("don't"))
+        assertTrue(fancy.matchesQuery("α¢"))
     }
 
     @Test fun `copy tidying is stored by name`() {

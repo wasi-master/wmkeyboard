@@ -10638,6 +10638,11 @@ data class ClipboardSettings(
      */
     val tagOrder: List<String> = emptyList(),
     /**
+     * The order the user dragged the filter row's chips into (#612), by the
+     * filters' names; ones not in it follow in their usual order.
+     */
+    val filterOrder: List<String> = emptyList(),
+    /**
      * The user's named clipboards (#1542), beside the main one every copy
      * lands in. Empty, the default, is the clipboard as it always was: no
      * switcher in the panel and no Move to in a clip's hold.
@@ -15500,6 +15505,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_SAVED_COMBINES = stringPreferencesKey("clipboard_saved_combines")
         private val CLIPBOARD_OPEN_LINKS_IN_APP = booleanPreferencesKey("clipboard_open_links_in_app")
         private val CLIPBOARD_TAG_ORDER = stringPreferencesKey("clipboard_tag_order")
+        private val CLIPBOARD_FILTER_ORDER = stringPreferencesKey("clipboard_filter_order")
         private val CLIPBOARD_NAMED = stringPreferencesKey("clipboard_named")
         private val CLIPBOARD_NAMED_DROPPED = stringPreferencesKey("clipboard_named_dropped")
         private val CLIPBOARD_ACTIVE = stringPreferencesKey("clipboard_active")
@@ -18117,6 +18123,7 @@ class SettingsRepository(private val context: Context) {
             savedCombines = p[CLIPBOARD_SAVED_COMBINES]?.let(::decodeSavedCombines) ?: defaults.clipboard.savedCombines,
             openLinksInApp = p[CLIPBOARD_OPEN_LINKS_IN_APP] ?: defaults.clipboard.openLinksInApp,
             tagOrder = p[CLIPBOARD_TAG_ORDER]?.let(::decodeTrackerNames) ?: defaults.clipboard.tagOrder,
+            filterOrder = p[CLIPBOARD_FILTER_ORDER]?.let(::decodeTrackerNames) ?: defaults.clipboard.filterOrder,
             clipboards = p[CLIPBOARD_NAMED]?.let(::decodeNamedClipboards) ?: defaults.clipboard.clipboards,
             droppedClipboards = p[CLIPBOARD_NAMED_DROPPED]
                 ?.split('\n')?.map { it.trim() }?.filterTo(LinkedHashSet()) { it.isNotEmpty() }
@@ -29964,6 +29971,10 @@ class SettingsRepository(private val context: Context) {
     /** The tag chips' dragged order (#612), one tag a line. */
     suspend fun setClipboardTagOrder(order: List<String>) =
         editPrefs { it[CLIPBOARD_TAG_ORDER] = order.map { tag -> tag.replace('\n', ' ').trim() }.filter { tag -> tag.isNotEmpty() }.joinToString("\n") }
+
+    /** The filter chips' dragged order (#612), one filter's name a line. */
+    suspend fun setClipboardFilterOrder(order: List<String>) =
+        editPrefs { it[CLIPBOARD_FILTER_ORDER] = order.joinToString("\n") }
 
     suspend fun setClipboardSearchNotes(value: Boolean) =
         editPrefs { it[CLIPBOARD_SEARCH_NOTES] = value }

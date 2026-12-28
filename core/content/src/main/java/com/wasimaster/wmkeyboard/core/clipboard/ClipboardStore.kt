@@ -262,7 +262,23 @@ fun clipQueryMatcher(query: String, regex: Boolean, whole: Boolean = false): (Cl
             { item -> item.patternParts().any { pattern.containsMatchIn(it) } }
         }
     } else {
-        { item -> item.searchHaystack().contains(trimmed, ignoreCase = true) }
+        textMatcher(trimmed)
+    }
+}
+
+/**
+ * The plain-text half of [clipQueryMatcher]. A clip in fancy letters is found
+ * by typing what it says (#612), and "don't" finds one with a curly
+ * apostrophe. Only for a query in plain letters: "нет" should not find an
+ * English "het".
+ */
+private fun textMatcher(query: String): (ClipItem) -> Boolean {
+    val typed = ClipPlainLetters.forSearch(query)
+    val plainQuery = typed.all { it.code < 0x80 }
+    return { item ->
+        val haystack = item.searchHaystack()
+        haystack.contains(query, ignoreCase = true) ||
+            plainQuery && ClipPlainLetters.forSearch(haystack).contains(typed, ignoreCase = true)
     }
 }
 

@@ -213,6 +213,17 @@ internal data class ClipFilters(
         }
 }
 
+/**
+ * The filter chips in the order the user dragged them into (#612): [stored]
+ * filters by name first, then the ones it does not list, in their usual order.
+ * A name no filter has any more is passed over.
+ */
+internal fun clipFilterOrder(stored: List<String>): List<ClipFilter> {
+    if (stored.isEmpty()) return ClipFilter.entries
+    val placed = stored.mapNotNull { name -> ClipFilter.entries.firstOrNull { it.name == name } }.distinct()
+    return placed + ClipFilter.entries.filter { it !in placed }
+}
+
 /** All, Pinned and Unpinned, which only one of is set at a time (#1187). */
 internal val ClipFilter.isScope: Boolean
     get() = this == ClipFilter.ALL || this == ClipFilter.PINNED || this == ClipFilter.UNPINNED

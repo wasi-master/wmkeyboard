@@ -45,6 +45,9 @@ data class ClipCopyRule(
  *   Gothic …) fold only inside a word with an Old Italic one. The user can
  *   have every Old Italic letter that looks like a capital fold instead,
  *   real text or not ([CopyTidy.OLD_ITALIC]).
+ *
+ * Whole alphabets that only pose as Latin, Greek and Cyrillic first of all,
+ * are [ClipLookalikes]' part.
  */
 object ClipPlainLetters {
 
@@ -79,6 +82,9 @@ object ClipPlainLetters {
 
     /** Nothing below this, the start of the IPA letters, is ever decoration. */
     private const val FIRST_DECORATED = 0x0250
+
+    /** The cent sign, the first character [forSearch] reads as something else. */
+    private const val FIRST_FOR_SEARCH = 0x00A2
 
     /** Small capitals have no compatibility mapping, so they are listed. */
     private val SMALL_CAPS: Map<Char, Char> = mapOf(
@@ -129,11 +135,12 @@ object ClipPlainLetters {
     }
 
     /**
-     * [text] with its decorated letters made plain; the same string when it
+     * [copy] with its decorated letters made plain; the same string when it
      * has none. [everyOldItalic] folds the Old Italic letters in any copy.
      */
-    fun plain(text: String, everyOldItalic: Boolean = false): String {
-        if (text.none { it.code >= FIRST_DECORATED }) return text
+    fun plain(copy: String, everyOldItalic: Boolean = false): String {
+        if (copy.none { it.code >= FIRST_DECORATED }) return copy
+        val text = ClipLookalikes.fold(copy)
         val words = wordsOf(text)
         // A lone letter, or a word only partly dressed up, counts only beside a whole one.
         val raisedCopy = words.any { it.isRaised }
@@ -173,6 +180,26 @@ object ClipPlainLetters {
         }
         return if (changed) out.toString() else text
     }
+
+    /**
+     * [text] as the clipboard's search reads it: decorated and lookalike
+     * letters plain, so a clip written in them is found by typing what it
+     * says, and curly quotes straight. Nothing is stored this way.
+     */
+    fun forSearch(text: String): String {
+        if (text.none { it.code >= FIRST_FOR_SEARCH }) return text
+        val quotes = text.map {
+            when (it) {
+                '\u2018', '\u2019', '\u02BC' -> '\''
+                '\u201C', '\u201D' -> '"'
+                else -> it
+            }
+        }.joinToString("")
+        return plain(ClipLookalikes.foldForSearch(quotes), everyOldItalic = true)
+    }
+
+    /** Whether [cp] is a letter this object makes plain wherever a word is written in it. */
+    internal fun isDecorated(cp: Int): Boolean = map(cp) != null
 
     /** The words of [text], each with its letters counted; see [Word]. */
     private fun wordsOf(text: String): List<Word> {

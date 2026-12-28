@@ -220,6 +220,14 @@ class ClipFiltersTest {
         assertEquals(null, NoteClips.face(clip, "Other"))
     }
 
+    @Test fun `the filter chips keep the order they were dragged into`() {
+        assertEquals(ClipFilter.entries.toList(), clipFilterOrder(emptyList()))
+        val order = clipFilterOrder(listOf("ALL", "IMAGES", "GONE", "NOTES", "IMAGES"))
+        assertEquals(listOf(ClipFilter.ALL, ClipFilter.IMAGES, ClipFilter.NOTES, ClipFilter.PINNED), order.take(4))
+        assertEquals(ClipFilter.entries.toSet(), order.toSet())
+        assertEquals(ClipFilter.entries.size, order.size)
+    }
+
     @Test fun `notes join a search only under filters a note can meet`() {
         assertTrue(ClipFilters().admitsNotes)
         assertTrue(ClipFilters().tapped(ClipFilter.TEXT).held(ClipFilter.LINKS).admitsNotes)

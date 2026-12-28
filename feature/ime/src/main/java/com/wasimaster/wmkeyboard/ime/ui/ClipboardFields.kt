@@ -358,6 +358,7 @@ data class ClipboardPanelActions(
     val onTagsReorder: (ClipItem, List<String>) -> Unit = { _, _ -> },
     /** The tag chips dragged into a new order, in the filter row or under the tags editor (#612). */
     val onTagOrder: (List<String>) -> Unit = {},
+    val onFilterOrder: (List<String>) -> Unit = {},
     /**
      * The + beside the search (#1900): the editor, empty, for a clip typed or
      * pasted in, which is saved pinned.
@@ -2414,7 +2415,7 @@ private fun ClipboardListField(
                 }
             }
             val filtersShown = !reordering && (session.filtersOpen.value || session.filtered)
-            if (filtersShown) ClipFilterRow(session, callbacks.actions.onTagOrder)
+            if (filtersShown) ClipFilterRow(session, state.settings.clipboard.filterOrder, callbacks.actions)
             // These rows keep a gap under them. The history's own scrolls away,
             // so clips ran up against the chips (#1656). The tabs and the
             // search's header end in one already.
@@ -2846,37 +2847,45 @@ private fun ClipFolderHeader(name: String, onBack: () -> Unit) {
  * start so the chips do not move under the finger while they are being picked.
  */
 @Composable
-private fun ClipFilterRow(session: ClipboardPanelSession, onTagOrder: (List<String>) -> Unit) {
+private fun ClipFilterRow(session: ClipboardPanelSession, filterOrder: List<String>, actions: ClipboardPanelActions) {
     val active = session.active
     val addLabel = stringResource(R.string.ime_clip_filter_add_desc)
+    val feedback = LocalKeyPressFeedback.current
+    val filters = remember(filterOrder) { clipFilterOrder(filterOrder) }
+    val offered = filters.filter { it != ClipFilter.NOTES || session.notesOffered }.map { it.name }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.foundation.lazy.LazyRow(
+        // Held and moved, a chip takes a new place here as a tag does (#612).
+        DragTagRow(
+            tags = offered,
+            onMove = { moved -> actions.onFilterOrder(moved + filters.map { it.name }.filter { it !in moved }) },
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            item(key = "order") {
+            onTap = { name -> session.filters.value = session.active.tapped(ClipFilter.valueOf(name)) },
+            onHold = { name ->
+                feedback()
+                session.filters.value = session.active.held(ClipFilter.valueOf(name))
+            },
+            leading = {
                 ClipFilterChip(
                     label = stringResource(if (session.oldest.value) R.string.ime_clip_order_oldest else R.string.ime_clip_order_newest),
                     selected = session.oldest.value,
                     icon = Icons.Outlined.SwapVert,
                 ) { session.oldest.value = !session.oldest.value }
-            }
-            items(ClipFilter.entries.filter { it != ClipFilter.NOTES || session.notesOffered }, key = { it.name }) { filter ->
-                val chip = active.stateOf(filter)
-                val name = stringResource(filter.labelRes)
-                ClipFilterChip(
-                    label = if (chip == ClipChipState.NOT) stringResource(R.string.ime_clip_filter_without, name) else name,
-                    selected = chip != ClipChipState.OFF,
-                    icon = if (chip == ClipChipState.NOT) Icons.Outlined.Block else null,
-                    onLongClickLabel = addLabel.takeIf { filter != ClipFilter.ALL },
-                    onLongClick = { session.filters.value = active.held(filter) },
-                ) { session.filters.value = active.tapped(filter) }
-            }
+            },
+        ) { key, lifted ->
+            val filter = ClipFilter.valueOf(key)
+            val chip = active.stateOf(filter)
+            val name = stringResource(filter.labelRes)
+            ClipFilterChip(
+                label = if (chip == ClipChipState.NOT) stringResource(R.string.ime_clip_filter_without, name) else name,
+                selected = chip != ClipChipState.OFF || lifted,
+                icon = if (chip == ClipChipState.NOT) Icons.Outlined.Block else null,
+                onLongClickLabel = addLabel.takeIf { filter != ClipFilter.ALL },
+                gestures = false,
+            ) { session.filters.value = active.tapped(filter) }
         }
         if (!active.isEmpty) {
             val count = active.count
@@ -2904,12 +2913,11 @@ private fun ClipFilterRow(session: ClipboardPanelSession, onTagOrder: (List<Stri
     // second shows only the ones without it (#1093), a third lets go. Held,
     // a tag joins the ones set: any of them will do (#1187). Held and moved,
     // it goes to a new place in the row, and keeps it (#612).
-    val feedback = LocalKeyPressFeedback.current
     DragTagRow(
         tags = shownTags,
         // Among the ones shown; the rest keep their order after them.
         onMove = { moved ->
-            onTagOrder(if (tagQuery == null) moved else moved + session.tags.filter { tag -> moved.none { it.equals(tag, ignoreCase = true) } })
+            actions.onTagOrder(if (tagQuery == null) moved else moved + session.tags.filter { tag -> moved.none { it.equals(tag, ignoreCase = true) } })
         },
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         contentPadding = PaddingValues(horizontal = 6.dp),
@@ -5231,7 +5239,7 @@ private fun ClipExtractPopup(entities: List<ClipEntity>, onPick: (ClipEntity) ->
                         )
                     }
                     // Where it is written too: a note lists an address each time it has it (#1588).
-                    items(ofKind, key = { "${it.key}@${it.start}" }) { entity ->
+                    itemsIndexed(ofKind, key = { _, it -> "${it.key}@${it.start}" }) { index, entity ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -5246,6 +5254,18 @@ private fun ClipExtractPopup(entities: List<ClipEntity>, onPick: (ClipEntity) ->
                                 tint = kb.accent,
                             )
                             Spacer(Modifier.width(10.dp))
+                            // Counted within its section (#612), as the icon's badge counts them.
+                            if (ofKind.size > 1) {
+                                Text(
+                                    (index + 1).toString(),
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    textAlign = TextAlign.End,
+                                    color = kb.popupText.copy(alpha = 0.6f),
+                                    modifier = Modifier.widthIn(min = if (ofKind.size > 9) 18.dp else 10.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
                             Text(
                                 entity.display,
                                 fontSize = 14.sp,

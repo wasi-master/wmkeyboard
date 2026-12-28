@@ -34,7 +34,7 @@ import androidx.compose.ui.zIndex
 /**
  * A row of tags that scrolls sideways and whose tags can be dragged into a
  * new order (#612): on a clip, in the clipboard's filter row and under the
- * tags editor.
+ * tags editor. The filter chips above the tags are one of these rows too.
  *
  * One gesture per tag, so a press does one thing: a tap is [onTap]; a press
  * held still and let go is [onHold]; held and then moved, the tag follows the
@@ -52,6 +52,8 @@ internal fun DragTagRow(
     spacing: Dp = 6.dp,
     onTap: ((String) -> Unit)? = null,
     onHold: ((String) -> Unit)? = null,
+    /** Drawn before the tags and scrolling with them; it has no place to give up. */
+    leading: (@Composable () -> Unit)? = null,
     tag: @Composable (String, Boolean) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -84,6 +86,7 @@ internal fun DragTagRow(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.invoke()
         for (name in tags) {
             val lifted = dragging == name
             Box(

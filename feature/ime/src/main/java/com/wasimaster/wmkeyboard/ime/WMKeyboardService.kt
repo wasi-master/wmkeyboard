@@ -75009,6 +75009,7 @@ open class WMKeyboardService : InputMethodService() {
         onExpand = ::onClipboardExpand,
         onTagsReorder = ::onClipTagsReorder,
         onTagOrder = ::onClipTagOrder,
+        onFilterOrder = ::onClipFilterOrder,
         onNew = ::onClipNew,
         onSendToBoard = { item ->
             vibrate()
@@ -76370,6 +76371,11 @@ open class WMKeyboardService : InputMethodService() {
     /** The tag chips' own order (#612), dragged in the filter row or under the tags editor. */
     fun onClipTagOrder(order: List<String>) {
         serviceScope.launch { settingsRepository.setClipboardTagOrder(order) }
+    }
+
+    /** The filter chips' own order (#612), dragged in the filter row. */
+    fun onClipFilterOrder(order: List<String>) {
+        serviceScope.launch { settingsRepository.setClipboardFilterOrder(order) }
     }
 
     /** The fragments strip's ✕, or the scissors button that brings it back (#612). */
