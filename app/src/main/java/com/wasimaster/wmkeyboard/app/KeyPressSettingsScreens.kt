@@ -1496,6 +1496,7 @@ internal fun KeyPressPopupSettings(
                 color = settings.watch { it.popup.backgroundColor },
                 fallback = MaterialTheme.colorScheme.surfaceVariant.argbLong(),
                 info = stringResource(R.string.keypress_popup_background_info),
+                supportsAlpha = true,
             ) { scope.launch { repository.setKeyPopupBackgroundColor(it) } }
         }
         if (popupOn) item {

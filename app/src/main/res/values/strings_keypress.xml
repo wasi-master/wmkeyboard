@@ -117,7 +117,7 @@
 
     <string name="keypress_popup_background_title">Popup color</string>
     <string name="keypress_popup_background_subtitle">Background of the key preview bubble</string>
-    <string name="keypress_popup_background_info">By default the bubble takes its color from the keyboard theme. Pick a color here and the bubble uses it instead. Reset the row to follow the theme again.\n\nThis is only the preview bubble. The alternate keys, the language list and the menus in the panels keep the color of the theme.</string>
+    <string name="keypress_popup_background_info">By default the bubble takes its color from the keyboard theme. Pick a color here and the bubble uses it instead. The Opacity slider in the picker lets the keys show through it. Reset the row to follow the theme again.\n\nThis is only the preview bubble. The alternate keys, the language list and the menus in the panels keep the color of the theme.</string>
 
     <string name="keypress_popup_text_color_title">Popup text color</string>
     <string name="keypress_popup_text_color_subtitle">Color of the character inside the bubble</string>
