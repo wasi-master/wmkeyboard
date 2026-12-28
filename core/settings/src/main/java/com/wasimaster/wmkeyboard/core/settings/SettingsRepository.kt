@@ -4129,6 +4129,12 @@ data class SuggestionSourceSettings(
      */
     val inlineAutofill: Boolean = true,
     /**
+     * Whether the chips [inlineAutofill] brings share the strip with the words
+     * once there are words to show, instead of holding all of it until they
+     * are dismissed. For a manager that puts a chip on every field.
+     */
+    val autofillBesideWords: Boolean = false,
+    /**
      * In a password field with no saved login on the strip, a chip that opens
      * the phone's password manager to copy one from (#1003).
      */
@@ -17824,6 +17830,7 @@ class SettingsRepository(private val context: Context) {
             inlineEmojiSearch = p[INLINE_EMOJI_SEARCH]
                 ?: defaults.suggestionSources.inlineEmojiSearch,
             inlineAutofill = p[INLINE_AUTOFILL] ?: defaults.suggestionSources.inlineAutofill,
+            autofillBesideWords = AutofillWordsPrefs.beside(p) ?: defaults.suggestionSources.autofillBesideWords,
             passwordManagerChip = p[PASSWORD_MANAGER_CHIP] ?: defaults.suggestionSources.passwordManagerChip,
             passwordManagerChipWmPassTool = p[PASSWORD_MANAGER_CHIP_WM_PASS_TOOL]
                 ?: defaults.suggestionSources.passwordManagerChipWmPassTool,
@@ -28488,6 +28495,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setInlineAutofill(value: Boolean) =
         editPrefs { it[INLINE_AUTOFILL] = value }
+
+    suspend fun setAutofillBesideWords(value: Boolean) =
+        editPrefs { AutofillWordsPrefs.setBeside(it, value) }
 
     suspend fun setPasswordManagerChip(value: Boolean) =
         editPrefs { it[PASSWORD_MANAGER_CHIP] = value }

@@ -1322,6 +1322,7 @@ internal fun TypingSuggestionsSettings(
     val autocorrectOn = settings.watch { it.correction.enabled }
     val askBeforeLearning = settings.watch { it.suggestionStrip.askBeforeLearning }
     val scrollable = settings.watch { it.suggestionStrip.scrollable }
+    val inlineAutofillOn = settings.watch { it.suggestionSources.inlineAutofill }
     val contactEmailsOn = settings.watch { it.suggestionSources.contactEmails }
     val moreSuggestionsOn = settings.watch { it.suggestionStrip.swipeForMore || it.suggestionStrip.swipeUpForMore }
     // The grid a swipe down, or a scrolling strip's arrow, opens (#970).
@@ -1826,6 +1827,18 @@ internal fun TypingSuggestionsSettings(
                 info = stringResource(R.string.typing_inline_autofill_info),
                 default = SettingsDefaults.suggestionSources.inlineAutofill,
             ) { scope.launch { repository.setInlineAutofill(it) } }
+        }
+        item(
+            visible = inlineAutofillOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
+            level = SettingLevel.ADVANCED,
+        ) {
+            ToggleSetting(
+                R.string.typing_autofill_beside_words_title,
+                stringResource(R.string.typing_autofill_beside_words_subtitle),
+                settings.watch { it.suggestionSources.autofillBesideWords },
+                info = stringResource(R.string.typing_autofill_beside_words_info),
+                default = SettingsDefaults.suggestionSources.autofillBesideWords,
+            ) { scope.launch { repository.setAutofillBesideWords(it) } }
         }
         item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(

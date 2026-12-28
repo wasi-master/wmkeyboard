@@ -5983,8 +5983,16 @@ private fun RowScope.StripOfferChips(
     // any word the dictionary could offer, and they are transient —
     // dismissed, or gone as soon as the field is left. Smart replies
     // off the same API do *not* get this treatment; they are handled
-    // further down, beside the words.
-    if (state.autofillChips.isNotEmpty()) {
+    // further down, beside the words. So are these once there are words, for
+    // someone whose manager puts a chip on every field, not just a login.
+    if (state.autofillChips.isNotEmpty() && suggestionsShowing &&
+        state.settings.suggestionSources.autofillBesideWords
+    ) {
+        InlineChipRow(
+            chips = state.autofillChips,
+            modifier = Modifier.leavesWordRoom().widthIn(max = 160.dp).fillMaxHeight(),
+        )
+    } else if (state.autofillChips.isNotEmpty()) {
         InlineChipRow(
             chips = state.autofillChips,
             modifier = Modifier.weight(1f).fillMaxHeight(),

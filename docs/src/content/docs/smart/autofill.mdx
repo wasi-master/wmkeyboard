@@ -30,6 +30,8 @@ Focus a login field with a password manager set as your system autofill service,
 
 There's a dismiss button (✕) at the end of the row if you'd rather ignore the chips and type or search normally. Tapping it clears the chips until the next response comes in, which in practice usually means the next field you focus.
 
+Some managers put a chip on every text field, not only on a login. To keep both, turn on **Words beside its suggestions** under <SettingsPath path="Typing / Suggestions" /> (off, since 0.6.10). The chips then have the strip to themselves only while there is nothing else on it. As soon as you type, they move together at the start of the strip, where a swipe scrolls them, and the word suggestions take the rest.
+
 The keyboard asks for up to six chips and sizes them to the strip's height, and no single chip may be wider than half the screen. A long address is ellipsized rather than taking the whole row, so you can always see that there's another entry beside it. The row scrolls horizontally for the rest.
 
 Chips are also cleared automatically the moment you leave the field, so a login suggestion for one app never lingers into the next field you tap, in this app or another one.

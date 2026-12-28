@@ -4029,7 +4029,8 @@ data class StripChips(
      * Chips from the system autofill service, already inflated by *its*
      * process — the keyboard only hosts them. Views rather than data because
      * that is the whole point: their contents are never exposed to the IME.
-     * These take the whole strip while they are up.
+     * These take the whole strip while they are up, or share it with the words
+     * ([com.wasimaster.wmkeyboard.core.settings.SuggestionSourceSettings.autofillBesideWords]).
      */
     val autofillChips: List<android.view.View> = emptyList(),
     /**

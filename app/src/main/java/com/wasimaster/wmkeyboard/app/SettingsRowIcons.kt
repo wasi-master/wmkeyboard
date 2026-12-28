@@ -1287,6 +1287,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_notes_words_title) { Icons.Outlined.StickyNote2 }
         put(R.string.typing_inline_emoji_search_title) { Icons.Outlined.EmojiEmotions }
         put(R.string.typing_inline_autofill_title) { Icons.Outlined.Password }
+        put(R.string.typing_autofill_beside_words_title) { Icons.Outlined.VerticalSplit }
         put(R.string.typing_smart_replies_title) { Icons.Outlined.Quickreply }
         put(R.string.typing_personal_dictionary_title) { SymbolIcons.Dictionary }
         put(R.string.typing_custom_dictionaries_title) { SymbolIcons.Dictionary }
