@@ -10995,16 +10995,26 @@ open class WMKeyboardService : InputMethodService() {
         }
         // A tap on the box's text box (a note, a task) gives it the keys; with
         // the keyboard down there are none, so it comes up, as it does for the
-        // floating button's keyboard action.
+        // floating button's keyboard action. On its keys: a panel set to stay
+        // open would come up in their place, with nothing to type on (#2013).
         if (appletTypingJob == null) {
             appletTypingJob = serviceScope.launch {
                 _uiState
-                    .map { it.appletPanel != null && it.panel == PanelMode.NONE && it.panelFieldTarget() != null }
+                    .map { boxWantsKeys(it) && (it.panel == PanelMode.NONE || panelLayoutPersists(it)) }
                     .distinctUntilChanged()
-                    .collect { wantsKeys -> if (wantsKeys && !windowOnScreen) summonKeyboard() }
+                    .collect { wantsKeys ->
+                        if (wantsKeys && !windowOnScreen) {
+                            _uiState.update { if (panelLayoutPersists(it)) it.copy(panel = PanelMode.NONE) else it }
+                            summonKeyboard()
+                        }
+                    }
             }
         }
     }
+
+    /** A text box of the tool in the floating box, or on the app's tool screen, is waiting for the keys. */
+    private fun boxWantsKeys(state: KeyboardUiState): Boolean =
+        state.appletPanel != null && state.panelFieldTarget() != null
 
     // ---- a tool full screen in the app's own window ----
 
@@ -27515,7 +27525,8 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { state ->
             val panel = PanelMode.entries.firstOrNull { it.name == panelName }
                 ?.takeIf { mode ->
-                    mode.layoutKind?.let { state.panelLayout(it).grid.persistent } == true &&
+                    !boxWantsKeys(state) &&
+                        mode.layoutKind?.let { state.panelLayout(it).grid.persistent } == true &&
                         LockableTools.lockOf(mode)?.let(::toolShut) != true
                 }
             val layered = LayoutMode.entries.firstOrNull { it.name == layerName }
