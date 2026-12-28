@@ -31,6 +31,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
         "synonym_sources", "system_smart_replies", "text_edit_", "timing_signal_strength", "typed_",
         "undo_", "use_system_dictionary", "volume_cursor", "word_", "wrap_selection_with_pair", "top_row_holds",
         "tool_keyword", "swipe_only_", "hide_composing_underline", "selection_m",
+        "next_words_", "email_domain_suggestions", "one_language_per_swipe",
     ),
 
     /** What one key press does and feels like: vibration, sound, popups, timing. */
@@ -49,7 +50,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
         "burmese_", "carry_word_on_language_switch", "chewing_", "cjk_", "conjunct_backspace", "custom_layout",
         "enabled_layout_ids", "full_width_space_languages", "globe_", "hanja_", "input_mode", "jyutping_", "kana_",
         "khipro_", "language", "layout_", "morse_", "mozc_", "native_letters_first", "numeral_", "os_language_switcher",
-        "other_languages_letters", "panel_layouts", "per_app_la", "phonetic_", "picker_hidden_languages", "pinyin_",
+        "other_digits_on_symbols", "other_languages_letters", "panel_layouts", "per_app_la", "phonetic_", "picker_hidden_languages", "pinyin_",
         "raw_keys_chip_off_langs", "recent_layout_ids", "rime_", "rtl_words_from_right", "secondary_languages",
         "shortcuts_while_converting", "show_globe_key", "spacebar_language_arrows", "subtype_", "swap_comma_globe",
         "switcher_extra_stop", "transliteration_hints", "vi_",
@@ -119,7 +120,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
     PRIVACY(
         "privacy",
         "app_lock_", "auto_incognito", "automation_", "cloud_backup", "confirm_metered_downloads", "data_saver_",
-        "download_mirror", "incognito", "network_log_", "power_saving_", "privacy_", "screen_reader_mode",
+        "download_mirror", "incognito", "network_log_", "password_letter_shuffle", "power_saving_", "privacy_", "screen_reader_mode",
         "secure_window", "typing_stats_enabled", "stats_version", "verify_checksums",
     ),
 

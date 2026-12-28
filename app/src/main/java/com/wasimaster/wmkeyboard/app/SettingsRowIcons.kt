@@ -1185,7 +1185,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_autocorrect_title) { Icons.Outlined.Spellcheck }
         put(R.string.typing_autocorrect_confidence_title) { Icons.Outlined.Tune }
         put(R.string.typing_space_takes_top_title) { Icons.Outlined.SpaceBar }
-        put(R.string.typing_space_takes_top_known_title) { Icons.Outlined.DoneAll }
+        put(R.string.typing_space_takes_top_known_title) { Icons.Outlined.CheckCircle }
         put(R.string.typing_autocorrect_adaptive_title) { Icons.Outlined.Tune }
         put(R.string.typing_timing_signal_title) { Icons.Outlined.Timer }
         put(R.string.typing_number_row_corrections_title) { Icons.Outlined.Pin }

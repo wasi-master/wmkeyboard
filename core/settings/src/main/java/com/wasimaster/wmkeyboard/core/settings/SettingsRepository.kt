@@ -21570,9 +21570,8 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setHandwritingOnyxPen(value: Boolean) =
         editPrefs { it[HANDWRITING_ONYX_PEN] = value }
-    }
 
-    suspend fun setHandwritingDrawOnScreen(value: Boolean) {
+    suspend fun setHandwritingDrawOnScreen(value: Boolean) =
         editPrefs { it[HANDWRITING_DRAW_ON_SCREEN] = value }
 
     suspend fun setHandwritingZinnia(value: Boolean) =
