@@ -156,6 +156,15 @@ internal fun wordContinuesAhead(after: CharSequence): Boolean =
         )
 
 /**
+ * A Han character or a kana: text a conversion wrote. It is no part of a word
+ * spelled in letters, though Japanese and Chinese put no space between the two
+ * (#1991: 山田Super太郎).
+ */
+private fun isConvertedChar(c: Char): Boolean =
+    Character.isIdeographic(c.code) || c == '\u3005' || c in '\u3041'..'\u30FF' ||
+        c in '\u31F0'..'\u31FF' || c in '\uFF66'..'\uFF9F'
+
+/**
  * The word a caret sitting between [before] and [after] may re-arm as the
  * composing region, or null when there is none to take.
  *
@@ -164,14 +173,19 @@ internal fun wordContinuesAhead(after: CharSequence): Boolean =
  * not the middle of a token. The word is then everything behind the caret that
  * belongs to it, which for বাংলা is all five characters and not the ল the last
  * kar hangs off.
+ *
+ * Converted text ends a word on either side ([isConvertedChar]). A board that
+ * converts never resumes, so the caret after 山田 is on a board of letters:
+ * taken up there, 山田 became the front half of the English word typed next.
  */
 internal fun resumableWordAt(before: CharSequence?, after: CharSequence?, slipDigits: Boolean = false): String? {
-    if (before.isNullOrEmpty() || !isComposingWordChar(before.last())) return null
-    if (!after.isNullOrEmpty() && wordContinuesAhead(after)) return null
+    if (before.isNullOrEmpty() || !isComposingWordChar(before.last()) || isConvertedChar(before.last())) return null
+    if (!after.isNullOrEmpty() && !isConvertedChar(after[0]) && wordContinuesAhead(after)) return null
     var start = before.length
     while (start > 0) {
         val c = before[start - 1]
         start = when {
+            isConvertedChar(c) -> break
             isComposingWordChar(c) -> start - 1
             // A hyphen with a word character on both sides is inside the word,
             // the same as the buffer holds it ([joinsComposingWord]): the caret
@@ -295,7 +309,9 @@ internal fun caretWordAt(
     slipDigits: Boolean = false,
 ): Pair<String, String>? {
     if (after.isNullOrEmpty()) return null
-    val inWord: (Char) -> Boolean = { isComposingWordChar(it) || (slipDigits && it.isDigit()) }
+    val inWord: (Char) -> Boolean = {
+        !isConvertedChar(it) && (isComposingWordChar(it) || (slipDigits && it.isDigit()))
+    }
     val (head, tail) = slipSpan(
         before?.toString()?.takeLastWhile(inWord).orEmpty(),
         after.toString().takeWhile(inWord),

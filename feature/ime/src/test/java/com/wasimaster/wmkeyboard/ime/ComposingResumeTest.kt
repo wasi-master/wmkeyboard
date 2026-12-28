@@ -204,6 +204,18 @@ class ComposingResumeTest {
     }
 
     @Test
+    fun `converted text is no part of a word in letters`() {
+        assertNull(resumableWordAt("山田", ""))
+        assertNull(resumableWordAt("これは", null))
+        assertEquals("Supe", resumableWordAt("山田Supe", ""))
+        assertEquals("Super", resumableWordAt("山田Super", "太郎"))
+        assertEquals("Su" to "per", caretWordAt("山田Su", "per太郎"))
+        assertNull(caretWordAt("Super", "太郎"))
+        // Hangul is spelled in letters, and so are the words around it.
+        assertEquals("안녕", resumableWordAt("안녕", ""))
+    }
+
+    @Test
     fun `latin resumes exactly as it did`() {
         assertEquals("hello", resumableWordAt("say hello", " world"))
         assertEquals("hello", resumableWordAt("say hello", null))
