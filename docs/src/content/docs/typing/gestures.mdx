@@ -47,13 +47,12 @@ Set a slot to **Cursor** and the drag moves the text cursor instead of typing. T
 
 <SettingsPath path="Typing / Gestures / How a cursor swipe moves the cursor" />
 
-**How a cursor swipe moves the cursor** (in the next version after 0.6.9) picks between three ways of turning the drag into cursor moves:
+**How a cursor swipe moves the cursor** (in the next version after 0.6.9) picks between two ways of turning the drag into cursor moves:
 
 - **Steps** (the default) is the one described above: a character for each Cursor speed distance.
 - **With my finger** moves the cursor as far on screen as your finger goes, in the same direction, up and down included, the way Gboard's does. The keyboard measures the app's text by watching where its cursor lands, so big text takes a longer drag per character than small text. An app that doesn't tell the keyboard where its cursor is gets steps. In a one-line field only left and right count.
-- **Zones** turns the whole keyboard into a joystick once the drag has started. The keys dim and the zone under your finger lights up. The middle third of the keyboard, both ways, keeps the cursor still. In the zones to its left and right the cursor keeps moving that way, slowly near the middle and up to about 30 characters a second at the edge, and the ones above and below move it between lines. Once a zone has the drag it keeps it: moving back towards the middle only slows the cursor, moving across the zone does nothing, and a new direction starts from the middle. The zone your swipe up ended in waits until your finger has been somewhere else, so opening the touchpad never sets the cursor off. The top and bottom zones need the drag to move up and down at all, which takes the 2-D cursor touchpad below or Swipe up on the spacebar set to Touchpad. Cursor speed scales all of it.
 
-Speed up long cursor swipes shows only with Steps, and Keep moving while held and Whole keyboard as touchpad only without Zones, which does both by itself.
+Speed up long cursor swipes shows only with Steps.
 
 **Speed up long cursor swipes** (off by default) makes a long drag cover more text. The first 48&nbsp;dp of travel move at your Cursor speed, so a short nudge of a few characters stays exact. After that, each character costs less travel, and by 240&nbsp;dp the cursor is moving at **Top cursor speed**, 4× by default (2× to 16×). It keeps that pace for as long as you keep dragging the same way, the way a mouse's middle-button scroll does. Turn back and the cursor drops to Cursor speed again and builds up from there, so fixing an overshoot is as exact as a short nudge. A small wobble the other way doesn't count as turning back. With the 2-D cursor touchpad on, up and down movement speeds up the same way, on its own, one line at a time.
 

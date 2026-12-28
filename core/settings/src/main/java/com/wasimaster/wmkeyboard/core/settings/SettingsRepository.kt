@@ -8716,11 +8716,9 @@ enum class BackspaceSwipeUnit { WORD, CHARACTER }
  *
  * [STEPS] is a character for every [TextEditingSettings.spaceCursorStepDp] of
  * travel. [FINGER] goes by the size of the field's own text, so the caret
- * covers the distance the finger does, between lines too (#1955). [ZONES] is a
- * joystick over the whole keyboard: the middle third holds the caret still,
- * and each side keeps it moving that way, faster further out (#1952).
+ * covers the distance the finger does, between lines too (#1955).
  */
-enum class SpaceCursorMotion { STEPS, FINGER, ZONES }
+enum class SpaceCursorMotion { STEPS, FINGER }
 
 /**
  * What the digits on the letters' long press become (issue #672). The
@@ -9033,7 +9031,7 @@ data class TextEditingSettings(
      * can go off. Off by default, as the drag looks different with it on.
      */
     val spaceCursorWholeKeyboard: Boolean = false,
-    /** What moves the caret during a spacebar cursor drag (#1952, #1955). */
+    /** What moves the caret during a spacebar cursor drag (#1955). */
     val spaceCursorMotion: SpaceCursorMotion = SpaceCursorMotion.STEPS,
     /**
      * A swipe up from the spacebar opens the 2-D cursor touchpad for that

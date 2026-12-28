@@ -399,7 +399,6 @@ internal object ChoiceOptionIcons {
 
         put(SpaceCursorMotion.STEPS) { Icons.Outlined.Straighten }
         put(SpaceCursorMotion.FINGER) { Icons.Outlined.TouchApp }
-        put(SpaceCursorMotion.ZONES) { Icons.Outlined.OpenWith }
 
         put(TopRowHolds.AUTO) { Icons.Outlined.AutoAwesome }
         put(TopRowHolds.DIGITS) { Icons.Outlined.Numbers }

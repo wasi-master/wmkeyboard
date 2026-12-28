@@ -3889,7 +3889,7 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.layoutBehavior.spaceCursor2d,
                 ) { scope.launch { repository.setSpaceCursor2d(it) } }
             }
-            // Issues #1952 and #1955: steps, the finger's own distance, or zones.
+            // Issue #1955: steps, or the finger's own distance.
             item(level = SettingLevel.ADVANCED) {
                 ChoiceSetting(
                     title = R.string.typing_space_cursor_motion_title,
@@ -3898,7 +3898,6 @@ internal fun TypingSpacebarSettings(
                     options = listOf(
                         SpaceCursorMotion.STEPS to stringResource(R.string.typing_space_cursor_motion_steps),
                         SpaceCursorMotion.FINGER to stringResource(R.string.typing_space_cursor_motion_finger),
-                        SpaceCursorMotion.ZONES to stringResource(R.string.typing_space_cursor_motion_zones),
                     ),
                     selected = cursorMotion,
                     default = SettingsDefaults.textEditing.spaceCursorMotion,
@@ -3946,9 +3945,8 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.textEditing.spaceCursorShiftSelects,
                 ) { scope.launch { repository.setSpaceCursorShiftSelects(it) } }
             }
-            // Issue #505: the drag goes on past the end of the spacebar. Zones
-            // always do both this and the next.
-            item(visible = cursorMotion != SpaceCursorMotion.ZONES, level = SettingLevel.ADVANCED) {
+            // Issue #505: the drag goes on past the end of the spacebar.
+            item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_space_cursor_edge_repeat_title,
                     stringResource(R.string.typing_space_cursor_edge_repeat_subtitle),
@@ -3958,7 +3956,7 @@ internal fun TypingSpacebarSettings(
                 ) { scope.launch { repository.setSpaceCursorEdgeRepeat(it) } }
             }
             // Issue #505: the whole key area is the drag's touchpad.
-            item(visible = cursorMotion != SpaceCursorMotion.ZONES, level = SettingLevel.ADVANCED) {
+            item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_space_cursor_whole_keyboard_title,
                     stringResource(R.string.typing_space_cursor_whole_keyboard_subtitle),
