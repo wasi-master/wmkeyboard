@@ -23,9 +23,10 @@ internal object LongTexts {
     /**
      * What one message sends: [text] in place of the message as it was
      * written, and [leftOut], the earlier messages (by index) whose long texts
-     * stay out of the transcript this time. [cut] says anything went at all.
+     * stay out of the transcript this time. Messages before [from] stay out of
+     * it whole. [cut] says anything went at all.
      */
-    class Sent(val text: String, val leftOut: Set<Int>, val cut: Boolean)
+    class Sent(val text: String, val leftOut: Set<Int>, val cut: Boolean, val from: Int = 0)
 
     /** The text of a passage's stand-in: something was left out here. */
     private const val GAP = "[…]"
@@ -33,8 +34,8 @@ internal object LongTexts {
     /** Told to the model above the passages, in English like every frame in [AskAiContext]. */
     private const val NOTE = "(Parts of a longer text, picked for the question. $GAP marks what was left out.)\n"
 
-    /** What stands in the transcript for an earlier message's text. */
-    private const val EARLIER = "(A long text. The parts of it that matter now are in the newest message.)"
+    /** What stands in the transcript for an earlier message's text, whether or not any of it was picked. */
+    private const val EARLIER = "(A long text, left out here. If parts of it go with the newest message, they are there.)"
 
     private const val PASSAGE_CHARS = 600
     private const val HEADING_CHARS = 80
@@ -42,39 +43,129 @@ internal object LongTexts {
     /** The share of the room the text's opening may take, which says what it is about. */
     private const val HEAD_SHARE = 4
 
+    /** A text past this share of the room is a long one, which can be left out and picked from. */
+    private const val LONG_SHARE = 4
+
+    /** Of the texts attached earlier, how many are looked through for one question: the newest. */
+    private const val EARLIER_TEXTS = 3
+
+    /** Below this many tokens a text's passages say nothing, and it is left out. */
+    private const val LEAST_PASSAGES = 80
+
+    /** What a turn costs besides its words. */
+    private const val TURN_TOKENS = 8
+
     /**
      * What the newest message of [conversation] sends to a model with [room]
-     * tokens left for it. [user] is that message as it would go otherwise, any
-     * pages read for it included.
+     * tokens for it and for the conversation before it. [user] is that message
+     * as it would go otherwise, any pages read for it included. [full] gives
+     * the whole of a text that a message keeps only a part of.
      *
-     * A question about a text attached earlier gets that text's passages for
-     * the question asked now, when the text was too long to be there whole.
+     * While everything fits, everything goes. Once it does not, the long texts
+     * attached earlier leave the transcript and their passages for the question
+     * asked now go with it, beside whatever text it brings of its own. What was
+     * said before may take half the room, the newest of it.
      */
-    fun fit(conversation: AiChatConversation?, user: String, room: Int): Sent {
+    fun fit(conversation: AiChatConversation?, user: String, room: Int, full: (String) -> String = { it }): Sent {
         val messages = conversation?.messages.orEmpty()
         val newest = messages.indexOfLast { it.role == AiChatMessage.ROLE_USER && !it.failed }
         if (newest < 0) return Sent(user, emptySet(), cut = false)
-        val earlier = (0 until newest).filter { index ->
-            val message = messages[index]
-            message.role == AiChatMessage.ROLE_USER && !message.failed &&
-                textsOf(message).isNotEmpty() && tokens(message.promptText()) > room
-        }.toSet()
+        val before = (0 until newest).filter { !messages[it].failed }
         val asked = messages[newest]
-        val own = textsOf(asked)
-        val message = when {
-            own.isNotEmpty() -> shrink(user, asked.content, own, room)
-            earlier.isNotEmpty() -> {
-                val source = messages[earlier.max()]
-                val text = textsOf(source).joinToString("\n\n")
-                // "And when did he die?" may share no word with the text.
-                // The question before it says what is being talked about.
-                val question = asked.content.takeIf { matches(text, it) } ?: "${source.content}\n${asked.content}"
-                user + "\n\n<text>\n" + pick(text, question, room - tokens(user)) + "\n</text>"
-            }
-            else -> user
+        val context = askedBefore(messages, newest)
+        val said = before.sumOf { tokens(messages[it].promptText()) + TURN_TOKENS }
+        if (said + tokens(user) <= room) {
+            val more = more(conversation, full, room - said - tokens(user), ::tokens)
+            return Sent(user + more, emptySet(), cut = more.isNotEmpty())
         }
-        return Sent(message, earlier, cut = message != user)
+        val long = room / LONG_SHARE
+        val leftOut = before.filter { index ->
+            messages[index].role == AiChatMessage.ROLE_USER && textsOf(messages[index]).sumOf(::tokens) > long
+        }.toSet()
+        val own = textsOf(asked)
+        if (leftOut.isEmpty() && own.sumOf(::tokens) <= long) return Sent(user, emptySet(), cut = false)
+
+        // The newest turns that fit half the room, from a question on: a
+        // transcript that opens on an answer reads as nonsense.
+        var spent = 0
+        var from = newest
+        for (index in before.asReversed()) {
+            val turn = messages[index].let { if (index in leftOut) withoutTexts(it) else it }
+            val price = tokens(turn.promptText()) + TURN_TOKENS
+            if (spent + price > room / 2) break
+            spent += price
+            from = index
+        }
+        while (from < newest && messages[from].role != AiChatMessage.ROLE_USER) {
+            if (!messages[from].failed) spent -= tokens(messages[from].promptText()) + TURN_TOKENS
+            from++
+        }
+        if (from == (before.firstOrNull() ?: newest)) from = 0
+
+        val left = room - spent
+        val sources = leftOut.sortedDescending().flatMap { textsOf(messages[it]) }.take(EARLIER_TEXTS)
+        val message = if (own.isEmpty() || sources.isEmpty()) {
+            shrink(user, asked.content, own, left, full)
+        } else {
+            shrink(user, asked.content, own, maxOf(left / 2, left - sources.sumOf(::tokens)), full)
+        }
+        val out = StringBuilder(message)
+        var free = left - tokens(message)
+        // The shortest first, so that what one does not need goes to the next.
+        sources.sortedBy { it.length }.forEachIndexed { at, stored ->
+            val share = free / (sources.size - at) - TURN_TOKENS
+            if (share < LEAST_PASSAGES) return@forEachIndexed
+            val passages = pick(full(stored), asked.content, share, context = context)
+            out.append(framed(passages))
+            free -= tokens(passages) + TURN_TOKENS
+        }
+        val text = out.toString()
+        return Sent(text, leftOut, cut = text != user || from > 0, from = from)
     }
+
+    /**
+     * What to add to the newest message when an earlier one keeps only the
+     * part of its text that went with its own question: the passages of the
+     * whole text that this question is about and the kept part does not have,
+     * up to [room] as [cost] counts it. Empty when there are none.
+     */
+    fun more(conversation: AiChatConversation?, full: (String) -> String, room: Int, cost: (String) -> Int): String {
+        val messages = conversation?.messages.orEmpty()
+        val newest = messages.indexOfLast { it.role == AiChatMessage.ROLE_USER && !it.failed }
+        if (newest <= 0) return ""
+        val context = askedBefore(messages, newest)
+        var left = room - TURN_TOKENS
+        val out = StringBuilder()
+        for (index in (0 until newest).reversed()) {
+            if (messages[index].failed) continue
+            for (stored in textsOf(messages[index])) {
+                val whole = full(stored)
+                if (whole == stored) continue
+                val passages = passages(whole)
+                val scores = scores(passages, messages[newest].content, context)
+                val taken = sortedSetOf<Int>()
+                left -= cost(NOTE)
+                passages.indices.filter { scores[it] > 0 && passages[it] !in stored }
+                    .sortedByDescending { scores[it] }
+                    .forEach {
+                        val price = cost(passages[it]) + cost(GAP) + 2
+                        if (price <= left) {
+                            taken += it
+                            left -= price
+                        }
+                    }
+                if (taken.isNotEmpty()) out.append(framed(laidOut(passages, taken)))
+            }
+        }
+        return out.toString()
+    }
+
+    private fun framed(passages: String): String = "\n\n<text>\n$passages\n</text>"
+
+    /** The questions asked just before the one at [newest], which say what "he" and "it" are in it. */
+    private fun askedBefore(messages: List<AiChatMessage>, newest: Int): String =
+        messages.take(newest).filter { it.role == AiChatMessage.ROLE_USER && !it.failed }
+            .takeLast(2).joinToString("\n") { it.content }
 
     /** [message] as the transcript has it when its long texts are left out. */
     fun withoutTexts(message: AiChatMessage): AiChatMessage = message.copy(
@@ -90,66 +181,92 @@ internal object LongTexts {
      * [question], so that the whole comes to about [room] tokens. Unchanged
      * when it fits. The texts share the room by their length.
      */
-    fun shrink(message: String, question: String, texts: List<String>, room: Int): String {
+    fun shrink(
+        message: String,
+        question: String,
+        texts: List<String>,
+        room: Int,
+        full: (String) -> String = { it },
+    ): String {
         val whole = tokens(message)
-        if (whole <= room) return message
+        if (whole <= room || texts.isEmpty()) return message
         val long = texts.sumOf(::tokens).coerceAtLeast(1)
         val free = (room - (whole - long)).coerceAtLeast(0)
         var out = message
         for (text in texts) {
             val share = (free.toLong() * tokens(text) / long).toInt()
             val at = out.indexOf(text)
-            if (at >= 0) out = out.replaceRange(at, at + text.length, pick(text, question, share))
+            if (at >= 0) out = out.replaceRange(at, at + text.length, pick(full(text), question, share))
         }
         return out
     }
 
     /**
      * The passages of [text] that go with [question], in the text's order, up
-     * to [room] as [cost] counts it. The whole text when it fits. A question
-     * that shares no word with it ("sum this up") gets its opening and
-     * passages from all through it.
+     * to [room] as [cost] counts it. The whole text when it fits. The opening
+     * always goes, cut short if need be. A question with no word of its own in
+     * the text ("sum this up") gets passages from all through it. The words of
+     * [context], asked before, count for less than the question's.
      */
-    fun pick(text: String, question: String, room: Int, cost: (String) -> Int = ::tokens): String {
+    fun pick(
+        text: String,
+        question: String,
+        room: Int,
+        cost: (String) -> Int = ::tokens,
+        context: String = "",
+    ): String {
         if (cost(text) <= room) return text
-        val passages = passages(text)
-        val costs = passages.map { cost(it) + 1 }
+        val gap = cost(GAP) + 2
+        val head = room / HEAD_SHARE
+        val passages = passages(text.removePrefix(NOTE)).toMutableList()
+        if (passages.isNotEmpty() && cost(passages[0]) + gap > head) {
+            val first = passages[0]
+            val end = opening(first, head - gap, cost)
+            if (end in 1 until first.length) {
+                passages[0] = first.substring(0, end).trimEnd()
+                passages.add(1, first.substring(end).trimStart())
+            }
+        }
+        val costs = passages.map { cost(it) + gap }
         var left = room - cost(NOTE)
         val taken = sortedSetOf<Int>()
         fun take(index: Int): Boolean {
-            // A gap mark may follow each one.
-            val price = costs[index] + cost(GAP) + 1
-            if (index in taken || price > left) return false
+            if (index in taken || costs[index] > left) return false
             taken += index
-            left -= price
+            left -= costs[index]
             return true
         }
-        val head = room / HEAD_SHARE
         var opening = 0
         for (index in passages.indices) {
             opening += costs[index]
             if (opening > head || !take(index)) break
         }
-        val scores = scores(passages, question)
+        val scores = scores(passages, question, context)
         passages.indices.filter { scores[it] > 0 }.sortedByDescending { scores[it] }.forEach { take(it) }
         spread(passages.size).forEach { take(it) }
         if (taken.isEmpty()) return text.take(fitting(text, room, cost))
-        return buildString {
-            append(NOTE)
-            var last = -1
-            for (index in taken) {
-                if (index != last + 1) append(GAP).append('\n')
-                append(passages[index]).append('\n')
-                last = index
-            }
-            if (last != passages.lastIndex) append(GAP)
-        }.trimEnd()
+        return laidOut(passages, taken)
     }
 
-    /** Whether [text] shares a word with [question]. */
-    fun matches(text: String, question: String): Boolean {
-        val asked = terms(question).toSet()
-        return asked.isNotEmpty() && terms(text).any { it in asked }
+    /** The [taken] passages in the text's order, with a mark wherever something is missing. */
+    private fun laidOut(passages: List<String>, taken: Collection<Int>): String = buildString {
+        append(NOTE)
+        var last = -1
+        for (index in taken) {
+            // A text that was picked from before has marks of its own.
+            if (index != last + 1 && !passages[index].startsWith(GAP)) append(GAP).append('\n')
+            append(passages[index]).append('\n')
+            last = index
+        }
+        if (last != passages.lastIndex) append(GAP)
+    }.trimEnd()
+
+    /** How much of [passage] fits [room], to the end of a word where it has words. */
+    private fun opening(passage: String, room: Int, cost: (String) -> Int): Int {
+        val end = fitting(passage, room, cost)
+        if (end == passage.length) return end
+        val space = passage.lastIndexOf(' ', end)
+        return if (space > end / 2) space else end
     }
 
     /**
@@ -228,21 +345,37 @@ internal object LongTexts {
         return if (text[PASSAGE_CHARS - 1].isHighSurrogate()) PASSAGE_CHARS - 1 else PASSAGE_CHARS
     }
 
-    /** BM25 of each passage for [question]; all zero when they share no word. */
-    private fun scores(passages: List<String>, question: String): DoubleArray {
-        val asked = terms(question).toSet()
+    /**
+     * BM25 of each passage for [question], and at a lower weight for
+     * [context]; all zero when they share no word. A word found all through
+     * the text ("the", or its own subject) says nothing about where to look,
+     * so it does not count.
+     */
+    private fun scores(passages: List<String>, question: String, context: String = ""): DoubleArray {
+        val weights = LinkedHashMap<String, Double>()
+        for (term in terms(question)) if (weights.size < ASKED_TERMS) weights[term] = 1.0
+        for (term in terms(context)) if (weights.size < ASKED_TERMS) weights.putIfAbsent(term, CONTEXT_WEIGHT)
         val out = DoubleArray(passages.size)
-        if (asked.isEmpty()) return out
-        val counted = passages.map { passage -> terms(passage) }
-        val average = counted.sumOf { it.size }.toDouble().coerceAtLeast(1.0) / counted.size
-        for (term in asked) {
-            val counts = counted.map { words -> words.count { it == term } }
-            val holding = counts.count { it > 0 }
-            if (holding == 0) continue
-            val rarity = ln(1 + (passages.size - holding + 0.5) / (holding + 0.5))
-            for (i in out.indices) {
-                val n = counts[i]
-                if (n > 0) out[i] += rarity * n * (K1 + 1) / (n + K1 * (1 - B + B * counted[i].size / average))
+        if (weights.isEmpty() || passages.isEmpty()) return out
+        val lengths = IntArray(passages.size)
+        val holding = HashMap<String, Int>()
+        val counted = passages.mapIndexed { i, passage ->
+            val counts = HashMap<String, Int>()
+            for (word in terms(passage)) {
+                lengths[i]++
+                if (word in weights) counts[word] = (counts[word] ?: 0) + 1
+            }
+            for (word in counts.keys) holding[word] = (holding[word] ?: 0) + 1
+            counts
+        }
+        val average = lengths.sum().toDouble().coerceAtLeast(1.0) / passages.size
+        val common = if (passages.size < FEW_PASSAGES) passages.size else passages.size / COMMON_SHARE
+        for (i in out.indices) {
+            for ((word, n) in counted[i]) {
+                val held = holding.getValue(word)
+                if (held > common) continue
+                val rarity = ln(1 + (passages.size - held + 0.5) / (held + 0.5))
+                out[i] += weights.getValue(word) * rarity * n * (K1 + 1) / (n + K1 * (1 - B + B * lengths[i] / average))
             }
         }
         return out
@@ -268,14 +401,12 @@ internal object LongTexts {
                 flush()
                 if (unspaced(before)) out += "$before$c"
             } else if (c.isLetterOrDigit()) {
-                word.append(c)
-            } else if (c.category != CharCategory.NON_SPACING_MARK || c.code >= 0x0370) {
+                if (c != TATWEEL) word.append(c)
+            } else if (c.category == CharCategory.NON_SPACING_MARK || c.category == CharCategory.COMBINING_SPACING_MARK) {
                 // A vowel sign in Bengali or Hindi is part of its word.
-                if (c.category == CharCategory.NON_SPACING_MARK || c.category == CharCategory.COMBINING_SPACING_MARK) {
-                    word.append(c)
-                } else {
-                    flush()
-                }
+                if (!accent(c)) word.append(c)
+            } else {
+                flush()
             }
             before = c
         }
@@ -284,7 +415,13 @@ internal object LongTexts {
     }
 
     private fun unspaced(c: Char): Boolean =
-        c in '\u3040'..'\u30FF' || c in '\u3400'..'\u9FFF' || c in '\u0E00'..'\u0E7F'
+        c in '\u3040'..'\u30FF' || c in '\u3400'..'\u9FFF' ||
+            // Thai and Lao, Burmese, Khmer.
+            (c in '\u0E00'..'\u0EFF' || c in '\u1000'..'\u109F' || c in '\u1780'..'\u17FF') && c !in SENTENCE_ENDS
+
+    /** A mark people write or leave out: Latin, Greek and Cyrillic accents, Hebrew points, Arabic vowels and hamzas. */
+    private fun accent(mark: Char): Boolean =
+        mark.code < 0x0370 || mark in '\u0591'..'\u05C7' || mark in '\u064B'..'\u065F' || mark == '\u0670'
 
     /** Every index below [size], spread out: the ends and the middle first, then between them. */
     private fun spread(size: Int): List<Int> {
@@ -305,8 +442,23 @@ internal object LongTexts {
     }
 
     private val BUILT_FOR = Regex("ekv(\\d+)")
-    private const val SENTENCE_ENDS = ".!?。！？।؟"
+    private const val SENTENCE_ENDS = ".!?。！？।؟။។៕"
     private const val STEM_CHARS = 6
+
+    /** The Arabic stretching character, which is no letter of the word. */
+    private const val TATWEEL = '\u0640'
+
+    /** The most words of a question that are looked for: a pasted page is a question too. */
+    private const val ASKED_TERMS = 400
+
+    /** What a word of the questions before counts for, beside 1 for one of this question. */
+    private const val CONTEXT_WEIGHT = 0.4
+
+    /** A word in more than one passage in this many is found all through the text. */
+    private const val COMMON_SHARE = 4
+
+    /** Fewer passages than this are too few to say which word is common. */
+    private const val FEW_PASSAGES = 8
     private const val ANSWER_TOKENS = 1_024
     private const val K1 = 1.2
     private const val B = 0.75

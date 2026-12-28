@@ -316,4 +316,16 @@ class AiChatStoreTest {
         assertEquals("", message.mode)
         assertTrue(message.followUps.isEmpty())
     }
+
+    @Test
+    fun `a message's quoted text can be replaced after it was sent`() {
+        val store = AiChatStore(null)
+        val id = store.newConversation(1L).id
+        store.appendMessage(id, AiChatMessage(role = AiChatMessage.ROLE_USER, content = "q", timestamp = 5, attachment = "start"))
+        store.appendMessage(id, AiChatMessage(role = AiChatMessage.ROLE_ASSISTANT, content = "a", timestamp = 5))
+        assertEquals("picked", store.replaceAttachment(id, 5, "picked")?.messages?.first()?.attachment)
+        assertEquals("", store.get(id)?.messages?.last()?.attachment)
+        assertNull(store.replaceAttachment(id, 6, "x"))
+        assertNull(store.replaceAttachment(id + 1, 5, "x"))
+    }
 }

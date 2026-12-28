@@ -395,7 +395,7 @@ Three caps keep the file from growing without limit:
 | Messages per conversation | 200 | The oldest messages drop off the front |
 | Characters per message | 20,000 | The rest is cut |
 
-Text you attached from a field is saved with its message, under the same 20,000-character cap, because the conversation wouldn't make sense to the model without it on the next turn. When a tool attaches more than that, such as a long Wikipedia article, the message keeps the parts that go with your question. A model on the phone may read less still: [a long article](/tools/search/#asking-the-ai-about-an-article) explains what it gets.
+Text you attached from a field is saved with its message, under the same 20,000-character cap, because the conversation wouldn't make sense to the model without it on the next turn. When a tool attaches more than that, such as a long Wikipedia article, the message keeps the parts that go with your question, and a later question brings along the parts it needs. A model on the phone may read less still: [a long article](/tools/search/#asking-the-ai-about-an-article) explains what it gets.
 
 Pictures are kept as files next to the conversations, scaled down to 1,280 pixels on the long side first, and are deleted when nothing refers to them any more: when the conversation is deleted, for example. With **Keep your conversations** off they go in the app's cache instead. Recordings, videos and PDFs you sent are kept the same way, unscaled; a text file's text is saved inside its message.
 

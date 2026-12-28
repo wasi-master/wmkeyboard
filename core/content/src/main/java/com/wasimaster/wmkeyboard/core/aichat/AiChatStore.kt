@@ -320,6 +320,27 @@ class AiChatStore(private val storageFile: File?) {
     }
 
     /**
+     * Puts [attachment] in place of the text quoted with the user's message of
+     * [timestamp]: which parts of a long one to keep is worked out after the
+     * message is on the screen. Null when the message is gone meanwhile.
+     */
+    @Synchronized
+    fun replaceAttachment(conversationId: Long, timestamp: Long, attachment: String): AiChatConversation? {
+        val at = conversations.indexOfFirst { it.id == conversationId }
+        if (at < 0) return null
+        val old = conversations[at]
+        val index = old.messages.indexOfLast { it.role == AiChatMessage.ROLE_USER && it.timestamp == timestamp }
+        if (index < 0) return null
+        val updated = old.copy(
+            messages = old.messages.mapIndexed { i, message ->
+                if (i == index) message.copy(attachment = attachment.cut()) else message
+            },
+        )
+        conversations[at] = updated
+        return updated
+    }
+
+    /**
      * Cuts the conversation back to before the message at [index], returning
      * the messages that went. How "edit and send again" and "write this answer
      * again" make room: the message and everything after it leave together, so
