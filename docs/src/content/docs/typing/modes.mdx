@@ -57,7 +57,7 @@ The emoji panel has had the same setting for a while, under Emoji → Return to 
 
 The **symbol row** is a strip of one-tap characters and snippets that sits above the key grid, independent of the ?123 pages below it. It's for the character you reach for constantly without wanting to leave the letters layout. It's off by default.
 
-Five built-in sets ship with it, and every one is enabled by default: **Email** (`@`, common domain endings), **Web** (`https://`, `www.`, path characters), **Coding** (brackets, operators, `->`, `=>`, a tab key), **Math** (±, ×, ÷, fractions, Greek letters) and **Punctuation** (the set the row opens on by default). A chip at the row's left edge opens a dropdown of whichever sets you've enabled, but only when more than one is enabled. With just one, there's nothing to switch between.
+Six built-in sets ship with it, five of them enabled by default: **Email** (`@`, common domain endings), **Web** (`https://`, `www.`, path characters), **Coding** (brackets, operators, `->`, `=>`, a tab key), **Math** (±, ×, ÷, fractions, Greek letters) and **Punctuation** (the set the row opens on by default). The sixth, **Arabic marks**, puts the harakat (fatha, damma, kasra, sukun, shadda, the tanwin and the rarer marks) in the row above the letters. Check it in **Symbol sets** below, and uncheck the others if the marks are all you want there. It needs version 0.6.10 or later. A chip at the row's left edge opens a dropdown of whichever sets you've enabled, but only when more than one is enabled. With just one, there's nothing to switch between.
 
 <SettingsPath path="Rows & bars / Symbol row / Symbol sets" />
 
@@ -73,7 +73,7 @@ Hold an entry that has no popup of its own and a menu opens, the same way holdin
 
 - **Remove "https://"** (or whichever entry you held) takes that entry out of its set. On a built-in set the change is saved as your edit of that set, so **Reset set** in the set's editor brings the entry back. A set's last entry stays.
 - **Hide the row in Browser** (or whichever mode is on) shows while a keyboard mode turns the row on or picks its own sets. It sets that mode's **Symbol row** to Off, so the row stays away whenever the mode is active. The global row and every other mode are untouched, and the mode keeps its set list for when you turn the row back on.
-- **Delete the "*name*" set** shows on a set you made yourself. It asks first. A mode that offered only that set shows your global sets instead. The five built-in sets can't be deleted: remove entries from them, hide the row, or uncheck the set on the Symbol row page.
+- **Delete the "*name*" set** shows on a set you made yourself. It asks first. A mode that offered only that set shows your global sets instead. The six built-in sets can't be deleted: remove entries from them, hide the row, or uncheck the set on the Symbol row page.
 - **Symbol row settings** opens the settings behind what the row is showing. When a mode is why the row is there (the row is off globally, or the mode picks its own sets), that's the mode's editor, scrolled to its symbol row settings. Otherwise it's the Symbol row page.
 
 An entry that has a popup keeps its popup on a hold. Hold another entry of the same set to reach the menu.
@@ -223,7 +223,7 @@ These settings live on four separate screens.
 | --- | --- |
 | Symbol row | Off |
 | Fancy text | Off |
-| Enabled symbol sets | All 5 built-ins |
+| Enabled symbol sets | The built-ins except Arabic marks |
 | Dictionary bar | Off |
 | Row order (emoji / tools / toolbar / symbol / dictionary bar / fancy text styles) | Emoji, Tools row, Toolbar, Symbol, Dictionary bar, Fancy text styles |
 

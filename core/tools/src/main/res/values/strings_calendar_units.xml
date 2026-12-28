@@ -265,6 +265,7 @@
     <string name="core_tools_symbol_set_coding_label">Coding</string>
     <string name="core_tools_symbol_set_math_label">Math</string>
     <string name="core_tools_symbol_set_punctuation_label">Punctuation</string>
+    <string name="core_tools_symbol_set_arabic_marks_label">Arabic marks</string>
 
     <!-- ================================================================== -->
     <!-- Calendar tool: the calendars you can show next to the Gregorian    -->

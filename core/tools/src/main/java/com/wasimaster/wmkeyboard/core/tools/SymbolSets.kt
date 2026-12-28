@@ -88,6 +88,7 @@ object BuiltInSymbolSets {
     const val CODING_ID = "builtin_coding"
     const val MATH_ID = "builtin_math"
     const val PUNCTUATION_ID = "builtin_punctuation"
+    const val ARABIC_MARKS_ID = "builtin_arabic_marks"
 
     val sets: List<SymbolSet> = listOf(
         SymbolSet(
@@ -126,6 +127,15 @@ object BuiltInSymbolSets {
                 "¿", "§", "¶", "†", "©", "®", "™", "№",
             ),
         ),
+        // The harakat in a row above the letters (Telegram group), in the order
+        // the period key's popup has them ([ScriptDef.periodAlternates]).
+        SymbolSet(
+            ARABIC_MARKS_ID, "Arabic marks",
+            listOf(
+                "\u064E", "\u064F", "\u0650", "\u0652", "\u0651", "\u064B", "\u064C",
+                "\u064D", "\u0670", "\u0653", "\u0654", "\u0655", "\u0656",
+            ),
+        ),
     )
 
     fun byId(id: String): SymbolSet? = sets.firstOrNull { it.id == id }
@@ -147,10 +157,12 @@ object BuiltInSymbolSets {
         set.id == CODING_ID -> R.string.core_tools_symbol_set_coding_label
         set.id == MATH_ID -> R.string.core_tools_symbol_set_math_label
         set.id == PUNCTUATION_ID -> R.string.core_tools_symbol_set_punctuation_label
+        set.id == ARABIC_MARKS_ID -> R.string.core_tools_symbol_set_arabic_marks_label
         else -> null
     }
 
-    val defaultEnabledIds: List<String> = sets.map { it.id }
+    /** The sets switched on to begin with: all but the one only an Arabic-script typist wants. */
+    val defaultEnabledIds: List<String> = sets.map { it.id } - ARABIC_MARKS_ID
 }
 
 /**
@@ -165,9 +177,13 @@ fun resolveSymbolSets(custom: List<SymbolSet>): List<SymbolSet> {
     return builtIns + custom.filter { it.id !in builtInIds }
 }
 
-/** Display label for row chips that would otherwise render invisibly. */
-fun symbolChipLabel(text: String): String = when (text) {
-    "\t" -> "⇥"
-    " " -> "␣"
+/**
+ * Display label for row chips that would otherwise render invisibly. A mark
+ * with no letter under it sits on a dotted circle, as it does in a key's popup.
+ */
+fun symbolChipLabel(text: String): String = when {
+    text == "\t" -> "⇥"
+    text == " " -> "␣"
+    text.isNotEmpty() && text.all { it.category == CharCategory.NON_SPACING_MARK } -> "\u25CC$text"
     else -> SymbolCatalog.label(text)
 }

@@ -68,6 +68,16 @@ class SymbolSetsTest {
     }
 
     @Test
+    fun `the Arabic marks ship switched off, and draw on a dotted circle`() {
+        assertEquals(
+            BuiltInSymbolSets.sets.map { it.id } - BuiltInSymbolSets.ARABIC_MARKS_ID,
+            BuiltInSymbolSets.defaultEnabledIds,
+        )
+        assertEquals("\u25CC\u064E", symbolChipLabel("\u064E"))
+        assertEquals("@", symbolChipLabel("@"))
+    }
+
+    @Test
     fun `built-in sets carry no popups`() {
         for (builtIn in BuiltInSymbolSets.sets) assertTrue(builtIn.id, builtIn.popups.isEmpty())
     }
