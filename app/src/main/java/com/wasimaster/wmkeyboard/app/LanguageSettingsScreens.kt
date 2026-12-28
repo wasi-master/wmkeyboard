@@ -1426,6 +1426,7 @@ internal fun LanguageDetailScreen(
     // Hindi together may well want whole conjuncts gone in one and code points
     // in the other, and a single global switch made that impossible.
     if (ScriptRegistry[lang.script].composer == ComposerType.INDIC_CLUSTER) {
+        val bengaliGlides = !settings.watch { it.suggestionStrip.bengaliVowelNoGlide }
         SettingsGroup(stringResource(R.string.languages_clusters_title)) {
             item(level = SettingLevel.STANDARD) {
                 val sample = conjunctSample(lang.script)
@@ -1453,7 +1454,7 @@ internal fun LanguageDetailScreen(
                         default = SettingsDefaults.suggestionStrip.bengaliVowelNoGlide,
                     ) { scope.launch { repository.setBengaliVowelNoGlide(it) } }
                 }
-                item(visible = !settings.watch { it.suggestionStrip.bengaliVowelNoGlide }, level = SettingLevel.ADVANCED) {
+                item(visible = bengaliGlides, level = SettingLevel.ADVANCED) {
                     ToggleSetting(
                         R.string.languages_bengali_vowel_twice_title,
                         stringResource(R.string.languages_bengali_vowel_twice_subtitle),
