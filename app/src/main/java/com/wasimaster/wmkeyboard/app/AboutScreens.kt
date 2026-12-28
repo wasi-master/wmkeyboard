@@ -2375,6 +2375,9 @@ internal fun AboutSettings(
                 info = stringResource(R.string.settings_switched_off_rows_info),
             ) { scope.launch { repository.setSwitchedOffRows(it) } }
         }
+        // Rows the user hid themselves (prototype #hide): the list of what is
+        // hidden, with a way to bring any back; see SettingsHidden.kt.
+        item { HiddenSettingsRow() }
         // The quick buttons beside search on every page (#1579).
         item {
             NavRow(
