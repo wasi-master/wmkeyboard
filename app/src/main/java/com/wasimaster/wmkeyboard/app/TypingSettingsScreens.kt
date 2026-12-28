@@ -1542,11 +1542,25 @@ internal fun TypingSuggestionsSettings(
         }
         item(level = SettingLevel.ADVANCED) {
             // Issue #513: words that stay where the eye expects them.
+            // A strip that scrolls sizes each word to fit, so there are no
+            // places to keep, and the emoji went on pushing the words aside
+            // with this switch on.
             ToggleSetting(
                 R.string.typing_suggestion_fixed_slots_title,
-                stringResource(R.string.typing_suggestion_fixed_slots_subtitle),
+                stringResource(
+                    if (scrollable) {
+                        R.string.typing_suggestion_fixed_slots_scrolls
+                    } else {
+                        R.string.typing_suggestion_fixed_slots_subtitle
+                    },
+                ),
                 settings.watch { it.suggestionStrip.fixedSlots },
                 info = stringResource(R.string.typing_suggestion_fixed_slots_info),
+                enabled = !scrollable,
+                disabledReason = rememberDisabledReason(
+                    stringResource(R.string.typing_suggestion_fixed_slots_scrolls),
+                    R.string.typing_suggestion_scroll_title,
+                ),
                 default = SettingsDefaults.suggestionStrip.fixedSlots,
             ) { scope.launch { repository.setSuggestionFixedSlots(it) } }
         }
