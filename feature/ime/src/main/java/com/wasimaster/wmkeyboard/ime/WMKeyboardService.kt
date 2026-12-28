@@ -12493,6 +12493,13 @@ open class WMKeyboardService : InputMethodService() {
         // state on an unlocked phone missed ACTION_USER_UNLOCKED.
         catchUpUnlock()
         inputStarts++
+        // A hardware keyboard can start an editor without ever starting an input view.
+        if (!restarting) {
+            selectionAnchor = -1
+            selectionTaps.reset()
+            selectKeyTaps.reset()
+            clearSelectionArm()
+        }
         // Another app came up under a translation of the last one's screen (#1592).
         screenTranslationApp?.let { if (it != attribute?.packageName) closeScreenTranslation() }
         // A held app hide (Messenger's edit box replacing its composer): the
@@ -15031,8 +15038,8 @@ open class WMKeyboardService : InputMethodService() {
         // So does a held Selection mode: the button went with the window, so no
         // release is coming to end it. The sticky mode survives, the same as
         // every other switched-on tool.
-        if (_uiState.value.selectionHold) {
-            _uiState.update { it.copy(selectionHold = false) }
+        _uiState.update {
+            if (it.selectionHold || it.textEditSelecting) it.copy(selectionHold = false, textEditSelecting = false) else it
         }
         selectionTaps.reset()
         selectKeyTaps.reset()
