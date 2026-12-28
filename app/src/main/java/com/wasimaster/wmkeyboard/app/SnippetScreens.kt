@@ -1585,7 +1585,7 @@ private fun SnippetRow(
                 Column {
                     // A picture snippet is listed with its picture: it has no
                     // words to preview.
-                    snippet.image?.takeIf(SnippetStore::isFileName)?.let { stored ->
+                    snippet.image?.takeIf { SnippetStore.isFileName(it) }?.let { stored ->
                         Text(SnippetStore.fileNameOf(stored), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis)
                         return@Column
                     }
