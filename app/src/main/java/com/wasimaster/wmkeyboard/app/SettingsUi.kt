@@ -171,6 +171,7 @@ import com.wasimaster.wmkeyboard.core.settings.Extension
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Chat
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /*
  * The house style. Every settings surface is built from the handful of
