@@ -9040,7 +9040,9 @@ data class TextEditingSettings(
     /** What moves the caret during a spacebar cursor drag (#1955). */
     val spaceCursorMotion: SpaceCursorMotion = SpaceCursorMotion.STEPS,
     /**
-     * Use 5-zone touchpad with 2-D cursor touchpad
+     * With [spaceCursorWholeKeyboard], a cursor drag that also moves up and
+     * down is steered from zones (#1952): still in the middle of the keyboard,
+     * and going the way of the zone around it that the finger is in.
      */
     val spaceCursorFiveZone: Boolean = false,
     /**
@@ -16329,7 +16331,6 @@ class SettingsRepository(private val context: Context) {
         private val SPACE_CURSOR_DIRECT = booleanPreferencesKey("space_cursor_direct")
         private val SPACE_CURSOR_SHIFT_SELECTS = booleanPreferencesKey("space_cursor_shift_selects")
         private val SPACE_CURSOR_EDGE_REPEAT = booleanPreferencesKey("space_cursor_edge_repeat")
-        private val SPACE_CURSOR_FIVE_ZONE = booleanPreferencesKey("space_cursor_five_zone")
         private val SPACE_CURSOR_WHOLE_KEYBOARD = booleanPreferencesKey("space_cursor_whole_keyboard")
         // Legacy switches, read only through spaceSwipeUpOf until SPACE_SWIPE_UP is written.
         private val SPACE_SWIPE_UP_TOUCHPAD = booleanPreferencesKey("space_swipe_up_touchpad")
@@ -19639,7 +19640,7 @@ class SettingsRepository(private val context: Context) {
             spaceCursorWholeKeyboard = p[SPACE_CURSOR_WHOLE_KEYBOARD]
                 ?: defaults.textEditing.spaceCursorWholeKeyboard,
             spaceCursorMotion = BoardMotionPrefs.cursorMotion(p) ?: defaults.textEditing.spaceCursorMotion,
-            spaceCursorFiveZone = p[SPACE_CURSOR_FIVE_ZONE] ?: defaults.textEditing.spaceCursorFiveZone,
+            spaceCursorFiveZone = BoardMotionPrefs.cursorFiveZone(p) ?: defaults.textEditing.spaceCursorFiveZone,
             spaceSwipeUp = spaceSwipeUpOf(p[SPACE_SWIPE_UP], p[SPACE_SWIPE_UP_TOUCHPAD], p[SPACE_SWIPE_UP_NUMPAD]),
             spaceSwipeActions = p[SPACE_SWIPE_ACTIONS]?.let(SpaceSwipeBindingCodec::decode)
                 ?: defaults.textEditing.spaceSwipeActions,
@@ -21926,7 +21927,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { BoardMotionPrefs.setCursorMotion(it, value) }
 
     suspend fun setSpaceCursorFiveZone(value: Boolean) =
-        editPrefs { it[SPACE_CURSOR_FIVE_ZONE] = value }
+        editPrefs { BoardMotionPrefs.setCursorFiveZone(it, value) }
 
     /**
      * Writes the swipe-up answer and drops the two switches it replaced, so

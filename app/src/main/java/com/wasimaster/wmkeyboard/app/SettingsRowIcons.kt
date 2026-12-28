@@ -1464,7 +1464,6 @@ internal object SettingsRowIcons {
         put(R.string.typing_space_cursor_shift_selects_title) { Icons.Outlined.SelectAll }
         put(R.string.typing_space_cursor_edge_repeat_title) { Icons.Outlined.FastForward }
         put(R.string.typing_space_cursor_whole_keyboard_title) { Icons.Outlined.TouchApp }
-        put(R.string.typing_space_cursor_five_zone_title) { Icons.Outlined.TouchApp }
         put(R.string.typing_space_swipe_up_title) { Icons.Outlined.SwipeUp }
         put(R.string.typing_space_swipe_action_row_title) { Icons.Outlined.Bolt }
         put(R.string.typing_space_cursor_top_speed_title) { Icons.Outlined.Speed }
@@ -3337,6 +3336,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.layout_side_padding_letters_title) { Icons.Outlined.Straighten }
         put(R.string.typing_space_cursor_motion_title) { Icons.Outlined.OpenWith }
+        put(R.string.typing_space_cursor_five_zone_title) { Icons.Outlined.ControlCamera }
         put(R.string.typing_auto_close_before_text_title) { Icons.Outlined.DataArray }
         put(R.string.typing_backspace_empty_pair_title) { Icons.AutoMirrored.Outlined.Backspace }
         put(R.string.languages_bengali_vowel_no_glide_title) { Icons.Outlined.TouchApp }

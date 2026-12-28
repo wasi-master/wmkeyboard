@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
  */
 internal object BoardMotionPrefs {
     private val CURSOR_MOTION = stringPreferencesKey("space_cursor_motion")
+    private val CURSOR_FIVE_ZONE = booleanPreferencesKey("space_cursor_five_zone")
     private val ONE_LANGUAGE_PER_SWIPE = booleanPreferencesKey("one_language_per_swipe")
     private val SIDE_PAD_LETTERS_ONLY = booleanPreferencesKey("side_pad_letters_only")
 
@@ -23,6 +24,13 @@ internal object BoardMotionPrefs {
 
     fun setCursorMotion(p: MutablePreferences, value: SpaceCursorMotion) {
         p[CURSOR_MOTION] = value.name
+    }
+
+    /** [TextEditingSettings.spaceCursorFiveZone] as stored, or null when it never was. */
+    fun cursorFiveZone(p: Preferences): Boolean? = p[CURSOR_FIVE_ZONE]
+
+    fun setCursorFiveZone(p: MutablePreferences, value: Boolean) {
+        p[CURSOR_FIVE_ZONE] = value
     }
 
     /** [LayoutBehaviorSettings.oneLanguagePerSwipe] as stored, or null when it never was. */

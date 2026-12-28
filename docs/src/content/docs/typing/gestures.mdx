@@ -66,6 +66,10 @@ Once the cursor is going by itself, the drag works like a joystick. Draw your fi
 
 **Whole keyboard as touchpad** (off by default) hands the drag the whole key area once a swipe has turned into a cursor drag, the way SwiftKey's does. The keys dim, and a second finger landing on them types nothing until you lift. Your finger could always wander off the spacebar mid-drag; what changes is that the edges Keep moving while held uses are the sides of the keyboard instead of the ends of the spacebar, and its hold-still reach is a fifth of the keyboard's width. When the drag also moves up and down (the 2-D cursor touchpad, or Swipe up on the spacebar set to Touchpad), the keyboard's top and bottom edges keep the cursor moving between lines the same way, once the finger has travelled a line's distance toward that edge. A thumb that only settles a little lower on the spacebar doesn't start it. After a swipe up opened the touchpad, that distance is counted from where the swipe stopped, so a swipe that ends near the top of the keyboard doesn't start it either. On the way back down it is enough to come back onto the lower half of the spacebar (in the next version after 0.6.9; before, only the last 24&nbsp;dp of the keyboard counted, and lower than where you first touched the spacebar).
 
+<SettingsPath path="Typing / Gestures / 5-zone touchpad" />
+
+**5-zone touchpad** (off by default, in the next version after 0.6.9) shows under Whole keyboard as touchpad once that is on. It splits the dimmed keys into a center and four zones around it. In a zone the cursor keeps moving that way, faster the farther your finger is from the center, and the zone lights up. The first time, bring your finger to the center; from there any side starts the cursor. Go back to the center to stop or to pick another direction. A shorter Cursor speed distance makes the zones faster too. The switch is gray until the drag also moves up and down: turn on the 2-D cursor touchpad, set Swipe up on the spacebar to Touchpad, or have the cursor move With my finger.
+
 <SettingsPath path="Typing / Gestures / 2-D cursor touchpad" />
 
 **2-D cursor touchpad** (off by default) turns the same drag into a touchpad. A vertical component now steps the cursor up and down through the text too, one line for about a key row of travel (or your Cursor speed distance, if that is longer). Both axes send real arrow-key events rather than computing a raw text offset, so vertical movement follows whatever line-wrapping the app is doing instead of guessing at it. Move the cursor directly changes that in one-line fields, where up and down go to the start and end of the text. Only movement that is mostly up or down counts toward a line step: the small wobble of a sideways drag drains away instead of adding up into a jump to another line, and it doesn't count toward the line speed of **Speed up long cursor swipes** either. The toggle only appears once one of the two swipe slots above is set to Cursor, or Swipe up on the spacebar is set to Touchpad, and Cursor speed appears beside it.
@@ -573,6 +577,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Shift selects as you swipe | On |
 | Keep moving while held | Off |
 | Whole keyboard as touchpad | Off |
+| 5-zone touchpad | Off |
 | Swipe up on the spacebar | Nothing |
 | Top cursor speed | 4× (2–16×) |
 | Cursor magnifier | On |

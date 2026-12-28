@@ -12,4 +12,7 @@
     <string name="spell_checker_name">Клавіатура WM</string>
     <string name="tooldetail_media_klipy_label">Ключ API KLIPY</string>
     <string name="restore_point_subtitle">%1$s · %2$s</string>
+    <string name="typing_space_cursor_five_zone_title">5-зонний тачпад</string>
+    <string name="typing_space_cursor_five_zone_subtitle">Зупинка в центрі, рух курсора в зонах навколо</string>
+    <string name="typing_space_cursor_five_zone_info">Клавіатура ділиться на центр і чотири зони: ліву, праву, верхню та нижню. У зоні курсор рухається у відповідний бік, і що далі палець від центру, то швидше. Щоб зупинитися чи змінити напрямок, поверніть палець у центр. Активна зона підсвічується.</string>
 </resources>

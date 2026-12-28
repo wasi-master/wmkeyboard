@@ -3966,13 +3966,21 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.textEditing.spaceCursorWholeKeyboard,
                 ) { scope.launch { repository.setSpaceCursorWholeKeyboard(it) } }
             }
-            // Issue #1952: 5-zone touchpad. Only makes sense when the whole keyboard is the touchpad.
+            // Issue #1952: 5-zone touchpad. Only makes sense when the whole keyboard is the touchpad,
+            // and does nothing for a drag that only goes sideways (`padVertical` in the spacebar's gesture).
             item(visible = spaceWholeKeyboard, level = SettingLevel.ADVANCED) {
+                val goesUpAndDown = settings.watch { it.layoutBehavior.spaceCursor2d } ||
+                    upSwipe == SpaceSwipeUp.TOUCHPAD || cursorMotion == SpaceCursorMotion.FINGER
                 ToggleSetting(
                     R.string.typing_space_cursor_five_zone_title,
                     stringResource(R.string.typing_space_cursor_five_zone_subtitle),
                     settings.watch { it.textEditing.spaceCursorFiveZone },
                     info = stringResource(R.string.typing_space_cursor_five_zone_info),
+                    enabled = goesUpAndDown,
+                    disabledReason = rememberDisabledReason(
+                        stringResource(R.string.typing_space_cursor_five_zone_reason),
+                        R.string.typing_space_cursor_2d_title,
+                    ),
                     default = SettingsDefaults.textEditing.spaceCursorFiveZone,
                 ) { scope.launch { repository.setSpaceCursorFiveZone(it) } }
             }
