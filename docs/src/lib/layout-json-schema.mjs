@@ -182,7 +182,7 @@ function jsonType(type) {
 		const key = map[1].trim() === 'String' ? 'name' : map[1].trim();
 		return { text: `map of ${key} → ${jsonType(map[2]).text}`, ref: jsonType(map[2]).ref ?? (key === 'name' ? null : key) };
 	}
-	const prim = { String: 'string', Float: 'number', Double: 'number', Int: 'integer', Long: 'integer', Boolean: 'boolean' }[t];
+	const prim = { String: 'string', Float: 'number', Double: 'number', Int: 'integer', Long: 'integer', Boolean: 'boolean', JsonPrimitive: 'string, number or boolean' }[t];
 	if (prim) return { text: prim, ref: null };
 	return { text: t, ref: t };
 }
@@ -274,8 +274,11 @@ function parseActions(src, constants) {
 			// Block comments first: a KDoc on a field (Tool.custom) holds commas
 			// splitTop would cut at, and may hold a `//` of a URL.
 			fields = splitTop(stripLineComments(inner.replace(/\/\*[\s\S]*?\*\//g, ''))).map((param) => {
-				const p = must(param.match(/^val\s+(\w+):\s*([^=]+?)(?:\s*=\s*([\s\S]+))?$/), `field of ${m[3]}`);
-				return { name: p[1], type: p[2].trim(), required: p[3] == null, default: jsonDefault(p[3], constants) };
+				// A field may carry annotations; @SerialName is its name in the file.
+				const serial = param.match(/^(?:@[^@]*?\s)??@SerialName\("([^"]+)"\)/)?.[1];
+				const bare = param.replace(/^(?:@\w+(?:\([^)]*\))?\s*)+/, '');
+				const p = must(bare.match(/^val\s+(\w+):\s*([^=]+?)(?:\s*=\s*([\s\S]+))?$/), `field of ${m[3]}`);
+				return { name: serial ?? p[1], type: p[2].trim(), required: p[3] == null, default: jsonDefault(p[3], constants) };
 			});
 		}
 		actions.push({ tag: m[1], className: m[3], fields });

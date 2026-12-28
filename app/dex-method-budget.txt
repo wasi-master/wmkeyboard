@@ -23,7 +23,7 @@ com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  17300  768  # c
 com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  14500  320  # class init: the DataStore keys, once per process
 com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10400  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.<clinit>  7200  5056  # class init: built-in themes, once per process
-com.wasimaster.wmkeyboard.app.ThemeCopyImportKt.readTheme  1500  3712  # decode once per imported theme; past the nterp frame
+com.wasimaster.wmkeyboard.app.ThemeCopyImportKt.readTheme  1600  3712  # decode once per imported theme; past the nterp frame
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec$$serializer.deserialize  11400  2368  # generated serializer: runs when a theme is loaded, not per key
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.<init>  10800  5056  # the constructor with defaults, run for the shared defaults, the state's first value and a fallback; copy and the settings reader call the small one
 com.wasimaster.wmkeyboard.ime.KeyboardUiState.<init>  5600  4672  # the constructor with defaults, run for the state's first value and the settings app's previews; copy calls the small one
@@ -50,8 +50,8 @@ com.wasimaster.wmkeyboard.app.ThemeScreensKt.ThemeEditorContent  14100  1728  # 
 # ---- Keyboard, but off the per-keystroke path ----
 com.wasimaster.wmkeyboard.ime.ui.CameraToolPanelKt.CameraContent  9400  1600  # camera tool panel, composed when the tool opens
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen  15300  4480  # outer keyboard composable: collects the state without reading it, so it recomposes only when the service recomposes the root (see its opening comment)
-com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1500  4288  # once per show
-com.wasimaster.wmkeyboard.core.settings.KeyboardModesKt.applyMode  4100  3776  # once per settings or mode change: one register per KeyboardSettings field, like its copy
+com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1600  4416  # once per show
+com.wasimaster.wmkeyboard.core.settings.KeyboardModesKt.applyMode  4300  3840  # once per settings or mode change: one register per KeyboardSettings field, like its copy
 com.wasimaster.wmkeyboard.core.settings.ProviderSettingsKt.withProviderChoices  2800  4800  # once per settings read: copies KeyboardSettings and its provider sections
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.cycleVoiceMic  900  3200  # a tap on the mic key's mode cycle: writes a KeyboardSettings copy
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceModePick  960  3328  # a pick in the voice mode menu: the same

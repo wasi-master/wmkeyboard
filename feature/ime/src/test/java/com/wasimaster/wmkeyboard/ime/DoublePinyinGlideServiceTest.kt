@@ -99,7 +99,7 @@ class DoublePinyinGlideServiceTest {
         )
         val (service, _) = TwoThumbKit.keyboard(settings)
         seedState(service, glideReadyState(glideReady = before, settings = settings).copy(composer = composer))
-        TwoThumbKit.plantDictionary(service, "hello" to 200, "world" to 150, "keyboard" to 100)
+        TwoThumbKit.plantDictionary(service, "hello" to 200, "world" to 150, "keyboard" to 100, languageId = "en")
         WMKeyboardService::class.java.getDeclaredMethod("startGlideReadinessWatcher").apply {
             isAccessible = true
             invoke(service)

@@ -102,13 +102,18 @@ internal object TwoThumbKit {
     }
 
     /** A word list the decoder reads strokes against, so a word has readings and alternates. */
-    fun plantDictionary(service: WMKeyboardService, vararg words: Pair<String, Int>) = plantEngine(
+    fun plantDictionary(
+        service: WMKeyboardService,
+        vararg words: Pair<String, Int>,
+        /** The language the engine is bound to, for what waits until it is the keyboard's. */
+        languageId: String = "",
+    ) = plantEngine(
         service,
         SuggestionEngine(
             Trie().apply { words.forEach { (word, frequency) -> insert(word, frequency) } },
             BengaliPhoneticIndex(emptyList()),
             UserLexicon(null),
-        ),
+        ).also { it.primaryLanguageId = languageId },
     )
 
     /** [engine] as the one the service reads strokes and taps against. */

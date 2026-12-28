@@ -319,13 +319,18 @@ internal fun glideReadyState(
  * `android.*`, not app classes, so the field is the ordinary one and Kotlin
  * does not mangle its name; a rename breaks this loudly, with
  * `NoSuchFieldException`.
+ *
+ * The state the service's watchers read (`quietState`) is written too: the
+ * collector that copies it over starts in `onCreate`, which no test runs.
  */
 internal fun seedState(service: WMKeyboardService, state: KeyboardUiState): KeyboardUiState {
-    val field = WMKeyboardService::class.java.getDeclaredField("_uiState")
-    field.isAccessible = true
-    @Suppress("UNCHECKED_CAST")
-    val flow = field.get(service) as MutableStateFlow<KeyboardUiState>
-    flow.value = state
+    for ((name, value) in listOf("_uiState" to state, "quietState" to state.withoutTypingFields())) {
+        val field = WMKeyboardService::class.java.getDeclaredField(name)
+        field.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        val flow = field.get(service) as MutableStateFlow<KeyboardUiState>
+        flow.value = value
+    }
     return state
 }
 

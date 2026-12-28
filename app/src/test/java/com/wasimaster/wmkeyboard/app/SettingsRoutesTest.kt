@@ -82,7 +82,7 @@ class SettingsRoutesTest {
     /** The base routes the search index names, and the tool routes it derives. */
     private val indexRoutes: List<String> by lazy {
         val source = File(appDir, "SettingsSearch.kt").readText()
-        val literal = Regex("\"([a-z][a-z0-9_]*(?:/[a-z0-9_{}]+)*)\"")
+        val literal = Regex("(?<!lang = )\"([a-z][a-z0-9_]*(?:/[a-z0-9_{}]+)*)\"")
             .findAll(source).map { it.groupValues[1] }.distinct().toList()
         assertTrue("no routes found in the index", literal.size > 20)
         literal + ToolbarTool.entries.map { "tool/${it.name}" }

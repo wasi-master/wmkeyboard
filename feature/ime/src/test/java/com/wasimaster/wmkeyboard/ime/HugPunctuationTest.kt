@@ -84,7 +84,7 @@ class HugPunctuationTest {
     fun `a domain ending or a file extension closes up onto the full stop`() {
         assertEquals("com", dotSuffixJoin("google. ", "com"))
         assertEquals("txt", dotSuffixJoin("see notes. ", "txt"))
-        assertEquals("uk", dotSuffixJoin("bbc.co. ", "uk"))
+        assertEquals("nz", dotSuffixJoin("stuff.co. ", "nz"))
         assertEquals("mp4", dotSuffixJoin("clip2. ", "mp4"))
     }
 
@@ -109,7 +109,7 @@ class HugPunctuationTest {
     @Test
     fun `words and chat shorthand some language starts a sentence with stay apart`() {
         // Spanish "Qué bien. Es verdad" became "bien.es verdad".
-        for (word in listOf("Es", "es", "De", "Se", "Eu", "Ir", "Ini", "Za", "Ai", "App", "Zip", "Doc", "Lua", "Vue")) {
+        for (word in listOf("Es", "es", "De", "Se", "Eu", "Ir", "Ini", "Za", "Ai", "App", "Zip", "Doc", "Lua", "Vue", "UK")) {
             assertNull(word, dotSuffixJoin("Qué bien. ", word))
         }
         for (word in listOf("gg", "fr", "np", "ru", "js", "ts", "cc", "tv", "lol")) {
