@@ -539,6 +539,11 @@ place.
   self-hosted AI server, a Home Assistant home address typed without
   `https://` (which is how most installs answer on the LAN), and an S3 backup
   endpoint or a Git backup server you type with `http://`.
+- **Two root certificates come with the app**, ISRG Root X1 and X2, both from
+  Let's Encrypt. GitHub's certificates depend on them, and Android 7.0
+  includes neither. The app trusts these two along with the ones Android
+  trusts, so turning them off in Android's settings has no effect on
+  WM Keyboard. A certificate you added to Android yourself isn't trusted.
 
 See [Data collection](/privacy/data/) for what the keyboard learns from you
 locally, and [Backup & restore](/privacy/backup/) for how API keys and the

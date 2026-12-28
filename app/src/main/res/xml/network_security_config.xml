@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Android's own defaults, plus two root certificates.
+
+     GitHub serves nearly every download (language packs, feature libraries,
+     updates, addon repositories), and its certificates now lead to ISRG Root
+     X1 (Let's Encrypt). Android 7.0 (API 24) was released without that root,
+     which came with 7.1, so every one of those downloads failed there. X2 is
+     the newer root of the same authority, which Android has only from 14 on:
+     servers send a link from it to X1 today, and trusting it directly keeps
+     things working if one stops. Both files are the self-signed DER copies
+     from https://letsencrypt.org/certificates/, and
+     NetworkSecurityConfigTest holds them to their published fingerprints.
+
+     The rest is what the app got without this file, written out because
+     having the file changes the defaults:
+      - cleartextTrafficPermitted has to be said here. With this file present
+        Android ignores usesCleartextTraffic in the manifest, and plain HTTP
+        would be off at this targetSdk. It is for servers people run
+        themselves: Ollama, LM Studio, Home Assistant, an S3 or Git backup.
+      - certificates the user installed are not trusted, as before.
+      - no domain-config. One would make Android refuse the certificate
+        checks that don't pass a host name.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+            <certificates src="@raw/isrg_root_x2" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

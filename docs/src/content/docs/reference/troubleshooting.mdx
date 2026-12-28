@@ -181,6 +181,8 @@ On the Play edition, a refusal that can pass by itself (the connection dropping,
 
 On Android 10 and older there was a second way for this to fail, up to version 0.6.9. The library of ML Kit's text reader, its barcode reader or its translation downloaded fine, and then Android couldn't find it, so the tool reported an error however often you tried again. Later versions tell Android where the file is.
 
+On Android 7.0, versions up to 0.6.9 can't download anything from GitHub: language packs, feature libraries, addons and the update check all fail, however good the connection is. GitHub's certificates are signed by Let's Encrypt, whose root certificate Android only includes from 7.1 on. Later versions carry that certificate themselves. A copy from Google Play gets the fix as a normal update there. The GitHub edition can't fetch it by itself on that phone, so [download the new APK](/start/installation/#downloading-a-release-apk) on a computer and copy it over.
+
 ## The Diagnostics screen
 
 <SettingsPath path="About / Diagnostics" />
