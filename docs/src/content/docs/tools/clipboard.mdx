@@ -13,6 +13,8 @@ import Flavor from '@components/Flavor.astro';
 
 The clipboard tool keeps a running history of what you copy: text, images, files and more. A paste from ten minutes ago is still one tap away instead of gone the moment you copy something new. On a phone it's one of only three tools pinned to the toolbar out of the box, alongside Emoji and Settings. A tablet starts wider, because three icons across a twelve-inch bar is mostly empty space. A small tablet pins five (Emoji, GIF, Clipboard, Voice, Settings) and a large one pins seven, those five plus Translate and Text edit. Clipboard is in all three sets.
 
+Android tells a keyboard about a copy only while the keyboard is running. If the phone closed it to free memory, the copies made until you next opened a text box used to be missing. Since the next version after 0.6.9, the keyboard asks for the last of them when it starts again and puts it in the history under the time you made it (Android 8 and later). Android keeps only the newest copy, so any before it are still lost. If that happens often, see [the keyboard being stopped](/reference/troubleshooting/).
+
 <PhoneFrame caption="The clipboard panel: staggered two-column cards, entity chips for a fresh code or link, and a search pill.">
   <Shot id="tools/clipboard-panel" alt="The clipboard panel: staggered two-column cards, entity chips for a fresh code or link, and a search pill." />
 </PhoneFrame>

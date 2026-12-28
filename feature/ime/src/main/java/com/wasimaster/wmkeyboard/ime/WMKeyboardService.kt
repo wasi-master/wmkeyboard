@@ -5388,9 +5388,14 @@ open class WMKeyboardService : InputMethodService() {
             return@OnPrimaryClipChangedListener
         }
         val state = _uiState.value
-        kdeClipboardChanged(state, copiedClip)
-        sendLinkClipboardChanged(state, copiedClip)
-        noteCopyForReply(state, copiedClip)
+        // A copy caught up on ([catchUpCopy]) is only for the history: no
+        // other device is waiting for it by now.
+        val live = missedCopyAt == null
+        if (live) {
+            kdeClipboardChanged(state, copiedClip)
+            sendLinkClipboardChanged(state, copiedClip)
+            noteCopyForReply(state, copiedClip)
+        }
         // Emptied rather than copied to: a password manager wiping its copy
         // once its time is up. Ahead of the gates below on purpose, since the
         // wipe often lands with the phone locked or capture paused since.
@@ -5423,7 +5428,7 @@ open class WMKeyboardService : InputMethodService() {
 
         // Which app the user copied from, resolved now while it's still the
         // foreground app (best-effort; null unless opted in and permitted).
-        val sourcePackage = if (state.settings.clipboard.trackSource) resolveClipSourcePackage() else null
+        val sourcePackage = if (state.settings.clipboard.trackSource && live) resolveClipSourcePackage() else null
         val source = sourcePackage?.let(::clipSourceLabel)
 
         // The copying app's own claim that this clip holds a secret. Nothing
@@ -5554,21 +5559,22 @@ open class WMKeyboardService : InputMethodService() {
         com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warmFor(text)
         // Markup for the text as copied would paste back what a rule took out.
         val html = item.htmlText?.takeIf { !tidied }
+        val madeAt = missedCopyAt ?: System.currentTimeMillis()
         val added = if (html != null) {
-            clipboardStore.addHtml(text, html, source, sensitive = sensitive, sourcePackage = sourcePackage)
+            clipboardStore.addHtml(text, html, source, now = madeAt, sensitive = sensitive, sourcePackage = sourcePackage)
         } else {
-            clipboardStore.add(text, source, sensitive = sensitive, sourcePackage = sourcePackage)
+            clipboardStore.add(text, source, now = madeAt, sensitive = sensitive, sourcePackage = sourcePackage)
         }
         // Remembered, so the copying app's wipe of this clip takes it out of
         // the history too, under every handling: see [forgetClearedSecret].
         clipboardStore.systemClipChanged(added, secret = wipeable)
         if (added != null) ClipboardDiagnostics.onStoredText()
         // To the copy in the other profile at once, when asked for (#1556).
-        if (added != null && !sensitive) pushClipToOtherProfile(state, added.text)
+        if (added != null && !sensitive && live) pushClipToOtherProfile(state, added.text)
         saveClipboardSoon()
         _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
         // "Send every copy to the board" (#1201): onto the shared board as well.
-        if (added != null && !added.sensitive && !secureKept && state.settings.clipboard.boardAutoSend) {
+        if (added != null && !added.sensitive && !secureKept && live && state.settings.clipboard.boardAutoSend) {
             clipBoardTool.sendClip(added, quiet = true)
         }
         // A secret is never offered as a strip chip: the whole point of the chip
@@ -5632,7 +5638,53 @@ open class WMKeyboardService : InputMethodService() {
         val stamp = clip.description?.timestamp ?: 0L
         val fresh = stamp != 0L && stamp != lastCopyStamp
         lastCopyStamp = stamp
+        if (fresh && userUnlocked) copyStampPrefs.edit().putLong(COPY_STAMP_KEY, stamp).apply()
         return fresh && !ClipboardWriteGate.isOwnWrite(clip)
+    }
+
+    /** Only the time of the last copy heard of, never the copy; see [catchUpCopy]. */
+    private val copyStampPrefs by lazy { getSharedPreferences("clipboard_seen", MODE_PRIVATE) }
+
+    /** Whether this process has looked for a copy made before it started. */
+    private var copyCaughtUp = false
+
+    /** When the copy being caught up on was made; null while the listener hears of one as it happens. */
+    private var missedCopyAt: Long? = null
+
+    /**
+     * Takes in the copy made while the keyboard was not running. Android
+     * tells a keyboard about copies only while its process is alive, and a
+     * phone short of memory ends it between fields: what was copied until the
+     * next field was never in the history. The system still holds the last
+     * one, and the time on it says whether this keyboard ever heard of it.
+     *
+     * Once per process, when the stored settings are in the state, so
+     * the history's own switches decide about it. It is filed under the time
+     * it was made. Copies before that last one are gone.
+     */
+    private fun catchUpCopy() {
+        if (copyCaughtUp || !userUnlocked || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        copyCaughtUp = true
+        val manager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val stamp = runCatching { manager.primaryClipDescription?.timestamp }.getOrNull() ?: return
+        // Heard of already, by this process or the one before it.
+        if (stamp == 0L || stamp == lastCopyStamp) return
+        val seen = copyStampPrefs.getLong(COPY_STAMP_KEY, 0L)
+        if (seen == 0L) {
+            // The first start that keeps the time: there is nothing to go by yet.
+            copyStampPrefs.edit().putLong(COPY_STAMP_KEY, stamp).apply()
+            return
+        }
+        if (stamp <= seen) return
+        missedCopyAt = stamp
+        try {
+            clipboardListener.onPrimaryClipChanged()
+        } finally {
+            missedCopyAt = null
+        }
+        // On the strip only while a chip put up at the copy would still be there.
+        val chipSeconds = _uiState.value.settings.clipboard.pasteChipSeconds
+        if (chipSeconds > 0 && System.currentTimeMillis() - stamp > chipSeconds * 1000L) clearClipboardSuggestion()
     }
 
     /** Whether [clip] is a picture this keyboard put on the system clipboard itself. */
@@ -7079,6 +7131,7 @@ open class WMKeyboardService : InputMethodService() {
                 // The stored settings are in the state from here on; the
                 // dictionary load may now read them (#91).
                 storedSettingsApplied.complete(Unit)
+                if (clipboardLimitsKnown) catchUpCopy()
                 // Keep the OS switcher's subtype list in step with the enabled
                 // layouts. Diffed inside, so unrelated settings emissions here
                 // don't thrash the framework.
@@ -81228,6 +81281,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How many contact-email completions the email-field strip may show. */
         private const val EMAIL_FIELD_SUGGESTION_LIMIT = 5
+
+        /** [copyStampPrefs]' one entry. */
+        private const val COPY_STAMP_KEY = "last_copy_stamp"
 
         /** Remembered numbers on the strip at once (#431). */
         private const val NUMBER_SUGGESTION_LIMIT = 3
