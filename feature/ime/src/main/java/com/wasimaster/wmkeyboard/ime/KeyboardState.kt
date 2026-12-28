@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.script.ScriptDef
 import com.wasimaster.wmkeyboard.core.script.ScriptId
 import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
+import com.wasimaster.wmkeyboard.core.script.resolveNumeralDigits
 import com.wasimaster.wmkeyboard.core.thesaurus.SynonymGroup
 import com.wasimaster.wmkeyboard.core.thesaurus.SynonymSource
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliGraphemes
@@ -786,6 +787,25 @@ data class LayoutSet(
  * layout store.
  */
 fun KeyboardUiState.authoredNumberRow(mode: LayoutMode): List<Key>? = layouts.numberRows[mode]
+
+/**
+ * The digits the page on screen draws and types, or null for 0-9: the
+ * language's Numeral system, and on its symbols pages the other of its two
+ * sets where the user asked for that and the number row already has the first
+ * ([com.wasimaster.wmkeyboard.core.settings.LayoutBehaviorSettings.otherDigitsOnSymbols]).
+ */
+internal fun KeyboardUiState.pageDigits(): String? {
+    val behavior = settings.layoutBehavior
+    val chosen = resolveNumeralDigits(behavior.numeralSystemFor(language.id), language)
+    val symbolsPage = layoutMode == LayoutMode.SYMBOLS || layoutMode == LayoutMode.SYMBOLS_SHIFTED
+    val other = symbolsPage && settings.numberRow && !fieldKind.isNumericPad &&
+        language.id in behavior.otherDigitsOnSymbols
+    return when {
+        !other -> chosen
+        chosen == null -> language.numeralSystem.digits
+        else -> null
+    }
+}
 
 /**
  * What kind of field is focused, from EditorInfo.inputType. The numeric

@@ -22041,11 +22041,7 @@ open class WMKeyboardService : InputMethodService() {
             NumeralCommitScope.TEXT_ONLY -> !state.fieldKind.isNumericPad
         }
         if (!apply) return text
-        val digits = resolveNumeralDigits(
-            state.settings.layoutBehavior.numeralSystemFor(state.language.id),
-            state.language,
-        )
-        return mapDigits(text, digits)
+        return mapDigits(text, state.pageDigits())
     }
 
     /**

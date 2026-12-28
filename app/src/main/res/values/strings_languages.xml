@@ -291,6 +291,9 @@
     <!-- %1$s is the English name of the language. %2$s is the digits of that
          language, shown as a range, for example "٠-٩". -->
     <string name="languages_numeral_system_info">You select the digits for <xliff:g id="language" example="Arabic">%1$s</xliff:g>: its own digits, which are <xliff:g id="numeral_system" example="٠-٩">%2$s</xliff:g>, or 0-9. This applies to this language only. The keys always show the digits that you select. To set where the keyboard also types them, open Layout &amp; size, then Symbols layer, and look under Numerals.</string>
+    <string name="languages_other_digits_title">The other digits on the symbols pages</string>
+    <string name="languages_other_digits_subtitle">The number row shows one set above the letters and the other one behind ?123</string>
+    <string name="languages_other_digits_info">The number row shows the same digits above the letters and on the ?123 pages. With this on, the ?123 pages show and type the set that you did not choose under Numeral system: with 0-9 above the letters, the language\'s own digits are behind ?123, as in Gboard, and the other way round. This applies to this language only, and works while the number row is on. This setting is off by default.</string>
 
     <string name="languages_secondary_title">Also suggest from</string>
     <!-- %1$s is the English name of the language this screen is about. -->

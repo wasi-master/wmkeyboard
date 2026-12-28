@@ -1710,6 +1710,7 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         // The subtitle names the language it is about, so it is a format string
         // with nothing to fill it in here. The title carries the search anyway.
         page(R.string.languages_numeral_system_title),
+        page(R.string.languages_other_digits_title, R.string.languages_other_digits_subtitle),
         page(R.string.languages_custom_dictionaries_title, R.string.languages_custom_dictionaries_subtitle),
         page(R.string.languages_dictionaries_title),
         page(R.string.languages_words_title),

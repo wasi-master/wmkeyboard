@@ -1636,6 +1636,7 @@ internal fun LanguageDetailScreen(
     // get the keyboard into a state the user did not mean. A language whose own
     // digits are 0-9 has nothing to choose, so it gets no row at all.
     val nativeNumerals = lang.numeralSystem
+    val numberRowOn = settings.watch { it.numberRow }
     if (nativeNumerals != NumeralSystem.LATIN) {
         SettingsGroup(stringResource(R.string.languages_numerals_title)) {
             item {
@@ -1666,6 +1667,18 @@ internal fun LanguageDetailScreen(
                     },
                     default = SettingsDefaults.layoutBehavior.numeralSystemFor(langId),
                 ) { scope.launch { repository.setNumeralSystemForLanguage(langId, it) } }
+            }
+            // Gboard's Bangla: 0-9 over the letters, ০-৯ behind ?123.
+            if (numberRowOn) {
+                item(level = SettingLevel.STANDARD) {
+                    ToggleSetting(
+                        R.string.languages_other_digits_title,
+                        stringResource(R.string.languages_other_digits_subtitle),
+                        settings.watch { langId in it.layoutBehavior.otherDigitsOnSymbols },
+                        info = stringResource(R.string.languages_other_digits_info),
+                        default = langId in SettingsDefaults.layoutBehavior.otherDigitsOnSymbols,
+                    ) { scope.launch { repository.setOtherDigitsOnSymbols(langId, it) } }
+                }
             }
         }
     }

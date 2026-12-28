@@ -112,6 +112,8 @@ That's 34 languages in all. The other 318, English among them, already write the
 Older versions listed all six numeral systems for every language, so Bangla could be set to Persian digits. Nobody writes that combination, and the extra buttons were mostly a way to get the keyboard into a state you didn't mean. If you set one of them before the change, the keyboard still types those digits, and the row shows whichever of the two buttons it behaves like until you press one.
 :::
 
+While the number row is on, the group has a second row in the next version after 0.6.9: **The other digits on the symbols pages** (default **off**, per language). The number row then shows your Numeral system above the letters and the other set on the ?123 pages, so with Bangla on `0-9` the letters page has 0-9 and the symbols page ০-৯, as in Gboard. A tap types what the key shows, and a hold on either row still offers the other set.
+
 This only changes which glyphs the number row and keypad draw and (depending on the field) commit; it never touches the layout, script, or dictionary. Where a non-Latin choice gets typed into text fields versus kept as ASCII is a separate, global setting: <SettingsPath path="Layout & size / Symbols layer / Numerals" />, not per-language.
 
 **Also suggest from**: appears once at least one other language is enabled, which on a fresh install depends on whether your phone's languages seeded more than English. One toggle per other enabled language (<SettingsPath path="Languages & layouts / (a language) / Also suggest from" />). Turning one on blends that language's words into suggestions while you type this one, and words pulled in this way are never autocorrected away. A language with a phonetic layout (Bangla, Hindi, Marathi and the rest) picked here on a Latin keyboard also offers its readings of what you type, in its own script: `marathi` on English offers मराठी. See [Mixed-language typing](/smart/mixed-language/#bangla-hindi-or-marathi-on-the-english-keyboard).
@@ -204,6 +206,7 @@ Braille and Hebrew get the same kind of group for their downloads. Braille (6-ke
 | Show the letter each key types | Languages → *(a language)* → Key hints | Off, per language (shown only for a language with an enabled transliterating layout) |
 | Suggestion text size | Languages → *(a language)* → Suggestion text | Follows Appearance → Toolbar, per language |
 | Numeral system | Languages → *(a language)* → Numerals | The language's own digits |
+| The other digits on the symbols pages | Languages → *(a language)* → Numerals | Off |
 | Also suggest from (per other language) | Languages → *(a language)* → Also suggest from | Off, except romanized pairs on the same script, which are linked both ways when you add one |
 | Leave this language's words off the strip | Languages → *(a language)* → Also suggest from | Off, per language (shown only with another language on in the group) |
 | Keep the first two words in place | Languages → Bangla or Hindi → Suggestion strip | Off, per language (shown only with Avro or Hindi phonetic enabled) |

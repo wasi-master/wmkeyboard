@@ -489,7 +489,6 @@ import com.wasimaster.wmkeyboard.core.script.NumeralCommitScope
 import com.wasimaster.wmkeyboard.core.script.VERBATIM_DIGITS
 import com.wasimaster.wmkeyboard.core.script.digitGlyph
 import com.wasimaster.wmkeyboard.core.script.mapDigits
-import com.wasimaster.wmkeyboard.core.script.resolveNumeralDigits
 import com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit
 import com.wasimaster.wmkeyboard.core.settings.BarRow
 import com.wasimaster.wmkeyboard.core.settings.barRowsAboveKeys
@@ -676,6 +675,7 @@ import com.wasimaster.wmkeyboard.core.settings.WordMenuItem
 import com.wasimaster.wmkeyboard.ime.PluginPanelUi
 import com.wasimaster.wmkeyboard.ime.ModifierState
 import com.wasimaster.wmkeyboard.ime.authoredNumberRow
+import com.wasimaster.wmkeyboard.ime.pageDigits
 import com.wasimaster.wmkeyboard.ime.LayoutMode
 import com.wasimaster.wmkeyboard.ime.CaptureTarget
 import com.wasimaster.wmkeyboard.ime.CaptureSelectionAction
@@ -30671,7 +30671,7 @@ private const val MinSpaceAfterNumpadKey = 2f
  */
 private fun otherNumeralDigits(state: KeyboardUiState): String? {
     val behavior = state.settings.layoutBehavior
-    val drawn = resolveNumeralDigits(behavior.numeralSystemFor(state.language.id), state.language)
+    val drawn = state.pageDigits()
     return when {
         drawn == null -> state.language.numeralSystem.digits
         behavior.numeralCommitScope == NumeralCommitScope.DISPLAY_ONLY -> drawn
@@ -36327,10 +36327,7 @@ private fun displayLabel(key: Key, state: KeyboardUiState): String {
     // Digit keys draw the chosen numeral system's glyphs (in every commit
     // scope, including display-only). The layout data stays ASCII; the swap
     // happens here at draw time. Non-digit labels pass through untouched.
-    val digits = resolveNumeralDigits(
-        state.settings.layoutBehavior.numeralSystemFor(state.language.id),
-        state.language,
-    )
+    val digits = state.pageDigits()
     val shifted = key.shiftDrawn
     val raw = when {
         state.shiftState != ShiftState.OFF && shifted != null -> shifted

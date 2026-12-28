@@ -12656,6 +12656,12 @@ data class LayoutBehaviorSettings(
      */
     val numeralSystemByLang: Map<String, NumeralSystem> = emptyMap(),
     /**
+     * Languages whose symbols pages carry the digits the letters page does
+     * not, by id, while the number row is on: 0-9 over the letters and ০-৯
+     * behind ?123, as Gboard has it, or the other way round.
+     */
+    val otherDigitsOnSymbols: Set<String> = emptySet(),
+    /**
      * Where a non-Latin numeral system rewrites committed digits. Default
      * [NumeralCommitScope.TEXT_ONLY] keeps ASCII in numeric/phone/date/time
      * fields so those stay machine-parseable while typing native digits
@@ -18885,6 +18891,7 @@ class SettingsRepository(private val context: Context) {
             numeralSystemByLang = p[NUMERAL_SYSTEM_BY_LANG]
                 ?.let { decodeNumeralSystems(it) }
                 ?: defaults.layoutBehavior.numeralSystemByLang,
+            otherDigitsOnSymbols = SymbolDigitPrefs.otherDigits(p) ?: defaults.layoutBehavior.otherDigitsOnSymbols,
             numeralCommitScope = p[NUMERAL_COMMIT_SCOPE]
                 ?.let { runCatching { NumeralCommitScope.valueOf(it) }.getOrNull() }
                 ?: defaults.layoutBehavior.numeralCommitScope,
@@ -29443,6 +29450,10 @@ class SettingsRepository(private val context: Context) {
             if (next == current) return@editPrefs
             prefs[NUMERAL_SYSTEM_BY_LANG] = encodeNumeralSystems(next)
         }
+
+    /** Puts [langId]'s other digits on its symbols pages, or takes them off; see [LayoutBehaviorSettings.otherDigitsOnSymbols]. */
+    suspend fun setOtherDigitsOnSymbols(langId: String, on: Boolean) =
+        editPrefs { SymbolDigitPrefs.setOtherDigits(it, langId, on) }
 
     suspend fun setSpacebarDisplay(value: SpacebarDisplay) =
         editPrefs { it[SPACEBAR_DISPLAY] = value.name }
