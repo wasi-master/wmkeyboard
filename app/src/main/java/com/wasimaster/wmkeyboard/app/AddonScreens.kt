@@ -1299,7 +1299,10 @@ internal fun AddonRepoScreen(
     Spacer(Modifier.height(8.dp))
     RequiresAwareInstall(store, manifestUrl, manifest.repo, manifest.addons) { request, _ ->
         for (row in shown.chunked(2)) {
-            Row(modifier = Modifier.padding(horizontal = 12.dp)) {
+            // Saved, so the row an add-on was opened from has its picture in
+            // the first frame of the way back.
+            val near = rememberSaveable { mutableStateOf(false) }
+            Row(modifier = Modifier.padding(horizontal = 12.dp).tracksNear(near)) {
                 for (entry in row) {
                     Box(modifier = Modifier.weight(1f)) {
                         ScrollAnchor(entry.id == returnTo) {
@@ -1307,6 +1310,7 @@ internal fun AddonRepoScreen(
                                 entry,
                                 manifest.repo,
                                 manifestUrl,
+                                loadPreview = near.value,
                                 onInstall = { request(entry) },
                             ) {
                                 ReturnAnchor.arm(repoAnchorKey(manifestUrl), entry.id)
@@ -1347,6 +1351,9 @@ private const val MAX_PREVIEW_RATIO = 2.2f
 /** Used until the image reports its own size, and for the glyph placeholder. */
 private const val DEFAULT_PREVIEW_RATIO = 4f / 3f
 
+/** A picture that has not come yet, so its card stands at [DEFAULT_PREVIEW_RATIO]. */
+private const val UNKNOWN_PREVIEW_RATIO = 0f
+
 /**
  * A screenshot narrower than this is a whole phone screen. People share their
  * themes and layouts from the keyboard, with one screenshot of it open over an
@@ -1370,7 +1377,7 @@ internal fun AddonCard(
     entry: AddonEntry,
     repo: AddonRepoInfo,
     manifestUrl: String,
-    /** False keeps the type's glyph up and fetches no picture yet, for a card not on the screen. */
+    /** False fetches no picture, and lets go of one whose shape is known, for a card away from the screen. */
     loadPreview: Boolean = true,
     /** The download arrow / Update badge. Routed through [RequiresAwareInstall]. */
     onInstall: () -> Unit,
@@ -1409,17 +1416,27 @@ internal fun AddonCard(
         // screen's width the keys were too small to tell one theme from
         // another. Only its foot is shown (#1859). The add-on's page still has
         // the whole picture.
-        var ratio by remember(preview) { mutableFloatStateOf(DEFAULT_PREVIEW_RATIO) }
-        var footOnly by remember(preview) { mutableStateOf(false) }
+        //
+        // Saved, and kept while the picture is let go, so a card stays as tall
+        // as it was off the screen and on the way back from the add-on's page.
+        var ratio by rememberSaveable(preview) { mutableFloatStateOf(UNKNOWN_PREVIEW_RATIO) }
+        var footOnly by rememberSaveable(preview) { mutableStateOf(false) }
+        // A card passed before its picture came keeps asking until the shape is
+        // known. Let go at once, it would grow above the reader on the way back.
+        val asked = remember(preview) { BooleanArray(1) }
+        if (loadPreview) asked[0] = true
+        val showPreview = loadPreview || (asked[0] && ratio == UNKNOWN_PREVIEW_RATIO)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(ratio)
+                // Saved by place, so a list that changed meanwhile could hand a
+                // card with no picture the shape of another's.
+                .aspectRatio(if (preview == null || ratio == UNKNOWN_PREVIEW_RATIO) DEFAULT_PREVIEW_RATIO else ratio)
                 .clip(RoundedCornerShape(10.dp))
                 .background(tint.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center,
         ) {
-            if (preview != null && loadPreview) {
+            if (preview != null && showPreview) {
                 // Asked for at the card's own width whatever its height. Left to
                 // the box it is drawn in, a tall screenshot was decoded to fit
                 // the first 4:3 box and then stretched, so it came out blurred.
@@ -1455,7 +1472,9 @@ internal fun AddonCard(
                         .fillMaxSize()
                         .wmSharedBounds(takeOffKey("image", page)),
                 )
-            } else {
+            } else if (preview == null) {
+                // Not for a picture that is still to come: the glyph would show
+                // for a frame before it.
                 Icon(
                     entry.type.icon,
                     contentDescription = null,

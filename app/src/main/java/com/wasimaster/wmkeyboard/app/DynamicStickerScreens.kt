@@ -89,6 +89,7 @@ import com.wasimaster.wmkeyboard.ime.dynstickers.DynRoutes
 import com.wasimaster.wmkeyboard.ime.dynstickers.DynStickerFeeds
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardFonts
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -797,12 +798,19 @@ private fun FontOverrideDialog(current: String, onDismiss: () -> Unit, onPick: (
     )
 }
 
-/** A template drawn with [text] (its own words when blank), as the keyboard would draw it. */
+/**
+ * A template drawn with [text] (its own words when blank), as the keyboard would draw it.
+ * One that is not [near] the screen draws nothing and holds no picture; its size is [modifier]'s either way.
+ */
 @Composable
-internal fun DynTemplateThumb(template: DynTemplate, text: String, modifier: Modifier = Modifier) {
+internal fun DynTemplateThumb(template: DynTemplate, text: String, modifier: Modifier = Modifier, near: Boolean = true) {
     val context = LocalContext.current
     val revision by DynStickerStore.get(context).revision.collectAsState()
-    val image by produceState<ImageBitmap?>(null, template.key, text, revision) {
+    val image by produceState<ImageBitmap?>(null, template.key, text, revision, near) {
+        if (!near) {
+            value = null
+            return@produceState
+        }
         value = withContext(Dispatchers.Default) {
             runCatching {
                 val fill = if (text.isBlank()) DynFill(emptyMap()) else DynMatcher.fillFor(template, text) ?: DynFill(emptyMap())
@@ -819,16 +827,20 @@ internal fun DynTemplateThumb(template: DynTemplate, text: String, modifier: Mod
         contentAlignment = Alignment.Center,
     ) {
         val drawn = image
-        if (drawn == null) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-        } else {
+        if (drawn != null) {
             Image(drawn, contentDescription = template.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+        } else if (near) {
+            // Only near the screen: a spinner nobody sees would still animate every frame.
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         }
     }
 }
 
 private const val THUMB_PX = 256
 private const val GRID_COLUMNS = 3
+
+/** How long the test text rests before the pack is drawn again with it. */
+private const val TEST_TEXT_REST_MS = 250L
 
 /**
  * One pack: its templates drawn with a test text, each switched on or off,
@@ -846,6 +858,12 @@ internal fun DynamicStickerPackScreen(packId: String, onNavigate: (String) -> Un
     val state = remember(revision) { store.state() }
     // Empty: each template shows its own words until something is typed here.
     var testText by remember { mutableStateOf("") }
+    // What the templates are drawn with: once typing pauses, not at every letter.
+    var drawnText by remember { mutableStateOf("") }
+    LaunchedEffect(testText) {
+        if (testText.isNotEmpty()) delay(TEST_TEXT_REST_MS)
+        drawnText = testText
+    }
     var open by remember { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
@@ -900,8 +918,9 @@ internal fun DynamicStickerPackScreen(packId: String, onNavigate: (String) -> Un
     SettingsGroup(pluralStringResource(R.plurals.dynsticker_templates, templates.size, templates.size)) {
         for (row in templates.chunked(GRID_COLUMNS)) {
             item(key = row.first().key) {
+                val near = remember { mutableStateOf(false) }
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth().tracksNear(near).padding(horizontal = 12.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     for (template in row) {
@@ -910,8 +929,9 @@ internal fun DynamicStickerPackScreen(packId: String, onNavigate: (String) -> Un
                             Box {
                                 DynTemplateThumb(
                                     template,
-                                    testText,
+                                    drawnText,
                                     Modifier.fillMaxWidth().aspectRatio(1f).then(if (on) Modifier else Modifier.background(MaterialTheme.colorScheme.surface)),
+                                    near = near.value,
                                 )
                                 if (template.key in state.favourites) {
                                     Icon(

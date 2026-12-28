@@ -97,6 +97,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -136,9 +137,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -3165,6 +3169,32 @@ internal fun heldPageHeight(content: Int, scrolled: Int, viewport: Int, reached:
     val held = scrolled + viewport
     val most = if (reached) content + viewport / 2 else Int.MAX_VALUE
     return maxOf(content, minOf(held, most))
+}
+
+/**
+ * Keeps [near] true while this is close to the window; see [isNearWindow]. For
+ * the pictures of a page that is not a lazy list, which would otherwise all be
+ * held for as long as the page is open. What is drawn while [near] is false
+ * must have the same size, or the page would move under the reader.
+ */
+@Composable
+internal fun Modifier.tracksNear(near: MutableState<Boolean>): Modifier {
+    val screen = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    return onGloballyPositioned { coords ->
+        val now = isNearWindow(near.value, coords.positionInRoot().y, coords.size.height, screen)
+        if (now != near.value) near.value = now
+    }
+}
+
+/**
+ * Whether something [height] tall at [top] counts as near a window [screen]
+ * tall: within half a screen of it, and once [near], until it is a whole screen
+ * away. The gap keeps a row at the edge from going in and out as the page moves
+ * by a pixel, and a short scroll back from finding its picture gone.
+ */
+internal fun isNearWindow(near: Boolean, top: Float, height: Int, screen: Float): Boolean {
+    val margin = if (near) screen else screen / 2
+    return top + height > -margin && top < screen + margin
 }
 
 /** Height a scrolling body leaves free under a floating action button. */
