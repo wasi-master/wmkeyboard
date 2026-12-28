@@ -26017,8 +26017,10 @@ private fun KeyRows(
                         // parameter (see [GlideVerdict]).
                         // Lifted on a word of the strip (#1386): that word, for
                         // the one being drawn, and the climb up to it is cut off
-                        // so the decoder reads only the word.
-                        val stripWord = if (!wasOpen && editTargets.value) {
+                        // so the decoder reads only the word. Not a flick for
+                        // the word over a key: off the top row it ends on the
+                        // strip, and the strip's word is not the one it reached for.
+                        val stripWord = if (!wasOpen && editTargets.value && !looksLikeFlick) {
                             (liftAt ?: seg.lastOrNull())?.let { at -> stripTargets.wordAt(Offset(at.x, at.y) + boxOrigin) }
                         } else {
                             null

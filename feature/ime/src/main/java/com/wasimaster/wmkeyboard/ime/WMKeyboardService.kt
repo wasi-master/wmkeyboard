@@ -44352,14 +44352,26 @@ open class WMKeyboardService : InputMethodService() {
         keys: List<KeyCenter>,
         keyWidthPx: Float,
     ): Boolean {
+        val word = octopusFlickWord(state, points, keys, keyWidthPx) ?: return false
+        onOctopusPick(word, OctopusSource.FLICK)
+        return true
+    }
+
+    /** The word [octopusFlickPick] would commit for this stroke, or null when it is no flick off a key with one. */
+    private fun octopusFlickWord(
+        state: KeyboardUiState,
+        points: List<GesturePoint>,
+        keys: List<KeyCenter>,
+        keyWidthPx: Float,
+    ): String? {
         val octopus = state.settings.octopus
-        if (!octopus.enabled || !octopus.flickCommits) return false
-        if (state.octopus.isEmpty() || points.isEmpty() || keyWidthPx <= 0f) return false
+        if (!octopus.enabled || !octopus.flickCommits) return null
+        if (state.octopus.isEmpty() || points.isEmpty() || keyWidthPx <= 0f) return null
         val start = points.first()
-        val centre = nearestOctopusKey(state, keys, start) ?: return false
+        val centre = nearestOctopusKey(state, keys, start) ?: return null
         // The word nearest the key: a flick is aimed at the key, not at one of
         // the words stacked over it, and the stack's best sits closest (#136).
-        val word = state.octopus.top(centre.codePoint) ?: return false
+        val word = state.octopus.top(centre.codePoint) ?: return null
         val taken = octopusFlick(
             points = points,
             startX = centre.x,
@@ -46543,10 +46555,15 @@ open class WMKeyboardService : InputMethodService() {
         }
         syncGlideTriggers(state)
         // Lifted well above the keys: the way out of a wrong word (#1310).
-        // Not a lift on a suggestion, which names its word (#1386).
-        if (verdict is GlideVerdict.Cancel || verdict !is GlideVerdict.Word &&
+        // Not a lift on a suggestion, which names its word (#1386), nor a flick
+        // up off a top-row key that carries a word: a flick ends above its key,
+        // and off that row it ends up here.
+        val offTheTop = verdict !is GlideVerdict.Word &&
             com.wasimaster.wmkeyboard.core.gesture.GlideOverhang.escaped(points, rawKeyMapFor(keys, keyWidthPx), keyWidthPx)
-        ) {
+        val flickedUp = offTheTop && verdict is GlideVerdict.Leader && !verdict.carried &&
+            !state.typingTestActive && !state.wordSpellActive && state.captureTarget() == null &&
+            octopusFlickWord(state, points, keys, keyWidthPx) != null
+        if (verdict is GlideVerdict.Cancel || offTheTop && !flickedUp) {
             cancelGlide()
             return
         }
