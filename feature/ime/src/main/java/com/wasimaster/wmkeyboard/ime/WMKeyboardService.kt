@@ -60015,7 +60015,8 @@ open class WMKeyboardService : InputMethodService() {
                     showSessions = false,
                     draft = "",
                     attachment = AiChatAttachment(
-                        text.take(AiChatStore.MAX_TEXT),
+                        // The whole of it: sending keeps what the question needs (#1880).
+                        text.take(AiChatController.MAX_ATTACHED),
                         fromSelection = action.fromSelection,
                         label = action.label,
                     ),

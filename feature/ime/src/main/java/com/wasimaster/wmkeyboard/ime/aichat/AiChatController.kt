@@ -378,7 +378,9 @@ object AiChatController {
             role = AiChatMessage.ROLE_USER,
             content = user,
             timestamp = now,
-            attachment = attachment.trim(),
+            // A tool hands over its whole text, which can be longer than a
+            // message keeps: what goes with the question is kept (#1880).
+            attachment = LongTexts.pick(attachment.trim(), user, AiChatStore.MAX_TEXT, String::length),
             images = images.take(AiChatStore.MAX_IMAGES),
             files = files.take(AiChatStore.MAX_FILES),
             mode = if (mode == AiChatMode.CHAT) "" else mode.id,
@@ -399,8 +401,9 @@ object AiChatController {
      * pictures numbered across the whole conversation, so "picture 3" means
      * the same picture to every turn and every tool.
      */
-    private fun promptAt(conversation: AiChatConversation, index: Int): String =
-        conversation.messages[index].promptText(conversation.firstImageOf(index))
+    private fun promptAt(conversation: AiChatConversation, index: Int, leftOut: Set<Int> = emptySet()): String =
+        conversation.messages[index].let { if (index in leftOut) LongTexts.withoutTexts(it) else it }
+            .promptText(conversation.firstImageOf(index))
 
     /** Clears out the pictures and files nothing refers to any more. */
     private fun pruneImages(context: Context, store: AiChatStore) {
@@ -772,7 +775,15 @@ object AiChatController {
             format is AiMarkerToolFormat -> withTools(format.instructions(tools))
             else -> AiPrompts.chatPrompt() + memoryPart + format.instructions(tools)
         }
-        var chat = obtainSession(context, settings.ai, conversationId, modelFile, sessionSystem)
+        // A text too long for the window goes as the passages that have to do
+        // with the question (#1880). Counted before it is sent, since LiteRT-LM
+        // answers a prompt past its window with an error about memory.
+        val conversation = store(context).get(conversationId)
+        val window = LongTexts.window(modelFile.name, settings.ai.localContextTokens, ON_DEVICE_DEFAULT_CONTEXT)
+        var room = LongTexts.room(window, sessionSystem)
+        var system = sessionSystem
+        var sent = LongTexts.fit(conversation, user, room)
+        var chat = obtainSession(context, settings.ai, conversationId, modelFile, system, sent.leftOut)
         // A model that can see (a vision GGUF with its projector) is sent the
         // newest message's pictures with it, once, on the first round; the
         // older ones it reads through the tools, like any on-device model.
@@ -817,20 +828,37 @@ object AiChatController {
             // newest message is sent: the user's on round one, the tool
             // results on the rounds after it.
             val last = roundTurns.last()
-            val text = if (noThink && last.role == AiClient.ChatRole.USER) last.text + " /no_think" else last.text
+            val firstRound = roundTurns.size == 1
             val pictures = picturesPending
             picturesPending = emptyList()
-            val answer = try {
-                sendOnDevice(chat, text, pictures, roundPartial)
-            } catch (e: PromptTooLongException) {
-                // The window shrinks when the phone is short of memory, and
-                // the longer list of tools an LFM model gets may not fit what
-                // is left. The short one takes its place, on the first round
-                // only: a new session knows nothing of this run's calls.
-                val shorter = withTools(AiMarkerToolFormat.instructions(tools))
-                if (tools.isEmpty() || roundTurns.size > 1 || shorter.length >= sessionSystem.length) throw e
-                chat = obtainSession(context, settings.ai, conversationId, modelFile, shorter)
-                sendOnDevice(chat, text, pictures, roundPartial)
+            var answer: String? = null
+            while (answer == null) {
+                val words = if (firstRound) sent.text else last.text
+                val text = if (noThink && last.role == AiClient.ChatRole.USER) "$words /no_think" else words
+                answer = try {
+                    sendOnDevice(chat, text, pictures, roundPartial)
+                } catch (e: PromptTooLongException) {
+                    // The window shrinks when the phone is short of memory, and
+                    // the longer list of tools an LFM model gets may not fit what
+                    // is left. The short one takes its place, on the first round
+                    // only: a new session knows nothing of this run's calls.
+                    // After that a long text gives up half its room at a time.
+                    val shorter = withTools(AiMarkerToolFormat.instructions(tools))
+                    when {
+                        !firstRound -> throw e
+                        tools.isNotEmpty() && shorter.length < system.length -> system = shorter
+                        room > LEAST_ROOM -> {
+                            room /= 2
+                            val less = LongTexts.fit(conversation, user, room)
+                            // Nothing long in it to cut: the error is the answer.
+                            if (!less.cut && less.leftOut == sent.leftOut) throw e
+                            sent = less
+                        }
+                        else -> throw e
+                    }
+                    chat = obtainSession(context, settings.ai, conversationId, modelFile, system, sent.leftOut)
+                    null
+                }
             }
             AiClient.Completion(answer)
         }.text
@@ -877,7 +905,8 @@ object AiChatController {
     /**
      * The live session for this conversation and model, replacing one built
      * for anything else. A replaced or resumed session is seeded with the
-     * saved transcript so the model keeps the context.
+     * saved transcript so the model keeps the context, but for the texts of
+     * the messages in [leftOut], which are too long for it ([LongTexts]).
      */
     private fun obtainSession(
         context: Context,
@@ -885,12 +914,16 @@ object AiChatController {
         conversationId: Long,
         modelFile: File,
         system: String,
+        leftOut: Set<Int> = emptySet(),
     ): LocalLlmEngine.ChatSession = synchronized(sessionBuild) {
         // The system prompt is part of the key: turning a tool on changes it,
         // and a session built before that would never hear about the tool.
         // So is the Reasoning switch, which a session keeps for its life.
         val key = "$conversationId|${modelFile.path}|${settings.localBackend}|" +
-            "${settings.localContextTokens}|${settings.chatReasoning}|${system.hashCode()}"
+            "${settings.localContextTokens}|${settings.chatReasoning}|${system.hashCode()}" +
+            // Each question about a text left out brings its own passages, so
+            // the ones the last question brought are not kept beside them.
+            if (leftOut.isEmpty()) "" else "|$leftOut|${store(context).get(conversationId)?.messages?.size}"
         synchronized(this) {
             session?.takeIf { sessionKey == key }?.let { return it }
             session?.close()
@@ -909,7 +942,7 @@ object AiChatController {
             system,
             thinking = settings.chatReasoning,
         )
-        fresh.seed(transcriptOf(context, conversationId))
+        fresh.seed(transcriptOf(context, conversationId, leftOut))
         synchronized(this) {
             session = fresh
             sessionKey = key
@@ -941,17 +974,19 @@ object AiChatController {
         val conversation = store(context).get(conversationId) ?: return ""
         val kept = conversation.messages.withIndex().filter { !it.value.failed }
         val newestUser = kept.lastOrNull { it.value.role == AiChatMessage.ROLE_USER }?.index
-        val turns = kept.map { (index, message) ->
-            GeminiNano.Turn(
-                fromUser = message.role == AiChatMessage.ROLE_USER,
-                text = if (index == newestUser) user else promptAt(conversation, index),
-            )
-        }
         val memoryPart = memoryTail(
             context, settings, conversationId,
             onDevice = true, privateChat = privateChat, user = user, withTools = false,
         )
         prepareNano(context, seq)
+        // Asked after the preparing, which is what learns AICore's limit.
+        val sent = LongTexts.fit(conversation, user, LongTexts.room(GeminiNano.tokenLimit, AiPrompts.chatPrompt() + memoryPart))
+        val turns = kept.map { (index, message) ->
+            GeminiNano.Turn(
+                fromUser = message.role == AiChatMessage.ROLE_USER,
+                text = if (index == newestUser) sent.text else promptAt(conversation, index, sent.leftOut),
+            )
+        }
         postPhase(seq, AiPhase.WAITING)
         var lastPartialAt = 0L
         return GeminiNano.generateBlocking(
@@ -996,9 +1031,10 @@ object AiChatController {
     /**
      * The saved conversation as replay turns: failed turns dropped, and the
      * trailing user message too — that is the message about to be *sent*, so
-     * seeding it as well would put it in front of the model twice.
+     * seeding it as well would put it in front of the model twice. The
+     * messages in [leftOut] go without their long texts.
      */
-    private fun transcriptOf(context: Context, conversationId: Long): List<ChatReplay.Turn> {
+    private fun transcriptOf(context: Context, conversationId: Long, leftOut: Set<Int>): List<ChatReplay.Turn> {
         val conversation = store(context).get(conversationId) ?: return emptyList()
         val messages = conversation.messages.withIndex().filter { !it.value.failed }
         val settled = if (messages.lastOrNull()?.value?.role == AiChatMessage.ROLE_USER) {
@@ -1007,7 +1043,7 @@ object AiChatController {
             messages
         }
         return settled.map { (index, message) ->
-            ChatReplay.Turn(fromUser = message.role == AiChatMessage.ROLE_USER, text = promptAt(conversation, index))
+            ChatReplay.Turn(fromUser = message.role == AiChatMessage.ROLE_USER, text = promptAt(conversation, index, leftOut))
         }
     }
 
@@ -1620,6 +1656,12 @@ object AiChatController {
 
     /** The window a phone model gets when the user left it to the model; llama.cpp's own default. */
     private const val ON_DEVICE_DEFAULT_CONTEXT = 4_096
+
+    /** Tokens of room below which a message that still does not fit is given up on. */
+    private const val LEAST_ROOM = 256
+
+    /** The most of a tool's text the chat takes in with a question, to pick from. */
+    const val MAX_ATTACHED = 200_000
 
     /** Earlier messages a research question carries for context, and how much of each. */
     private const val RESEARCH_CONTEXT_TURNS = 4
