@@ -222,7 +222,7 @@ internal class DuetWord {
                 val tap = tokens[i] as GlideToken.Tap
                 val spaced = start - (unclocked.size - order) * UNCLOCKED_SPACING_MS
                 val t = maxOf(spaced, if (i > 0) tokens[i - 1].tStart + 1 else 1L)
-                tokens[i] = GlideToken.Tap(tap.x, tap.y, t)
+                tokens[i] = GlideToken.Tap(tap.x, tap.y, t, tap.letter)
             }
         }
         tokens.add(GlideToken.Swipe(points))
@@ -324,12 +324,13 @@ internal class DuetWord {
     }
 
     private fun tapFor(cp: Int, touch: TouchPoint?, grid: List<KeyCenter>, keyWidth: Float): GlideToken.Tap? {
-        if (touch != null && keyWidth > 0f) {
-            return GlideToken.Tap(touch.x * keyWidth, touch.y * keyWidth, touch.t)
-        }
         val folded = Character.toLowerCase(cp)
+        val letter = String(Character.toChars(folded))
+        if (touch != null && keyWidth > 0f) {
+            return GlideToken.Tap(touch.x * keyWidth, touch.y * keyWidth, touch.t, letter)
+        }
         val key = grid.firstOrNull { Character.toLowerCase(it.codePoint) == folded } ?: return null
-        return GlideToken.Tap(key.x, key.y, touch?.t ?: 0L)
+        return GlideToken.Tap(key.x, key.y, touch?.t ?: 0L, letter)
     }
 
     private companion object {

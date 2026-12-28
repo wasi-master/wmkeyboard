@@ -21,7 +21,13 @@ sealed class GlideToken {
      * where the finger landed, and the moment it landed is what places it among
      * the other thumb's letters.
      */
-    class Tap(val x: Float, val y: Float, val t: Long) : GlideToken() {
+    class Tap(
+        val x: Float,
+        val y: Float,
+        val t: Long,
+        /** What the tap typed, in lower case, where it was a key press of its own; see [typedHead]. */
+        val letter: String? = null,
+    ) : GlideToken() {
         override val tStart: Long get() = t
         override val tEnd: Long get() = t
     }
@@ -34,5 +40,18 @@ sealed class GlideToken {
 
         override val tStart: Long get() = points.first().t
         override val tEnd: Long get() = points.last().t
+    }
+
+    companion object {
+        /**
+         * The letters typed before the first swipe of [tokens], when that is all
+         * that came before it: `wor` of a word whose rest was swiped (#595).
+         */
+        fun typedHead(tokens: List<GlideToken>): String? {
+            val taps = tokens.takeWhile { it is Tap }
+            if (taps.isEmpty() || taps.size == tokens.size) return null
+            val head = taps.joinToString("") { (it as Tap).letter ?: return null }
+            return head.takeIf { it.isNotEmpty() && it.all(Char::isLetter) }
+        }
     }
 }

@@ -46655,6 +46655,9 @@ open class WMKeyboardService : InputMethodService() {
             previousWord3 = previousWord3,
             recentWords = recentWords.toList(),
             preview = preview,
+            // Two thumbs on one word tap and swipe at once, and the taps are
+            // as loose as the swipes. One thumb typed its letters.
+            typedHead = if (_uiState.value.settings.gesture.twoThumbGlide) null else GlideToken.typedHead(tokens),
         )
         if (decoded.isEmpty()) return GlideReading.NONE
         val (words, scores) = offerApostrophes(

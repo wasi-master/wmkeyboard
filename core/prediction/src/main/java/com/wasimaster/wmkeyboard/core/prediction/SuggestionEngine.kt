@@ -2835,6 +2835,13 @@ class SuggestionEngine(
      * [preview] marks a frame of a stroke still being drawn, which is not the
      * same as [partial]: a mid-swipe frame reads whole spellings too, but must
      * not spend the full duet budget. A settled read keeps [duetBeam].
+     *
+     * [typedHead] is what was typed before the swipe that finishes it (#595).
+     * Those letters are on the screen already, pressed one at a time, so the
+     * words that begin with them come first and the readings that change them
+     * wait behind: `wor` and a swipe from l to d is *world*, not *could*. With
+     * no such word in the pool the letters were mistyped, and the readings
+     * stand as the decoder ranked them.
      */
     @Suppress("LongParameterList")
     fun glideTokens(
@@ -2848,6 +2855,7 @@ class SuggestionEngine(
         recentWords: List<String> = emptyList(),
         partial: Boolean = false,
         preview: Boolean = false,
+        typedHead: String? = null,
     ): List<GlideBeam.Candidate> {
         val romanization = glideRomanization
         val sources = if (romanization.isEmpty) {
@@ -2865,7 +2873,7 @@ class SuggestionEngine(
             limit = maxOf(limit, pool),
             partial = partial,
         )
-        val decoded = decodeTo(GLIDE_RERANK_POOL)
+        val decoded = decodeTo(if (typedHead == null) GLIDE_RERANK_POOL else GLIDE_HEAD_POOL)
         if (partial) {
             // On a phonetic layout these are romanizations, which aren't what's hidden.
             return decoded.filterNot { unprovenJoin(it) || romanization.isEmpty && suppressed(it.word) }.take(limit)
@@ -2877,9 +2885,33 @@ class SuggestionEngine(
                 previousWord, previousWord2, previousWord3, recentWords, slips = true,
             )
         }
+        if (typedHead != null && romanization.isEmpty) {
+            // Only words the swipe itself could draw: a tapped "I" and a
+            // swiped "play" are two words, and the caller only splits them when
+            // the reading gives the "I" up (#1291).
+            val fit = decoded.minOfOrNull { it.shapeCost } ?: 0.0
+            val kept = finish(
+                decoded.filter { it.shapeCost <= fit + GLIDE_HEAD_SLACK && keepsHead(it.word, typedHead) },
+            )
+            if (kept.isNotEmpty()) {
+                // No score above the last word kept, so nothing that reads the
+                // scores puts one of these back in front.
+                val floor = kept.map { it.score }.filter { it.isFinite() }.minOrNull() ?: Double.NEGATIVE_INFINITY
+                val rest = finish(decoded.take(GLIDE_RERANK_POOL)).filter { r -> kept.none { it.word == r.word } }
+                    .map { GlideBeam.Candidate(it.word, minOf(it.score, floor), it.shapeCost, it.tier, it.ahead) }
+                return (kept + rest).take(limit)
+            }
+        }
         val read = finish(decoded)
         if (read.isNotEmpty() || !holdsHidden(decoded, romanization)) return read
         return finish(decodeTo(GLIDE_HIDDEN_POOL))
+    }
+
+    /** Whether [word] begins with the letters of [head], accents and marks between letters aside. */
+    private fun keepsHead(word: String, head: String): Boolean {
+        val letters = word.lowered().filter { it.isLetter() }
+        return letters.length > head.length &&
+            head.indices.all { letters[it] == head[it] || Accents.isAccentOf(letters[it], head[it]) }
     }
 
     /**
@@ -4922,6 +4954,16 @@ class SuggestionEngine(
          * pattern's words, and only ever paid for by such a stroke.
          */
         private const val GLIDE_HIDDEN_POOL = 64
+
+        /**
+         * Readings asked for when a swipe finishes typed letters. Every word
+         * that keeps the letters has to be among them, behind whatever common
+         * words the swipe alone could be.
+         */
+        private const val GLIDE_HEAD_POOL = 48
+
+        /** How much worse than the best reading, in shape cost, a word that keeps the typed letters may fit. */
+        private const val GLIDE_HEAD_SLACK = 2.0
 
         /**
          * How far ahead the best candidate has to be before a swipe commits it
