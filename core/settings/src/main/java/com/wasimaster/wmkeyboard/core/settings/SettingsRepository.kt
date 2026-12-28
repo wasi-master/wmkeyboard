@@ -14966,8 +14966,6 @@ class SettingsRepository(private val context: Context) {
         private val AUTO_CLOSE_BRACKETS = booleanPreferencesKey("auto_close_brackets")
         private val AUTO_CLOSE_CUSTOM_PAIRS = stringPreferencesKey("auto_close_custom_pairs")
         private val AUTO_CLOSE_QUOTES = booleanPreferencesKey("auto_close_quotes")
-        private val AUTO_CLOSE_BEFORE_TEXT = booleanPreferencesKey("auto_close_before_text")
-        private val BACKSPACE_DELETES_EMPTY_PAIR = booleanPreferencesKey("backspace_deletes_empty_pair")
         /**
          * Read only: the text-editing pad's grid from before panel layouts. Folded
          * into [customPanelLayouts] while no TEXT_EDIT layout is stored, and
@@ -15004,7 +15002,6 @@ class SettingsRepository(private val context: Context) {
         private val PHONETIC_FIXED_STRIP_LANGS = stringSetPreferencesKey("phonetic_fixed_strip_langs")
         private val BENGALI_ANSI_ALLOWED = booleanPreferencesKey("bengali_ansi_allowed")
         private val BENGALI_VOWEL_TWICE = booleanPreferencesKey("bengali_vowel_twice")
-        private val BENGALI_VOWEL_NO_GLIDE = booleanPreferencesKey("bengali_vowel_no_glide")
         private val BENGALI_ANSI_ON = booleanPreferencesKey("bengali_ansi_on")
         private val BENGALI_ANSI_VERSION = intPreferencesKey("bengali_ansi_version")
         private val LEGACY_FONTS = stringSetPreferencesKey("legacy_fonts")
@@ -15284,7 +15281,6 @@ class SettingsRepository(private val context: Context) {
         private val SIDE_PAD_SCALE = floatPreferencesKey("side_pad_scale")
         private val SIDE_PAD_LEFT_SCALE = floatPreferencesKey("side_pad_left_scale")
         private val SIDE_PAD_RIGHT_SCALE = floatPreferencesKey("side_pad_right_scale")
-        private val SIDE_PAD_LETTERS_ONLY = booleanPreferencesKey("side_pad_letters_only")
         private val KEY_GAP_COLUMN_SCALE = floatPreferencesKey("key_gap_column_scale")
         private val KEY_GAP_ROW_SCALE = floatPreferencesKey("key_gap_row_scale")
         private val FULL_WIDTH_BARS = booleanPreferencesKey("full_width_bars")
@@ -16243,7 +16239,6 @@ class SettingsRepository(private val context: Context) {
         private val SPACE_CURSOR_SHIFT_SELECTS = booleanPreferencesKey("space_cursor_shift_selects")
         private val SPACE_CURSOR_EDGE_REPEAT = booleanPreferencesKey("space_cursor_edge_repeat")
         private val SPACE_CURSOR_WHOLE_KEYBOARD = booleanPreferencesKey("space_cursor_whole_keyboard")
-        private val SPACE_CURSOR_MOTION = stringPreferencesKey("space_cursor_motion")
         // Legacy switches, read only through spaceSwipeUpOf until SPACE_SWIPE_UP is written.
         private val SPACE_SWIPE_UP_TOUCHPAD = booleanPreferencesKey("space_swipe_up_touchpad")
         private val SPACE_SWIPE_UP_NUMPAD = booleanPreferencesKey("space_swipe_up_numpad")
@@ -18608,7 +18603,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.phoneticFixedStripLangs,
             bengaliAnsiAllowed = p[BENGALI_ANSI_ALLOWED] ?: defaults.suggestionStrip.bengaliAnsiAllowed,
             bengaliVowelTwice = p[BENGALI_VOWEL_TWICE] ?: defaults.suggestionStrip.bengaliVowelTwice,
-            bengaliVowelNoGlide = p[BENGALI_VOWEL_NO_GLIDE] ?: defaults.suggestionStrip.bengaliVowelNoGlide,
+            bengaliVowelNoGlide = BengaliVowelPrefs.noGlide(p) ?: defaults.suggestionStrip.bengaliVowelNoGlide,
             bengaliAnsiOn = p[BENGALI_ANSI_ON] ?: defaults.suggestionStrip.bengaliAnsiOn,
             bengaliAnsiVersion = p[BENGALI_ANSI_VERSION] ?: defaults.suggestionStrip.bengaliAnsiVersion,
             legacyFonts = p[LEGACY_FONTS]
@@ -18889,7 +18884,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.sidePadLeftScale,
             sidePadRightScale = p[SIDE_PAD_RIGHT_SCALE] ?: p[SIDE_PAD_SCALE]
                 ?: defaults.layoutBehavior.sidePadRightScale,
-            sidePadLettersOnly = p[SIDE_PAD_LETTERS_ONLY] ?: defaults.layoutBehavior.sidePadLettersOnly,
+            sidePadLettersOnly = BoardMotionPrefs.sidePadLettersOnly(p) ?: defaults.layoutBehavior.sidePadLettersOnly,
             keyGapColumnScale = p[KEY_GAP_COLUMN_SCALE] ?: defaults.layoutBehavior.keyGapColumnScale,
             keyGapRowScale = p[KEY_GAP_ROW_SCALE] ?: defaults.layoutBehavior.keyGapRowScale,
             fullWidthBars = p[FULL_WIDTH_BARS] ?: defaults.layoutBehavior.fullWidthBars,
@@ -19504,9 +19499,9 @@ class SettingsRepository(private val context: Context) {
             autoCloseCustomPairs =
                 p[AUTO_CLOSE_CUSTOM_PAIRS] ?: defaults.textEditing.autoCloseCustomPairs,
             autoCloseQuotes = p[AUTO_CLOSE_QUOTES] ?: defaults.textEditing.autoCloseQuotes,
-            autoCloseBeforeText = p[AUTO_CLOSE_BEFORE_TEXT] ?: defaults.textEditing.autoCloseBeforeText,
+            autoCloseBeforeText = TextPairPrefs.beforeText(p) ?: defaults.textEditing.autoCloseBeforeText,
             backspaceDeletesEmptyPair =
-                p[BACKSPACE_DELETES_EMPTY_PAIR] ?: defaults.textEditing.backspaceDeletesEmptyPair,
+                TextPairPrefs.deletesPair(p) ?: defaults.textEditing.backspaceDeletesEmptyPair,
             recapitalizeSelectionWithShift = p[RECAPITALIZE_SELECTION_WITH_SHIFT]
                 ?: defaults.textEditing.recapitalizeSelectionWithShift,
             shiftRecasesWordAtCaret = p[SHIFT_RECASES_WORD_AT_CARET]
@@ -19546,9 +19541,7 @@ class SettingsRepository(private val context: Context) {
             spaceCursorEdgeRepeat = p[SPACE_CURSOR_EDGE_REPEAT] ?: defaults.textEditing.spaceCursorEdgeRepeat,
             spaceCursorWholeKeyboard = p[SPACE_CURSOR_WHOLE_KEYBOARD]
                 ?: defaults.textEditing.spaceCursorWholeKeyboard,
-            spaceCursorMotion = p[SPACE_CURSOR_MOTION]
-                ?.let { runCatching { SpaceCursorMotion.valueOf(it) }.getOrNull() }
-                ?: defaults.textEditing.spaceCursorMotion,
+            spaceCursorMotion = BoardMotionPrefs.cursorMotion(p) ?: defaults.textEditing.spaceCursorMotion,
             spaceSwipeUp = spaceSwipeUpOf(p[SPACE_SWIPE_UP], p[SPACE_SWIPE_UP_TOUCHPAD], p[SPACE_SWIPE_UP_NUMPAD]),
             spaceSwipeActions = p[SPACE_SWIPE_ACTIONS]?.let(SpaceSwipeBindingCodec::decode)
                 ?: defaults.textEditing.spaceSwipeActions,
@@ -21821,7 +21814,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[SPACE_CURSOR_WHOLE_KEYBOARD] = value }
 
     suspend fun setSpaceCursorMotion(value: SpaceCursorMotion) =
-        editPrefs { it[SPACE_CURSOR_MOTION] = value.name }
+        editPrefs { BoardMotionPrefs.setCursorMotion(it, value) }
 
     /**
      * Writes the swipe-up answer and drops the two switches it replaced, so
@@ -27401,10 +27394,10 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[AUTO_CLOSE_BRACKETS] = value }
 
     suspend fun setAutoCloseBeforeText(value: Boolean) =
-        editPrefs { it[AUTO_CLOSE_BEFORE_TEXT] = value }
+        editPrefs { TextPairPrefs.setBeforeText(it, value) }
 
     suspend fun setBackspaceDeletesEmptyPair(value: Boolean) =
-        editPrefs { it[BACKSPACE_DELETES_EMPTY_PAIR] = value }
+        editPrefs { TextPairPrefs.setDeletesPair(it, value) }
 
     suspend fun setAutoCloseCustomPairs(value: String) =
         editPrefs { it[AUTO_CLOSE_CUSTOM_PAIRS] = value.take(AUTO_CLOSE_CUSTOM_PAIRS_MAX) }
@@ -27494,7 +27487,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[BENGALI_VOWEL_TWICE] = value }
 
     suspend fun setBengaliVowelNoGlide(value: Boolean) =
-        editPrefs { it[BENGALI_VOWEL_NO_GLIDE] = value }
+        editPrefs { BengaliVowelPrefs.setNoGlide(it, value) }
 
     suspend fun setBengaliAnsiOn(value: Boolean) =
         editPrefs { it[BENGALI_ANSI_ON] = value }
@@ -29017,7 +29010,7 @@ class SettingsRepository(private val context: Context) {
 
     /** See [LayoutBehaviorSettings.sidePadLettersOnly]. */
     suspend fun setSidePadLettersOnly(value: Boolean) =
-        editPrefs { it[SIDE_PAD_LETTERS_ONLY] = value }
+        editPrefs { BoardMotionPrefs.setSidePadLettersOnly(it, value) }
 
     /** See [LayoutBehaviorSettings.fillRows]. */
     suspend fun setFillRows(value: Boolean) =

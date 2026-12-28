@@ -1,0 +1,32 @@
+package com.wasimaster.wmkeyboard.core.settings
+
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+
+/**
+ * The DataStore keys of how a spacebar swipe moves the cursor and of the side
+ * padding that moves only the letters. Their own object because
+ * SettingsRepository's class initialiser, which holds most keys, is near its
+ * size limit.
+ */
+internal object BoardMotionPrefs {
+    private val CURSOR_MOTION = stringPreferencesKey("space_cursor_motion")
+    private val SIDE_PAD_LETTERS_ONLY = booleanPreferencesKey("side_pad_letters_only")
+
+    /** [TextEditingSettings.spaceCursorMotion] as stored, or null when it never was. */
+    fun cursorMotion(p: Preferences): SpaceCursorMotion? =
+        p[CURSOR_MOTION]?.let { name -> SpaceCursorMotion.entries.firstOrNull { it.name == name } }
+
+    fun setCursorMotion(p: MutablePreferences, value: SpaceCursorMotion) {
+        p[CURSOR_MOTION] = value.name
+    }
+
+    /** [LayoutBehaviorSettings.sidePadLettersOnly] as stored, or null when it never was. */
+    fun sidePadLettersOnly(p: Preferences): Boolean? = p[SIDE_PAD_LETTERS_ONLY]
+
+    fun setSidePadLettersOnly(p: MutablePreferences, value: Boolean) {
+        p[SIDE_PAD_LETTERS_ONLY] = value
+    }
+}
