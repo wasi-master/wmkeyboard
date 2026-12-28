@@ -634,6 +634,7 @@ import com.wasimaster.wmkeyboard.core.tools.ImageResult
 import com.wasimaster.wmkeyboard.core.tools.WebResult
 import com.wasimaster.wmkeyboard.ime.AiChatAction
 import com.wasimaster.wmkeyboard.ime.AiUi
+import com.wasimaster.wmkeyboard.ime.AllUpCountdown
 import com.wasimaster.wmkeyboard.ime.EnterAction
 import com.wasimaster.wmkeyboard.ime.FieldKind
 import com.wasimaster.wmkeyboard.ime.isNumericPad
@@ -2262,11 +2263,16 @@ private val NoGlideStroke = GlideStrokeUi()
  * changes several times a second while dictation listens, and only the ring
  * and the waveform draw it. And the glide under way: its previews change
  * several times a word, if only in the picker's second and third choice, and
- * the strip and the pill are what draw them. Readers of them go through
- * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], for
- * the sticker row, [rememberLiveStickerOffer], for the level,
- * [rememberLiveVoiceLevel], and for the key grid's glide loop,
- * [rememberLiveGlideStroke]). The same instance when there is nothing to clear.
+ * the strip and the pill are what draw them. And three that one small part
+ * draws: the syllables a conversion reading could be, the letters behind the
+ * key corners' transliteration and the all-thumbs-up pause. Readers of them go
+ * through [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus],
+ * for the sticker row, [rememberLiveStickerOffer], for the level,
+ * [rememberLiveVoiceLevel], for the key grid's glide loop,
+ * [rememberLiveGlideStroke], and for the last three
+ * [rememberConversionReadings], [rememberLiveComposingRoman] and
+ * [rememberLiveAllUpCountdown]). The same instance when there is nothing to
+ * clear.
  */
 internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
     if (suggestions.isEmpty() && emojiSuggestions.isEmpty() && composingPreview.isEmpty() &&
@@ -2274,7 +2280,8 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
         stripTyped == null && sentenceOpeners.isEmpty() && punctuationSuggestions.isEmpty() &&
         phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
         stickerOffer == null && stripOffers.parts == null && voice.level == 0f &&
-        glideStroke == NoGlideStroke && !hasWordEdgeFields()
+        glideStroke == NoGlideStroke && conversionReadings.isEmpty() && composingRoman.isEmpty() &&
+        allUpCountdown == null && !hasWordEdgeFields()
     ) {
         this
     } else {
@@ -2295,6 +2302,9 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             stripOffers = stripOffers.withParts(null),
             voice = if (voice.level == 0f) voice else voice.copy(level = 0f),
             glideStroke = NoGlideStroke,
+            conversionReadings = emptyList(),
+            composingRoman = "",
+            allUpCountdown = null,
             wordComposing = wordComposing && voice.strip,
             caretAtFieldStart = false,
             smart = null,
@@ -2415,6 +2425,22 @@ private fun rememberLiveGlideStroke(state: KeyboardUiState): State<GlideStrokeUi
     val live = LocalLiveUiState.current
     if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.glideStroke)
     return remember(live) { derivedStateOf { live.value.glideStroke } }
+}
+
+/** The roman letters being composed, the same way, for the key corners' transliteration alone. */
+@Composable
+private fun rememberLiveComposingRoman(state: KeyboardUiState): State<String> {
+    val live = LocalLiveUiState.current
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.composingRoman)
+    return remember(live) { derivedStateOf { live.value.composingRoman } }
+}
+
+/** The all-thumbs-up pause, the same way, for the band over the strip alone ([allUpBand]). */
+@Composable
+internal fun rememberLiveAllUpCountdown(state: KeyboardUiState): State<AllUpCountdown?> {
+    val live = LocalLiveUiState.current
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.allUpCountdown)
+    return remember(live) { derivedStateOf { live.value.allUpCountdown } }
 }
 
 /**
@@ -18996,7 +19022,7 @@ private fun KeyboardBody(
                         // The all-thumbs-up pause, shrinking along the strip (#747).
                         .then(
                             if (row == BarRow.TOPBAR) {
-                                Modifier.allUpBand(state.allUpCountdown, state.settings.reduceMotion)
+                                Modifier.allUpBand(state)
                             } else {
                                 Modifier
                             },
@@ -36304,7 +36330,7 @@ internal val LocalTransliterationPreview =
 @Composable
 private fun rememberTransliterationPreview(state: KeyboardUiState): TransliterationPreview? {
     // Always taken, so the slot does not come and go with the setting.
-    val buffer = rememberUpdatedState(state.composingRoman)
+    val buffer = rememberLiveComposingRoman(state)
     if (!state.transliterationHintsShown()) return null
     val composer = state.composer
     val wholeCluster =

@@ -18,6 +18,7 @@ import com.wasimaster.wmkeyboard.core.prediction.Trie
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.settings.HapticSettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.RecentWordPlacement
 import com.wasimaster.wmkeyboard.core.settings.TextEditingSettings
 import com.wasimaster.wmkeyboard.core.text.AddressToken
 import com.wasimaster.wmkeyboard.core.tools.SmartSuggest
@@ -50,11 +51,29 @@ class FieldReadsServiceTest {
         /** Lengths asked for in front of the caret, and whether the main thread waited. */
         val before = Collections.synchronizedList(mutableListOf<Pair<Int, Boolean>>())
 
+        /** Lengths asked for behind the caret. */
+        val behindAsked = Collections.synchronizedList(mutableListOf<Int>())
+
+        /** What [caretTo] left behind the caret. */
+        private var tail = ""
+
         private fun onMain() = Looper.getMainLooper().isCurrentThread
 
         fun forget() {
             capsAsked = 0
             before.clear()
+            behindAsked.clear()
+        }
+
+        /** Puts the caret at [at], with the rest of the text behind it. */
+        fun caretTo(at: Int) {
+            tail = text.substring(at) + tail
+            text.setLength(at)
+        }
+
+        override fun getTextAfterCursor(n: Int, flags: Int): CharSequence {
+            behindAsked += n
+            return (super.getTextAfterCursor(n, flags).toString() + tail).take(n)
         }
 
         override fun getCursorCapsMode(reqModes: Int): Int {
@@ -284,8 +303,112 @@ class FieldReadsServiceTest {
         assertTrue("${editor.before}", editor.before.none { (n, main) -> main && n == RESUME_LOOKBEHIND })
     }
 
+    // ---- The recent words stacked in the strip ----
+
+    /** "say hello " with the second word written here, so the stacked strip holds it. */
+    private fun stacked(): Pair<Keyboard, AskedField> {
+        val editor = AskedField("say ")
+        val service = keyboardOn(editor, settings = stackedWords)
+        type(service, editor, "hello", start = 4)
+        editor.forget()
+        space(service, editor)
+        assertTrue("fixture: the strip never read the field", stackReads(editor) > 0)
+        assertEquals(listOf("hello"), service.uiState.value.recentBar.map { it.word })
+        editor.forget()
+        return service to editor
+    }
+
+    private fun stackReads(editor: AskedField) =
+        editor.before.count { (n, _) -> n == STACK_READ } + editor.behindAsked.count { it == STACK_READ }
+
+    @Test
+    fun `the stacked words are not read again for the letters of the next word`() {
+        val (service, editor) = stacked()
+        type(service, editor, "there", start = 10)
+        assertEquals(0, stackReads(editor))
+        assertEquals(listOf("hello"), service.uiState.value.recentBar.map { it.word })
+        space(service, editor)
+        assertEquals(listOf("hello", "there"), service.uiState.value.recentBar.map { it.word })
+    }
+
+    @Test
+    fun `a stacked word Shift re-cases without a report is read again at the next letter`() {
+        val editor = AskedField("say ")
+        val service = keyboardOn(
+            editor,
+            settings = stackedWords.copy(textEditing = TextEditingSettings(shiftRecasesWordBeforeSpace = true)),
+        )
+        type(service, editor, "hello", start = 4)
+        space(service, editor)
+        assertEquals(listOf("hello"), service.uiState.value.recentBar.map { it.word })
+        service.onKey(Key("⇧", action = KeyAction.Shift))
+        assertEquals("say Hello ", editor.text.toString())
+        type(service, editor, "t", start = 10)
+        assertTrue(service.uiState.value.recentBar.none { it.word == "hello" })
+    }
+
+    @Test
+    fun `a stacked correction undone without a report is read again at the next letter`() {
+        val editor = AskedField("say ")
+        val service = keyboardOn(
+            editor,
+            settings = stackedWords.copy(suggestionStrip = stackedWords.suggestionStrip.copy(undoChipObviousness = 1f)),
+        )
+        val words = Trie().apply {
+            insert("the", 9000)
+            insert("cat", 6000)
+        }
+        plant(service, "suggestionEngine", SuggestionEngine(words, BengaliPhoneticIndex(emptyList()), UserLexicon(null)))
+        type(service, editor, "teh", start = 4)
+        space(service, editor)
+        assertEquals("fixture: nothing was corrected", "say the ", editor.text.toString())
+        assertEquals(listOf("the"), service.uiState.value.recentBar.map { it.word })
+        // The strip's own refresh offers the chip a moment later.
+        seedState(service, service.uiState.value.copy(undoChips = UndoChips(correctionUndo = "teh")))
+        service.onRevisionSuggestionTapped()
+        assertEquals("say teh ", editor.text.toString())
+        type(service, editor, "c", start = 8)
+        assertTrue(service.uiState.value.recentBar.none { it.word == "the" })
+    }
+
+    @Test
+    fun `a word Backspace takes up again leaves the stacked words`() {
+        val (service, editor) = stacked()
+        service.onKey(Key(label = "", action = KeyAction.Delete))
+        assertEquals("say hello", editor.text.toString())
+        service.onUpdateSelection(10, 10, 9, 9, -1, -1)
+        settleReads()
+        service.onUpdateSelection(9, 9, 9, 9, 4, 9)
+        settleReads()
+        assertEquals(emptyList<String>(), service.uiState.value.recentBar.map { it.word })
+    }
+
+    @Test
+    fun `a stacked word behind the caret is followed at every letter`() {
+        val (service, editor) = stacked()
+        editor.caretTo(4)
+        service.onUpdateSelection(10, 10, 4, 4, -1, -1)
+        settleReads()
+        assertEquals(listOf(4 to "hello"), service.uiState.value.recentBarAfter.map { it.start to it.word })
+        for ((typed, letter) in "so".withIndex()) {
+            editor.forget()
+            type(service, editor, letter.toString(), start = 4)
+            assertTrue(stackReads(editor) > 0)
+            assertEquals(listOf(5 + typed to "hello"), service.uiState.value.recentBarAfter.map { it.start to it.word })
+        }
+    }
+
     private companion object {
         val plain = KeyboardSettings(learnFromTyping = false, haptics = HapticSettings(enabled = false))
+
+        /** [plain] with the recent words stacked in the strip. */
+        val stackedWords = plain.copy(
+            suggestionStrip = plain.suggestionStrip.copy(recentWordBar = true),
+            rows = plain.rows.copy(recentWordPlacement = RecentWordPlacement.STACKED),
+        )
+
+        /** How much the stacked strip asks for on each side of the caret; nothing else asks for as much. */
+        const val STACK_READ = 600
 
         /** What the smart chip asks for, with and without the room for taking letters back. */
         val SMART_LENGTHS = listOf(SmartSuggest.LOOKBEHIND, SmartSuggest.LINK_LOOKBEHIND).flatMap {

@@ -1321,11 +1321,14 @@ internal fun KeyPressPopupSettings(
             ) { scope.launch { repository.setKeyPopupInNumericFields(it) } }
         }
         item(visible = popupOn, level = SettingLevel.ADVANCED) {
+            val lowMemory = lowMemoryShortWindow(settings)
             ToggleSetting(
                 R.string.keypress_popup_window_band_title,
-                stringResource(R.string.keypress_popup_window_band_subtitle),
+                lowMemorySubtitle(lowMemory, R.string.keypress_popup_window_band_subtitle),
                 settings.watch { it.popup.windowBand },
                 info = stringResource(R.string.keypress_popup_window_band_info),
+                enabled = !lowMemory,
+                disabledReason = lowMemoryReason(),
                 default = SettingsDefaults.popup.windowBand,
             ) { scope.launch { repository.setKeyPopupWindowBand(it) } }
         }

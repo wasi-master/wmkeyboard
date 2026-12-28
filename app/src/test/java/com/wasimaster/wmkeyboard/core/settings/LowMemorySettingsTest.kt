@@ -13,6 +13,7 @@ class LowMemorySettingsTest {
     private val full = KeyboardSettings(
         suggestionStrip = SuggestionStripSettings(neuralContext = true, largeNextWords = true),
         layoutBehavior = LayoutBehaviorSettings(fullHeightWindow = true),
+        popup = KeyPopupSettings(windowBand = true),
     )
     private val low = full.copy(powerSaving = PowerSavingSettings(lowMemory = true))
 
@@ -41,18 +42,28 @@ class LowMemorySettingsTest {
     }
 
     @Test
+    fun `and holds no band above the board for the key bubbles there`() {
+        assertTrue(low.underLowMemory(30).popup.windowBand)
+        assertFalse(low.underLowMemory(31).popup.windowBand)
+        val without = low.copy(popup = low.popup.copy(windowBand = false))
+        assertFalse("never switched on", without.underLowMemory(30).popup.windowBand)
+    }
+
+    @Test
     fun `nothing else changes and the stored settings are untouched`() {
         val view = low.underLowMemory(36)
         assertEquals(
             low.copy(
                 suggestionStrip = low.suggestionStrip.copy(neuralContext = false, largeNextWords = false),
                 layoutBehavior = low.layoutBehavior.copy(fullHeightWindow = false),
+                popup = low.popup.copy(windowBand = false),
             ),
             view,
         )
         assertTrue(low.suggestionStrip.neuralContext)
         assertTrue(low.suggestionStrip.largeNextWords)
         assertTrue(low.layoutBehavior.fullHeightWindow)
+        assertTrue(low.popup.windowBand)
     }
 
     @Test

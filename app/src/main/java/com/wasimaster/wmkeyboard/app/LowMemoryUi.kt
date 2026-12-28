@@ -66,7 +66,9 @@ internal fun lowMemoryOverrides(
     R.string.voice_model_keep_title,
     R.string.tooldetail_power_drop_warm_models_title,
     -> true
-    R.string.layout_full_height_window_title -> sdkInt >= Build.VERSION_CODES.S
+    R.string.layout_full_height_window_title,
+    R.string.keypress_popup_window_band_title,
+    -> sdkInt >= Build.VERSION_CODES.S
     R.string.toolai_strip_suggest_display_title ->
         sdkInt >= Build.VERSION_CODES.S && settings.ai.stripSuggestDisplay != AiSuggestDisplay.STRIP
     else -> false
@@ -84,7 +86,10 @@ internal fun lowMemoryReason(): DisabledReason = rememberDisabledReason(
 internal fun lowMemorySubtitle(overridden: Boolean, @StringRes usual: Int): String =
     stringResource(if (overridden) R.string.tooldetail_power_low_memory_row_off else usual)
 
-/** Whether the mode holds the keyboard's window to the keyboard's height, as `underLowMemory` decides it. */
+/**
+ * Whether the mode holds the keyboard's window to the keyboard's height, with
+ * no band above it for the key bubbles, as `underLowMemory` decides it.
+ */
 @Composable
 internal fun lowMemoryShortWindow(settings: LiveSettings): Boolean =
     settings.watch { it.powerSaving.lowMemory } && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

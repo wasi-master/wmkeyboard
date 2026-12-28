@@ -4464,10 +4464,10 @@ data class KeyboardUiState(
      * ([Composer.keyPreview]).
      *
      * Kept only while those hints are actually drawn — a layout that
-     * transliterates, with the hint mode on ([transliterationHintsShown]) —
-     * because it is a key of the grid's `remember`, and every keystroke that
-     * moves it rebuilds all ~40 key bodies. Empty everywhere else, so no other
-     * board pays for a feature it does not draw.
+     * transliterates, with the hint mode on ([transliterationHintsShown]).
+     * Empty everywhere else, so no other board pays for a feature it does not
+     * draw. The key corners read it from the live state, so a letter composes
+     * them again and not the keys.
      */
     val composingRoman: String = "",
     /**

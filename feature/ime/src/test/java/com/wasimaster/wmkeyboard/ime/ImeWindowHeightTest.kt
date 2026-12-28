@@ -49,6 +49,14 @@ class ImeWindowHeightTest {
     }
 
     @Test
+    fun `a nudged inset always differs, and moves up where it can`() {
+        assertEquals(389, nudgedInsetTop(390, 1))
+        assertEquals(0, nudgedInsetTop(1, 1))
+        assertEquals("a board at the window's top", 1, nudgedInsetTop(0, 1))
+        for (top in 0..3) assertEquals("by nothing", top, nudgedInsetTop(top, 0))
+    }
+
+    @Test
     fun `a glass theme does not get a tall window for the pointer`() {
         for (shortForMemory in both) {
             assertFalse(imeWindowSpansScreen(true, shortForMemory, blurring = true, shadeUp = false, pointerPanel = true))

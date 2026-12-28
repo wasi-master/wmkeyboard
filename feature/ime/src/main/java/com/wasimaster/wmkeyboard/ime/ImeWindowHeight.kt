@@ -28,3 +28,10 @@ internal fun imeWindowSpansScreen(
     pointerPanel -> true
     else -> fullHeight
 }
+
+/**
+ * An inset [top] reported [by] pixels off, so that the system hands the insets
+ * out again (#1801). Up, for a keyboard that seems that much taller. A window
+ * with no band above the board has its top at 0, which can only move down.
+ */
+internal fun nudgedInsetTop(top: Int, by: Int): Int = if (top >= by) top - by else top + by

@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.ime.AllUpCountdown
 import com.wasimaster.wmkeyboard.ime.GlideStrokeUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.UndoChips
@@ -63,6 +64,21 @@ class TypingFieldsTest {
         assertEquals(idle, gliding.withoutTypingFields())
         assertSame(idle, idle.withoutTypingFields())
         assertEquals(stroke, gliding.withoutTypingFields().withTypingFrom(gliding).glideStroke)
+    }
+
+    @Test
+    fun `nor are the syllables a keypad reading could be`() {
+        assertEquals(idle, idle.copy(conversionReadings = listOf("ni", "mi")).withoutTypingFields())
+    }
+
+    @Test
+    fun `nor are the letters behind the transliteration hints`() {
+        assertEquals(idle, idle.copy(composingRoman = "k").withoutTypingFields())
+    }
+
+    @Test
+    fun `nor is the pause of a two-thumb word`() {
+        assertEquals(idle, idle.copy(allUpCountdown = AllUpCountdown(250L, 1)).withoutTypingFields())
     }
 
     @Test

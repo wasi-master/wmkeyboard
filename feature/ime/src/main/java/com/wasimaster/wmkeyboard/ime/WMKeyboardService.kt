@@ -9208,7 +9208,7 @@ open class WMKeyboardService : InputMethodService() {
     /** The showing is recent enough for [noteArrivalTop] to watch. */
     private var arrivalWatched = false
 
-    /** Added to the height the app is told, for the moment [settleArrivalInsets] takes. */
+    /** How far the board's top is reported off, for the moment [settleArrivalInsets] takes; see [nudgedInsetTop]. */
     private var insetsNudgePx = 0
 
     private var settleInsetsJob: Job? = null
@@ -9223,8 +9223,9 @@ open class WMKeyboardService : InputMethodService() {
      * of the screen, behind the keys, until something made the system hand
      * the insets out again; a popup opened over the keyboard did. The system
      * hands them out only when they differ, so the height is reported one
-     * pixel taller and then put right, after the slide has ended. Only when
-     * the height did change on the way in, or in an app known to miss it.
+     * pixel taller, or shorter where the board starts at the window's top,
+     * and then put right, after the slide has ended. Only when the height did
+     * change on the way in, or in an app known to miss it.
      */
     private fun settleArrivalInsets() {
         settleInsetsJob?.cancel()
@@ -9252,6 +9253,11 @@ open class WMKeyboardService : InputMethodService() {
         settleInsetsJob = null
         insetsNudgePx = 0
         arrivalWatched = false
+    }
+
+    private fun nudgeInsets(outInsets: Insets) {
+        outInsets.contentTopInsets = nudgedInsetTop(outInsets.contentTopInsets, insetsNudgePx)
+        outInsets.visibleTopInsets = nudgedInsetTop(outInsets.visibleTopInsets, insetsNudgePx)
     }
 
     private fun noteArrivalTop(top: Int) {
@@ -9613,10 +9619,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             noteArrivalTop(windowTop + outInsets.contentTopInsets)
             // Last, so nothing of the keyboard's own sees the moved edge.
-            if (insetsNudgePx > 0) {
-                outInsets.contentTopInsets = (outInsets.contentTopInsets - insetsNudgePx).coerceAtLeast(0)
-                outInsets.visibleTopInsets = (outInsets.visibleTopInsets - insetsNudgePx).coerceAtLeast(0)
-            }
+            if (insetsNudgePx > 0) nudgeInsets(outInsets)
             return
         }
         val decorView = window?.window?.decorView ?: return
@@ -14070,8 +14073,13 @@ open class WMKeyboardService : InputMethodService() {
         }
         recentEchoOwed = false
         // The stacked strip shows words on both sides of the caret, so every
-        // move of it, a tap in the text included, re-reads them.
-        if (recentBarAwaitsEcho || recentStacked()) scheduleRecentBar()
+        // move of it, a tap in the text included, re-reads them. Not a
+        // letter's own echo, which can have moved none of them.
+        if (recentBarAwaitsEcho ||
+            (recentStacked() && !recentStackStands(newSelStart, newSelEnd, candidatesStart, candidatesEnd))
+        ) {
+            scheduleRecentBar()
+        }
         noteTypedCaret(oldSelEnd, newSelStart, newSelEnd)
         // The space commit's echo is the first one with no composing region:
         // the letter echoes still queued ahead of it all carry the word's.
@@ -22978,7 +22986,7 @@ open class WMKeyboardService : InputMethodService() {
         // next press finds it there.
         ownSpaceEndsAt = caret
         // No caret move, so no echo to say the text in front changed.
-        smartAhead.drop()
+        noteQuietEdit()
         forgetCapitalsLowered(next)
         return true
     }
@@ -24135,7 +24143,7 @@ open class WMKeyboardService : InputMethodService() {
         commitResolution = null
         dropSpacebarCorrection()
         // "the " back to "teh " moves no caret, so no echo says so.
-        smartAhead.drop()
+        noteQuietEdit()
         when (revert.kind) {
             RevertibleCommit.Kind.AUTOCORRECT -> {
                 // The rejection itself waits for the next key: see
@@ -29519,9 +29527,9 @@ open class WMKeyboardService : InputMethodService() {
      * [updateComposingText] for the in-place edits (append, backspace), which
      * every one of those edits already calls.
      *
-     * Empty unless the hints are actually on. The mirror is a `remember` key of
-     * the whole key grid, so publishing it where nothing draws it would rebuild
-     * all ~40 key bodies on every keystroke for nothing.
+     * Empty unless the hints are actually on, so that a letter publishes
+     * nothing where nothing draws it. The key corners read it live; the rest
+     * of the keyboard is not composed again for it.
      */
     private fun publishComposingRoman() {
         val state = _uiState.value
@@ -32239,7 +32247,7 @@ open class WMKeyboardService : InputMethodService() {
                 ic.commitText(Zawgyi.toUnicode(offer.text), 1)
                 ic.endBatchEdit()
                 // The same length again moves no caret, so no echo says so.
-                smartAhead.drop()
+                noteQuietEdit()
             }
             ZawgyiOffer.Field -> {
                 currentInputConnection?.let { commitComposing(it, autocorrect = false) }
@@ -40244,7 +40252,15 @@ open class WMKeyboardService : InputMethodService() {
                     suggestions = extras.into(cands),
                     conversionReadings = readings,
                     autocorrectWord = null,
-                    expandedCandidates = extras.into(expanded),
+                    // The grid's list only while it is up: with English words
+                    // among the candidates this was a new list on every letter,
+                    // for nothing on screen. A grid opened while this ran has
+                    // filled itself.
+                    expandedCandidates = when {
+                        it.panel != PanelMode.CANDIDATES -> emptyList()
+                        gridOpen -> extras.into(expanded)
+                        else -> it.expandedCandidates
+                    },
                     emojiSuggestions = emoji.map { e -> e.first },
                     punctuationSuggestions = emptyList(),
                     inlineEmoji = false,
@@ -52122,7 +52138,7 @@ open class WMKeyboardService : InputMethodService() {
             ic.commitText(rewritten, 1)
             ic.endBatchEdit()
             // "at 5 pm" to "at 6 pm" moves no caret, so no echo says so.
-            smartAhead.drop()
+            noteQuietEdit()
             GeminiTranscribe.addedPart(old, rewritten).takeIf { it.isNotBlank() }?.let { learn(it) }
             lastVoiceCommit = rewritten
             refreshShiftForContext()
@@ -52780,7 +52796,7 @@ open class WMKeyboardService : InputMethodService() {
         ic.commitText(replacement, 1)
         ic.endBatchEdit()
         // "hello" to "Hello" moves no caret, so no echo says so.
-        smartAhead.drop()
+        noteQuietEdit()
         if (lastVoiceCommit == old) lastVoiceCommit = replacement
         refreshVoiceContext()
         return replacement
@@ -73386,9 +73402,21 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * A refresh found the caret unknown, as it is between an edit of the
      * keyboard's own and the editor's echo of it (#839), and left the bar as
-     * it was; the echo reads it again.
+     * it was; the echo reads it again. So does the first echo after an edit
+     * that may have had none of its own ([noteQuietEdit]).
      */
     private var recentBarAwaitsEcho = false
+
+    /**
+     * The keyboard changed text in front of the caret and may have left the
+     * caret where it was ("the " back to "teh "), so no report will say so.
+     * What was kept of that text goes, and the stacked strip reads its words
+     * again at the next report, a letter's too ([recentStackStands]).
+     */
+    private fun noteQuietEdit() {
+        smartAhead.drop()
+        if (recentStacked()) recentBarAwaitsEcho = true
+    }
 
     /**
      * A word was noted for the bar and the editor has not reported a caret
@@ -73429,6 +73457,23 @@ open class WMKeyboardService : InputMethodService() {
     private fun recentStacked(state: KeyboardUiState = _uiState.value): Boolean =
         state.settings.suggestionStrip.recentWordBar &&
             state.settings.rows.recentWordPlacement == RecentWordPlacement.STACKED
+
+    /**
+     * Whether a report is only the echo of a letter in the word being typed,
+     * with nothing on the stacked strip that it could have moved: no word
+     * after the caret, none selected, none waiting for its place or to be
+     * shown again, and none under the word being typed. The last is a
+     * finished word taken up again by Backspace, which has to leave the
+     * strip's columns for the live one.
+     */
+    private fun recentStackStands(selStart: Int, selEnd: Int, candidatesStart: Int, candidatesEnd: Int): Boolean {
+        if (composing.isEmpty() || candidatesStart < 0 || selStart != selEnd || selEnd != candidatesEnd) return false
+        if (recentPending.isNotEmpty()) return false
+        val state = _uiState.value
+        if (!recentBarAllowed(state) || state.recentBarAfter.isNotEmpty() || state.recentSelected != null) return false
+        val last = state.recentBar.lastOrNull() ?: return recentEntries.isEmpty()
+        return last.start + last.word.length <= candidatesStart
+    }
 
     /** How far the bar reads each way from the caret: the stacked strip holds many more words. */
     private fun recentReach(): Int = if (recentStacked()) RECENT_STACK_READ else RECENT_BAR_LOOKBEHIND
@@ -80483,7 +80528,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun invalidateExpectedSelection() {
         expectedSelStart = -1
         expectedSelEnd = -1
-        smartAhead.drop()
+        noteQuietEdit()
         // Every caller of this is a place the field changed under us, so the
         // engine's context is suspect too. Folding it in here means a future
         // caller cannot forget to say so.
