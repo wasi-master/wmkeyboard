@@ -10,8 +10,9 @@
  * app outside a store. The first choice is the largest, and which one that is
  * depends on the device (src/lib/install-device.ts): Google Play on most
  * phones, F-Droid where Google isn't there or isn't wanted, the app file on a
- * computer or a Fire tablet. An iPhone, or an Android too old for the app,
- * gets no choices, only the news and a way to pass the link on. The button keeps its href to the installation page,
+ * computer or a Fire tablet. An iPhone gets no choices, only the news and a
+ * way to pass the link on; an Android too old for the app gets a warning, its
+ * usual choices and the same way to pass it on. The button keeps its href to the installation page,
  * so with no script it still goes somewhere useful.
  */
 import { INSTALL_SOURCES } from '../lib/install-links.mjs';
@@ -35,26 +36,18 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 	<p class="wm-inst-kicker">Free · Android phones and tablets</p>
 	<h2 class="wm-inst-title" id="wm-inst-title">Install WM Keyboard</h2>
 
-	<!-- nothing to install here: an iPhone or iPad, or an Android too old for the app -->
-	<div class="wm-inst-none" data-for="ios old" hidden>
-		<p class="wm-inst-warn" data-for="old" hidden>
-			<strong>This device is too old for WM Keyboard.</strong> It runs Android <span data-android>6</span>, and the app needs
-			Android 7 or newer. Look for a system update in the device's settings. Without one, none of the downloads will install.
-		</p>
-		<p class="wm-inst-warn" data-for="ios">
-			<strong>There's no iPhone or iPad version yet.</strong> WM Keyboard only runs on Android for now. Donations can help
-			make an iOS version happen.
-		</p>
-		<a class="wm-inst-btn is-primary" data-for="ios" href={DONATE_URL} rel="noopener" target="_blank">Donate</a>
-		<div class="wm-inst-desk">
-			<div class="wm-inst-qr"><canvas width="224" height="224" aria-label="QR code that opens this page on another device"></canvas></div>
-			<p>
-				<strong data-for="ios">Have an Android phone too?</strong>
-				<strong data-for="old" hidden>Have a newer Android phone?</strong> Point its camera at this code, or send the link to it or to your computer.
-			</p>
-		</div>
-		<button type="button" class="wm-inst-btn" id="wm-inst-share">Share the link</button>
-	</div>
+	<!-- iPhone / iPad: nothing to install -->
+	<p class="wm-inst-warn" data-for="ios" hidden>
+		<strong>There's no iPhone or iPad version yet.</strong> WM Keyboard only runs on Android for now. Donations can help make
+		an iOS version happen.
+	</p>
+	<a class="wm-inst-btn is-primary" data-for="ios" href={DONATE_URL} rel="noopener" target="_blank" hidden>Donate</a>
+
+	<!-- an Android too old for the app: a warning on top of its usual choices -->
+	<p class="wm-inst-warn" data-for="old" hidden>
+		<strong>This device is too old for WM Keyboard.</strong> It runs Android <span data-android>6</span>, and the app needs
+		Android 7 or newer. Look for a system update in the device's settings. Without one, the downloads below won't install.
+	</p>
 
 	<!-- a computer: the app goes on the phone -->
 	<div class="wm-inst-desk" data-for="desktop" hidden>
@@ -162,10 +155,21 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		<b>After installing:</b> open WM Keyboard. It walks you through switching it on.{' '}
 		<a href="/start/setup/">Setting it up</a> · <a href="/start/installation/">Full install guide</a>
 	</p>
+
+	<!-- pass it on to a phone that can run it -->
+	<div class="wm-inst-desk" data-for="ios old" hidden>
+		<div class="wm-inst-qr"><canvas width="224" height="224" aria-label="QR code that opens this page on another device"></canvas></div>
+		<p>
+			<strong data-for="ios">Have an Android phone too?</strong>
+			<strong data-for="old" hidden>Have a newer Android phone?</strong> Point its camera at this code, or send the link to it or
+			to your computer.
+		</p>
+	</div>
+	<button type="button" class="wm-inst-btn" id="wm-inst-share" data-for="ios old" hidden>Share the link</button>
 </dialog>
 
 <script>
-	import { abiFor, androidVersion, deviceOf, ORDER, type Device, type Signals } from '../lib/install-device';
+	import { abiFor, androidVersion, deviceOf, isTooOld, ORDER, type Device, type Signals } from '../lib/install-device';
 
 	// functions/api/apk.ts: with `?abi=` it redirects to that APK of the latest
 	// release, without it lists all three with their sizes.
@@ -198,6 +202,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 			brands: nav.userAgentData?.brands?.map((b) => b.brand),
 		};
 		let device: Device = 'android';
+		let tooOld = false;
 
 		let qrDrawn = false;
 		let apkLooked = false;
@@ -225,13 +230,15 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		form.addEventListener('submit', (e) => e.preventDefault());
 
 		/** Show this device's wording, and its best choice first and largest. */
-		function arrange(next: Device) {
-			device = next;
+		function arrange() {
+			device = deviceOf(signals);
+			tooOld = isTooOld(signals);
 			dialog!.querySelectorAll<HTMLElement>('[data-for]').forEach((n) => {
-				n.hidden = !n.dataset.for!.split(' ').includes(device);
+				const wants = n.dataset.for!.split(' ');
+				n.hidden = !wants.includes(device) && !(tooOld && wants.includes('old'));
 			});
-			if (device === 'old') dialog!.querySelector('[data-android]')!.textContent = String(androidVersion(signals));
-			if (device === 'ios' || device === 'old') return;
+			if (tooOld) dialog!.querySelector('[data-android]')!.textContent = String(androidVersion(signals));
+			if (device === 'ios') return;
 			const list = dialog!.querySelector('.wm-inst-list')!;
 			ORDER[device].forEach((source, i) => {
 				const option = list.querySelector<HTMLElement>(`[data-source="${source}"]`)!;
@@ -243,7 +250,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 			form.querySelector<HTMLInputElement>(`input[value="${abiFor(device, signals)}"]`)!.checked = true;
 			update();
 		}
-		arrange(deviceOf(signals));
+		arrange();
 		// Chrome and its relatives keep the phone's real model and Android version
 		// for whoever asks. The answer takes a moment, and the dialog may be open by
 		// then: a scanned QR code lands on #install, which opens it at once.
@@ -252,9 +259,8 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 				?.getHighEntropyValues?.(['model', 'platformVersion'])
 				.then(({ model, platformVersion }) => {
 					signals = { ...signals, model, platformVersion };
-					const known = deviceOf(signals);
-					if (known === device) return;
-					arrange(known);
+					if (deviceOf(signals) === device && isTooOld(signals) === tooOld) return;
+					arrange();
 					if (dialog.open) drawQr();
 				})
 				.catch(() => {});
@@ -275,7 +281,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		});
 
 		function findApk() {
-			if (apkLooked || device === 'ios' || device === 'old') return;
+			if (apkLooked || device === 'ios') return;
 			apkLooked = true;
 			fetch(APK_API)
 				.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -289,10 +295,10 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		}
 
 		function drawQr() {
-			if (qrDrawn || !['desktop', 'ios', 'old'].includes(device)) return;
-			qrDrawn = true;
-			const canvas = dialog!.querySelector<HTMLCanvasElement>(`[data-for~="${device}"] canvas`);
+			if (qrDrawn) return;
+			const canvas = [...dialog!.querySelectorAll('canvas')].find((c) => !c.closest('[hidden]'));
 			if (!canvas) return;
+			qrDrawn = true;
 			import('qrcode')
 				.then((QR) =>
 					QR.toCanvas(canvas, dialog!.dataset.qr!, { width: 224, margin: 0, color: { dark: '#0b0d18', light: '#ffffff' } }),
@@ -453,12 +459,12 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		background: var(--sl-color-accent-low);
 		color: var(--sl-color-white);
 	}
-
-	.wm-inst-none {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+	/* Sits right above the choices, so it can't look like one of them. */
+	.wm-inst-warn[data-for='old'] {
+		border-color: var(--sl-color-orange);
+		background: none;
 	}
+
 	.wm-inst-desk {
 		display: flex;
 		align-items: center;
