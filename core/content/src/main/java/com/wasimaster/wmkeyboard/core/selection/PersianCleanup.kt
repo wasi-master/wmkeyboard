@@ -41,9 +41,25 @@ object PersianCleanup {
         )
     }
 
-    /** [text] tidied; unchanged if there is nothing to do. */
-    fun clean(text: String): String {
+    /**
+     * Pashto, Sindhi and Urdu letters that are drawn like Persian ones, and the
+     * Persian letter each stands in for (#1958). They break search and sorting,
+     * and no Persian word has them. ة is not here: دایرة‌المعارف is spelled with
+     * it.
+     */
+    private val LOOKALIKES = mapOf(
+        'ڪ' to 'ک', 'ګ' to 'گ', 'ڼ' to 'ن', 'ټ' to 'ت', 'ٱ' to 'ا', 'ۍ' to 'ی',
+        'ې' to 'ی', 'ے' to 'ی', 'ښ' to 'ش', 'ډ' to 'د', 'ږ' to 'ژ', 'ہ' to 'ه', 'ھ' to 'ه',
+    )
+
+    /**
+     * [text] tidied; unchanged if there is nothing to do. [persian] is whether
+     * the text is known to be Persian rather than any language with its
+     * letters: Urdu and Pashto need the [LOOKALIKES] that Persian does not.
+     */
+    fun clean(text: String, persian: Boolean = false): String {
         var out = text.replace('ك', 'ک').replace('ي', 'ی').replace('ى', 'ی')
+        if (persian) out = out.map { LOOKALIKES[it] ?: it }.joinToString("")
         for ((pattern, replacement) in RULES) out = pattern.replace(out, replacement)
         return out
     }

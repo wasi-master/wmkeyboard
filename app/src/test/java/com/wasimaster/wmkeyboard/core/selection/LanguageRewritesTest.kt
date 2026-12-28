@@ -40,6 +40,11 @@ class LanguageRewritesTest {
         assertEquals("جمعه‌ها", PersianCleanup.clean("جمعهها"))
         assertEquals("خانه‌ام", PersianCleanup.clean("خانه ام"))
         assertEquals("کیف", PersianCleanup.clean("كيف"))
+        // The letters of the neighbouring languages, and only on Persian (#1958).
+        assertEquals("سلام کدوم گلنه", PersianCleanup.clean("سلام كدوم ګلڼه", persian = true))
+        assertEquals("کتایییشدژهه", PersianCleanup.clean("ڪټٱۍېےښډږہھ", persian = true))
+        assertEquals("ہے", PersianCleanup.clean("ہے"))
+        assertEquals("دایرة", PersianCleanup.clean("دایرة", persian = true))
         assertEquals("سلام، خوبی؟", PersianCleanup.clean("سلام ،خوبی ؟"))
         assertEquals("example.com 3.14", PersianCleanup.clean("example.com 3.14"))
         assertEquals("سلام", PersianCleanup.clean("‌سلام‌"))

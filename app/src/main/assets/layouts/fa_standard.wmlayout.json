@@ -46,8 +46,6 @@
               "shiftLabel": "ّ",
               "longPress": [
                 "ۀ",
-                "ہ",
-                "ھ",
                 "ه‍",
                 "هٔ",
                 "ة"
@@ -59,11 +57,7 @@
             },
             {
               "label": "ح",
-              "shiftLabel": "ٰ",
-              "longPress": [
-                "ځ",
-                "څ"
-              ]
+              "shiftLabel": "ٰ"
             },
             {
               "label": "ج",
@@ -77,10 +71,7 @@
             },
             {
               "label": "س",
-              "shiftLabel": "ئ",
-              "longPress": [
-                "ښ"
-              ]
+              "shiftLabel": "ئ"
             },
             {
               "label": "ی",
@@ -88,10 +79,7 @@
               "longPress": [
                 "ئ",
                 "ي",
-                "ے",
-                "ى",
-                "ۍ",
-                "ې"
+                "ى"
               ]
             },
             {
@@ -109,7 +97,6 @@
                 "آ",
                 "أ",
                 "إ",
-                "ٱ",
                 "ء"
               ]
             },
@@ -117,16 +104,12 @@
               "label": "ت",
               "shiftLabel": "ة",
               "longPress": [
-                "ة",
-                "ټ"
+                "ة"
               ]
             },
             {
               "label": "ن",
-              "shiftLabel": "»",
-              "longPress": [
-                "ڼ"
-              ]
+              "shiftLabel": "»"
             },
             {
               "label": "م",
@@ -136,9 +119,7 @@
               "label": "ک",
               "shiftLabel": "ك",
               "longPress": [
-                "ك",
-                "ڪ",
-                "ګ"
+                "ك"
               ]
             },
             {
@@ -167,19 +148,13 @@
               ]
             },
             {
-              "label": "ر",
-              "longPress": [
-                "ږ"
-              ]
+              "label": "ر"
             },
             {
               "label": "ذ"
             },
             {
-              "label": "د",
-              "longPress": [
-                "ډ"
-              ]
+              "label": "د"
             },
             {
               "label": "پ",
