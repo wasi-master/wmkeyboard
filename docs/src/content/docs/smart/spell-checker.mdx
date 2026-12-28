@@ -91,6 +91,7 @@ One toggle covers both: **Suggest contact names** loads names and email addresse
 
 ## Details & edge cases
 
+- **A mark goes away when the word becomes right.** Add a word to a dictionary, and its red line is gone the next time the app checks that sentence. Before 0.6.10 it could stay in Android's own text fields until you typed the word again.
 - **Re-check delay doesn't apply here.** The Grammar check screen also has a **Re-check delay** slider (100–1500 ms, default 350 ms). That only paces how often the in-panel Grammar tool re-lints while you're actively writing. The system spell checker has no debounce. It answers synchronously whenever the host app's framework calls in.
 - **Runs even when WM Keyboard isn't your keyboard.** The checker loads its word lists, Harper and, if enabled, your contacts itself, on its own schedule, rather than depending on what the IME set up, so it keeps working with any other keyboard app in front. It only needs to be selected as the system spell checker. Which on-screen keyboard you're using doesn't matter.
 - **It lets go of its memory.** A Hunspell dictionary can take tens of megabytes while it is open. All apps share one copy, the keyboard included, and the spell checker closes its dictionaries a minute after the last word it checked, or sooner when Android runs short of memory. The first word after that takes a moment longer while they open again.

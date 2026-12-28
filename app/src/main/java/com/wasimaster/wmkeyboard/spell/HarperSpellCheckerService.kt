@@ -223,6 +223,12 @@ class HarperSpellCheckerService : SpellCheckerService() {
          * Sentence-level checking: every word through the spellers, then
          * Harper's grammar lints for English on top. A lint that overlaps a
          * misspelt word is dropped, so one span never carries two menus.
+         *
+         * Every word is answered for, the right ones too, as Android's own
+         * checker does: a text field takes an old mark off only where the
+         * answer says the word is fine, and lets go of the check itself only
+         * when it had an answer. With the wrong ones alone, a word added to
+         * the dictionary stayed red until it was typed again.
          */
         override fun onGetSentenceSuggestionsMultiple(
             textInfos: Array<out TextInfo>,
@@ -237,17 +243,14 @@ class HarperSpellCheckerService : SpellCheckerService() {
             suggestionsLimit: Int,
         ): SentenceSuggestionsInfo {
             val text = info.text.orEmpty()
-            val problems = ArrayList<Problem>()
+            val answers = ArrayList<Answer>()
             val words = BreakIterator.getWordInstance(Locale.ROOT).apply { setText(text) }
             var start = words.first()
             var end = words.next()
             while (end != BreakIterator.DONE) {
                 val word = text.substring(start, end)
                 if (word.any(Char::isLetter)) {
-                    val result = checkWord(word, languages, suggestionsLimit)
-                    if (result.suggestionsAttributes and SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO != 0) {
-                        problems += Problem(start, end, result)
-                    }
+                    answers += Answer(start, end, checkWord(word, languages, suggestionsLimit))
                 }
                 start = end
                 end = words.next()
@@ -255,21 +258,26 @@ class HarperSpellCheckerService : SpellCheckerService() {
             if (grammar && text.isNotBlank() && GrammarChecker.available) {
                 for (lint in lint(text)) {
                     if (lint.end <= lint.start || lint.isSpelling()) continue
-                    if (problems.any { it.start < lint.end && lint.start < it.end }) continue
+                    if (answers.any { it.isMark && it.start < lint.end && lint.start < it.end }) continue
                     val span = text.substring(lint.start, lint.end)
                     if (isKnownContact(span)) continue
-                    problems += Problem(lint.start, lint.end, grammarInfo(span, lint, suggestionsLimit))
+                    answers += Answer(lint.start, lint.end, grammarInfo(span, lint, suggestionsLimit))
                 }
             }
-            problems.sortBy { it.start }
+            // The words' own answers first where two start together: a word that
+            // is fine clears the marks on it, a grammar mark among them.
+            answers.sortWith(compareBy({ it.start }, { it.isMark }))
             return SentenceSuggestionsInfo(
-                problems.map { it.info.withIds(info) }.toTypedArray(),
-                problems.map { it.start }.toIntArray(),
-                problems.map { it.end - it.start }.toIntArray(),
+                answers.map { it.info.withIds(info) }.toTypedArray(),
+                answers.map { it.start }.toIntArray(),
+                answers.map { it.end - it.start }.toIntArray(),
             )
         }
 
-        private class Problem(val start: Int, val end: Int, val info: SuggestionsInfo)
+        private class Answer(val start: Int, val end: Int, val info: SuggestionsInfo) {
+            val isMark: Boolean
+                get() = info.suggestionsAttributes and MARKS != 0
+        }
 
         private fun checkWord(raw: String, languages: List<SpellLanguage>, limit: Int): SuggestionsInfo {
             val word = raw.trim().trim('\'', '’')
@@ -412,6 +420,11 @@ class HarperSpellCheckerService : SpellCheckerService() {
 
     private companion object {
         val EMPTY = emptyArray<String>()
+
+        /** Either mark. The grammar one is a plain constant, there to compare with on any version. */
+        @android.annotation.SuppressLint("InlinedApi")
+        const val MARKS = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO or
+            SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR
 
         const val ALPHABET = "abcdefghijklmnopqrstuvwxyz"
 
