@@ -668,6 +668,7 @@ import com.wasimaster.wmkeyboard.ime.SnippetOfferSet
 import com.wasimaster.wmkeyboard.ime.SnippetPickerUi
 import com.wasimaster.wmkeyboard.ime.StripOfferAction
 import com.wasimaster.wmkeyboard.ime.ZawgyiOffer
+import com.wasimaster.wmkeyboard.ime.WordCardAction
 import com.wasimaster.wmkeyboard.ime.WordMenuAction
 import com.wasimaster.wmkeyboard.ime.WordMenuFacts
 import com.wasimaster.wmkeyboard.ime.WikiActions
@@ -18210,6 +18211,39 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
 }
 
 /**
+ * The word card's spelling bar, and while the word is being corrected ("Correct
+ * to…") the words for the draft in a row under it (Telegram group): picking one
+ * is the whole answer, so it saves the correction there and then. The word
+ * being corrected is not among them, having nothing to correct to.
+ */
+@Composable
+private fun WordSpellRows(state: KeyboardUiState, onAction: (WordCardAction) -> Unit, onPick: (String) -> Unit) {
+    WordSpellBar(state, onAction)
+    val spell = state.wordSpell?.takeIf { it.correcting && state.settings.suggestions } ?: return
+    val strip = state.settings.suggestionStrip
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(state.settings.toolbarHeightDp.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LatinSuggestionChips(
+            candidates = state.captureSuggestions.filter { it != spell.word && it !in state.stripOffers.boxSnippets },
+            enabled = true,
+            alpha = { 1f },
+            slotCount = strip.slotCount,
+            textScale = strip.textScaleFor(state.language.id),
+            scrollable = strip.scrollable,
+            textPadding = strip.chipPadding.dp,
+            centerPrimaryEnabled = strip.suggestionPrimaryCenter,
+            shiftState = state.shiftState,
+            onSuggestion = onPick,
+            overflow = strip.overflow,
+        )
+    }
+}
+
+/**
  * The chips and words of [CaptureStrip], with the chips at the end the strip's
  * own have (#413): the last copy, the snippets that ask first, the words.
  *
@@ -18888,7 +18922,7 @@ private fun KeyboardBody(
                             // visibility included: the word card has handed
                             // the keys to this bar, so it is the only thing
                             // on screen that says what they are typing (#138).
-                            state.wordSpell != null -> WordSpellBar(state, suggestionHold.onCard)
+                            state.wordSpell != null -> WordSpellRows(state, suggestionHold.onCard, capture.onSuggestion)
                             !topBarVisible && !stackedStrip -> {}
                             // The strip placement swaps the whole bar rather than adding
                             // a surface to TopBar's own flip: with a selection live there

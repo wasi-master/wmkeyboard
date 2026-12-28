@@ -20307,7 +20307,19 @@ open class WMKeyboardService : InputMethodService() {
         if (target == CaptureTarget.WORD_SPELL) {
             // The card is choosing one spelling, so a pick is the whole draft
             // and no space follows it.
-            wordSpellEdit { it.copy(draft = word, cursor = word.length, anchor = word.length) }
+            // Of a draft with several words it is the one at the caret.
+            val picked = displayCaseForShift(word, state.shiftState)
+            val at = state.captureCaretText()
+                ?.takeIf { it.text.any(Char::isWhitespace) && !state.composer.isTransliterating }
+                ?.let { it.text to it.wordAtCaret(state.settings.suggestionSources.compoundParts) }
+            wordSpellEdit { spell ->
+                val draft = at?.takeIf { it.first == spell.draft }
+                    ?.let { (text, span) -> text.replaceRange(span.start, span.end, picked) } ?: picked
+                val caret = at?.takeIf { it.first == spell.draft }?.let { it.second.start + picked.length } ?: draft.length
+                spell.copy(draft = draft, cursor = caret, anchor = caret, run = null)
+            }
+            // "Correct to…": the word picked is the correction.
+            if (state.wordSpell?.correcting == true) commitWordSpell(haptic = false)
             return
         }
         if (captureSnippetChipPick(target, word)) return
@@ -73995,10 +74007,10 @@ open class WMKeyboardService : InputMethodService() {
      * spelling. A draft that is blank, or the word over again, changes
      * nothing: an empty one would delete the word by the back door.
      */
-    private fun commitWordSpell() {
+    private fun commitWordSpell(haptic: Boolean = true) {
         val spell = _uiState.value.wordSpell ?: return
         val spelling = spell.spelling
-        vibrate()
+        if (haptic) vibrate()
         _uiState.update { it.copy(wordSpell = null) }
         if (spelling.isEmpty() || spelling == spell.word) return
         if (spell.correcting) {
