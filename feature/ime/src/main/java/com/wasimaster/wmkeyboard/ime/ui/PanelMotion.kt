@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Outline
@@ -323,9 +324,12 @@ internal val LocalPanelChange = staticCompositionLocalOf<PanelChange?> { null }
  * and a change swaps which one records; the other keeps the last frame of the
  * old content. Opening, that picture is drawn under the growing panel and fades
  * as it arrives, so the board never shows empty for a frame. Closing, it is
- * drawn over the keys and folds away. Either way the old content has already
- * left the composition: the keys under a closing panel are live, at full
- * strength, and take the very next tap, because a picture takes no touches.
+ * drawn over the keys and folds away. The picture has no ground of its own, so
+ * the keys are not drawn where it still is ([foldedPanel]); a panel that leaves
+ * another way fades across to them ([keysIn]). Both at full strength put the
+ * panel's names between the letters. Either way the old content has already
+ * left the composition: the keys under a closing panel are live and take the
+ * very next tap, because a picture takes no touches.
  *
  * Nothing ever transforms the keys themselves ([PanelMode.NONE] never grows):
  * their rectangles are read for glide and hit testing, and a scaled board would
@@ -384,10 +388,25 @@ internal fun PanelMotionSlot(
                     frozen.record { }
                 }
                 if (frozen != null && leave < 1f && !change.closing) drawFrozen(change, frozen, leave)
-                drawContent()
+                val folded = if (frozen != null && leave < 1f && change.closing) {
+                    foldedPanel(change, frozenShift(change), leave)
+                } else {
+                    null
+                }
+                if (folded == null) {
+                    drawContent()
+                } else {
+                    clipRect(folded.left, folded.top, folded.right, folded.bottom, ClipOp.Difference) {
+                        this@drawWithContent.drawContent()
+                    }
+                }
                 if (frozen != null && leave < 1f && change.closing) drawFrozen(change, frozen, leave)
             }
             .graphicsLayer {
+                if (change.closing && change.frozen != null && change.origin == null) {
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                    alpha = keysIn(change.leave.value)
+                }
                 val p = change.enter.value
                 if (p >= 1f) return@graphicsLayer
                 if (change.style == PanelMotionStyle.GROW) {
@@ -445,10 +464,8 @@ private val DefaultPanelLook = AnimationSettings()
  * rows above the slot came or went with the panel.
  */
 private fun DrawScope.drawFrozen(change: PanelChange, frozen: GraphicsLayer, t: Float) {
-    val now = change.slot.outer?.takeIf { it.isAttached }?.windowToLocal(Offset.Zero)?.let { -it }
-        ?: change.frozenAt
-    val shift = change.frozenAt - now
-    frozen.alpha = 1f - t
+    val shift = frozenShift(change)
+    frozen.alpha = if (change.closing && change.origin == null) panelOut(t) else 1f - t
     translate(shift.x, shift.y) {
         if (!change.closing) {
             drawLayer(frozen)
@@ -475,15 +492,7 @@ private fun DrawScope.drawFrozen(change: PanelChange, frozen: GraphicsLayer, t: 
                 return@translate
             }
         }
-        val from = change.origin?.rect?.let { window ->
-            val local = window.translate(-change.frozenAt)
-            Rect(
-                left = local.left.coerceIn(0f, size.width),
-                top = local.top.coerceIn(0f, size.height),
-                right = local.right.coerceIn(0f, size.width),
-                bottom = local.bottom.coerceIn(0f, size.height),
-            )
-        }
+        val from = foldTarget(change)
         if (from == null) {
             val s = mix(1f, PanelFallbackScale, t)
             scale(s, s, Offset(size.width / 2f, 0f)) { drawLayer(frozen) }
@@ -496,6 +505,50 @@ private fun DrawScope.drawFrozen(change: PanelChange, frozen: GraphicsLayer, t: 
         }
     }
 }
+
+/** From the slot as it is now to where the picture of the old content was. */
+private fun frozenShift(change: PanelChange): Offset {
+    val now = change.slot.outer?.takeIf { it.isAttached }?.windowToLocal(Offset.Zero)?.let { -it }
+        ?: change.frozenAt
+    return change.frozenAt - now
+}
+
+/** The opener a closing panel folds back into, in the picture's own space; null with none on record. */
+private fun foldTarget(change: PanelChange): Rect? {
+    val local = change.origin?.rect?.translate(-change.frozenAt) ?: return null
+    val width = change.frozenSize.width.toFloat()
+    val height = change.frozenSize.height.toFloat()
+    return Rect(
+        left = local.left.coerceIn(0f, width),
+        top = local.top.coerceIn(0f, height),
+        right = local.right.coerceIn(0f, width),
+        bottom = local.bottom.coerceIn(0f, height),
+    )
+}
+
+/** Where a panel folding into its opener is drawn, [t] of the way out, in the slot's space; as [drawFrozen] draws it. */
+private fun foldedPanel(change: PanelChange, shift: Offset, t: Float): Rect? {
+    val from = foldTarget(change) ?: return null
+    val whole = Rect(0f, 0f, change.frozenSize.width.toFloat(), change.frozenSize.height.toFloat())
+    val clip = lerp(whole, from, t)
+    val s = mix(1f, PanelGrowScale, t)
+    val pivot = from.center
+    return Rect(
+        left = pivot.x + (clip.left - pivot.x) * s + shift.x,
+        top = pivot.y + (clip.top - pivot.y) * s + shift.y,
+        right = pivot.x + (clip.right - pivot.x) * s + shift.x,
+        bottom = pivot.y + (clip.bottom - pivot.y) * s + shift.y,
+    )
+}
+
+/** How much is left of a panel that closes without folding, [t] of the way out: gone before the keys are half in. */
+internal fun panelOut(t: Float): Float = (1f - t / PanelGoneBy).coerceIn(0f, 1f)
+
+/** How much there is of the keys behind it. */
+internal fun keysIn(t: Float): Float = ((t - KeysStartAt) / (1f - KeysStartAt)).coerceIn(0f, 1f)
+
+private const val PanelGoneBy = 0.6f
+private const val KeysStartAt = 0.4f
 
 /**
  * The rounded rectangle a growing panel is revealed through: the opener's own

@@ -175,4 +175,14 @@ class AnimationPosesTest {
         assertEquals(bloom.copy(motion = KeyPressMotion.POP, dip = 0.8f), withOwnKeyPress(bloom, own))
         assertEquals(0f, withOwnKeyPress(null, own)!!.light, 0f)
     }
+
+    @Test
+    fun `a closing panel is almost gone before the keys show behind it`() {
+        assertEquals(1f, panelOut(0f), 0f)
+        assertEquals(0f, keysIn(0f), 0f)
+        assertEquals(0f, panelOut(1f), 0f)
+        assertEquals(1f, keysIn(1f), 0f)
+        // Never both at half strength: the panel's names sat between the letters.
+        for (step in 0..100) assertTrue(minOf(panelOut(step / 100f), keysIn(step / 100f)) < 0.25f)
+    }
 }
