@@ -376,12 +376,12 @@ object IconDefaults {
     }
 
     /**
-     * Builds every icon there is, for a screen about to show most of them: the
-     * toolbox as it opens. From a background thread too.
+     * Builds what the toolbox draws as it opens: every tool's icon, and
+     * [custom], the slots of the user's own buttons. Not the emoji tabs, nor
+     * the glyphs of buttons nobody made, which used to stay for the life of
+     * the process. From a background thread too.
      */
-    fun warmAll() {
-        for (slot in slots) forSlot(slot)
-    }
+    fun warmToolbox(custom: Collection<String>) = warm(ToolbarTool.entries, custom)
 
     /**
      * The built-in vector for [slot], or null for one with none. Emoji

@@ -6674,7 +6674,8 @@ open class WMKeyboardService : InputMethodService() {
         // here it wins the race, and a frame that does arrive early builds
         // only the icons it draws. The key faces first, then the tools on the
         // user's own toolbar once the stored settings say which those are.
-        // The rest wait for the toolbox: all 222 vectors took about 370 KB,
+        // The other tools' wait for the toolbox, and the rest until something
+        // draws them: all 222 vectors took about 370 KB,
         // held for the life of a process that mostly draws thirty of them.
         serviceScope.launch(Dispatchers.Default) {
             IconDefaults.warm(emptyList())
@@ -15699,6 +15700,8 @@ open class WMKeyboardService : InputMethodService() {
         if (pluginRuntime?.isOpen != true) pluginServicesOrNull?.releaseVoice()
         // The strip's words and the key bubbles' letters, laid out.
         com.wasimaster.wmkeyboard.ime.ui.KeyboardTextCaches.release()
+        // A theme's font motion since left: its font cut at every step.
+        com.wasimaster.wmkeyboard.ime.ui.FontMotionDriver.releaseIfUnused()
         suggestionEngine?.releaseWalks()
         dropExpiredParkedTools()
     }
@@ -48579,7 +48582,8 @@ open class WMKeyboardService : InputMethodService() {
         if (panel == PanelMode.TOOLBOX) {
             publishToolUsage()
             // Every tool's icon, built beside the opening rather than in the grid's first frame.
-            serviceScope.launch(Dispatchers.Default) { IconDefaults.warmAll() }
+            val own = _uiState.value.settings.toolbox.customButtons.map { com.wasimaster.wmkeyboard.ime.ui.customToolSlot(it.id) }
+            serviceScope.launch(Dispatchers.Default) { IconDefaults.warmToolbox(own) }
         }
         // The clips' phone numbers are checked against every country's plans.
         if (panel == PanelMode.CLIPBOARD) com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warm()

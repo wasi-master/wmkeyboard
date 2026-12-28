@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.ime.GlideStrokeUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.UndoChips
 import com.wasimaster.wmkeyboard.ime.VoiceStatus
@@ -48,6 +49,20 @@ class TypingFieldsTest {
         val louder = listening.copy(voice = listening.voice.copy(level = 0.5f))
         assertEquals(listening, louder.withoutTypingFields())
         assertSame(listening, listening.withoutTypingFields())
+    }
+
+    @Test
+    fun `a glide's previews are nothing to the whole keyboard`() {
+        val stroke = GlideStrokeUi(
+            glideWord = "hello",
+            glideChoices = listOf("hello", "help"),
+            glideCloseCall = true,
+            glideWordStart = 5L,
+        )
+        val gliding = idle.copy(glideStroke = stroke)
+        assertEquals(idle, gliding.withoutTypingFields())
+        assertSame(idle, idle.withoutTypingFields())
+        assertEquals(stroke, gliding.withoutTypingFields().withTypingFrom(gliding).glideStroke)
     }
 
     @Test

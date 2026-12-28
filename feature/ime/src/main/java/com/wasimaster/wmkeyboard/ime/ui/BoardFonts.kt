@@ -70,6 +70,9 @@ internal class BoardFonts(
         val key = TypefaceKey(axes, weight.weight)
         synchronized(typefaces) { typefaces[key]?.let { return it.typeface } }
         val family = withAxes(axes)
+        // Only the font motion asks here. Held to the font before comparing: a
+        // key's own axes the font has none of are the resting face again.
+        if (family != null && variations?.clamp(axes) != keyAxes) KeyboardFonts.noteMotionCut(family)
         val typeface = family?.let {
             runCatching { resolver.resolve(it, weight).value as? android.graphics.Typeface }.getOrNull()
         }
@@ -78,6 +81,12 @@ internal class BoardFonts(
             typefaces[key] = Loaded(typeface)
         }
         return typeface
+    }
+
+    /** Drops the cuts held here for a motion; one asked for again is made again. */
+    fun releaseCuts() {
+        synchronized(typefaces) { typefaces.clear() }
+        synchronized(memo) { memo.clear() }
     }
 
     private data class TypefaceKey(val axes: Map<String, Float>, val weight: Int)

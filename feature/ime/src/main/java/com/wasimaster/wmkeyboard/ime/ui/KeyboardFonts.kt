@@ -872,6 +872,32 @@ object KeyboardFonts {
 
     private val cache = LinkedHashMap<String, FontFamily>()
 
+    /** The keys, in [cache] and [chains], of families cut for a step of a theme's font motion: see [releaseMotionCuts]. */
+    private val motionCuts = HashSet<String>()
+
+    /**
+     * Marks [family] as one only a font motion asked for. Found by instance:
+     * two cuts of one Google face may well be equal, and one can be the user's.
+     */
+    internal fun noteMotionCut(family: FontFamily) {
+        val key = synchronized(cache) { cache.entries.firstOrNull { it.value === family }?.key }
+            ?: synchronized(chains) { chains.entries.firstOrNull { it.value === family }?.key }
+            ?: return
+        synchronized(motionCuts) { motionCuts += key }
+    }
+
+    /**
+     * Drops the marked families from the caches; one asked for again is built
+     * again. Never the user's own tuned fonts: a chain with a Google half goes
+     * back to the provider, and the board jumps when it lands.
+     */
+    internal fun releaseMotionCuts() {
+        val cuts = synchronized(motionCuts) { motionCuts.toHashSet().also { motionCuts.clear() } }
+        if (cuts.isEmpty()) return
+        synchronized(cache) { cache.keys.removeAll(cuts) }
+        synchronized(chains) { chains.keys.removeAll(cuts) }
+    }
+
     /** Files [fileFamily] has already seen the platform parse, by path and stamp. */
     private val validated = HashSet<String>()
 

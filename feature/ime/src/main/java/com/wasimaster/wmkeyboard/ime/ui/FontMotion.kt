@@ -52,6 +52,8 @@ import com.wasimaster.wmkeyboard.core.theme.fontMotionTriggerOrNull
 import com.wasimaster.wmkeyboard.core.theme.keyLightingPatternOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
@@ -373,6 +375,18 @@ internal object FontMotionDriver {
     /** The motions and the font they move; null while the theme has none. */
     var motion: KbFontMotion? = null
     var fonts: BoardFonts = BoardFonts.None
+        set(value) {
+            if (value === field) return
+            field = value
+            used += value
+        }
+
+    /**
+     * Every board's fonts a motion has moved since the last [releaseIfUnused]:
+     * a settings preview draws the real board with fonts of its own, and the
+     * keyboard's still hold their cuts after the preview took over [fonts].
+     */
+    private val used: MutableSet<BoardFonts> = Collections.newSetFromMap(WeakHashMap<BoardFonts, Boolean>())
 
     /** The board's left edge and width in root space, for the patterns that sweep across it. */
     var boardLeft = 0f
@@ -415,6 +429,25 @@ internal object FontMotionDriver {
 
     /** One paint for every moving label: they draw one after another on the main thread. */
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.SUBPIXEL_TEXT_FLAG)
+
+    /** How many [FontMotionLayer]s are composed. */
+    var layers = 0
+
+    /**
+     * Lets go of the font's cuts once no board moves its font: a theme's
+     * motion made one per step, and leaving the theme freed none of them. A
+     * layer that comes back warms its own again. Main thread.
+     */
+    fun releaseIfUnused() {
+        if (layers > 0) return
+        fonts = BoardFonts.None
+        for (board in used) board.releaseCuts()
+        used.clear()
+        motion = null
+        resolver = null
+        paint.typeface = null
+        KeyboardFonts.releaseMotionCuts()
+    }
 
     /**
      * One tick: every label's step worked out and the changed ones redrawn.
@@ -607,6 +640,10 @@ internal fun FontMotionLayer(motion: KbFontMotion, fonts: BoardFonts, shifted: B
     }
     androidx.compose.runtime.DisposableEffect(motion) {
         onDispose { FontMotionDriver.rest() }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        FontMotionDriver.layers++
+        onDispose { FontMotionDriver.layers-- }
     }
     Box(
         modifier.onGloballyPositioned {

@@ -644,6 +644,7 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginEvent
 import com.wasimaster.wmkeyboard.ime.DictionaryChip
 import com.wasimaster.wmkeyboard.ime.DictionaryKind
 import com.wasimaster.wmkeyboard.ime.GlideExpansion
+import com.wasimaster.wmkeyboard.ime.GlideStrokeUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.shiftCased
 import com.wasimaster.wmkeyboard.ime.FlickGlideArbiter
@@ -2240,6 +2241,9 @@ fun KeyboardScreen(
  */
 internal val LocalLiveUiState = staticCompositionLocalOf<State<KeyboardUiState>?> { null }
 
+/** The glide fields between strokes, held so a publish makes none to compare with. */
+private val NoGlideStroke = GlideStrokeUi()
+
 /**
  * This state with the fields that change on almost every keystroke cleared:
  * the strip's words and emoji, the composing preview, the next-letter bias and
@@ -2256,17 +2260,21 @@ internal val LocalLiveUiState = staticCompositionLocalOf<State<KeyboardUiState>?
  * (#1626), and the flag for a word being typed did it on every space and on
  * every first letter after one. The microphone's level goes with them: it
  * changes several times a second while dictation listens, and only the ring
- * and the waveform draw it. Readers of them go through
+ * and the waveform draw it. And the glide under way: its previews change
+ * several times a word, if only in the picker's second and third choice, and
+ * the strip and the pill are what draw them. Readers of them go through
  * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], for
- * the sticker row, [rememberLiveStickerOffer], and for the level,
- * [rememberLiveVoiceLevel]). The same instance when there is nothing to clear.
+ * the sticker row, [rememberLiveStickerOffer], for the level,
+ * [rememberLiveVoiceLevel], and for the key grid's glide loop,
+ * [rememberLiveGlideStroke]). The same instance when there is nothing to clear.
  */
 internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
     if (suggestions.isEmpty() && emojiSuggestions.isEmpty() && composingPreview.isEmpty() &&
         nextLetterBias.isEmpty() && autocorrectWord == null && newWords.isEmpty() &&
         stripTyped == null && sentenceOpeners.isEmpty() && punctuationSuggestions.isEmpty() &&
         phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
-        stickerOffer == null && stripOffers.parts == null && voice.level == 0f && !hasWordEdgeFields()
+        stickerOffer == null && stripOffers.parts == null && voice.level == 0f &&
+        glideStroke == NoGlideStroke && !hasWordEdgeFields()
     ) {
         this
     } else {
@@ -2286,6 +2294,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             stickerOffer = null,
             stripOffers = stripOffers.withParts(null),
             voice = if (voice.level == 0f) voice else voice.copy(level = 0f),
+            glideStroke = NoGlideStroke,
             wordComposing = wordComposing && voice.strip,
             caretAtFieldStart = false,
             smart = null,
@@ -2318,7 +2327,7 @@ private fun UndoChips.withCorrection(word: String?): UndoChips =
     if (correctionUndo == word) this else copy(correctionUndo = word)
 
 /** [this] with [live]'s per-keystroke fields put back; see [withoutTypingFields]. */
-private fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiState =
+internal fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiState =
     copy(
         suggestions = live.suggestions,
         emojiSuggestions = live.emojiSuggestions,
@@ -2334,6 +2343,7 @@ private fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiSta
         octopusGlide = live.octopusGlide,
         stickerOffer = live.stickerOffer,
         stripOffers = stripOffers.withParts(live.stripOffers.parts),
+        glideStroke = live.glideStroke,
         wordComposing = live.wordComposing,
         caretAtFieldStart = live.caretAtFieldStart,
         smart = live.smart,
@@ -2359,7 +2369,7 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
         state, now.suggestions, now.emojiSuggestions, now.composingPreview,
         now.nextLetterBias, now.autocorrectWord, now.newWords,
         now.stripTyped, now.sentenceOpeners, now.punctuationSuggestions, now.phoneticCandidates,
-        now.octopus, now.octopusGlide, now.stickerOffer, now.stripOffers.parts,
+        now.octopus, now.octopusGlide, now.stickerOffer, now.stripOffers.parts, now.glideStroke,
         now.wordComposing, now.caretAtFieldStart, now.smart, now.joinSuggestion,
         now.revisionSuggestion, now.correctionOffer, now.correctionUndo,
     ) {
@@ -2377,6 +2387,7 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
             state.octopusGlide === now.octopusGlide &&
             state.stickerOffer == now.stickerOffer &&
             state.stripOffers.parts === now.stripOffers.parts &&
+            state.glideStroke == now.glideStroke &&
             state.sameWordEdge(now)
         if (same) state else state.withTypingFrom(now)
     }
@@ -2393,6 +2404,17 @@ private fun rememberLiveOctopus(state: KeyboardUiState): State<OctopusBoard> {
     val live = LocalLiveUiState.current
     if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.octopusHere)
     return remember(live) { derivedStateOf { live.value.octopusHere } }
+}
+
+/**
+ * The glide under way, the same way, for the key grid's pointer loop: it asks
+ * for the choices and the close call as a finger pauses, and draws nothing.
+ */
+@Composable
+private fun rememberLiveGlideStroke(state: KeyboardUiState): State<GlideStrokeUi> {
+    val live = LocalLiveUiState.current
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.glideStroke)
+    return remember(live) { derivedStateOf { live.value.glideStroke } }
 }
 
 /**
@@ -18402,7 +18424,7 @@ private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureC
                 textPadding = strip.chipPadding.dp,
                 centerPrimaryEnabled = strip.suggestionPrimaryCenter,
                 shiftState = state.shiftState,
-                casedWords = if (toApp) state.glideCased else emptyMap(),
+                casedWords = if (toApp) typing.glideCased else emptyMap(),
                 parts = if (toApp) partLabels(typing, words) else emptyMap(),
                 onSuggestion = if (toApp) capture.onAppWord else capture.onSuggestion,
                 overflow = strip.overflow,
@@ -24289,7 +24311,7 @@ private fun KeyRows(
     // it — a captured value would be whatever the stroke began with. The
     // choices and the close-call flag change with every preview; the picker's
     // settings and the haptic switch can change under a finger too.
-    val glideStroke = rememberUpdatedState(state.glideStroke)
+    val glideStroke = rememberLiveGlideStroke(state)
     val glideSettings = rememberUpdatedState(state.settings.gesture)
     val hapticOn = rememberUpdatedState(state.settings.haptics.enabled)
     val kbTheme = LocalKbTheme.current
