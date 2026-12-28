@@ -10196,6 +10196,11 @@ data class ClipboardSettings(
      * being typed, and nothing else on screen is.
      */
     val secretChipInPasswordFields: Boolean = false,
+    /**
+     * Offers that chip in every other field too (#1992), still as dots. Off by
+     * default, and only read while [secretChipInPasswordFields] is on.
+     */
+    val secretChipEverywhere: Boolean = false,
     /** List pinned entries at the end instead of the top of the clipboard panel. */
     val pinnedLast: Boolean = false,
     /**
@@ -15447,6 +15452,7 @@ class SettingsRepository(private val context: Context) {
             stringPreferencesKey("clipboard_copied_code_chip")
         private val CLIPBOARD_SECRET_CHIP_PASSWORD_FIELDS =
             booleanPreferencesKey("clipboard_secret_chip_password_fields")
+        private val CLIPBOARD_SECRET_CHIP_EVERYWHERE = booleanPreferencesKey("clipboard_secret_chip_everywhere")
 
         /**
          * The boolean [CLIPBOARD_COPIED_CODE_CHIP] replaced, read once to carry
@@ -18050,6 +18056,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.clipboard.copiedCodeChip,
             secretChipInPasswordFields = p[CLIPBOARD_SECRET_CHIP_PASSWORD_FIELDS]
                 ?: defaults.clipboard.secretChipInPasswordFields,
+            secretChipEverywhere = p[CLIPBOARD_SECRET_CHIP_EVERYWHERE] ?: defaults.clipboard.secretChipEverywhere,
             pinnedLast = p[CLIPBOARD_PINNED_LAST] ?: defaults.clipboard.pinnedLast,
             search = p[CLIPBOARD_SEARCH] ?: defaults.clipboard.search,
             searchRegex = p[CLIPBOARD_SEARCH_REGEX] ?: defaults.clipboard.searchRegex,
@@ -29850,6 +29857,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardSecretChipInPasswordFields(value: Boolean) =
         editPrefs { it[CLIPBOARD_SECRET_CHIP_PASSWORD_FIELDS] = value }
+
+    suspend fun setClipboardSecretChipEverywhere(value: Boolean) =
+        editPrefs { it[CLIPBOARD_SECRET_CHIP_EVERYWHERE] = value }
 
     suspend fun setPunctuationSuggestions(value: Boolean) =
         editPrefs { it[PUNCTUATION_SUGGESTIONS] = value }

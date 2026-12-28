@@ -1755,6 +1755,7 @@ internal fun ClipboardChipsSettings(
     val historyOn = settings.watch { it.clipboard.history }
     val suggestRecent = settings.watch { it.clipboard.suggestRecent }
     val tuckOn = settings.watch { it.clipboard.tuckExpiredChip }
+    val secretChip = settings.watch { it.clipboard.secretChipInPasswordFields }
     val detectEntities = settings.watch { it.clipboard.detectEntities }
     val entityIcons = settings.watch { it.clipboard.entityIcons }
     // Every row here reads a clip as it is stored, and nothing is stored with
@@ -1910,10 +1911,19 @@ internal fun ClipboardChipsSettings(
             ToggleSetting(
                 R.string.clipboard_secret_chip_title,
                 stringResource(R.string.clipboard_secret_chip_subtitle),
-                settings.watch { it.clipboard.secretChipInPasswordFields },
+                secretChip,
                 info = stringResource(R.string.clipboard_secret_chip_info),
                 default = SettingsDefaults.clipboard.secretChipInPasswordFields,
             ) { scope.launch { repository.setClipboardSecretChipInPasswordFields(it) } }
+        }
+        item(visible = suggestRecent && secretChip, level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.clipboard_secret_chip_everywhere_title,
+                stringResource(R.string.clipboard_secret_chip_everywhere_subtitle),
+                settings.watch { it.clipboard.secretChipEverywhere },
+                info = stringResource(R.string.clipboard_secret_chip_everywhere_info),
+                default = SettingsDefaults.clipboard.secretChipEverywhere,
+            ) { scope.launch { repository.setClipboardSecretChipEverywhere(it) } }
         }
     }
     SettingsGroup(stringResource(R.string.clipboard_entities_group)) {

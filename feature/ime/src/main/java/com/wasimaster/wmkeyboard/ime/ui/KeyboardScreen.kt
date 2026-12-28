@@ -8973,8 +8973,7 @@ private fun ClipboardSuggestionChip(
                             R.string.ime_clip_chip_image
                         },
                     )
-                    // A password offered in a password field (#1109) is dots: the
-                    // field hides what is typed, and the chip must not undo that.
+                    // A password offered on the strip (#1109, #1992) is always dots.
                     clip.sensitive && !ClipSensitivity.isBareCode(clip.text.trim()) -> SecretChipDots
                     // One line is all the chip shows; the rest is not laid out.
                     clip.text.isNotBlank() -> clipPreviewText(clip.text, lines = 1)

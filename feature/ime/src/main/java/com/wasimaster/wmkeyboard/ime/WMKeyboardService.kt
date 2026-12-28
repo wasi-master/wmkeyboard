@@ -73985,12 +73985,15 @@ open class WMKeyboardService : InputMethodService() {
     private fun maybeShowCopiedCodeSuggestion() {
         val state = _uiState.value
         val settings = state.settings
-        val secretsHere = state.secureField && settings.clipboard.secretChipInPasswordFields
+        val secretsHere = settings.clipboard.secretChipInPasswordFields &&
+            (state.secureField || settings.clipboard.secretChipEverywhere)
         // A password offered in a password field (#1109) never follows the
         // user out of it: every field entry lands here, and the chip's timer
-        // would otherwise carry it over the keys of the next message.
+        // would otherwise carry it over the keys of the next message. Offered
+        // everywhere (#1992) it may, for as long as it is offered at all.
         state.clipboardSuggestion?.let { shown ->
-            if (!secretsHere && shown.sensitive && !ClipSensitivity.isBareCode(shown.text.trim())) {
+            val stays = secretsHere && System.currentTimeMillis() - shown.timestamp <= COPIED_CODE_MAX_AGE_MS
+            if (!stays && shown.sensitive && !ClipSensitivity.isBareCode(shown.text.trim())) {
                 clearClipboardSuggestion()
             }
         }
@@ -74024,8 +74027,9 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * The opt-in password chip (#1109): in a password field, the newest copy
-     * that reads as a secret, copied in the last [COPIED_CODE_MAX_AGE_MS], as
+     * The opt-in password chip (#1109): in a password field, or in any with
+     * [com.wasimaster.wmkeyboard.core.settings.ClipboardSettings.secretChipEverywhere]
+     * (#1992), the newest copy that reads as a secret, copied in the last [COPIED_CODE_MAX_AGE_MS], as
      * the paste chip. The strip draws it as dots. True when it is up, so the
      * code rules are not asked again; false leaves a plain copied code to
      * them, under the code chip's own setting.

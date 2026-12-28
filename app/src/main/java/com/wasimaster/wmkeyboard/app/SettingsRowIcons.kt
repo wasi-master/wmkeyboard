@@ -3299,6 +3299,7 @@ internal object SettingsRowIcons {
         put(R.string.toolai_typing_tests_completed_title) { Icons.Outlined.MilitaryTech }
         put(R.string.toolai_typing_recent_average_title) { Icons.Outlined.Speed }
         put(R.string.typing_otp_redacted_title) { Icons.Outlined.Password }
+        put(R.string.clipboard_secret_chip_everywhere_title) { Icons.Outlined.Password }
         put(R.string.animations_title) { Icons.Outlined.Animation }
         put(R.string.animations_suggestions_title) { Icons.Outlined.Subtitles }
         put(R.string.animations_key_press_title) { Icons.Outlined.TouchApp }
