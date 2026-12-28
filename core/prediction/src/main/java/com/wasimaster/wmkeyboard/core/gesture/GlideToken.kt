@@ -50,7 +50,8 @@ sealed class GlideToken {
         fun typedHead(tokens: List<GlideToken>): String? {
             val taps = tokens.takeWhile { it is Tap }
             if (taps.isEmpty() || taps.size == tokens.size) return null
-            val head = taps.joinToString("") { (it as Tap).letter ?: return null }
+            // `map` is inline, so a tap nobody named can end the whole question here.
+            val head = taps.map { (it as Tap).letter ?: return null }.joinToString("")
             return head.takeIf { it.isNotEmpty() && it.all(Char::isLetter) }
         }
     }
