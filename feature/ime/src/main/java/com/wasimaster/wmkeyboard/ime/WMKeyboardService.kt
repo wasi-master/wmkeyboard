@@ -42375,10 +42375,16 @@ open class WMKeyboardService : InputMethodService() {
         // as a step through its dropdown just as it reads Right (#613).
         val dir = if (delta < 0) -1 else 1
         var left = kotlin.math.abs(delta)
-        if (_uiState.value.settings.textEditing.spaceCursorDirect) {
+        //
+        // A one-line box goes that way whatever the setting says (#1944): an
+        // arrow it has no use for, at the end of its text or in a search box
+        // that does not take one, moves the focus out of it, and with the
+        // focus gone the keyboard closes under the finger.
+        val asked = _uiState.value.settings.textEditing.spaceCursorDirect
+        if (asked || isOneLineField()) {
             if (_uiState.value.caretExtendsSelection) {
-                while (left > 0 && extendSelectionDirectly(ic, dir)) left--
-            } else if (moveCaretDirectly(ic, delta)) {
+                if (asked) while (left > 0 && extendSelectionDirectly(ic, dir)) left--
+            } else if (moveCaretDirectly(ic, delta, rightToLeft = asked)) {
                 left = 0
             }
         }
@@ -42403,8 +42409,12 @@ open class WMKeyboardService : InputMethodService() {
      * (#1857): the caret then jumped back and could stop in the middle of an
      * emoji. Right after a step of its own, an offset that is not where that
      * step left it is asked for again.
+     *
+     * Without [rightToLeft], text beside the caret that runs right to left is
+     * left to the arrow key too: there Left is not back, and only the app
+     * knows which way it goes.
      */
-    private fun moveCaretDirectly(ic: InputConnection, delta: Int): Boolean {
+    private fun moveCaretDirectly(ic: InputConnection, delta: Int, rightToLeft: Boolean = true): Boolean {
         if (expectedSelStart < 0 || expectedSelStart != expectedSelEnd) return false
         val steps = kotlin.math.abs(delta)
         if (steps == 0) return true
@@ -42414,9 +42424,11 @@ open class WMKeyboardService : InputMethodService() {
         val reach = (steps * 2 + SELECTION_STEP_REACH).coerceAtMost(DIRECT_CARET_STEP_REACH)
         val chars = if (delta < 0) {
             val before = ic.getTextBeforeCursor(reach, 0) ?: return false
+            if (!rightToLeft && before.runsRightToLeft()) return false
             caretStepChars(before, steps, backward = true)
         } else {
             val after = ic.getTextAfterCursor(reach, 0) ?: return false
+            if (!rightToLeft && after.runsRightToLeft()) return false
             caretStepChars(after, steps, backward = false)
         }
         if (chars == 0) return true
@@ -42718,11 +42730,9 @@ open class WMKeyboardService : InputMethodService() {
         lastCaretScrubMs = SystemClock.uptimeMillis()
         endCompositionForCaretKey(ic)
         lastGestureWord = null
-        if (_uiState.value.settings.textEditing.spaceCursorDirect &&
-            !_uiState.value.caretExtendsSelection && moveCaretToEdgeDirectly(ic, delta)
-        ) {
-            return
-        }
+        // Whatever the setting says, for the reason in [onCursorMove] (#1944):
+        // an up or down arrow in a one-line box is never a line move.
+        if (!_uiState.value.caretExtendsSelection && moveCaretToEdgeDirectly(ic, delta)) return
         sendEditorKey(
             if (delta < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN,
             shift = _uiState.value.caretExtendsSelection,

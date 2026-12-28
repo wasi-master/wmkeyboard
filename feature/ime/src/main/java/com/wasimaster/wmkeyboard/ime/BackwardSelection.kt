@@ -67,10 +67,13 @@ internal class BackwardSelection {
  */
 internal fun selectionStepChars(beside: CharSequence, back: Boolean): Int = when {
     beside.isEmpty() -> 0
-    beside.any { it.isRightToLeft() } -> -1
+    beside.runsRightToLeft() -> -1
     back -> Graphemes.lastLength(beside)
     else -> Graphemes.firstLength(beside)
 }
+
+/** Whether any of this is right-to-left text, where Left is not always back. */
+internal fun CharSequence.runsRightToLeft(): Boolean = any { it.isRightToLeft() }
 
 private fun Char.isRightToLeft(): Boolean = when (Character.getDirectionality(this)) {
     Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC,
