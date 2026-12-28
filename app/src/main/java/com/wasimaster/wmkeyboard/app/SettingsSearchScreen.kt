@@ -485,8 +485,30 @@ internal fun HighlightableRow(
     // lands somewhere. Each named row tells its group whether it is drawn, so
     // an entry left with nothing in it leaves no card or gap ([RowSlot]).
     val depthControl = LocalSettingsDepth.current
-    val hides = !coarse && !disabledReason?.setting.isNullOrEmpty() && !requested &&
-        !depthControl.switchedOffRows && !(LocalDepthReveal.current?.arrived ?: SettingsHighlight.pending)
+    val arrived = LocalDepthReveal.current?.arrived ?: SettingsHighlight.pending
+    val disabledHides = !coarse && !disabledReason?.setting.isNullOrEmpty() && !requested &&
+        !depthControl.switchedOffRows && !arrived
+    // A row the user hid themselves (prototype #hide, see SettingsHidden.kt):
+    // left out of the long list, but drawn in place while a search or a link
+    // has arrived here, the same reveal a row above the depth gets. The link is
+    // built exactly as the hold menu stores it — links.target(...) then rowLink
+    // — so the stored link and this one always match, whatever the row (its own
+    // resource or only a drawn title, on a named screen or not). The whole thing
+    // is skipped until something is actually hidden, so an ordinary screen pays
+    // nothing: the search index target() might build stays unbuilt until then.
+    val hidden = LocalSettingsHidden.current
+    val hideLinks = LocalSettingLinks.current
+    val hideRoute = currentLinkRoute()
+    val hideLink = remember(hidden, hideLinks, hideRoute, title, highlightKey) {
+        if (hidden == null || hidden.links.isEmpty() || hideLinks == null) {
+            null
+        } else {
+            hideLinks.target(hideRoute, title, highlightKey)?.let { SettingsFavourites.rowLink(it) }
+        }
+    }
+    val userHidden = !coarse && !requested && !arrived &&
+        hidden != null && hideLink != null && hideLink in hidden.links
+    val hides = disabledHides || userHidden
     val slot = if (coarse) null else LocalRowSlot.current
     if (slot != null) {
         DisposableEffect(slot, hides) {

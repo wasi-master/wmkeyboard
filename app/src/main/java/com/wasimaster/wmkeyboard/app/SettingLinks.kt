@@ -47,6 +47,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.HelpOu
 import com.wasimaster.wmkeyboard.core.icons.symbols.filled.Star
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Link
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StarBorder
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
 import com.wasimaster.wmkeyboard.core.settings.SettingLinkMode
 import com.wasimaster.wmkeyboard.core.settings.SettingsDepth
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
@@ -457,7 +459,11 @@ internal class RowHold {
 @Composable
 internal fun rememberRowHold(disabledReason: DisabledReason? = null, info: RowInfo? = null): RowHold? {
     val copies = holdCopiesLink()
-    if (!copies && LocalSettingsFavourites.current == null && disabledReason == null && info == null) return null
+    if (!copies && LocalSettingsFavourites.current == null && LocalSettingsHidden.current == null &&
+        disabledReason == null && info == null
+    ) {
+        return null
+    }
     return remember { RowHold() }
 }
 
@@ -500,7 +506,7 @@ internal fun Modifier.settingLinkHold(
     val row = LocalRowLinkKey.current
     if ((links == null || row == null) && disabledReason == null && info == null) return this
     val route = currentLinkRoute()
-    val menu = LocalSettingsFavourites.current != null
+    val menu = LocalSettingsFavourites.current != null || LocalSettingsHidden.current != null
     val context = LocalContext.current
     val view = LocalView.current
     val config = LocalViewConfiguration.current
@@ -605,6 +611,26 @@ internal fun RowHoldMenu(hold: RowHold?) {
                     close()
                     val steps = path()
                     favourites.toggle(SettingsFavourite(link, steps.lastOrNull().orEmpty(), steps.dropLast(1)))
+                },
+            )
+        }
+        val hidden = LocalSettingsHidden.current
+        if (hidden != null) {
+            val link = remember(target) { SettingsFavourites.rowLink(target) }
+            val isHidden = hidden.contains(link)
+            DropdownMenuItem(
+                text = { Text(stringResource(if (isHidden) R.string.hidden_show else R.string.hidden_hide)) },
+                leadingIcon = {
+                    Icon(if (isHidden) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, null)
+                },
+                onClick = {
+                    close()
+                    if (isHidden) {
+                        hidden.show(link)
+                    } else {
+                        val steps = path()
+                        hidden.hide(SettingsFavourite(link, steps.lastOrNull().orEmpty(), steps.dropLast(1)))
+                    }
                 },
             )
         }

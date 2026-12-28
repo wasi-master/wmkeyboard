@@ -136,6 +136,14 @@ Off by default, because these tools are for getting text out fast. Reduce motion
     <!-- Spoken for the icon before a favourite in the list: a whole settings screen, or one setting on a screen. -->
     <string name="favourites_kind_screen">Screen</string>
     <string name="favourites_kind_setting">Setting</string>
+    <!-- Hidden settings (prototype #hide): the long-press menu and the About list. -->
+    <string name="hidden_hide">Hide this setting</string>
+    <string name="hidden_show">Show this setting</string>
+    <string name="hidden_manage_title">Hidden settings</string>
+    <string name="hidden_manage_subtitle">%1$d hidden. Tap to show any again.</string>
+    <string name="hidden_manage_empty_subtitle">Touch and hold a setting and choose Hide this setting</string>
+    <string name="hidden_empty">Nothing hidden. Touch and hold a setting and choose Hide this setting.</string>
+    <string name="hidden_show_action">Show</string>
 
     <!-- Accessibility settings screen, "Screen reader" group. TalkBack is the
          name of the Android screen reader and is not translated. -->

@@ -9620,6 +9620,16 @@ data class AppUiSettings(
      */
     val settingsFavourites: List<String> = emptyList(),
     /**
+     * The individual settings rows the user chose to hide (prototype #hide):
+     * touch and hold a row, Hide. Each entry is one row, encoded as a
+     * favourite is — its `wmkeyboard://` link and the names it was drawn with
+     * for the "Hidden settings" list. Only rows the user hid are stored, never
+     * a visible-list, so a row a later version adds is shown until the user
+     * hides it themselves. A hidden row keeps its value and is still reached by
+     * search and a direct link. Syncs like any other choice.
+     */
+    val hiddenSettings: List<String> = emptyList(),
+    /**
      * Whether every settings screen's top bar carries the favourites button
      * (#898), which lists [settingsFavourites] and pins the screen it is on.
      * Off takes the button, the list and the long-press entry away; what was
@@ -15647,6 +15657,7 @@ class SettingsRepository(private val context: Context) {
         private val SETTINGS_ASSISTANT = booleanPreferencesKey("settings_assistant")
         private val SETTINGS_SETTING_LINKS = stringPreferencesKey("settings_setting_links")
         private val SETTINGS_FAVOURITES = stringPreferencesKey("settings_favourites")
+        private val SETTINGS_HIDDEN = stringPreferencesKey("settings_hidden")
         private val SETTINGS_FAVOURITES_BUTTON = booleanPreferencesKey("settings_favourites_button")
         private val SETTINGS_PAGE_UNDO_BUTTON = booleanPreferencesKey("settings_page_undo_button")
         private val SETTINGS_PICK_PICTURES_WITH_APPS = booleanPreferencesKey("settings_pick_pictures_with_apps")
@@ -18229,6 +18240,9 @@ class SettingsRepository(private val context: Context) {
             settingsFavourites = p[SETTINGS_FAVOURITES]
                 ?.split('\n')?.filter { it.isNotEmpty() }
                 ?: defaults.appUi.settingsFavourites,
+            hiddenSettings = p[SETTINGS_HIDDEN]
+                ?.split('\n')?.filter { it.isNotEmpty() }
+                ?: defaults.appUi.hiddenSettings,
             favouritesButton = p[SETTINGS_FAVOURITES_BUTTON] ?: defaults.appUi.favouritesButton,
             pageUndoButton = p[SETTINGS_PAGE_UNDO_BUTTON] ?: defaults.appUi.pageUndoButton,
             pickPicturesWithApps = p[SETTINGS_PICK_PICTURES_WITH_APPS] ?: defaults.appUi.pickPicturesWithApps,
@@ -29870,6 +29884,10 @@ class SettingsRepository(private val context: Context) {
     /** See [AppUiSettings.settingsFavourites]. Entries must not hold a line break. */
     suspend fun setSettingsFavourites(value: List<String>) =
         editPrefs { it[SETTINGS_FAVOURITES] = value.joinToString("\n") }
+
+    /** See [AppUiSettings.hiddenSettings]. Entries must not hold a line break. */
+    suspend fun setSettingsHidden(value: List<String>) =
+        editPrefs { it[SETTINGS_HIDDEN] = value.joinToString("\n") }
 
     /** See [AppUiSettings.favouritesButton]. */
     suspend fun setFavouritesButton(value: Boolean) =
