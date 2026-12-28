@@ -39,18 +39,27 @@ internal const val CHORD_LABEL_DELAY_MS = 250L
 /**
  * What a tap on [key] runs while `?123` is held (issue #754), or null when it
  * types as it always did: no trigger down, the trigger down too briefly to be
- * held ([CHORD_MIN_HOLD_MS]), or no chord on that key.
+ * held ([CHORD_MIN_HOLD_MS]), or no chord on that key ([chordOn]).
  */
 internal fun resolveSymbolChord(
     triggerHeld: Boolean,
     heldMs: Long,
     key: Key,
     chords: Map<String, KeyAlternate>,
+    shifted: Boolean = false,
 ): KeyAlternate? {
     if (!triggerHeld || heldMs < CHORD_MIN_HOLD_MS) return null
-    val token = SymbolChord.tokenOf(key) ?: return null
-    return chords[token]
+    return chordOn(key, chords, shifted)
 }
+
+/**
+ * The one of [chords] a tap on [key] names. [shifted] when it is Shift that is
+ * held: a chord named by the character the key types with Shift, the `!` its
+ * face shows by then, counts as well, after the key's own.
+ */
+private fun chordOn(key: Key, chords: Map<String, KeyAlternate>, shifted: Boolean): KeyAlternate? =
+    SymbolChord.tokenOf(key)?.let(chords::get)
+        ?: if (shifted) SymbolChord.shiftedTokenOf(key)?.let(chords::get) else null
 
 /**
  * The `?123` chords as they happen (issue #754): one finger holds `?123` while
@@ -85,6 +94,9 @@ internal class ChordGate {
 
     /** The chords of the key held now. */
     private var held: Map<String, KeyAlternate> = emptyMap()
+
+    /** Shift is the key held now, or the last one that was. */
+    private var shifted = false
     private var triggerDownAt = 0L
 
     /** A chord ran during this hold, so letting go of `?123` switches no layer. */
@@ -120,6 +132,7 @@ internal class ChordGate {
         if (chords.isEmpty()) return
         trigger = id
         held = chords
+        shifted = kind == ChordTrigger.SHIFT
         triggerDownAt = SystemClock.uptimeMillis()
         fired = false
         partnerLanded = false
@@ -161,6 +174,9 @@ internal class ChordGate {
         return false
     }
 
+    /** The chord to show on [key]'s face, or null. Read in composition: it follows [labels]. */
+    fun labelOf(key: Key): KeyAlternate? = labels.value?.let { chordOn(key, it, shifted) }
+
     /** A finger landed on some other key. */
     fun otherDown() {
         if (trigger != null) partnerLanded = true
@@ -177,6 +193,7 @@ internal class ChordGate {
             heldMs = SystemClock.uptimeMillis() - triggerDownAt,
             key = key,
             chords = held,
+            shifted = shifted,
         ) ?: return false
         fired = true
         // The faces have said what they had to; the action is now running.
@@ -196,9 +213,7 @@ internal val LocalChordGate = staticCompositionLocalOf { ChordGate() }
  */
 @Composable
 internal fun BoxScope.ChordFaceLabel(key: Key, background: Color, text: Color) {
-    val labels = LocalChordGate.current.labels.value ?: return
-    val token = SymbolChord.tokenOf(key) ?: return
-    val binding = labels[token] ?: return
+    val binding = LocalChordGate.current.labelOf(key) ?: return
     Box(
         modifier = Modifier
             .align(Alignment.TopCenter)

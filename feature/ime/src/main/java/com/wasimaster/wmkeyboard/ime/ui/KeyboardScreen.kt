@@ -22797,7 +22797,11 @@ internal fun keyVisual(
         // Enter's label colour is picked for its accent face. With no face it sits
         // on the board like the other modifier labels, so it takes their colour.
         action == KeyAction.Enter && !faceless -> palette.enterKeyText
-        latch != null && latch != ModifierState.OFF -> palette.litModifierKeyText ?: palette.modifierKeyText
+        // An armed key wears the pressed face, so where the keys have none of
+        // their own its label is the one picked for a pressed key.
+        latch != null && latch != ModifierState.OFF -> palette.litModifierKeyText
+            ?: palette.pressedModifierKeyText.takeIf { latch == ModifierState.ARMED && !palette.keysHaveFaces }
+            ?: palette.modifierKeyText
         action != KeyAction.Text -> palette.modifierKeyText
         else -> palette.keyText
     }
@@ -38732,12 +38736,15 @@ private fun Modifier.pointerInputKey(
                                         // with nothing else for the hold to do, it
                                         // waits for the lift to switch layer, rather
                                         // than switching under a partner about to tap.
-                                        // Shift's hold switches nothing yet: it is
+                                        // A held Shift's own hold may go on: it is
                                         // kept for the lift, and dropped there when
-                                        // anything ran under it ([ShiftHold]).
-                                        if (chordGate?.isTrigger(id) == true && key.action != KeyAction.Shift &&
+                                        // anything ran under it ([ShiftHold]). Not
+                                        // under caps lock, where nothing holds it
+                                        // back and it would end the lock.
+                                        val keptForLift = key.action == KeyAction.Shift && deleteSwipe.heldShift.held
+                                        if (chordGate?.isTrigger(id) == true &&
                                             (chordGate.partnerLanded ||
-                                                (!key.opensAlternatesPopup() && !key.hasHoldAction() &&
+                                                (!keptForLift && !key.opensAlternatesPopup() && !key.hasHoldAction() &&
                                                     !(symbolsLongPressNumpad && key.action == KeyAction.Symbols)))
                                         ) {
                                             return@launch

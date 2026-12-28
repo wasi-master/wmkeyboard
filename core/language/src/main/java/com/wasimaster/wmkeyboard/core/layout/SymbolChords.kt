@@ -49,6 +49,13 @@ object SymbolChord {
         return text.takeIf(::isToken)
     }
 
+    /**
+     * The character [key] types with Shift as a chord's name, for a key with
+     * one of its own (`!` on the `1`), or null.
+     */
+    fun shiftedTokenOf(key: Key): String? =
+        key.takeIf { it.action == KeyAction.Text }?.shiftTyped?.lowercase()?.takeIf(::isToken)
+
     /** The name a chord is stored under: [trigger] held, [token] tapped. */
     fun idOf(trigger: ChordTrigger, token: String): String =
         if (trigger.prefix.isEmpty()) token else "${trigger.prefix}+$token"

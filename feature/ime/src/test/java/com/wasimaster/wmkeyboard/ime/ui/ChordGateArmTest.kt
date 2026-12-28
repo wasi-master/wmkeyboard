@@ -65,6 +65,26 @@ class ChordGateArmTest {
     }
 
     @Test
+    fun `under shift a key answers to what it types with shift, after its own character`() {
+        val ran = mutableListOf<KeyAlternate>()
+        val gate = gate(ran)
+        val emoji = KeyAlternate(KeyAction.Emoji)
+        val one = Key("1", shiftLabel = "!")
+        gate.chords = mapOf("!" to KeyAlternate(KeyAction.LanguageSwitch), "shift+!" to emoji)
+        gate.triggerDown(trigger, ChordTrigger.SHIFT)
+        ShadowSystemClock.advanceBy(Duration.ofMillis(CHORD_MIN_HOLD_MS + 10))
+        gate.showLabels(trigger)
+        assertEquals(emoji, gate.labelOf(one))
+        assertTrue(gate.tap(one))
+        gate.triggerUp(trigger)
+        // ?123 shows the plain characters, so only those name a key there.
+        gate.triggerDown(trigger, ChordTrigger.SYMBOLS)
+        ShadowSystemClock.advanceBy(Duration.ofMillis(CHORD_MIN_HOLD_MS + 10))
+        assertFalse(gate.tap(one))
+        assertEquals(listOf(emoji), ran)
+    }
+
+    @Test
     fun `the symbols key is the more key on a symbol page`() {
         val key = Key("=", action = KeyAction.Symbols)
         val gate = gate(mutableListOf())
