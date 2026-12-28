@@ -163,6 +163,18 @@ class OneFingerSwipeTrackerTest {
 
     @Test
     fun `only a plain letter key starts one`() {
+        // The symbols pages, where the setting lets it start on any key that types (#1981).
+        assertTrue(startsOneFingerSwipe(Key("1"), symbols = true))
+        assertTrue(startsOneFingerSwipe(Key(label = "<", flick = mapOf(FlickDirection.UP to ">")), symbols = true))
+        assertFalse(startsOneFingerSwipe(Key("⇧", action = KeyAction.Shift), symbols = true))
+        val flat: (SwipeDirection) -> Float = { 64f }
+        val beside = flat.besideFlicks(Key(label = "<", flick = mapOf(FlickDirection.UP to ">")))
+        assertEquals(64f, beside(SwipeDirection.LEFT), 0f)
+        assertEquals(64f, beside(SwipeDirection.RIGHT), 0f)
+        assertTrue(beside(SwipeDirection.UP).isInfinite())
+        val diagonal = flat.besideFlicks(Key(label = "<", flick = mapOf(FlickDirection.UP_LEFT to ">")))
+        assertTrue(diagonal(SwipeDirection.LEFT).isInfinite())
+        assertEquals(64f, diagonal(SwipeDirection.RIGHT), 0f)
         assertTrue(startsOneFingerSwipe(Key("a")))
         assertFalse(startsOneFingerSwipe(Key("1")))
         assertFalse(startsOneFingerSwipe(Key(",")))

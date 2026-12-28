@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.settings
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
@@ -30,6 +31,7 @@ enum class OneFingerDelete { OFF, LETTERS, WORDS }
 internal object OneFingerSwipePrefs {
     private val DISTANCE = intPreferencesKey("gesture_one_finger_distance_dp")
     private val DELETE = stringPreferencesKey("gesture_one_finger_delete")
+    private val ON_SYMBOLS = booleanPreferencesKey("gesture_one_finger_on_symbols")
 
     /** [GestureSettings.oneFingerDistanceDp] as stored, or null when it never was. */
     fun distanceDp(p: Preferences): Int? = p[DISTANCE]?.coerceIn(OneFingerDistanceRange)
@@ -44,5 +46,12 @@ internal object OneFingerSwipePrefs {
 
     fun setDelete(p: MutablePreferences, value: OneFingerDelete) {
         p[DELETE] = value.name
+    }
+
+    /** [GestureSettings.oneFingerOnSymbols] as stored, or null when it never was. */
+    fun onSymbols(p: Preferences): Boolean? = p[ON_SYMBOLS]
+
+    fun setOnSymbols(p: MutablePreferences, value: Boolean) {
+        p[ON_SYMBOLS] = value
     }
 }

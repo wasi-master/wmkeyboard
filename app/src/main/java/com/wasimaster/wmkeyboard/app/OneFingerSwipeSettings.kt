@@ -71,6 +71,15 @@ internal fun OneFingerSwipeSettings(
                 default = SettingsDefaults.gesture.oneFingerDelete,
             ) { scope.launch { repository.setOneFingerDelete(it) } }
         }
+        item(visible = on) {
+            ToggleSetting(
+                R.string.typing_one_finger_symbols_title,
+                stringResource(R.string.typing_one_finger_symbols_subtitle),
+                settings.watch { it.gesture.oneFingerOnSymbols },
+                info = stringResource(R.string.typing_one_finger_symbols_info),
+                default = SettingsDefaults.gesture.oneFingerOnSymbols,
+            ) { scope.launch { repository.setOneFingerOnSymbols(it) } }
+        }
         for (direction in SwipeDirection.entries) {
             item(visible = on, key = "one-finger-${direction.token}") {
                 val binding = bound.oneFingerActionOf(direction)

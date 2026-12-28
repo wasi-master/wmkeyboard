@@ -11428,6 +11428,12 @@ data class GestureSettings(
      */
     val oneFingerDelete: OneFingerDelete = OneFingerDelete.OFF,
     /**
+     * The [oneFingerSwipes] work on the symbols pages and a layout's own
+     * further pages too, from any key that types something (#1981). A key
+     * with flicks there keeps them and leaves the other directions to the swipe.
+     */
+    val oneFingerOnSymbols: Boolean = false,
+    /**
      * Holding `?123` still and tapping a key runs the action bound to that key
      * instead of typing it (issue #754). On by default: a tap that lands while
      * `?123` is down has typed a letter off the wrong layer until now, and a
@@ -17837,6 +17843,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.gesture.oneFingerBindings,
             oneFingerDistanceDp = OneFingerSwipePrefs.distanceDp(p) ?: defaults.gesture.oneFingerDistanceDp,
             oneFingerDelete = OneFingerSwipePrefs.delete(p) ?: defaults.gesture.oneFingerDelete,
+            oneFingerOnSymbols = OneFingerSwipePrefs.onSymbols(p) ?: defaults.gesture.oneFingerOnSymbols,
             symbolChords = p[GESTURE_SYMBOL_CHORDS] ?: defaults.gesture.symbolChords,
             chords = p[GESTURE_CHORDS]?.let(SymbolChordCodec::decode) ?: defaults.gesture.chords,
             shakeAction = p[GESTURE_SHAKE_ACTION]?.let(ShakeActionCodec::decode) ?: defaults.gesture.shakeAction,
@@ -28532,6 +28539,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setOneFingerDelete(value: OneFingerDelete) =
         editPrefs { OneFingerSwipePrefs.setDelete(it, value) }
+
+    suspend fun setOneFingerOnSymbols(value: Boolean) =
+        editPrefs { OneFingerSwipePrefs.setOnSymbols(it, value) }
 
     suspend fun setSymbolChords(value: Boolean) =
         editPrefs { it[GESTURE_SYMBOL_CHORDS] = value }

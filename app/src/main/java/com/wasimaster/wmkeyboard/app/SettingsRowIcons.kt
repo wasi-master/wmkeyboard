@@ -3329,6 +3329,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_auto_close_before_text_title) { Icons.Outlined.DataArray }
         put(R.string.typing_backspace_empty_pair_title) { Icons.AutoMirrored.Outlined.Backspace }
         put(R.string.languages_bengali_vowel_no_glide_title) { Icons.Outlined.TouchApp }
+        put(R.string.typing_one_finger_symbols_title) { Icons.Outlined.Numbers }
         put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
     }
 

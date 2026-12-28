@@ -24266,10 +24266,12 @@ private fun KeyRows(
     // finger moving over the letters means anything else: glide in any of its
     // forms (the keyboard's setting, a typing test's own glide, the swipe as
     // handwriting or as slide-to-select all ride on it), a handwriting layout,
-    // or a typing test, whose taps are the score. The letters layer only.
+    // or a typing test, whose taps are the score. The letters layer, and the
+    // symbols pages where the user asked for them (#1981).
     val oneFingerOn = gesture.oneFingerSwipes && !state.settings.gestureTyping && !gestureEnabled &&
-        !state.typingTestActive && !state.layouts.handwriting && state.layoutMode == LayoutMode.LETTERS &&
+        !state.typingTestActive && !state.layouts.handwriting && oneFingerPage(state.layoutMode, gesture) &&
         (state.panel == PanelMode.NONE || keysInBox || state.captureHandedToApp)
+    val oneFingerSymbols = rememberUpdatedState(state.layoutMode != LayoutMode.LETTERS)
     val oneFingerMap = rememberUpdatedState(gesture.oneFingerBindings)
     val letterDelete = rememberLetterDeleteSwipe(state.settings)
     // Row pages: on whenever the grid has a row with more of them, outside a
@@ -24573,7 +24575,8 @@ private fun KeyRows(
             // Gap list item 44: one finger swiped across the letters runs the
             // action bound to its direction, only ever with glide off (see
             // [oneFingerOn]). Third in the chain and built like the two above:
-            // it starts only on a letter key without flick arms, consumes
+            // it starts only on a letter key without flick arms, or on a symbols
+            // page's keys where that is on ([startsOneFingerSwipe]), consumes
             // nothing until [OneFingerSwipeTracker] claims the finger, and the
             // claim sets [fingerGate], so the key it left never types at the
             // lift. A popup taking the finger, or another finger landing,
@@ -24597,7 +24600,9 @@ private fun KeyRows(
                         }
                         val rects = liveRects.value
                         val startKey = rects.keyAt(first.position + boxOrigin)
-                        if (startKey == null || !startsOneFingerSwipe(startKey)) return@awaitEachGesture
+                        if (startKey == null || !startsOneFingerSwipe(startKey, oneFingerSymbols.value)) {
+                            return@awaitEachGesture
+                        }
                         // How far each direction asks for (#1666): further up, down
                         // or along a row where a flick or a page turn is shorter.
                         val claims = oneFingerClaims(
@@ -24609,7 +24614,7 @@ private fun KeyRows(
                             rowPages = rowHitAt(
                                 first.position, boxOrigin, liveLayout.value, liveRowsByKey.value, rects,
                             ) != null,
-                        )
+                        ).besideFlicks(startKey)
                         val claimDp = maxOf(OneFingerSwipeClaimDp, glideSettings.value.oneFingerDistanceDp.toFloat())
                         val tracker = OneFingerSwipeTracker(claimDp * dpPx, OneFingerSwipeWindowMs, claims)
                         letterDelete.reset()

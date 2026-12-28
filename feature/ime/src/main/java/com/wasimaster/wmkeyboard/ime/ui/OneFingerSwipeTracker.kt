@@ -1,9 +1,14 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
+import com.wasimaster.wmkeyboard.core.layout.flickArm
 import com.wasimaster.wmkeyboard.core.layout.hasFlicks
+import com.wasimaster.wmkeyboard.core.settings.GestureSettings
+import com.wasimaster.wmkeyboard.ime.LayoutMode
+import com.wasimaster.wmkeyboard.ime.angularGap
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -150,11 +155,48 @@ internal class OneFingerSwipeTracker(
 /**
  * Whether a one-finger board swipe may start on [key]: a key that types a
  * letter, and has no flick arms of its own, which already own a swipe off it.
+ * On the [symbols] pages (#1981), any key that types something: the marks and
+ * digits there are the page, and most of the ones with an arm have only one,
+ * so what the arms cover is asked per direction ([besideFlicks]).
  */
-internal fun startsOneFingerSwipe(key: Key): Boolean {
-    if (key.action != KeyAction.Text || key.hasFlicks()) return false
+internal fun startsOneFingerSwipe(key: Key, symbols: Boolean = false): Boolean {
+    if (key.action != KeyAction.Text) return false
     val text = key.output ?: key.label
-    return text.isNotEmpty() && Character.isLetter(text.codePointAt(0))
+    if (symbols) return text.isNotBlank()
+    return !key.hasFlicks() && text.isNotEmpty() && Character.isLetter(text.codePointAt(0))
+}
+
+/** Whether the grid shows a page [GestureSettings.oneFingerSwipes] work on. */
+internal fun oneFingerPage(mode: LayoutMode, gesture: GestureSettings): Boolean = when (mode) {
+    LayoutMode.LETTERS -> true
+    LayoutMode.SYMBOLS, LayoutMode.SYMBOLS_SHIFTED, LayoutMode.NAMED -> gesture.oneFingerOnSymbols
+    LayoutMode.FN, LayoutMode.SECONDARY -> false
+}
+
+/**
+ * These claims, less the directions [key] has an arm on or right beside: a
+ * flick up keeps its strokes, and a swipe left or right off the same key is
+ * free to be the board's.
+ */
+internal fun ((SwipeDirection) -> Float).besideFlicks(key: Key): (SwipeDirection) -> Float {
+    val base = this
+    if (!key.hasFlicks()) return base
+    return { direction ->
+        val taken = FlickDirection.entries.any { arm ->
+            angularGap(arm.compassDegrees, direction.compassDegrees()) <= ARM_BESIDE_DEGREES && key.flickArm(arm) != null
+        }
+        if (taken) Float.POSITIVE_INFINITY else base(direction)
+    }
+}
+
+/** A diagonal arm is this far off the straight directions on both sides of it. */
+private const val ARM_BESIDE_DEGREES = 45f
+
+private fun SwipeDirection.compassDegrees(): Float = when (this) {
+    SwipeDirection.UP -> 0f
+    SwipeDirection.RIGHT -> 90f
+    SwipeDirection.DOWN -> 180f
+    SwipeDirection.LEFT -> 270f
 }
 
 /**
