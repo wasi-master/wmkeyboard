@@ -273,6 +273,7 @@ The repeat interval is two sliders, because delete and space are held for opposi
 | Repeated hint with Shift on | Choice | Hide it / Show the next one / Keep it | Hide it |
 | All accents on press and hold | Toggle | On / Off | Off |
 | No accents on press and hold | Toggle | On / Off | Off |
+| No symbols on press and hold | Toggle | On / Off | Off |
 | Top row press and hold | Segmented | Auto / Digits / Symbols / None | Auto |
 | Your hold symbols | Dialog | Symbols per letter, the top row again for under a number row, each digit's popup, SwiftKey, Gboard and Samsung presets, Clear all | None |
 | Your language's letters first | Toggle | On / Off | On |
@@ -300,6 +301,8 @@ The repeat interval is two sliders, because delete and space are held for opposi
 **All accents on press and hold** adds the complete accent set to every Latin letter's popup, on top of whatever the layout already lists. Letters only.
 
 **No accents on press and hold** takes the accented forms of each Latin letter (à á â ä and the rest) out of its popup, whether the layout listed them or the setting above added them, so a hold on <KeyCap>e</KeyCap> offers its digit or symbol and nothing else. To drop the accents from a single key instead, edit its alternates in the [layout editor](/reference/settings/keymaps/).
+
+**No symbols on press and hold** (since 0.6.10) takes the symbols a layout puts on its letters out of their popups, so a hold on <KeyCap>a</KeyCap> offers its accents without `@`, and a key that held only a symbol has no popup. The corner hints go with them; **Press and hold hints** hides the hints alone. Digits are up to **Top row press and hold**. The symbols you set under **Your hold symbols**, and a popup you edited in the [layout editor](/reference/settings/keymaps/), stay.
 
 **Top row press and hold** decides what a hold on <KeyCap>q</KeyCap> to <KeyCap>p</KeyCap> types, apart from the number row. The built-in layouts put the digits 1 to 0 there. **Auto**, the default, keeps them while the [number row](/typing/basics/#number-row-and-numerals) is off and drops them while it's on, because the row already has them. **Digits** keeps them with the row on as well. **Symbols** swaps each digit for the symbol above it on a number row, so the top row holds `! @ # $ % ^ & * ( )` and the corner hints show them, with the number row on or off. **None** drops the digits either way, and those keys open with their accents or have no popup. It applies to any layout that puts digits on its letters, QWERTZ and AZERTY included. To put a different character on one key, edit its alternates in the [layout editor](/reference/settings/keymaps/).
 
