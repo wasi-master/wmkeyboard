@@ -3878,7 +3878,9 @@ internal fun KeyLayoutEditorScreen(
         // Not on a secondary layout, whose one grid is the layout. A theme of
         // the user's own opens in the theme editor from here (issue #769): the
         // row named a theme and gave no way to change it.
-        item(visible = !secondary, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
+        // At the level of the whole layout's theme (issue #2008): with this row
+        // folded away, that one looked like the page's own.
+        item(visible = !secondary, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             val layerThemeId = edited.watch { it.layer(layer)?.themeId }
             val editable = layerThemeId != null && settings.watch { s ->
                 s.customThemes.flattenedThemes().any { it.id == layerThemeId }
@@ -4051,8 +4053,11 @@ internal fun KeyLayoutEditorScreen(
             WmRow(
                 title = stringResource(R.string.layout_editor_theme_title),
                 icon = SettingsRowIcons[R.string.layout_editor_theme_title],
-                subtitle = themeId?.let { themeDisplayName(settings, it) }
-                    ?: stringResource(R.string.layout_editor_theme_inherit_subtitle),
+                // Issue #2008: this row is under every tab, and a theme set
+                // here from the letters or a panel's tab dressed them all.
+                subtitle = themeId?.let {
+                    stringResource(R.string.layout_editor_theme_set_subtitle, themeDisplayName(settings, it))
+                } ?: stringResource(R.string.layout_editor_theme_inherit_subtitle),
                 trailing = {
                     Row {
                         if (editable && themeId != null) {

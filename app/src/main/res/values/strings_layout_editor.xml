@@ -743,7 +743,8 @@
     <string name="layout_editor_name_title">Name</string>
 
     <!-- A theme of the layout's own, and of one layer's own (issue #61). -->
-    <string name="layout_editor_theme_title">Theme</string>
+    <string name="layout_editor_theme_title">Theme for the whole layout</string>
+    <string name="layout_editor_theme_set_subtitle"><xliff:g id="theme" example="Ocean">%1$s</xliff:g>. Every page and panel without a theme of its own uses it.</string>
     <string name="layout_editor_theme_inherit_subtitle">Inherit the theme that is set</string>
     <string name="layout_editor_theme_picker_title">Theme for this layout</string>
     <!-- %1$s is the layer name, for example "Symbols". -->
