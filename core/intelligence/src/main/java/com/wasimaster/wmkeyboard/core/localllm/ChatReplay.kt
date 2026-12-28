@@ -25,9 +25,15 @@ object ChatReplay {
      * The user message to send into a fresh conversation so the model picks
      * the chat up where it left off: the recent transcript, then [user].
      * With no history it is just [user].
+     *
+     * A model with a large window gets all of it when it comes to less than
+     * [roomTokens], past [MAX_REPLAY_CHARS] too: one long text sent with a
+     * message would otherwise be dropped without a word.
      */
-    fun replayMessage(history: List<Turn>, user: String): String {
-        val kept = recentTurns(history)
+    fun replayMessage(history: List<Turn>, user: String, roomTokens: Int = 0): String {
+        val whole = roomTokens > 0 &&
+            history.sumOf { TokenEstimate.of(it.text) + TURN_TOKENS } + TokenEstimate.of(user) + FRAME_TOKENS <= roomTokens
+        val kept = if (whole) history.filter { it.text.isNotBlank() } else recentTurns(history)
         if (kept.isEmpty()) return user
         return buildString {
             append("The session restarted, so here is our conversation so far:\n\n")
@@ -41,6 +47,10 @@ object ChatReplay {
             append(user)
         }
     }
+
+    /** What a turn's "User:" and the words around the transcript cost. */
+    private const val TURN_TOKENS = 4
+    private const val FRAME_TOKENS = 60
 
     /** The newest turns that fit [MAX_REPLAY_CHARS], oldest first. */
     private fun recentTurns(history: List<Turn>): List<Turn> {

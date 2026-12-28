@@ -419,8 +419,10 @@ object AiChatController {
         val whole = wholeTexts.of(message.attachment)
         val picked = LongTexts.pick(whole, message.content, AiChatStore.MAX_TEXT, String::length)
         val store = store(context)
-        wholeTexts.keep(conversationId, picked, whole)
         val updated = store.replaceAttachment(conversationId, message.timestamp, picked) ?: return null
+        wholeTexts.keep(conversationId, picked, whole)
+        // Deleted between the two: its text goes with it.
+        if (store.get(conversationId) == null) wholeTexts.forget(conversationId)
         store.save()
         touchStore()
         val index = updated.messages.indexOfLast { it.role == AiChatMessage.ROLE_USER && it.timestamp == message.timestamp }
@@ -970,9 +972,10 @@ object AiChatController {
         // So is the Reasoning switch, which a session keeps for its life.
         val key = "$conversationId|${modelFile.path}|${settings.localBackend}|" +
             "${settings.localContextTokens}|${settings.chatReasoning}|${system.hashCode()}" +
-            // Each question about a text left out brings its own passages, so
-            // the ones the last question brought are not kept beside them.
-            if (sent.leftOut.isEmpty() && sent.from == 0) "" else "|${sent.leftOut}|${sent.from}|${store(context).get(conversationId)?.messages?.size}"
+            // Each question brings its own passages of a long text, so the
+            // ones the last question brought are not kept beside them: they are
+            // in no saved message, and nothing would count them.
+            if (!sent.cut && sent.leftOut.isEmpty()) "" else "|${sent.leftOut}|${sent.from}|${store(context).get(conversationId)?.messages?.size}"
         synchronized(this) {
             session?.takeIf { sessionKey == key }?.let { return it }
             session?.close()

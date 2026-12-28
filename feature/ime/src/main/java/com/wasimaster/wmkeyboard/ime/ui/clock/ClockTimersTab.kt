@@ -68,6 +68,7 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
 import com.wasimaster.wmkeyboard.ime.ui.kit.SegmentedPill
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.chipShape
+import com.wasimaster.wmkeyboard.ime.ui.keyLabel
 import com.wasimaster.wmkeyboard.tools.R as ToolsR
 
 /**

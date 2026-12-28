@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.ime.aichat
 
 import com.wasimaster.wmkeyboard.core.aichat.AiChatConversation
 import com.wasimaster.wmkeyboard.core.aichat.AiChatMessage
+import com.wasimaster.wmkeyboard.core.localllm.TokenEstimate
 import java.text.Normalizer
 import kotlin.math.ln
 
@@ -52,6 +53,12 @@ internal object LongTexts {
     /** Below this many tokens a text's passages say nothing, and it is left out. */
     private const val LEAST_PASSAGES = 80
 
+    /**
+     * The most that goes along from a text whose kept part is in the
+     * conversation anyway: a phone reads it again with every question.
+     */
+    private const val MORE_TOKENS = 2_000
+
     /** What a turn costs besides its words. */
     private const val TURN_TOKENS = 8
 
@@ -75,7 +82,8 @@ internal object LongTexts {
         val context = askedBefore(messages, newest)
         val said = before.sumOf { tokens(messages[it].promptText()) + TURN_TOKENS }
         if (said + tokens(user) <= room) {
-            val more = more(conversation, full, room - said - tokens(user), ::tokens)
+            val free = room - said - tokens(user)
+            val more = more(conversation, full, minOf(free, MORE_TOKENS), ::tokens)
             return Sent(user + more, emptySet(), cut = more.isNotEmpty())
         }
         val long = room / LONG_SHARE
@@ -134,27 +142,29 @@ internal object LongTexts {
         val newest = messages.indexOfLast { it.role == AiChatMessage.ROLE_USER && !it.failed }
         if (newest <= 0) return ""
         val context = askedBefore(messages, newest)
-        var left = room - TURN_TOKENS
+        val sources = (0 until newest).reversed().filter { !messages[it].failed }
+            .flatMap { textsOf(messages[it]) }.filter { full(it) != it }.distinct().take(EARLIER_TEXTS)
+        var free = room
         val out = StringBuilder()
-        for (index in (0 until newest).reversed()) {
-            if (messages[index].failed) continue
-            for (stored in textsOf(messages[index])) {
-                val whole = full(stored)
-                if (whole == stored) continue
-                val passages = passages(whole)
-                val scores = scores(passages, messages[newest].content, context)
-                val taken = sortedSetOf<Int>()
-                left -= cost(NOTE)
-                passages.indices.filter { scores[it] > 0 && passages[it] !in stored }
-                    .sortedByDescending { scores[it] }
-                    .forEach {
-                        val price = cost(passages[it]) + cost(GAP) + 2
-                        if (price <= left) {
-                            taken += it
-                            left -= price
-                        }
+        // Each its share, and what one does not need goes to the next.
+        sources.forEachIndexed { at, stored ->
+            val share = free / (sources.size - at)
+            var left = share - TURN_TOKENS - cost(NOTE)
+            val passages = passages(full(stored))
+            val scores = scores(passages, messages[newest].content, context)
+            val taken = sortedSetOf<Int>()
+            passages.indices.filter { scores[it] > 0 && passages[it] !in stored }
+                .sortedByDescending { scores[it] }
+                .forEach {
+                    val price = cost(passages[it]) + cost(GAP) + 2
+                    if (price <= left) {
+                        taken += it
+                        left -= price
                     }
-                if (taken.isNotEmpty()) out.append(framed(laidOut(passages, taken)))
+                }
+            if (taken.isNotEmpty()) {
+                out.append(framed(laidOut(passages, taken)))
+                free -= share - left
             }
         }
         return out.toString()
@@ -269,24 +279,8 @@ internal object LongTexts {
         return if (space > end / 2) space else end
     }
 
-    /**
-     * About how many tokens [text] is to a model. A Latin letter is a quarter
-     * of one or so, an accented or a Cyrillic one half, and a script written
-     * without an alphabet's few letters takes one or more a character. Counted
-     * a little high: too short is an answer, too long is an error.
-     */
-    fun tokens(text: String): Int {
-        var tenths = 0L
-        for (c in text) {
-            tenths += when {
-                c.code < 0x80 -> if (c.isLetterOrDigit() || c == ' ') 3 else 6
-                c.code < 0x0700 -> 6
-                c in '\u3000'..'\u9FFF' || c in '\uAC00'..'\uD7AF' -> 10
-                else -> 14
-            }
-        }
-        return ((tenths + 9) / 10).toInt()
-    }
+    /** About how many tokens [text] is to a model, counted a little high; see [TokenEstimate]. */
+    fun tokens(text: String): Int = TokenEstimate.of(text)
 
     /**
      * The window a model has: the Context size setting, or [fallback] for a
@@ -369,7 +363,7 @@ internal object LongTexts {
             counts
         }
         val average = lengths.sum().toDouble().coerceAtLeast(1.0) / passages.size
-        val common = if (passages.size < FEW_PASSAGES) passages.size else passages.size / COMMON_SHARE
+        val common = maxOf(passages.size / COMMON_SHARE, SECTION_PASSAGES)
         for (i in out.indices) {
             for ((word, n) in counted[i]) {
                 val held = holding.getValue(word)
@@ -457,8 +451,8 @@ internal object LongTexts {
     /** A word in more than one passage in this many is found all through the text. */
     private const val COMMON_SHARE = 4
 
-    /** Fewer passages than this are too few to say which word is common. */
-    private const val FEW_PASSAGES = 8
+    /** A word in no more passages than this may be the subject of one section, however short the text. */
+    private const val SECTION_PASSAGES = 5
     private const val ANSWER_TOKENS = 1_024
     private const val K1 = 1.2
     private const val B = 0.75

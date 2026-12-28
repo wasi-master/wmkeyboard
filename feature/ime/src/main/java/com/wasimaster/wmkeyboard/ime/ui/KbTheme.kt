@@ -174,6 +174,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyLightingTargetOrNull
 import com.wasimaster.wmkeyboard.core.theme.resolveMaterial
 import com.wasimaster.wmkeyboard.core.theme.bareLabels
 import com.wasimaster.wmkeyboard.core.theme.withRuleSheet
+import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
 import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
 import com.wasimaster.wmkeyboard.core.theme.withoutKeyFaces
 import com.wasimaster.wmkeyboard.core.theme.brush

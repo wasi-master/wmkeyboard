@@ -22,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.localllm.NeuronMismatch
 import com.wasimaster.wmkeyboard.core.localllm.NpuRouting
 import com.wasimaster.wmkeyboard.core.localllm.NpuRuntime
 import com.wasimaster.wmkeyboard.core.localllm.NpuSupport
+import com.wasimaster.wmkeyboard.core.localllm.TokenEstimate
 import com.wasimaster.wmkeyboard.core.localllm.VisionUnsupportedException
 import com.wasimaster.wmkeyboard.core.settings.LocalLlmBackend
 import com.wasimaster.wmkeyboard.intelligence.R
@@ -367,7 +368,7 @@ class LitertLmRuntime : LlmRuntime {
                         sessionConversations.add(active)
                         conversation = active
                         conversationEpoch = engineEpoch
-                        message = ChatReplay.replayMessage(history, user)
+                        message = ChatReplay.replayMessage(history, user, replayRoom())
                     }
                     val raw = runMessage(active, message, onPartial, ticket)
                     confirmAccelerator()
@@ -392,6 +393,10 @@ class LitertLmRuntime : LlmRuntime {
                 finishRun()
             }
         }
+
+        /** What the Context size leaves for the transcript and the message; 0 when the model chose its own. */
+        private fun replayRoom(): Int =
+            if (contextTokens <= 0) 0 else contextTokens - (contextTokens / 4).coerceAtMost(ANSWER_ROOM) - TokenEstimate.of(system)
 
         /**
          * Pre-fills the replay mirror for a conversation resumed from disk,
@@ -923,6 +928,9 @@ class LitertLmRuntime : LlmRuntime {
          * counts the context.
          */
         const val MEMORY_SHARE = 0.7
+
+        /** Tokens kept for the answer when a whole transcript is replayed, or a quarter of a small window. */
+        const val ANSWER_ROOM = 1_024
     }
 
     /** Closes conversations that are done. Lock held. */

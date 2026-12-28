@@ -47,4 +47,12 @@ class ChatReplayTest {
         assertTrue("User: kept" in message)
         assertFalse("Assistant:   " in message)
     }
+
+    @Test
+    fun `a window with room for all of it gets all of it`() {
+        val text = turn(fromUser = true, "ancient ".repeat(2_000))
+        val history = listOf(text, turn(fromUser = false, "recent answer"))
+        assertTrue("ancient" in ChatReplay.replayMessage(history, "next", roomTokens = 12_000))
+        assertFalse("ancient" in ChatReplay.replayMessage(history, "next", roomTokens = 3_000))
+    }
 }

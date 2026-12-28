@@ -218,4 +218,28 @@ class LongTextsTest {
         assertEquals("part 1", texts.of("part 1"))
         assertEquals("part 5 and more", texts.of("part 5"))
     }
+
+    @Test
+    fun `a short text's own section is found by the word it is about`() {
+        fun passage(about: String) = "This paragraph is on $about and goes on for a while, " + "with more to say of it. ".repeat(18)
+        val text = listOf("phones", "screens", "sound", "cases", "the battery one", "the battery two", "the battery three", "price", "colour", "boxes")
+            .joinToString("\n") { passage(it) }
+        val picked = LongTexts.pick(text, "What about the battery?", room = 700)
+        assertTrue("battery" in picked)
+    }
+
+    @Test
+    fun `two texts share what goes along from them`() {
+        val a = "Cap Gris\n\n$filler\n\n" + "The climate of Cap Gris is mild.\n\n" + filler
+        val b = filler + "\n\n" + (1..12).joinToString("\n") { "In town $it the climate is dry, and " + "it seldom rains there. ".repeat(20) } + "\n\n" + filler
+        val whole = mapOf(a.take(3_000) to a, b.take(3_000) to b)
+        val chat = chat(
+            user("Read this", a.take(3_000)), answer("Done."), user("And this", b.take(3_000)), answer("Done."),
+            user("How does the climate compare?"),
+        )
+        val more = LongTexts.more(chat, { whole[it] ?: it }, 6_000, String::length)
+        assertTrue("Cap Gris is mild" in more)
+        assertTrue("In town" in more)
+        assertTrue(more.length <= 6_000)
+    }
 }
