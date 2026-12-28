@@ -987,6 +987,14 @@ internal class AlternatesGate {
      * keys gain no parameter for it.
      */
     var onPicked: (shown: String, picked: String) -> Unit = { _, _ -> }
+
+    /**
+     * Runs a commit made by the finger lifting off its popup. The service types
+     * that pick without a vibration of its own: the lift ends a press that has
+     * buzzed already, and whether it buzzes again is Press and hold release
+     * haptics' to say. Here for the reason [onPicked] is.
+     */
+    var onLift: (commit: () -> Unit) -> Unit = { it() }
 }
 
 /** See [AlternatesGate]; provided once at the root, like every other key sink. */
@@ -2106,7 +2114,10 @@ fun KeyboardScreen(
         LocalKeyRoleFeedback provides onKeyPressed,
         LocalKeyRoleSound provides onKeySound,
         LocalClipboardKeyAction provides onClipboardKey,
-        LocalAlternatesGate provides remember { AlternatesGate() }.apply { onPicked = toolHold.onAlternatePicked },
+        LocalAlternatesGate provides remember { AlternatesGate() }.apply {
+            onPicked = toolHold.onAlternatePicked
+            onLift = toolHold.onAlternateLift
+        },
         LocalRestGate provides remember { RestGate() },
         // The ?123 chords (#754): where the held ?123 and the tapped key meet.
         LocalChordGate provides remember { ChordGate() },
@@ -10271,7 +10282,11 @@ private fun SymbolCell(
     // set switched under an open popup would otherwise hand that popup to
     // whatever entry now sits in the slot.
     var showPopup by remember(symbol) { mutableStateOf(false) }
-    val hold = remember { AlternatesHold() }
+    // A gate of its own, since no glide starts on this row, but the board's lift.
+    val boardGate = LocalAlternatesGate.current
+    val hold = remember(boardGate) {
+        AlternatesHold(AlternatesGate().apply { onLift = { boardGate.onLift(it) } })
+    }
     val holdToSelect = settings.popup.alternatesHoldToSelect
     // The popup draws labels ([symbolChipLabel]) and the commit types the raw
     // entry; the index is what joins the two, on both the hold and the tap path.
@@ -10524,7 +10539,7 @@ private fun Modifier.symbolHoldInput(
         // entry when the finger never moved; a finger the list took, or one
         // that came up before the hold fired, chooses nothing here.
         if (fired && !taken) {
-            hold?.commit()
+            hold?.lift()
             if (hapticOnLongPressRelease) feedback.value()
         }
     }
@@ -33157,6 +33172,9 @@ internal class AlternatesHold(
         onCommit(index)
     }
 
+    /** [commit] for the finger that opened the popup, on its way up. See [AlternatesGate.onLift]. */
+    fun lift() = gate.onLift(::commit)
+
     /** The gesture ended without choosing (a stolen pointer, or the key gone). */
     fun cancel() {
         selected.intValue = -1
@@ -37708,7 +37726,7 @@ private fun Modifier.pointerInputKey(
                         // hold-to-select off there is nothing to commit and the
                         // popup waits for the next tap, as it always did.
                         alternatesOpened -> {
-                            alternates?.commit()
+                            alternates?.lift()
                             if (hapticOnLongPressRelease) onKeyPress()
                         }
                         // The picker is up. A hold-drag that walked it commits
@@ -38484,7 +38502,7 @@ private fun Modifier.pointerInputKey(
                     // The long press already opened alternates; release commits
                     // what the popup has highlighted, and never the centre kana.
                     longFired -> {
-                        alternates?.commit()
+                        alternates?.lift()
                         if (hapticOnLongPressRelease) onKeyPress()
                     }
                     // All swipes and no centre (#410): a tap types nothing, and
@@ -38846,7 +38864,7 @@ private fun Modifier.pointerInputKey(
                                         // already null once the finger has strayed
                                         // out of reach of the popup.
                                         press.holdsAlternates -> {
-                                            alternates?.commit()
+                                            alternates?.lift()
                                             if (hapticOnLongPressRelease) onKeyPress()
                                         }
                                         hapticOnLongPressRelease -> onKeyPress()
@@ -39999,6 +40017,8 @@ data class ToolHoldCallbacks(
      * Not a hold; it rides here for the reason [onHardwareKeysToggle] does.
      */
     val onAlternatePicked: (shown: String, picked: String) -> Unit = { _, _ -> },
+    /** The finger lifted off a popup: runs the commit it is given. See [AlternatesGate.onLift]. */
+    val onAlternateLift: (commit: () -> Unit) -> Unit = { it() },
     /**
      * The dictionary bar's two callbacks (issue #51). Not a hold at all; they
      * ride this bundle because it is the nearest one already on the call and

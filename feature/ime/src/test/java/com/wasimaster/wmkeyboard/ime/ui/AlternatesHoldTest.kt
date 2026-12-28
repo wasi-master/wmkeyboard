@@ -171,4 +171,44 @@ class AlternatesHoldTest {
         assertEquals(-1, hold().indexAt(Offset(20f, 200f), reach))
         assertEquals(-1, hold().indexAt(Offset(-200f, 0f), reach))
     }
+
+    /**
+     * The service types a lifted finger's pick without a vibration of its own,
+     * so it has to be told that the commit it runs is one.
+     */
+    @Test
+    fun `a lift commits the highlighted entry inside the gate's onLift`() {
+        var lifting = false
+        val picks = mutableListOf<Pair<Int, Boolean>>()
+        val gate = AlternatesGate().apply {
+            onLift = { commit ->
+                lifting = true
+                commit()
+                lifting = false
+            }
+        }
+        val hold = AlternatesHold(gate).apply { onCommit = { picks += it to lifting } }
+        hold.open()
+        hold.lift()
+        assertEquals(listOf(0 to true), picks)
+        assertEquals(false, gate.open)
+    }
+
+    /** A remote's centre button commits with a press of its own, which is not a lift. */
+    @Test
+    fun `a commit without a lift stays outside onLift`() {
+        var lifts = 0
+        val picks = mutableListOf<Int>()
+        val gate = AlternatesGate().apply {
+            onLift = { commit ->
+                lifts++
+                commit()
+            }
+        }
+        val hold = AlternatesHold(gate).apply { onCommit = { picks += it } }
+        hold.open()
+        hold.commit()
+        assertEquals(listOf(0), picks)
+        assertEquals(0, lifts)
+    }
 }
