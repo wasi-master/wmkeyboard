@@ -122,7 +122,7 @@ internal fun PanelLayoutGrid(
     // own cells, which stay composed underneath with nothing painted: taking
     // them out would reset the emoji grid's scroll and the clipboard list with
     // it, and it would cancel the pointer loop that is running the peek.
-    val peek = rememberLayerPeek()
+    val peek = rememberLayerPeek(settings.haptics.onLongPressRelease)
     val peekLayout = peek.mode?.let { rememberCurrentLayout(state.peekedFromPanel(it)) }
     // The peeked layer as a panel grid of keys alone, so its rows share the
     // panel's height by their row heights and the keyboard never moves.

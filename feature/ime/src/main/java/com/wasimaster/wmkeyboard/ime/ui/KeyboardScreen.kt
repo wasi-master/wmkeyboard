@@ -21739,12 +21739,15 @@ internal class LayerPeek(
      * say here.
      */
     val hold = AlternatesHold(gate)
+
+    /** Press and hold release haptics; see where the lift picks from the popup. */
+    var releaseHaptics = false
 }
 
 @Composable
-internal fun rememberLayerPeek(): LayerPeek {
+internal fun rememberLayerPeek(releaseHaptics: Boolean): LayerPeek {
     val gate = LocalAlternatesGate.current
-    return remember(gate) { LayerPeek(gate) }
+    return remember(gate) { LayerPeek(gate) }.also { it.releaseHaptics = releaseHaptics }
 }
 
 /**
@@ -21926,8 +21929,10 @@ internal suspend fun PointerInputScope.detectLayerPeek(
             when {
                 // The popup commits what it has highlighted, and never
                 // the key underneath it. Before the `finally` clears the
-                // key: [AlternatesHold.onCommit] reads it.
-                popupKey != null -> peek.hold.commit()
+                // key: [AlternatesHold.onCommit] reads it. Nothing here plays
+                // the release after a lift, as a key's own gesture does, so
+                // with release haptics on this is a plain commit, which does.
+                popupKey != null -> if (peek.releaseHaptics) peek.hold.commit() else peek.hold.lift()
                 // Lifted off the grid, or on a key that only moves the
                 // board (the `ABC` key now sitting where the drag began,
                 // most often): the slide-away cancel every other key
@@ -23890,7 +23895,7 @@ private fun KeyRows(
     // the board's own [KeyboardUiState.layoutMode] is untouched — so the number
     // row, the reserved row span and every height derived from them stay exactly
     // as they were, and nothing under the finger moves except the key faces.
-    val layerPeek = rememberLayerPeek()
+    val layerPeek = rememberLayerPeek(state.settings.haptics.onLongPressRelease)
     val peeked = layerPeek.mode
     val baseLayout = rememberCurrentLayout(
         if (peeked == null) state else state.withLayoutMode(peeked),
