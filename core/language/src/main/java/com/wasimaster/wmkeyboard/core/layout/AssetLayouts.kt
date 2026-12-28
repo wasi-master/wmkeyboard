@@ -557,6 +557,8 @@ object AssetLayouts {
     const val SD_STANDARD_ID = "asset_sd_standard"
     const val SI_PHONETIC_ID = "asset_si_phonetic"
     const val SR_LATIN_ID = "asset_sr_latin"
+    /** Serbian Latin QWERTZ without the š đ č ć ž keys: each is on the hold of its base letter. */
+    const val SR_LATN_QWERTZ_ID = "asset_sr_latn_qwertz"
     const val TA_INSCRIPT_ID = "asset_ta_inscript"
     const val TH_MANOONCHAI_ID = "asset_th_manoonchai"
     const val TH_PATTACHOTE_ID = "asset_th_pattachote"
