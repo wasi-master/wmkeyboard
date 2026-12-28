@@ -1,7 +1,9 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.res.Resources
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -212,11 +214,11 @@ internal fun FavouritesButton(title: String) {
 
 /**
  * The favourites list, opened by [FavouritesButton]. A press on an entry
- * opens it; Edit turns the list into one that drags into order and has a bin
- * on every entry. [here] names the screen the sheet was opened on, when it is
+ * opens it; Edit, or a press held on an entry (#1923), turns the list into one
+ * that drags into order and has a bin on every entry. [here] names the screen the sheet was opened on, when it is
  * one a link can name, so the sheet can offer to pin or unpin it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun FavouritesSheet(here: (() -> SettingsFavourite)?, onDismiss: () -> Unit) {
     val favourites = LocalSettingsFavourites.current ?: return
@@ -243,6 +245,7 @@ internal fun FavouritesSheet(here: (() -> SettingsFavourite)?, onDismiss: () -> 
     val rows = remember(items) { items.filter(SettingsFavourites::isRow).mapTo(HashSet()) { it.link } }
     val rowDesc = stringResource(R.string.favourites_kind_setting)
     val screenDesc = stringResource(R.string.favourites_kind_screen)
+    val editDesc = stringResource(R.string.favourites_edit)
     fun openLink(link: String) {
         // Away first, so the screen it opens is not drawn under a sheet on
         // its way out.
@@ -321,7 +324,10 @@ internal fun FavouritesSheet(here: (() -> SettingsFavourite)?, onDismiss: () -> 
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
-                                .clickable { openLink(item.link) },
+                                .combinedClickable(
+                                    onLongClickLabel = editDesc,
+                                    onLongClick = { editing = true },
+                                ) { openLink(item.link) },
                         )
                     }
                 }
