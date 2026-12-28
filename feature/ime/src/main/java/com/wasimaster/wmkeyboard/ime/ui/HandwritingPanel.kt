@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Brush
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileDownload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInFull
 import androidx.compose.material3.CircularProgressIndicator
@@ -106,6 +107,7 @@ internal fun HandwritingCanvasField(
     val distinctTags = languages.mapNotNull { HandwritingModels.tagFor(it) }.distinct()
     val hasLanguageChip = distinctTags.size > 1
     val onyxActive = state.settings.handwritingInk.onyxPen && OnyxInkSupport.runtimeAvailable
+    val drawOnScreen = state.settings.handwritingBehavior.drawOnScreen
 
     Box(
         modifier = Modifier
@@ -119,6 +121,7 @@ internal fun HandwritingCanvasField(
             onyxChrome = OnyxChromeRegions(
                 languageChip = hasLanguageChip,
                 fullScreenButton = hw.status == HandwritingStatus.READY,
+                drawButton = drawOnScreen,
             ),
         )
 
@@ -163,26 +166,40 @@ internal fun HandwritingCanvasField(
             UndoStrokeButton(hw, onUndoStroke, Modifier.align(Alignment.BottomStart))
         }
 
-        // Blow the canvas up over the whole app (issue #386).
-        if (hw.status == HandwritingStatus.READY) {
-            val fullScreen = LocalHandwritingFullScreen.current
-            Icon(
-                Icons.Outlined.OpenInFull,
-                contentDescription = stringResource(R.string.ime_handwriting_full_screen_desc),
-                tint = kb.toolbarIcon,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
-                    .clickable {
-                        feedback()
-                        fullScreen.onToggle()
-                    }
-                    .padding(8.dp)
-                    .size(20.dp),
-            )
+        val fullScreen = LocalHandwritingFullScreen.current
+        Row(Modifier.align(Alignment.TopEnd)) {
+            // Draw over the app (#1954). It reads nothing, so it needs no model.
+            if (drawOnScreen) {
+                CanvasButton(Icons.Outlined.Brush, stringResource(R.string.ime_handwriting_draw_desc)) {
+                    fullScreen.onDraw()
+                }
+            }
+            // Blow the canvas up over the whole app (issue #386).
+            if (hw.status == HandwritingStatus.READY) {
+                CanvasButton(Icons.Outlined.OpenInFull, stringResource(R.string.ime_handwriting_full_screen_desc)) {
+                    feedback()
+                    fullScreen.onToggle()
+                }
+            }
         }
     }
+}
+
+/** A small button in the canvas' top corner. */
+@Composable
+private fun CanvasButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val kb = LocalKbTheme.current
+    Icon(
+        icon,
+        contentDescription = description,
+        tint = kb.toolbarIcon,
+        modifier = Modifier
+            .padding(4.dp)
+            .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
+            .clickable(onClick = onClick)
+            .padding(8.dp)
+            .size(20.dp),
+    )
 }
 
 /**

@@ -36,7 +36,7 @@ Two different controls undo ink, and they don't do the same thing:
 
 <SettingsPath path="Tools / Handwriting / Panel layout" />
 
-The handwriting panel is a [panel layout](/languages/custom-layouts/#panel-layouts) like the emoji, clipboard, text editing and trackpad panels. Out of the box it is the writing area over an <KeyCap>abc</KeyCap>, <KeyCap>Space</KeyCap>, <KeyCap>Delete</KeyCap> and <KeyCap>Enter</KeyCap> row. Open the layout editor from **Panel layout** on the tool's page (or from **Panel layouts** in the layouts gallery) to rearrange that row, add keys beside or above the canvas, or give the canvas more or less height. The writing area is a component, and the one the layout cannot lose: a layout without it gets one added back. The language chip, the undo button and the full-screen button stay on the writing area wherever you put it. Each key layout also has a Handwriting tab of its own, so one language can carry a different handwriting panel from the rest.
+The handwriting panel is a [panel layout](/languages/custom-layouts/#panel-layouts) like the emoji, clipboard, text editing and trackpad panels. Out of the box it is the writing area over an <KeyCap>abc</KeyCap>, <KeyCap>Space</KeyCap>, <KeyCap>Delete</KeyCap> and <KeyCap>Enter</KeyCap> row. Open the layout editor from **Panel layout** on the tool's page (or from **Panel layouts** in the layouts gallery) to rearrange that row, add keys beside or above the canvas, or give the canvas more or less height. The writing area is a component, and the one the layout cannot lose: a layout without it gets one added back. The language chip, the undo button, the full-screen button and the draw button stay on the writing area wherever you put it. Each key layout also has a Handwriting tab of its own, so one language can carry a different handwriting panel from the rest.
 
 Before this panel became a layout, its four keys sat in a column down the right side of the canvas. The shipped layout puts them in a bottom row instead, so the canvas gets the full width.
 
@@ -54,6 +54,32 @@ A see-through canvas has to decide which touches are writing and which are meant
 - **Stylus** (Android 14 and later): a stylus writes and a finger keeps using the app, at the same time, with no button. Start writing with the pen over a text field and Android hands the stroke to the keyboard, which then takes pen ink anywhere on the screen until you stop for ten seconds. This rides on Android's own stylus handwriting, so Android's **Write in text fields** setting for styluses has to be on. It sits with the phone's stylus settings, and phones that ship with a pen usually have it on already. It works in any app's text field even with the keyboard closed, since Android starts it from the pen. The row is not shown on Android 13 and older.
 
 The stylus mode only works with a stylus the screen reports as one (S Pen, a Wacom-type EMR pen, a USI pen, most Bluetooth styluses); a finger or a passive rubber-tip pen looks like a finger and goes to the app. The ink is drawn under the pen tip anywhere on the screen. Before 0.6.9 it landed about 100dp to the side of the pen on tablets, and strips along the left and right edges of the screen showed no ink at all (on a phone too), because Android sized its handwriting window like a dialog in the middle of the screen.
+
+## Drawing on the screen
+
+<SettingsPath path="Tools / Handwriting / Draw on the screen" />
+
+Turn on **Draw on the screen** (off by default) and the handwriting canvas gets a brush button in its top-right corner, beside the expand button. Tap it and the keyboard goes away: the whole screen is now a canvas over the app, and what you draw stays a drawing. None of it is read as text, so the button is there without a recognition model too.
+
+It needs Android's **Display over other apps** permission. The switch asks for it when you turn it on, and so does the button if the permission is missing.
+
+A colored frame around the screen means the pen is in your hand and every touch draws. The status bar and Android's navigation stay above the canvas and keep working. The bar with the tools starts at the bottom of the screen, and you drag it by the short line at its top edge. It holds:
+
+| Button | What it does |
+|---|---|
+| Hand, top left | Puts the pen down. The drawing stays up, a little fainter, and every touch goes to the app under it. The bar shrinks to a brush, which picks the pen up again, and the cross |
+| Pen, marker, arrow, eraser | The marker is see-through, for highlighting. The arrow puts a head where you lift your finger. The eraser rubs out ink only |
+| Undo and redo | One line at a time. Undo also brings back a cleared drawing |
+| Sliders | Opens the color, the width, **Clear**, **Save** and **Share**. A tap on the tool you're already using opens it too. Each tool remembers its own color and width |
+| Cross, top right | Closes the canvas. With something drawn on it, it asks first, because a closed drawing is gone |
+
+**Save** puts the drawing in `Pictures/WM Keyboard` as a PNG with nothing behind it, and **Share** opens the share sheet with the same picture. To keep the app in the picture as well, take a screenshot with the phone's own buttons. Where the build has the [Screenshot tool](/tools/instruments/#screenshot) (not the Google Play one), the bar has a screenshot button too, which hides the bar and the frame first and leaves the drawing in.
+
+Back puts the pen down, or closes the canvas when it's empty. Going home, opening the recent apps, locking the phone or opening the keyboard puts the pen down as well, so the canvas never blocks what you open next. The drawing stays up over other apps until you close it. If you turn the phone, the drawing shrinks to fit the other way up, and it's back to its full size when you turn it back.
+
+A screen with no text field has no keyboard to open Handwriting from. Give the [floating button](/reference/settings/floating-button/) the Handwriting tool as an action, and the canvas is two taps away from anywhere.
+
+**Stylus only** and the palm rejection of the handwriting canvas apply here too. A pen with an eraser on its other end erases with it.
 
 ## Handwriting as a layout
 
@@ -152,6 +178,7 @@ The panel is also the **Handwriting** bundle on [Extensions](/reference/settings
 - **BOOX low-latency ink**: off by default, and shown only in the BOOX build running on an Onyx BOOX e-ink device. The pen's strokes are drawn by the screen's own fast pen mode, so ink keeps up with the stylus. Only the panel docked in the keyboard uses it. Turn it off if buttons, finished ink or recognized text stop refreshing properly.
 - **Automatic space**: on by default. Inserts a space between words you write one after another, but never before punctuation, and never next to Chinese, Japanese, Thai or another script written without spaces.
 - **Offline recogniser for Chinese and Japanese**: off by default, and shown only where ML Kit is in the build. With it on, Chinese and Japanese read through zinnia; see [zinnia for Chinese and Japanese](#zinnia-for-chinese-and-japanese).
+- **Draw on the screen**: off by default. Adds a button that turns the screen into a canvas over the app; see [Drawing on the screen](#drawing-on-the-screen).
 - **Panel layout**: opens the layout editor described in [The panel is a layout](#the-panel-is-a-layout).
 - **Pen thickness**, **Pen color** and **When ink turns into text**: the pen's width from 1 to 12 dp (default 4), its color (the theme's accent until you pick one), and how strokes leave the canvas: Dissolve (default), Fade, Shrink, Rise or Disappear at once.
 - **Panel height**: opens the canvas taller than the keyboard, without changing the keys. The emoji panel has its own, under Emoji.

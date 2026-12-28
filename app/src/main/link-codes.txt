@@ -2532,3 +2532,4 @@ s expander expander_number_fields_title
 s typing/suggestions typing_app_next_words_title
 s typing/corrections typing_space_takes_top_known_title
 s typing/suggestions typing_autofill_beside_words_title
+s tool/HANDWRITING tooldetail_handwriting_draw_title

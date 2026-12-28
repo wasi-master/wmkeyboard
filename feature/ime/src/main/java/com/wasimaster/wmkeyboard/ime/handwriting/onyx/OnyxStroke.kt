@@ -12,6 +12,8 @@ internal data class OnyxPenStyle(val color: Color, val widthDp: Float)
 internal data class OnyxChromeRegions(
     val languageChip: Boolean = false,
     val fullScreenButton: Boolean = false,
+    /** The draw button, beside the full-screen one (#1954). */
+    val drawButton: Boolean = false,
 )
 
 /** Shared with raw callbacks and Compose gestures at gesture boundaries. */

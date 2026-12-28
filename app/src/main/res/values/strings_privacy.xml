@@ -347,7 +347,7 @@
     <string name="privacy_permissions_all_files_title">All files access</string>
     <string name="privacy_permissions_all_files_subtitle">The file manager tools open to pick a file inside the keyboard</string>
     <string name="privacy_permissions_overlay_title">Display over other apps</string>
-    <string name="privacy_permissions_overlay_subtitle">The floating buttons that open the keyboard and the AI chat</string>
+    <string name="privacy_permissions_overlay_subtitle">The floating button, tools in a floating box, and drawing on the screen</string>
     <string name="privacy_permissions_exact_alarms_title">Alarms and reminders</string>
     <string name="privacy_permissions_exact_alarms_subtitle">Clock tool alarms and timers ring at the exact minute</string>
     <string name="privacy_permissions_full_screen_title">Full-screen notifications</string>

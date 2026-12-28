@@ -415,6 +415,7 @@ internal class OnyxRawInkView(context: Context) : View(context) {
         val excluded = buildList {
             if (currentChrome.languageChip) add(Rect(0, 0, chipWidth, chipHeight))
             if (currentChrome.fullScreenButton) add(Rect(width - corner, 0, width, corner))
+            if (currentChrome.drawButton) add(Rect(width - 2 * corner, 0, width - corner, corner))
         }
         runCatching { helper?.setLimitRect(Rect(0, 0, width, height), excluded) }
             .onFailure { fail(it) }

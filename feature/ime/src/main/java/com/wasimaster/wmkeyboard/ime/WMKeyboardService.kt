@@ -9276,6 +9276,7 @@ open class WMKeyboardService : InputMethodService() {
         onBarMoved = { x, y -> serviceScope.launch { settingsRepository.setHandwritingFullScreenBar(x, y) } },
         onStrokeStart = ::onHandwritingStrokeStart,
         onStrokeCancel = ::onHandwritingStrokeCancel,
+        onDraw = ::openScreenDrawing,
     )
 
     /**
@@ -10320,6 +10321,8 @@ open class WMKeyboardService : InputMethodService() {
         val wanted = setting.enabled && !floatingButtonDismissed && !floatingButtonAway && !hidingForScreenshot &&
             (setting.whileTyping || !windowOnScreen) &&
             !(setting.hideInLandscape && landscape) &&
+            // Under a drawing's canvas, where every touch is the pen's (#1954).
+            !(screenDrawingDelegate.isInitialized() && screenDrawing.penUp) &&
             // Last: a call to the system, on every field, for a button most people never switch on.
             Settings.canDrawOverlays(this)
         if (wanted) {
@@ -10337,6 +10340,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun liftFloatingButtons(topPx: Int?) {
         if (floatingButtonDelegate.isInitialized()) floatingButton.keepAbove(topPx)
         floatingBoxes.forEach { it.keepAbove(topPx) }
+        if (screenDrawingDelegate.isInitialized()) screenDrawing.keepAbove(topPx)
     }
 
     /** One of the floating button's gestures, or a quick menu slot (#755). */
@@ -10629,6 +10633,7 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch {
                 if (screenshotJob?.isActive == true) return@launch
                 hidingForScreenshot = false
+                if (screenDrawingDelegate.isInitialized()) screenDrawing.stepAside(false)
                 syncSummonButton()
             }
         }
@@ -11863,6 +11868,86 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    // ---- drawing over the screen (#1954) ----
+
+    /** The drawing over the app, made the first time it is asked for. */
+    private val screenDrawingDelegate: Lazy<com.wasimaster.wmkeyboard.ime.floating.ScreenDrawingOverlay> = lazy {
+        com.wasimaster.wmkeyboard.ime.floating.ScreenDrawingOverlay(
+            context = this,
+            host = object : com.wasimaster.wmkeyboard.ime.floating.ScreenDrawingOverlay.Host {
+                override val settings: KeyboardSettings get() = _uiState.value.settings
+                override val canScreenshot: Boolean get() = isSupportedTool(ToolbarTool.SCREENSHOT)
+                override fun drawingOverlayChanged() = syncSummonButton()
+                override fun penTakenUp() {
+                    if (windowOnScreen) requestHideSelf(0)
+                }
+                override fun haptic() = vibrate()
+                override fun screenshotDrawing() = this@WMKeyboardService.screenshotDrawing()
+                override fun saveDrawing(picture: com.wasimaster.wmkeyboard.ime.floating.ScreenDrawingOverlay.Picture) =
+                    drawingFile(picture) { file ->
+                        // The permission Android 9 and older wants is asked for on a screen of its own, under the canvas.
+                        if (!GallerySaver.canSave(this@WMKeyboardService)) screenDrawing.penDown()
+                        saveToGalleryIfEnabled(file, MediaMime.PNG, enabled = true, namePrefix = "DRAW", confirm = true)
+                    }
+                override fun shareDrawing(picture: com.wasimaster.wmkeyboard.ime.floating.ScreenDrawingOverlay.Picture) =
+                    drawingFile(picture, ::sharePngFile)
+            },
+        )
+    }
+    private val screenDrawing by screenDrawingDelegate
+
+    /**
+     * The handwriting panel's draw button: the keyboard goes, and the whole
+     * screen is a canvas over the app. Ink waiting to be read goes with it,
+     * as it does into the full-screen canvas. Without the overlay grant, its
+     * disclosure opens instead.
+     */
+    private fun openScreenDrawing() {
+        vibrate()
+        if (!Settings.canDrawOverlays(this)) {
+            runCatching {
+                startActivity(SpecialAccessActivity.intent(this, SpecialAccess.OVERLAY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            return
+        }
+        dropKeyboardHandwritingInk()
+        if (screenDrawing.open()) requestHideSelf(0)
+    }
+
+    /**
+     * Android's own screenshot of the app with the drawing on it, by the way
+     * the Screenshot tool takes one. The bar steps out of the picture; its
+     * wait ending brings it back. With the service off, what opens is its
+     * disclosure, which has to take touches.
+     */
+    private fun screenshotDrawing() {
+        if (SystemButtonsService.current == null) screenDrawing.penDown() else screenDrawing.stepAside(true)
+        takeScreenshot()
+    }
+
+    /** Makes [picture] a PNG in the media cache, off the main thread, and hands it to [then]. Gone within hours. */
+    private fun drawingFile(
+        picture: com.wasimaster.wmkeyboard.ime.floating.ScreenDrawingOverlay.Picture,
+        then: (File) -> Unit,
+    ) {
+        serviceScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bitmap = picture.render() ?: return@runCatching null
+                    try {
+                        val dir = File(cacheDir, "media").apply { mkdirs() }
+                        File.createTempFile(ProviderMediaCleanup.ONCE_PREFIX, ".png", dir).also { target ->
+                            target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        }
+                    } finally {
+                        bitmap.recycle()
+                    }
+                }.getOrNull()
+            }
+            if (file == null) toast(R.string.ime_screen_drawing_error) else then(file)
+        }
+    }
+
     /** Starts the Look up card afresh, [extras] filling in what it is about. */
     private fun openLookupCard(extras: (Intent) -> Unit) {
         val intent = Intent()
@@ -12140,6 +12225,7 @@ open class WMKeyboardService : InputMethodService() {
         // may be the landscape it stays out of.
         if (floatingButtonDelegate.isInitialized()) floatingButton.relayout()
         floatingBoxes.forEach { it.relayout() }
+        if (screenDrawingDelegate.isInitialized()) screenDrawing.relayout()
         // What was read is laid out anew, so its translations are no longer over it (#1592).
         closeScreenTranslation()
         syncSummonButton()
@@ -14632,6 +14718,8 @@ open class WMKeyboardService : InputMethodService() {
         if (arriving) floatingButtonDismissed = false
         // The keys now cover part of what was read (#1592).
         if (arriving) closeScreenTranslation()
+        // Someone who brings the keys up is done drawing for now (#1954).
+        if (arriving && screenDrawingDelegate.isInitialized()) screenDrawing.penDown()
         if (arriving) settleArrivalInsets()
         // The keys' opening animation, where one is picked (#1860).
         if (arriving) KeyboardArrivals.arrived()
@@ -14775,6 +14863,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.aiChatShown) AiChatController.declineRenameAsk()
         // The app moves under the translations over it as the keys go (#1592).
         closeScreenTranslation()
+        if (screenDrawingDelegate.isInitialized()) screenDrawing.keepAbove(null)
         syncSummonButton()
         KeyboardControls.setUpOverOwnApp(false)
         // The keyboard going away is not the user leaving the app (#1406,
@@ -15070,6 +15159,8 @@ open class WMKeyboardService : InputMethodService() {
         shakeDetector?.setListening(false)
         // So is the floating button: it is the keyboard's, and another one is
         // in charge now.
+        // The drawing first: its going puts the button back where the pen had it away.
+        if (screenDrawingDelegate.isInitialized()) screenDrawing.close()
         if (floatingButtonDelegate.isInitialized()) floatingButton.hide()
         floatingBoxes.forEach { it.close() }
         closeScreenTranslation()
@@ -16329,6 +16420,7 @@ open class WMKeyboardService : InputMethodService() {
         if (com.wasimaster.wmkeyboard.ime.launch.EmulatedWindows.anyOpen) to += "an app in a window"
         if (privacyShade.showing) to += "the privacy shade"
         if (screenTranslationShown()) to += "a translated screen"
+        if (screenDrawingDelegate.isInitialized() && screenDrawing.showing) to += "a drawing on the screen"
     }
 
     /** An alarm or a timer is ringing, which this process does. */
@@ -66288,7 +66380,7 @@ open class WMKeyboardService : InputMethodService() {
                     commitImageFile(file, MediaMime.PNG, mode)
                     refreshSuggestions()
                 }
-                override fun share(file: File) = shareSpeedCard(file)
+                override fun share(file: File) = sharePngFile(file)
                 override fun saveToGallery(file: File, confirm: Boolean) =
                     saveToGalleryIfEnabled(file, MediaMime.PNG, enabled = true, namePrefix = "SPEED", confirm = confirm)
                 override fun insertText(text: String) = onToolTextInsert(text)
@@ -66303,8 +66395,8 @@ open class WMKeyboardService : InputMethodService() {
 
     fun onSpeedTestAction(action: com.wasimaster.wmkeyboard.ime.speedtest.SpeedTestAction) = speedTest.onAction(action)
 
-    /** The speed test's card on the share sheet, as a PNG. */
-    private fun shareSpeedCard(file: File) {
+    /** A PNG this app made on the share sheet: the speed test's card, or a drawing. */
+    private fun sharePngFile(file: File) {
         val uri = runCatching {
             FileProvider.getUriForFile(this, clipboardFileProviderAuthority, file)
         }.getOrNull() ?: return

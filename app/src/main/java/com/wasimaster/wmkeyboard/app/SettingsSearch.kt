@@ -2705,6 +2705,7 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
         R.string.tooldetail_handwriting_zinnia_title,
         R.string.tooldetail_handwriting_zinnia_subtitle,
     ).takeIf { HandwritingModels.mlKitInBuild },
+    toolEntry(ToolbarTool.HANDWRITING, R.string.tooldetail_handwriting_draw_title, R.string.tooldetail_handwriting_draw_subtitle),
     toolEntry(ToolbarTool.HANDWRITING, R.string.tooldetail_handwriting_pen_width_title),
     toolEntry(ToolbarTool.HANDWRITING, R.string.tooldetail_handwriting_pen_color_title, R.string.tooldetail_handwriting_pen_color_subtitle),
     toolEntry(ToolbarTool.HANDWRITING, R.string.tooldetail_handwriting_ink_fade_title, R.string.tooldetail_handwriting_ink_fade_subtitle),

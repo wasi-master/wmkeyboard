@@ -108,6 +108,8 @@ class HandwritingFullScreenControls(
     val onStrokeStart: () -> Unit = {},
     /** Re-arm pending recognition when a started gesture finishes empty. */
     val onStrokeCancel: () -> Unit = {},
+    /** The panel's draw button: a canvas over the app whose ink stays a drawing (#1954). */
+    val onDraw: () -> Unit = {},
 )
 
 val LocalHandwritingFullScreen = staticCompositionLocalOf { HandwritingFullScreenControls() }

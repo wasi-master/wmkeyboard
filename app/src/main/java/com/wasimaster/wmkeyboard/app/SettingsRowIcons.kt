@@ -3049,6 +3049,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_email_domains_title) { Icons.Outlined.AlternateEmail }
         put(R.string.theme_honeycomb_plain_bottom_title) { Icons.Outlined.Category }
         put(R.string.appearance_toolbar_back_hold_delay_title) { Icons.Outlined.Timer }
+        put(R.string.tooldetail_handwriting_draw_title) { Icons.Outlined.Brush }
         // ---- Offline Whisper ----
         put(R.string.models_whisper_cores_title) { Icons.Outlined.Memory }
         // ---- Text expander ----

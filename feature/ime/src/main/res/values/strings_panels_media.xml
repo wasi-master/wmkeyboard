@@ -189,6 +189,21 @@
     <string name="ime_handwriting_bar_handle_desc">Move the bar: drag it, or tap to send it to the other end of the screen</string>
     <string name="ime_handwriting_ink_on_desc">Writing. Tap to use the app instead</string>
     <string name="ime_handwriting_ink_off_desc">Using the app. Tap to write</string>
+    <string name="ime_handwriting_draw_desc">Draw over the app</string>
+    <!-- The bar over a drawing on the screen, opened from the handwriting canvas. -->
+    <string name="ime_screen_drawing_label">Drawing on the screen</string>
+    <string name="ime_screen_drawing_move_desc">Move the bar: drag it</string>
+    <!-- The pen is in hand; a tap puts it down so that touches go to the app under the drawing. -->
+    <string name="ime_screen_drawing_use_app_desc">Drawing. Tap to use the app and keep the drawing up</string>
+    <string name="ime_screen_drawing_draw_desc">Using the app. Tap to draw</string>
+    <string name="ime_screen_drawing_redo_desc">Redo</string>
+    <string name="ime_screen_drawing_more_desc">Color, width, clear, save and share</string>
+    <string name="ime_screen_drawing_save_desc">Save the drawing to the gallery</string>
+    <string name="ime_screen_drawing_screenshot_desc">Take a screenshot with the drawing</string>
+    <string name="ime_screen_drawing_close_question">Close and lose the drawing?</string>
+    <!-- Answers "Close and lose the drawing?". -->
+    <string name="ime_screen_drawing_discard_action">Discard</string>
+    <string name="ime_screen_drawing_error">Could not make a picture of the drawing</string>
     <string name="ime_handwriting_stylus_hint">Write with your stylus over a text field</string>
     <!-- Shown in place of the writing area of a handwriting layout in a
          build without the recognizer (F-Droid's). -->

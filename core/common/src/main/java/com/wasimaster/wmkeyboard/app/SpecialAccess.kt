@@ -105,7 +105,8 @@ enum class SpecialAccess {
 
     /**
      * "Display over other apps", for the floating keyboard button (issue
-     * #374). Nothing is read with it: the one window it draws is the button.
+     * #374), the tools' floating boxes (#1155) and drawing on the screen
+     * (#1954). Nothing is read with it.
      */
     OVERLAY,
 

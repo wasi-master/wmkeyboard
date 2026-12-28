@@ -4703,6 +4703,8 @@ data class HandwritingBehaviorSettings(
      * used regardless.
      */
     val handwritingZinnia: Boolean = false,
+    /** The panel's canvas has a button to draw over the app on screen, ink that is never read as text (#1954). */
+    val drawOnScreen: Boolean = false,
 )
 
 /** Answers worked out from what is typed, and the words for each tool. */
@@ -16136,6 +16138,7 @@ class SettingsRepository(private val context: Context) {
         private val CALENDAR_ON_THIS_DAY_LANGUAGE = stringPreferencesKey("calendar_on_this_day_lang")
         private val HANDWRITING_STYLUS_ONLY = booleanPreferencesKey("handwriting_stylus_only")
         private val HANDWRITING_ONYX_PEN = booleanPreferencesKey("handwriting_onyx_pen")
+        private val HANDWRITING_DRAW_ON_SCREEN = booleanPreferencesKey("handwriting_draw_on_screen")
         private val HANDWRITING_COMMIT_DELAY = intPreferencesKey("handwriting_commit_delay")
         private val HANDWRITING_AUTO_SPACE = booleanPreferencesKey("handwriting_auto_space")
         private val HANDWRITING_FULL_SCREEN_MODE = stringPreferencesKey("handwriting_full_screen_mode")
@@ -17441,6 +17444,7 @@ class SettingsRepository(private val context: Context) {
             calendarTool = readCalendarTool(p, defaults),
             handwritingBehavior = HandwritingBehaviorSettings(
                 handwritingStylusOnly = p[HANDWRITING_STYLUS_ONLY] ?: defaults.handwritingStylusOnly,
+                drawOnScreen = p[HANDWRITING_DRAW_ON_SCREEN] ?: defaults.handwritingBehavior.drawOnScreen,
                 handwritingInk = HandwritingInkSettings(
                     penWidthDp = p[HANDWRITING_PEN_WIDTH]?.coerceIn(HandwritingPenWidthRange)
                         ?: defaults.handwritingInk.penWidthDp,
@@ -21479,6 +21483,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setHandwritingOnyxPen(value: Boolean) =
         editPrefs { it[HANDWRITING_ONYX_PEN] = value }
+    }
+
+    suspend fun setHandwritingDrawOnScreen(value: Boolean) {
+        editPrefs { it[HANDWRITING_DRAW_ON_SCREEN] = value }
 
     suspend fun setHandwritingZinnia(value: Boolean) =
         editPrefs { it[HANDWRITING_ZINNIA] = value }

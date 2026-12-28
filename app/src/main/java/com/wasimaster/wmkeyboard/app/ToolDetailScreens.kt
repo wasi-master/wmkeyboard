@@ -2776,6 +2776,29 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.handwritingZinnia,
                     ) { scope.launch { repository.setHandwritingZinnia(it) } }
                 }
+                // Draws over the app, as the floating button does, so it
+                // needs the same grant (#1954).
+                item(level = SettingLevel.STANDARD) {
+                    val on = settings.watch { it.handwritingBehavior.drawOnScreen }
+                    val askOverlay = rememberDisclosedSpecialAccess(SpecialAccess.OVERLAY)
+                    val overlayOn = rememberGrantState { android.provider.Settings.canDrawOverlays(it) }
+                    ToggleSetting(
+                        R.string.tooldetail_handwriting_draw_title,
+                        stringResource(
+                            if (on && !overlayOn) {
+                                R.string.tooldetail_handwriting_draw_needs_overlay
+                            } else {
+                                R.string.tooldetail_handwriting_draw_subtitle
+                            },
+                        ),
+                        on,
+                        info = stringResource(R.string.tooldetail_handwriting_draw_info),
+                        default = SettingsDefaults.handwritingBehavior.drawOnScreen,
+                    ) {
+                        scope.launch { repository.setHandwritingDrawOnScreen(it) }
+                        if (it && !overlayOn) askOverlay()
+                    }
+                }
                 item(level = SettingLevel.ADVANCED) {
                     SliderSetting(
                         R.string.tooldetail_handwriting_pause_title,
