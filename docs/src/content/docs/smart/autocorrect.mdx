@@ -314,6 +314,8 @@ Two kinds of character are deliberately left out. **Quotes** (`"`, `'`, `` ` ``,
 
 **Your own pairs**, under the switch while it's on, adds the pairs you want closed too. Type each pair as its two characters, opener first, with a space between pairs: `<> «» ‹› “” ‘’ ¿? ¡! ⌊⌋ ⌈⌉ ⟪⟫ ⦇⦈`. Each one works like a built-in bracket: the opener types the pair where there's room for it, the closer steps over its own half, and one backspace takes an empty pair out. They [wrap a selection](/tools/text-editing/) too. A pair needs two different characters and the opener can't be a letter, a digit or a straight quote, which **Close quotes for me** handles; anything else in the box is skipped.
 
+Two more switches sit in the same group (Advanced, in the next version after 0.6.9). **Close brackets in front of text too** types the pair wherever the cursor is, so `(` in front of a word gives `()` as well; off, only the opener is typed there. **Backspace deletes an empty pair** is on, as described above; turn it off and Backspace takes only the opening bracket or quote and leaves the closing one.
+
 These pairs, **Close quotes for me** and the selection wrap work in the keyboard's own text boxes as well as in apps, since 0.6.8: the clip editor, Combine's boxes, Find and replace, a note, a to-do and the rest. The search boxes are left out, where a closed `(` would search for `()`; Find and replace's search box is the exception, since a pattern is written there.
 
 The rule also stands down when the bracket lands in front of a word. `(` typed immediately before `world` is you putting brackets around that word by hand, and a closer dropped into the middle of it would only have to be deleted again. A space, a mark, another bracket or the end of the text all leave room for the pair. Passwords, email fields and number pads are untouched. Web addresses are not: a browser's address bar is a search box as often as an address box, and a bracket typed there pairs the same as anywhere else.
@@ -435,6 +437,8 @@ Android has a spell checker of its own, separate from the keyboard: it draws the
 | Space between CJK and Latin letters | Off | always |
 | Close brackets for me | Off | always |
 | Your own pairs | empty | Close brackets for me on |
+| Close brackets in front of text too | Off | Close brackets for me on |
+| Backspace deletes an empty pair | On | Close brackets or Close quotes for me on |
 | Close quotes for me | Off | always |
 | Continue lists | Off | always |
 | Smart punctuation key | Off | always |

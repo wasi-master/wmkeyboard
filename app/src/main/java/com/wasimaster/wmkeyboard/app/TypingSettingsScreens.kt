@@ -893,6 +893,7 @@ internal fun TypingWritingSettings(
     val autoSpaceOn = settings.watch { it.autoText.spaceAfterPunctuation }
     val hugOn = settings.watch { it.autoText.hugPunctuation }
     val closeBracketsOn = settings.watch { it.textEditing.autoCloseBrackets }
+    val closePairsOn = settings.watch { it.textEditing.autoCloseBrackets || it.textEditing.autoCloseQuotes }
     val smartPunctuationOn = settings.watch { it.autoText.smartPunctuation }
     val recaseOn = settings.watch { it.textEditing.recapitalizeSelectionWithShift }
     val capitalizeOn = settings.watch { it.autoText.capitalize }
@@ -1240,6 +1241,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.textEditing.autoCloseCustomPairs,
             ) { repository.setAutoCloseCustomPairs(it) }
         }
+        item(visible = closeBracketsOn, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_auto_close_before_text_title,
+                stringResource(R.string.typing_auto_close_before_text_subtitle),
+                settings.watch { it.textEditing.autoCloseBeforeText },
+                info = stringResource(R.string.typing_auto_close_before_text_info),
+                default = SettingsDefaults.textEditing.autoCloseBeforeText,
+            ) { scope.launch { repository.setAutoCloseBeforeText(it) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.typing_auto_close_quotes_title,
@@ -1248,6 +1258,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.textEditing.autoCloseQuotes,
                 info = stringResource(R.string.typing_auto_close_quotes_info),
             ) { scope.launch { repository.setAutoCloseQuotes(it) } }
+        }
+        item(visible = closePairsOn, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_backspace_empty_pair_title,
+                stringResource(R.string.typing_backspace_empty_pair_subtitle),
+                settings.watch { it.textEditing.backspaceDeletesEmptyPair },
+                info = stringResource(R.string.typing_backspace_empty_pair_info),
+                default = SettingsDefaults.textEditing.backspaceDeletesEmptyPair,
+            ) { scope.launch { repository.setBackspaceDeletesEmptyPair(it) } }
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(

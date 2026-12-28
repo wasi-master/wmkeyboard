@@ -100,15 +100,18 @@ fun parseBracketPairs(text: String): Map<Char, String> {
  * holds for any text, not only letters: "@name", "#tag", "$5", an emoji or a
  * quotation all get their bracket closed by hand (#970). The pair goes in only
  * where nothing would end up inside it: before a space, a line break, the end
- * of the text, another closer ("[(]"), or a mark that ends a clause.
+ * of the text, another closer ("[(]"), or a mark that ends a clause. With
+ * [beforeText] it goes in in front of anything (#1994).
  */
 fun autoCloseCloserFor(
     typed: Char,
     after: CharSequence?,
     pairs: Map<Char, String> = AUTO_CLOSE_PAIRS,
     closers: Set<Char> = AUTO_CLOSE_CLOSERS,
+    beforeText: Boolean = false,
 ): String? {
     val closer = pairs[typed] ?: return null
+    if (beforeText) return closer
     val next = after?.firstOrNull() ?: return closer
     // A pair of the user's own may close on a mark ("¿" then "?"), which is
     // room for a pair like any other.

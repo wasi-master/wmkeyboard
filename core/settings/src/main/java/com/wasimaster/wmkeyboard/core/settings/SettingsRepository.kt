@@ -8844,6 +8844,10 @@ data class TextEditingSettings(
      * built-in brackets. They wrap a selection too.
      */
     val autoCloseCustomPairs: String = "",
+    /** The pair goes in whatever follows the caret, not only where there is room for it (#1994). */
+    val autoCloseBeforeText: Boolean = false,
+    /** One backspace on an empty pair takes both halves; off, only the opener goes (#1994). Quotes too. */
+    val backspaceDeletesEmptyPair: Boolean = true,
     /** The same for `"` and `'`, except right after a letter or digit (#970). */
     val autoCloseQuotes: Boolean = false,
     /**
@@ -14916,6 +14920,8 @@ class SettingsRepository(private val context: Context) {
         private val AUTO_CLOSE_BRACKETS = booleanPreferencesKey("auto_close_brackets")
         private val AUTO_CLOSE_CUSTOM_PAIRS = stringPreferencesKey("auto_close_custom_pairs")
         private val AUTO_CLOSE_QUOTES = booleanPreferencesKey("auto_close_quotes")
+        private val AUTO_CLOSE_BEFORE_TEXT = booleanPreferencesKey("auto_close_before_text")
+        private val BACKSPACE_DELETES_EMPTY_PAIR = booleanPreferencesKey("backspace_deletes_empty_pair")
         /**
          * Read only: the text-editing pad's grid from before panel layouts. Folded
          * into [customPanelLayouts] while no TEXT_EDIT layout is stored, and
@@ -19444,6 +19450,9 @@ class SettingsRepository(private val context: Context) {
             autoCloseCustomPairs =
                 p[AUTO_CLOSE_CUSTOM_PAIRS] ?: defaults.textEditing.autoCloseCustomPairs,
             autoCloseQuotes = p[AUTO_CLOSE_QUOTES] ?: defaults.textEditing.autoCloseQuotes,
+            autoCloseBeforeText = p[AUTO_CLOSE_BEFORE_TEXT] ?: defaults.textEditing.autoCloseBeforeText,
+            backspaceDeletesEmptyPair =
+                p[BACKSPACE_DELETES_EMPTY_PAIR] ?: defaults.textEditing.backspaceDeletesEmptyPair,
             recapitalizeSelectionWithShift = p[RECAPITALIZE_SELECTION_WITH_SHIFT]
                 ?: defaults.textEditing.recapitalizeSelectionWithShift,
             shiftRecasesWordAtCaret = p[SHIFT_RECASES_WORD_AT_CARET]
@@ -27336,6 +27345,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutoCloseBrackets(value: Boolean) =
         editPrefs { it[AUTO_CLOSE_BRACKETS] = value }
+
+    suspend fun setAutoCloseBeforeText(value: Boolean) =
+        editPrefs { it[AUTO_CLOSE_BEFORE_TEXT] = value }
+
+    suspend fun setBackspaceDeletesEmptyPair(value: Boolean) =
+        editPrefs { it[BACKSPACE_DELETES_EMPTY_PAIR] = value }
 
     suspend fun setAutoCloseCustomPairs(value: String) =
         editPrefs { it[AUTO_CLOSE_CUSTOM_PAIRS] = value.take(AUTO_CLOSE_CUSTOM_PAIRS_MAX) }

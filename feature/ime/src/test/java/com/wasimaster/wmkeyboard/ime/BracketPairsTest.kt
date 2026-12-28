@@ -55,6 +55,13 @@ class BracketPairsTest {
     }
 
     @Test
+    fun `with the setting on a bracket closes in front of text too`() {
+        assertEquals(")", autoCloseCloserFor('(', "world", beforeText = true))
+        assertEquals("]", autoCloseCloserFor('[', "\"quote\"", beforeText = true))
+        assertNull(autoCloseCloserFor('"', "world", beforeText = true))
+    }
+
+    @Test
     fun `anything that is not a word leaves room for the pair`() {
         assertEquals(")", autoCloseCloserFor('(', " world"))
         assertEquals(")", autoCloseCloserFor('(', "."))

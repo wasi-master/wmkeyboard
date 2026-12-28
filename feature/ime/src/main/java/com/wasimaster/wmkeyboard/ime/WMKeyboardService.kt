@@ -18645,7 +18645,8 @@ open class WMKeyboardService : InputMethodService() {
         if (stepsOver) return before.caretAt(at + 1)
         val closer = when {
             quote && editing.autoCloseQuotes -> autoCloseQuoteFor(c, before.text.getOrNull(at - 1), ahead, bracketClosers)
-            !quote && editing.autoCloseBrackets -> autoCloseCloserFor(c, ahead, pairs, bracketClosers)
+            !quote && editing.autoCloseBrackets ->
+                autoCloseCloserFor(c, ahead, pairs, bracketClosers, editing.autoCloseBeforeText)
             else -> null
         } ?: return null
         val typed = before.typed(insert)
@@ -18658,6 +18659,7 @@ open class WMKeyboardService : InputMethodService() {
         val head = before.text.substring(0, before.at)
         val opener = head.lastOrNull() ?: return false
         val editing = state.settings.textEditing
+        if (!editing.backspaceDeletesEmptyPair) return false
         val pairs = bracketPairs(state)
         val on = if (opener == '"' || opener == '\'') editing.autoCloseQuotes else editing.autoCloseBrackets && opener in pairs
         return on && deletesEmptyPair(head, before.text.substring(before.at), pairs)
@@ -21410,7 +21412,10 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.settings.textEditing.autoCloseBrackets || !state.allowsBracketPairs) return
         val pairs = bracketPairs(state)
         if (text.length != 1 || text[0] !in pairs) return
-        val closer = autoCloseCloserFor(text[0], ic.getTextAfterCursor(1, 0), pairs, bracketClosers) ?: return
+        val closer = autoCloseCloserFor(
+            text[0], ic.getTextAfterCursor(1, 0), pairs, bracketClosers,
+            beforeText = state.settings.textEditing.autoCloseBeforeText,
+        ) ?: return
         placeCloser(ic, text, closer)
     }
 
@@ -21526,7 +21531,7 @@ open class WMKeyboardService : InputMethodService() {
         before: CharSequence,
         state: KeyboardUiState,
     ): Boolean {
-        if (!state.allowsBracketPairs) return false
+        if (!state.allowsBracketPairs || !state.settings.textEditing.backspaceDeletesEmptyPair) return false
         val opener = before.lastOrNull() ?: return false
         val bracketPairs = bracketPairs(state)
         val pairs = if (opener == '"' || opener == '\'') {

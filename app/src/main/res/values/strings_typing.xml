@@ -347,6 +347,12 @@
     <string name="typing_auto_close_brackets_subtitle">Press ( [ { and the keyboard types the closing half, with the cursor between them</string>
     <string name="typing_auto_close_custom_pairs_title">Your own pairs</string>
     <string name="typing_auto_close_custom_pairs_hint">Two characters for each pair, opener first, with a space between pairs: &lt;&gt; «» ¿? 「」</string>
+    <string name="typing_auto_close_before_text_title">Close brackets in front of text too</string>
+    <string name="typing_auto_close_before_text_subtitle">( typed in front of a word gives (), not just (</string>
+    <string name="typing_auto_close_before_text_info">This setting is off by default, and the closing half is only typed where nothing follows the cursor but a space, a mark or the end of the text. A bracket typed right in front of a word is then taken as the start of a pair you put around that word yourself. With this on, the closing half is typed wherever the cursor is, in the middle of a word too.</string>
+    <string name="typing_backspace_empty_pair_title">Backspace deletes an empty pair</string>
+    <string name="typing_backspace_empty_pair_subtitle">With the cursor inside (), one press deletes both halves</string>
+    <string name="typing_backspace_empty_pair_info">This setting is on by default, so the press that takes back an opening bracket or quote also takes the closing one that came with it. Turn it off and Backspace deletes only the opening half and leaves the closing one where it is.</string>
     <string name="typing_auto_close_brackets_info">This setting is off by default. With it on, pressing an opening bracket types the closing one behind the cursor and leaves the cursor between the two, so you type straight inside the pair: press ( and you get (), ready for what goes in it. Pressing the closing bracket when it is already the next character steps over it instead of typing a second one, and one backspace on an empty pair takes both halves out. The CJK brackets are included, and so are the fullwidth ones. Quotes are not: the apostrophe in \"don\'t\" shares that key, and closing it would be wrong more often than right. Nor is &lt;, which outside code is a less-than sign. Passwords, email fields and number pads are left alone; a browser\'s address bar is not.</string>
 
     <string name="typing_shift_recase_title">Shift changes the case of the selection</string>
