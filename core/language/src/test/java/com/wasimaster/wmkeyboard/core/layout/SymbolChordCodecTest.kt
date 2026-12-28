@@ -47,6 +47,31 @@ class SymbolChordCodecTest {
     }
 
     @Test
+    fun `a chord on another held key keeps its name and reads back`() {
+        val clipboard = KeyAlternate(KeyAction.Tool(ToolbarTool.CLIPBOARD))
+        val map = mapOf("shift+l" to clipboard, "abc+1" to clipboard, "more++" to clipboard)
+        assertEquals(map, SymbolChordCodec.decode(SymbolChordCodec.encode(map)))
+        assertEquals("shift+l", SymbolChord.idOf(ChordTrigger.SHIFT, "l"))
+        assertEquals("l", SymbolChord.idOf(ChordTrigger.SYMBOLS, "l"))
+        assertEquals(ChordTrigger.MORE_SYMBOLS to "+", SymbolChord.parse("more++"))
+        assertEquals(ChordTrigger.SYMBOLS to "+", SymbolChord.parse("+"))
+        assertNull(SymbolChord.parse("ctrl+l"))
+        assertNull(SymbolChord.parse("shift+lo"))
+    }
+
+    @Test
+    fun `each held key has its own chords, and the more key ?123's besides`() {
+        val emoji = KeyAlternate(KeyAction.Emoji)
+        val space = KeyAlternate(KeyAction.Space)
+        val all = mapOf("shift+l" to emoji, "more+1" to emoji, "1" to space).effectiveChords()
+        val language = DefaultSymbolChords.getValue("l")
+        assertEquals(mapOf("l" to emoji), all.chordsUnder(ChordTrigger.SHIFT))
+        assertEquals(mapOf("1" to space, "l" to language), all.chordsUnder(ChordTrigger.SYMBOLS))
+        assertEquals(mapOf("1" to emoji, "l" to language), all.chordsUnder(ChordTrigger.MORE_SYMBOLS))
+        assertTrue(all.chordsUnder(ChordTrigger.LETTERS).isEmpty())
+    }
+
+    @Test
     fun `garbage decodes to nothing`() {
         assertTrue(SymbolChordCodec.decode("not json").isEmpty())
         assertTrue(SymbolChordCodec.decode(null).isEmpty())

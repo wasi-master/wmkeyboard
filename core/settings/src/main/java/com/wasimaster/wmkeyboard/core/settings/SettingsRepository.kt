@@ -11586,7 +11586,8 @@ data class GestureSettings(
     val symbolChords: Boolean = true,
     /**
      * The user's chords for [symbolChords], keyed by the tapped key's
-     * character, over [com.wasimaster.wmkeyboard.core.layout.DefaultSymbolChords];
+     * character, with the held key in front when it is not `?123` (`shift+l`,
+     * [com.wasimaster.wmkeyboard.core.layout.SymbolChord.idOf]), over [com.wasimaster.wmkeyboard.core.layout.DefaultSymbolChords];
      * read through `chordOf`. A key bound to `KeyAction.None` is a default the
      * user cleared.
      */
@@ -28780,7 +28781,8 @@ class SettingsRepository(private val context: Context) {
         }
 
     /**
-     * Binds a `?123` chord on the key typing [token] to [binding] (issue #754).
+     * Binds the chord named [token] (`l` for `?123`+L, `shift+l` for Shift+L)
+     * to [binding] (issue #754).
      * Null puts it back to its default (none, for most keys); `KeyAction.None`
      * clears it, default or not.
      */

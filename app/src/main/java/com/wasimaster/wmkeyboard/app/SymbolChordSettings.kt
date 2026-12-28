@@ -1,6 +1,12 @@
 package com.wasimaster.wmkeyboard.app
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -10,9 +16,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.layout.ChordTrigger
 import com.wasimaster.wmkeyboard.core.layout.DefaultSymbolChords
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
@@ -25,9 +33,10 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import kotlinx.coroutines.launch
 
 /**
- * The `?123` chords group of the gestures page (issue #754): the switch, one
- * row per chord in force, a row to add one, and a reset. Each chord row opens
- * the same action picker a multi-finger swipe gets; **No action** removes it.
+ * The chords group of the gestures page (issue #754, and #1917 for the keys
+ * other than `?123`): the switch, one row per chord in force, a row to add one,
+ * and a reset. Each chord row opens the same action picker a multi-finger swipe
+ * gets; **No action** removes it.
  */
 @Composable
 internal fun SymbolChordSettings(
@@ -59,7 +68,7 @@ internal fun SymbolChordSettings(
         for ((token, binding) in inForce) {
             item(visible = on, key = "chord-$token") {
                 NavRow(
-                    title = stringResource(R.string.typing_symbol_chord_row_title, token.uppercase()),
+                    title = chordTitle(token),
                     icon = SettingsRowIcons[R.string.typing_symbol_chord_row_title],
                     value = fingerSwipeBindingName(binding, layouts, modes),
                 ) { picking = token }
@@ -104,24 +113,59 @@ internal fun SymbolChordSettings(
     }
 }
 
-/** Names the key a new chord taps: the one character it types. */
+/** A chord as its two keys: "?123 + L", "Shift + 1". */
+@Composable
+private fun chordTitle(id: String): String {
+    val (trigger, token) = SymbolChord.parse(id) ?: (ChordTrigger.SYMBOLS to id)
+    if (trigger == ChordTrigger.SYMBOLS) return stringResource(R.string.typing_symbol_chord_row_title, token.uppercase())
+    return stringResource(R.string.typing_symbol_chord_held_row_title, triggerName(trigger), token.uppercase())
+}
+
+/** The held key's name: what is printed on it, and Shift's word since it prints an arrow. */
+@Composable
+private fun triggerName(trigger: ChordTrigger): String = when (trigger) {
+    ChordTrigger.SYMBOLS -> "?123"
+    ChordTrigger.SHIFT -> stringResource(R.string.typing_symbol_chord_trigger_shift)
+    ChordTrigger.LETTERS -> "ABC"
+    ChordTrigger.MORE_SYMBOLS -> "=\\<"
+}
+
+/** Names a new chord: the key to hold, then the key it taps, as the one character that types. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChordKeyDialog(onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
+    var trigger by remember { mutableStateOf(ChordTrigger.SYMBOLS) }
     val token = text.trim().lowercase()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.typing_symbol_chord_key_title)) },
+        title = { Text(stringResource(R.string.typing_symbol_chord_add_title)) },
         text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                singleLine = true,
-                supportingText = { Text(stringResource(R.string.typing_symbol_chord_key_hint)) },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.typing_symbol_chord_trigger_title),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (kind in ChordTrigger.entries) {
+                        FilterChip(
+                            selected = kind == trigger,
+                            onClick = { trigger = kind },
+                            label = { Text(triggerName(kind)) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.typing_symbol_chord_key_title)) },
+                    supportingText = { Text(stringResource(R.string.typing_symbol_chord_key_hint)) },
+                )
+            }
         },
         confirmButton = {
-            TextButton(onClick = { onDone(token) }, enabled = SymbolChord.isToken(token)) {
+            TextButton(onClick = { onDone(SymbolChord.idOf(trigger, token)) }, enabled = SymbolChord.isToken(token)) {
                 Text(stringResource(CommonR.string.common_next))
             }
         },

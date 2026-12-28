@@ -5,6 +5,24 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 
 /**
+ * The key a chord is held on. `?123` was the only one (#754); Shift and the
+ * layer keys joined it in #1917. [prefix] goes in front of the tapped key's
+ * character in the stored map, and `?123` has none, so the chords stored before
+ * the others existed read as they were.
+ */
+enum class ChordTrigger(val prefix: String) {
+    /** The `?123` key. */
+    SYMBOLS(""),
+    SHIFT("shift"),
+
+    /** The `ABC` key of a symbol page. */
+    LETTERS("abc"),
+
+    /** The `=\<` key, which is where `?123` was, on the first symbol page. */
+    MORE_SYMBOLS("more"),
+}
+
+/**
  * Chords on `?123` (issue #754): one finger holds `?123` still while another
  * taps a key, and that runs the action bound to the key instead of typing it.
  * A key held still is never part of a swipe, so this is the one way of putting
@@ -12,9 +30,8 @@ import kotlinx.serialization.json.encodeToJsonElement
  * starting on the key (#736), and a hold fires under a resting thumb (#737).
  *
  * A chord is named by the key it taps, as the one character the key types,
- * lowercased: `l`, `p`, `1`. The trigger is `?123` alone for now; a second
- * trigger would get a prefix of its own in the stored map, and an older build
- * would drop those entries rather than misread them.
+ * lowercased: `l`, `p`, `1`. One held on another key ([ChordTrigger]) has that
+ * key in front, `shift+l`, which an older build drops rather than misreads.
  */
 object SymbolChord {
     /** Whether [token] can name a chord: one character, as [tokenOf] writes it. */
@@ -30,6 +47,18 @@ object SymbolChord {
         if (key.action != KeyAction.Text) return null
         val text = (key.output ?: key.label).lowercase()
         return text.takeIf(::isToken)
+    }
+
+    /** The name a chord is stored under: [trigger] held, [token] tapped. */
+    fun idOf(trigger: ChordTrigger, token: String): String =
+        if (trigger.prefix.isEmpty()) token else "${trigger.prefix}+$token"
+
+    /** What [id] names, or null when this build cannot tell. */
+    fun parse(id: String): Pair<ChordTrigger, String>? {
+        if (isToken(id)) return ChordTrigger.SYMBOLS to id
+        val trigger = ChordTrigger.entries.firstOrNull { it.prefix.isNotEmpty() && id.startsWith("${it.prefix}+") }
+            ?: return null
+        return id.substring(trigger.prefix.length + 1).takeIf(::isToken)?.let { trigger to it }
     }
 }
 
@@ -57,8 +86,20 @@ fun Map<String, KeyAlternate>.effectiveChords(): Map<String, KeyAlternate> =
         .toMap()
 
 /**
- * The stored form of the chords: one JSON object keyed by the tapped key's
- * character, each value a [KeyAlternate] in the layout format, so a chord can
+ * The chords of this map ([effectiveChords]) that run while [trigger] is held,
+ * by the tapped key's character. `=\<` is the `?123` key with another page
+ * showing, so it runs that key's chords as well, its own first.
+ */
+fun Map<String, KeyAlternate>.chordsUnder(trigger: ChordTrigger): Map<String, KeyAlternate> {
+    val own = entries.mapNotNull { (id, binding) ->
+        SymbolChord.parse(id)?.takeIf { it.first == trigger }?.let { it.second to binding }
+    }.toMap()
+    return if (trigger == ChordTrigger.MORE_SYMBOLS) chordsUnder(ChordTrigger.SYMBOLS) + own else own
+}
+
+/**
+ * The stored form of the chords: one JSON object keyed by [SymbolChord.idOf],
+ * each value a [KeyAlternate] in the layout format, so a chord can
  * run anything a key can, the way [FingerSwipeCodec] stores a swipe.
  *
  * A key this build cannot name, or an entry it cannot decode, costs that entry
@@ -71,7 +112,7 @@ object SymbolChordCodec {
         val root = runCatching { layoutJson.parseToJsonElement(json) as? JsonObject }.getOrNull()
             ?: return emptyMap()
         return root.entries.mapNotNull { (token, element) ->
-            if (!SymbolChord.isToken(token)) return@mapNotNull null
+            if (SymbolChord.parse(token) == null) return@mapNotNull null
             val binding = runCatching { layoutJson.decodeFromJsonElement<KeyAlternate>(element) }.getOrNull()
                 ?: return@mapNotNull null
             if (binding.action is KeyAction.Unknown) null else token to binding

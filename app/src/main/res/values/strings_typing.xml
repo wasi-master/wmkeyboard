@@ -1823,13 +1823,18 @@
     <string name="typing_glide_over_swipes_action">Turn on glide typing</string>
     <string name="typing_one_finger_reset_title">Reset one-finger swipes</string>
     <string name="typing_one_finger_reset_subtitle">Put every one-finger swipe back to its default</string>
-    <string name="typing_group_symbol_chords_title">Chords with ?123</string>
-    <string name="typing_symbol_chords_title">Chords with ?123</string>
-    <string name="typing_symbol_chords_subtitle">Hold ?123 still and tap a key to run an action</string>
-    <string name="typing_symbol_chords_info">Hold ?123 still with one finger and tap a key with another. Instead of typing that key, the keyboard runs the action you chose for it, and letting go of ?123 leaves you on the letters. Out of the box, ?123 and L switches to your next language. Hold ?123 a moment and each key with a chord shows it on its face. A key with no chord types as usual, and a drag off ?123 still shows the symbols. The chord needs ?123 held first: rolling off ?123 straight onto the next key is too quick to count. It works with two-thumb typing, where a held key never becomes part of a swipe.</string>
+    <string name="typing_group_symbol_chords_title">Chords with a held key</string>
+    <string name="typing_symbol_chords_title">Chords with a held key</string>
+    <string name="typing_symbol_chords_subtitle">Hold ?123, Shift or ABC still and tap a key to run an action</string>
+    <string name="typing_symbol_chords_info">Hold ?123 still with one finger and tap a key with another. Instead of typing that key, the keyboard runs the action you chose for it, and letting go of ?123 leaves you on the letters. Out of the box, ?123 and L switches to your next language. You can add chords under Shift too, and under the ABC and =\\&lt; keys of the symbol pages. Hold the key a moment and each key with a chord shows it on its face. A key with no chord types as usual, a capital under Shift, and a drag off ?123 still shows the symbols. The chord needs the held key first: rolling off it straight onto the next key is too quick to count. It works with two-thumb typing, where a held key never becomes part of a swipe.</string>
     <string name="typing_symbol_chord_row_title">\?123 + %1$s</string>
+    <!-- A chord as its two keys. %1$s is the key held down (Shift, ABC), %2$s the key tapped. -->
+    <string name="typing_symbol_chord_held_row_title">%1$s + %2$s</string>
+    <!-- The Shift key, as the key a chord is held on. -->
+    <string name="typing_symbol_chord_trigger_shift">Shift</string>
+    <string name="typing_symbol_chord_trigger_title">Key to hold</string>
     <string name="typing_symbol_chord_add_title">Add a chord</string>
-    <string name="typing_symbol_chord_add_subtitle">Pick a key, then what it does</string>
+    <string name="typing_symbol_chord_add_subtitle">Pick the key to hold and the key to tap, then what they do</string>
     <string name="typing_symbol_chord_key_title">Key to tap</string>
     <string name="typing_symbol_chord_key_hint">The one character the key types</string>
     <string name="typing_symbol_chords_reset_title">Reset chords</string>

@@ -15,10 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wasimaster.wmkeyboard.core.layout.ChordTrigger
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
 import com.wasimaster.wmkeyboard.core.layout.SymbolChord
+import com.wasimaster.wmkeyboard.core.layout.chordsUnder
 
 /**
  * How long `?123` has to have been down before a tap on another key is a chord
@@ -55,19 +57,34 @@ internal fun resolveSymbolChord(
  * another taps a key. Each key handles only its own pointers, so neither key
  * sees the other finger; this is where they meet. `?123`'s handler writes the
  * trigger, the tapped key asks [tap] before it types, and the grid hands in the
- * chords in force and how to run one.
+ * chords in force and how to run one. Shift, `ABC` and `=\<` can be held for a
+ * chord as well (#1917), once one is bound under them.
  *
  * Plain fields rather than state, like [AlternatesGate]: written and read from
  * pointer handlers on the main thread. Only [labels] is drawn.
  */
 internal class ChordGate {
-    /** Chords in force, by the tapped key's character; empty when chords are off. Written by the grid. */
+    /** Chords in force, by [SymbolChord.idOf]; empty when chords are off. Written by the grid. */
     var chords: Map<String, KeyAlternate> = emptyMap()
+        set(value) {
+            if (field == value) return
+            field = value
+            under = ChordTrigger.entries.associateWith { value.chordsUnder(it) }
+        }
+
+    /** [chords] by the key they are held on, then the key they tap. */
+    private var under: Map<ChordTrigger, Map<String, KeyAlternate>> = emptyMap()
+
+    /** The first symbol page is showing, where the `?123` key is `=\<`. Written by the grid. */
+    var symbolsPage = false
 
     /** Runs a chord's binding. Written by the grid, which has the sinks a key's action goes to. */
     var run: (KeyAlternate) -> Unit = {}
 
     private var trigger: PointerId? = null
+
+    /** The chords of the key held now. */
+    private var held: Map<String, KeyAlternate> = emptyMap()
     private var triggerDownAt = 0L
 
     /** A chord ran during this hold, so letting go of `?123` switches no layer. */
@@ -83,14 +100,26 @@ internal class ChordGate {
     /** The chord each bound key shows on its face while `?123` is held still, or null. */
     val labels = mutableStateOf<Map<String, KeyAlternate>?>(null)
 
-    val active: Boolean get() = chords.isNotEmpty()
+    /**
+     * Which key a press on [key] would be holding for a chord, or null when it
+     * is a press like any other: not one of those keys, none bound under it,
+     * or another one held already.
+     */
+    fun triggerOf(key: Key): ChordTrigger? = when (key.action) {
+        KeyAction.Symbols -> if (symbolsPage) ChordTrigger.MORE_SYMBOLS else ChordTrigger.SYMBOLS
+        KeyAction.Shift -> ChordTrigger.SHIFT
+        KeyAction.Letters -> ChordTrigger.LETTERS
+        else -> null
+    }?.takeIf { trigger == null && !under[it].isNullOrEmpty() }
 
     fun isTrigger(id: PointerId): Boolean = trigger == id
 
-    /** `?123` went down: it may be a chord's trigger, when chords are on. */
-    fun triggerDown(id: PointerId) {
-        if (!active) return
+    /** `?123`, or the key [kind] names, went down: it may be a chord's trigger, when it has any. */
+    fun triggerDown(id: PointerId, kind: ChordTrigger = ChordTrigger.SYMBOLS) {
+        val chords = under[kind].orEmpty()
+        if (chords.isEmpty()) return
         trigger = id
+        held = chords
         triggerDownAt = SystemClock.uptimeMillis()
         fired = false
         partnerLanded = false
@@ -99,7 +128,7 @@ internal class ChordGate {
     /** `?123` has been held long enough to show what it would do; nothing if it is no longer down. */
     fun showLabels(id: PointerId) {
         if (trigger != id || fired) return
-        labels.value = chords
+        labels.value = held
     }
 
     /**
@@ -147,7 +176,7 @@ internal class ChordGate {
             triggerHeld = trigger != null,
             heldMs = SystemClock.uptimeMillis() - triggerDownAt,
             key = key,
-            chords = chords,
+            chords = held,
         ) ?: return false
         fired = true
         // The faces have said what they had to; the action is now running.

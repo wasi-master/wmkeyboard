@@ -22108,6 +22108,11 @@ internal class ShiftHold {
         deferred = null
     }
 
+    /** Something ran under the held shift: letting go is not a press of it. */
+    fun spend() {
+        if (held) typed = true
+    }
+
     /**
      * Whether a backspace going down now is pressed under the held shift, which
      * deletes forward where the setting says so (#1804). It spends the shift's
@@ -24448,7 +24453,12 @@ private fun KeyRows(
             onText(t)
         }
     }
-    KeyGridChords(gesture, state.typingTestActive, hapticOn, pickerHaptic, stampedOnKey, stampedOnText)
+    KeyGridChords(
+        gesture, state.typingTestActive, liveMode.value, hapticOn, pickerHaptic,
+        // A chord under a held shift spends its press, as a capital does (#1917).
+        onRun = shiftHold::spend,
+        stampedOnKey, stampedOnText,
+    )
     val popText = rememberKeyGridPopText(state.settings, liveSpace, gridOrigin)
     // What the drawn keys commit through: a letter tapped under a held shift
     // comes out a capital (issue #367). The grid's own gestures keep calling
@@ -27029,8 +27039,10 @@ private fun rememberKeyGridLooks(
 private fun KeyGridChords(
     gesture: GestureSettings,
     inTypingTest: Boolean,
+    mode: LayoutMode,
     hapticOn: State<Boolean>,
     haptic: () -> Unit,
+    onRun: () -> Unit,
     onKey: (Key) -> Unit,
     onText: (String) -> Unit,
 ) {
@@ -27044,7 +27056,9 @@ private fun KeyGridChords(
     }
     SideEffect {
         chordGate.chords = chordsInForce
+        chordGate.symbolsPage = mode == LayoutMode.SYMBOLS
         chordGate.run = { binding ->
+            onRun()
             if (hapticOn.value) haptic()
             if (binding.action == KeyAction.Text) {
                 if (binding.label.isNotEmpty()) onText(binding.label)
@@ -38309,7 +38323,6 @@ private fun Modifier.pointerInputKey(
             val reachPx = AlternatesReachDp.toPx()
             val steerPx = AlternatesSteerDp.toPx()
             val hasArm: (FlickDirection) -> Boolean = { key.flickArm(it) != null }
-            val chordTrigger = key.action == KeyAction.Symbols
             // What a still hold does when the key has no alternates to open.
             val numpadHold = key.action == KeyAction.Symbols && symbolsLongPressNumpad
             val pickerHold = key.action == KeyAction.LanguageSwitch
@@ -38318,16 +38331,18 @@ private fun Modifier.pointerInputKey(
                 val down = awaitFirstDown()
                 setPressed(true)
                 onKeyPress()
-                // ?123 is a chord's trigger (#754), armed or not; any other
-                // key held for one holds its own press back now.
+                // ?123 is a chord's trigger (#754), armed or not, and Shift
+                // and the layer keys are with chords of their own (#1917); any
+                // other key holds the held one's own press back now.
                 var chordLabels: Job? = null
-                if (chordTrigger && chordGate?.active == true) {
-                    chordGate.triggerDown(down.id)
+                val chordTrigger = chordGate?.triggerOf(key)
+                if (chordGate != null && chordTrigger != null) {
+                    chordGate.triggerDown(down.id, chordTrigger)
                     chordLabels = scope.launch {
                         delay(CHORD_LABEL_DELAY_MS)
                         chordGate.showLabels(down.id)
                     }
-                } else if (!chordTrigger) {
+                } else {
                     chordGate?.otherDown()
                 }
                 // The number pad or the language picker opened on the hold:
@@ -38494,7 +38509,7 @@ private fun Modifier.pointerInputKey(
                                 chordLabels?.cancel()
                                 // One action wins (#875): the arm, unless a
                                 // chord already ran during this hold.
-                                if (chordTrigger && chordGate?.armTaken(down.id) == true) chordWon = true
+                                if (chordGate?.armTaken(down.id) == true) chordWon = true
                                 onKeyHaptic()
                             }
                             armRepeat?.cancel()
@@ -38537,7 +38552,7 @@ private fun Modifier.pointerInputKey(
                         armRepeat?.cancel()
                         centreRepeat?.cancel()
                         chordLabels?.cancel()
-                        if (chordTrigger) chordGate?.triggerUp(down.id)
+                        chordGate?.triggerUp(down.id)
                         if (longFired) alternates?.cancel()
                         setPressed(false)
                         setFlickDirection(null)
@@ -38550,7 +38565,7 @@ private fun Modifier.pointerInputKey(
                 centreRepeat?.cancel()
                 chordLabels?.cancel()
                 // ?123 let go after a chord ran: the chord's, not a tap (#754).
-                val chorded = (chordTrigger && chordGate?.triggerUp(down.id) == true) || chordWon
+                val chorded = chordGate?.triggerUp(down.id) == true || chordWon
                 setPressed(false)
                 onKeyRelease()
                 setFlickDirection(null)
@@ -38631,8 +38646,6 @@ private fun Modifier.pointerInputKey(
                 /** Puts the chords up on the keys once ?123 has been held still a moment (#754). */
                 var chordLabels: Job? = null
             }
-            // ?123 is a chord's trigger (#754); every other key may be its partner.
-            val chordTrigger = key.action == KeyAction.Symbols
             val presses = HashMap<PointerId, Press>()
             // The loop only ever ends by cancellation: this pointerInput
             // restarting under a held finger. The presses still in the map never
@@ -38667,14 +38680,18 @@ private fun Modifier.pointerInputKey(
                                         onKeyRepeat(key)
                                         continue
                                     }
-                                    if (chordTrigger && chordGate?.active == true) {
+                                    // ?123, or Shift or a layer key with chords
+                                    // of its own (#1917), is a chord's trigger
+                                    // (#754); any other key may be its partner.
+                                    val chordTrigger = chordGate?.triggerOf(key)
+                                    if (chordGate != null && chordTrigger != null) {
                                         val trigger = change.id
-                                        chordGate.triggerDown(trigger)
+                                        chordGate.triggerDown(trigger, chordTrigger)
                                         p.chordLabels = scope.launch {
                                             delay(CHORD_LABEL_DELAY_MS)
                                             chordGate.showLabels(trigger)
                                         }
-                                    } else if (!chordTrigger) {
+                                    } else {
                                         chordGate?.otherDown()
                                     }
                                     // One timer, two meanings: on a repeating key it
@@ -38715,10 +38732,13 @@ private fun Modifier.pointerInputKey(
                                         // with nothing else for the hold to do, it
                                         // waits for the lift to switch layer, rather
                                         // than switching under a partner about to tap.
-                                        if (chordGate?.isTrigger(id) == true &&
+                                        // Shift's hold switches nothing yet: it is
+                                        // kept for the lift, and dropped there when
+                                        // anything ran under it ([ShiftHold]).
+                                        if (chordGate?.isTrigger(id) == true && key.action != KeyAction.Shift &&
                                             (chordGate.partnerLanded ||
                                                 (!key.opensAlternatesPopup() && !key.hasHoldAction() &&
-                                                    !symbolsLongPressNumpad))
+                                                    !(symbolsLongPressNumpad && key.action == KeyAction.Symbols)))
                                         ) {
                                             return@launch
                                         }

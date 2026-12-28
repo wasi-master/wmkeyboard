@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import androidx.compose.ui.input.pointer.PointerId
+import com.wasimaster.wmkeyboard.core.layout.ChordTrigger
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
@@ -41,6 +42,35 @@ class ChordGateArmTest {
         assertFalse(gate.tap(partner))
         assertFalse(gate.triggerUp(trigger))
         assertEquals(emptyList<KeyAlternate>(), ran)
+    }
+
+    @Test
+    fun `shift is a trigger only with a chord of its own, and runs that one`() {
+        val shift = Key("⇧", action = KeyAction.Shift)
+        val ran = mutableListOf<KeyAlternate>()
+        val gate = gate(ran)
+        // Nothing bound under it: a press like any other.
+        assertNull(gate.triggerOf(shift))
+        val emoji = KeyAlternate(KeyAction.Emoji)
+        gate.chords = mapOf("a" to KeyAlternate(KeyAction.LanguageSwitch), "shift+a" to emoji)
+        assertEquals(ChordTrigger.SHIFT, gate.triggerOf(shift))
+        gate.triggerDown(trigger, ChordTrigger.SHIFT)
+        // One held key at a time.
+        assertNull(gate.triggerOf(Key("?123", action = KeyAction.Symbols)))
+        ShadowSystemClock.advanceBy(Duration.ofMillis(CHORD_MIN_HOLD_MS + 10))
+        assertFalse(gate.tap(Key("b")))
+        assertTrue(gate.tap(Key("A")))
+        assertTrue(gate.triggerUp(trigger))
+        assertEquals(listOf(emoji), ran)
+    }
+
+    @Test
+    fun `the symbols key is the more key on a symbol page`() {
+        val key = Key("=", action = KeyAction.Symbols)
+        val gate = gate(mutableListOf())
+        assertEquals(ChordTrigger.SYMBOLS, gate.triggerOf(key))
+        gate.symbolsPage = true
+        assertEquals(ChordTrigger.MORE_SYMBOLS, gate.triggerOf(key))
     }
 
     @Test

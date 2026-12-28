@@ -200,7 +200,7 @@ Changing a key's action in the layout editor clears its text arms, so a letter t
 Where two gestures could claim the same swipe, the rule is fixed rather than guessed, and the layout editor says so under the flick pad of a key where an arm takes something over:
 
 - **An arm on <KeyCap>Shift</KeyCap>, <KeyCap>Ctrl</KeyCap>, <KeyCap>Alt</KeyCap> or <KeyCap>Meta</KeyCap> replaces [dragging from that key](#dragging-from-a-modifier-key).** On a key with arms the swipe is the arm; a modifier key without arms keeps the drag. Holding <KeyCap>Shift</KeyCap> still locks caps with or without arms, unless the key has its own press and hold characters.
-- **An arm on <KeyCap>?123</KeyCap> or <KeyCap>ABC</KeyCap> replaces the drag that peeks at the other layer.** Holding <KeyCap>?123</KeyCap> still and tapping a key, the [symbol chord](#chords-with-123), is a hold and not a swipe, so it works either way. So do the other still holds: <KeyCap>?123</KeyCap> held for the number pad and the globe held for the language picker.
+- **An arm on <KeyCap>?123</KeyCap> or <KeyCap>ABC</KeyCap> replaces the drag that peeks at the other layer.** Holding <KeyCap>?123</KeyCap> still and tapping a key, the [symbol chord](#chords-with-a-held-key), is a hold and not a swipe, so it works either way. So do the other still holds: <KeyCap>?123</KeyCap> held for the number pad and the globe held for the language picker.
 - **A key with text arms gives up [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint).** Its own down arm, if it has one, is what a swipe down types.
 - **A capital stays out-and-back.** On a top-row letter with an up arm, a flick up types the arm, and swiping out to it and back again types the arm's capital, the same as any other arm.
 - **Glide typing never starts on a special key**, so arms there cannot cost you a word. On a letter, the arm and the glide share the swipe by the reach rules above.
@@ -382,7 +382,7 @@ A few rules keep the drag from firing when you didn't mean it:
 - An <KeyCap>ABC</KeyCap> key on the letters layer has no other layer to show, so a drag off it does nothing at all.
 - If you held the key long enough to open its own popup first (a <KeyCap>?123</KeyCap> key with alternates of its own), that popup keeps your finger and the layer stays where it is.
 
-**Drag from ?123 and ABC** (on by default, under <SettingsPath path="Key press" />, since 0.6.9) turns the drag off for anyone who sets it off by accident. Off, a drag from <KeyCap>?123</KeyCap> or <KeyCap>ABC</KeyCap> does nothing: a press that drifts a little is still a tap and switches layer, and one that slides well off the key is cancelled. Holding <KeyCap>?123</KeyCap> for its [chords](#chords-with-123) or the number pad works either way, and so do flick arms you gave the key yourself.
+**Drag from ?123 and ABC** (on by default, under <SettingsPath path="Key press" />, since 0.6.9) turns the drag off for anyone who sets it off by accident. Off, a drag from <KeyCap>?123</KeyCap> or <KeyCap>ABC</KeyCap> does nothing: a press that drifts a little is still a tap and switches layer, and one that slides well off the key is cancelled. Holding <KeyCap>?123</KeyCap> for its [chords](#chords-with-a-held-key) or the number pad works either way, and so do flick arms you gave the key yourself.
 
 ## Swiping with several fingers
 
@@ -494,20 +494,24 @@ The flicks only go up and down, so a swipe left or right is never one of them, h
 
 The action runs when the finger lifts, and the key it started on types nothing. Nothing is drawn. It only works on the letters, never inside a typing test, and over a panel only where the panel hands you the keys.
 
-## Chords with ?123
+<a id="chords-with-123"></a>
 
-<SettingsPath path="Typing / Gestures / Chords with ?123" />
+## Chords with a held key
+
+<SettingsPath path="Typing / Gestures / Chords with a held key" />
 
 Hold <KeyCap>?123</KeyCap> still with one finger and tap a key with another, and the keyboard runs the action you gave that key instead of typing it. Let go of <KeyCap>?123</KeyCap> afterwards and you're still on the letters. Out of the box there's one chord: <KeyCap>?123</KeyCap> and <KeyCap>L</KeyCap> switches to your next language.
 
 Hold <KeyCap>?123</KeyCap> a moment and every key with a chord shows it in a small label at the top of its face, as the action's icon or its text, so you can see what's bound before you tap.
 
-**Add a chord** asks for the key, as the one character it types, then offers the same list of actions as a [multi-finger swipe](#swiping-with-several-fingers): a piece of text, a tool or panel, a text-editing step, a layer, another keyboard app, Tab or an arrow, or a broadcast for an automation app. Tap a chord's row to change it, or pick **No action** to remove it. **Reset chords** puts the list back to the default.
+**Add a chord** asks for the key to hold and the key to tap, as the one character it types, then offers the same list of actions as a [multi-finger swipe](#swiping-with-several-fingers): a piece of text, a tool or panel, a text-editing step, a layer, another keyboard app, Tab or an arrow, or a broadcast for an automation app. Tap a chord's row to change it, or pick **No action** to remove it. **Reset chords** puts the list back to the default.
+
+Since 0.6.10, <KeyCap>?123</KeyCap> isn't the only key you can hold. <KeyCap>Shift</KeyCap> takes chords too, and so do the <KeyCap>ABC</KeyCap> and <KeyCap>{"=\\<"}</KeyCap> keys of the symbols page, each with a list of its own. <KeyCap>{"=\\<"}</KeyCap> sits where <KeyCap>?123</KeyCap> was, so it runs the <KeyCap>?123</KeyCap> chords as well, unless you give it a different one for the same key. None of the three has a chord until you add it, and until then they work as they always have. Up to 0.6.9 the setting is called **Chords with ?123**.
 
 A few things keep chords out of your way:
 
-- A key with no chord types as it always did, even with <KeyCap>?123</KeyCap> held.
-- The chord needs <KeyCap>?123</KeyCap> to be down first and held for a moment. Tapping <KeyCap>?123</KeyCap> and rolling straight onto the next key is too quick to count, so the layer switch works as before.
+- A key with no chord types as it always did, even with <KeyCap>?123</KeyCap> held. Under a held <KeyCap>Shift</KeyCap> that's its capital.
+- The held key has to be down first, for a moment. Tapping <KeyCap>?123</KeyCap> and rolling straight onto the next key is too quick to count, so the layer switch works as before.
 - [Dragging off ?123](#dragging-from-123-or-abc) still shows the symbols. Only a still <KeyCap>?123</KeyCap> is a chord.
 - Once a second finger lands, <KeyCap>?123</KeyCap>'s own press and hold (its popup, or the number pad) stays shut for that press. Held on its own, it opens exactly as before. A <KeyCap>?123</KeyCap> with nothing to open on a hold now switches layer when you let go, rather than partway through the hold.
 - Chords are off during a [typing test](/tools/utilities/#testing-your-typing-speed).
@@ -623,7 +627,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Swipe left to delete as you go | Off |
 | One-finger swipes: On the symbols pages too | Off |
 | One-finger swipe distance | 64&nbsp;dp (24–96&nbsp;dp) |
-| Chords with ?123 | On |
+| Chords with a held key | On |
 | ?123 + L | Next language |
 | Swipes on keys | On, with no keys set |
 | Key with your hold actions *(Layout & size)* | Enter |
