@@ -126,7 +126,7 @@ Press and hold a file or folder to start a selection; taps then pick and unpick.
 - **Send** and **Share**, for files.
 - **Copy** and **Move**, which carry the selection until you open a folder and press **Copy here** or **Move here**.
 - **Zip**, which asks for a name and packs the selection into one zip in the open folder.
-- **Delete**, which asks first and moves what you picked to the [recycle bin](#recycle-bin). A folder goes with everything in it.
+- **Delete**, which asks first and removes what you picked for good, or moves it to the [recycle bin](#recycle-bin) when that is on. A folder goes with everything in it.
 
 The ⋮ menu has **Rename**, **Duplicate**, **Unzip** for a zip, **Convert…** when a plugin converts files, **Preview**, **Open with**, **Properties**, **Copy path** and, for a folder, **Pin to Places**.
 
@@ -142,11 +142,11 @@ Unzip makes a new folder named after the zip beside it, so nothing already there
 
 ### Recycle bin
 
-Since the next version after 0.6.9, a file or folder you delete waits in a recycle bin for 30 days. Up to 0.6.9 a delete was permanent.
+A delete is permanent unless you turn on the recycle bin (since 0.6.10). <SettingsPath path="Tools / Files / Recycle bin" /> sets how long a deleted file or folder waits there: 7, 30 or 90 days, or until you empty it.
 
 Open **Recycle bin** at the end of **Places** to see what is in it, the last deleted first, each with the date it was deleted. A tap opens a file to look at. Press and hold one or more, then **Put back** returns them to the folders they were in, making a folder again if it is gone and adding a number to a name that is taken by now. **Delete for good** removes them, and the ⋮ menu's **Empty the recycle bin** removes everything in it.
 
-Deleted files take up their space until they are gone for good. <SettingsPath path="Tools / Files / Recycle bin" /> sets how long that is: 7, 30 or 90 days, or until you empty it. The keyboard clears out what is past its time when the Files tool opens. Off makes a delete permanent again; what is in the bin stays until you empty it.
+Deleted files take up their space until they are gone for good. The keyboard clears out what is past its time when the Files tool opens. Off makes a delete permanent again; what is in the bin stays until you empty it.
 
 The bin is a hidden folder called `.wmkeyboard-bin` at the top of the storage the file was on (the phone, the SD card), or of the folder you added. Deleting is a rename inside that storage, so a large video goes as quickly as a note. If you uninstall the keyboard, the folder stays. Install it again and the files still show, but they go back to Downloads, since where they were is no longer known.
 
@@ -211,7 +211,7 @@ The Files tool's page (<SettingsPath path="Tools / Files" />) has:
 - **Thumbnails**, on by default. Off shows an icon for every file, which is quicker on a slow drive or network share.
 - **Folders first**, on by default. Off sorts folders among the files.
 - **Show hidden files**, off by default: names that start with a dot.
-- **Recycle bin**, 30 days by default: how long a deleted file can still be put back. See [Recycle bin](#recycle-bin).
+- **Recycle bin**, off by default: how long a deleted file can still be put back. See [Recycle bin](#recycle-bin).
 
 ## Turning it off
 

@@ -22,7 +22,7 @@ data class FilesToolSettings(
     /** Folders come before files whatever the sort; off, they sort among the files. */
     val foldersFirst: Boolean = true,
     /** How long a deleted file waits in the recycle bin before it is gone for good (#1953). */
-    val recycleBin: FilesRecycleBin = FilesRecycleBin.MONTH,
+    val recycleBin: FilesRecycleBin = FilesRecycleBin.OFF,
 )
 
 /** The Files tool's recycle bin: [days] a deleted file is kept, 0 for no bin, below 0 until it is emptied by hand. */
