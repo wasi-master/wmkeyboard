@@ -66,6 +66,21 @@ internal object DeleteLines {
     }
 
     /**
+     * The whole line the caret is on (#1296), as how much of [before] and of
+     * [after] goes: the line and the break that ends it, or, on the last line,
+     * the break in front of it, so no empty line is left either way.
+     */
+    fun whole(before: CharSequence, after: CharSequence): Pair<Int, Int> {
+        val back = before.length - (before.lastIndexOf('\n') + 1)
+        val end = after.indexOf('\n')
+        return when {
+            end >= 0 -> back to end + 1
+            back < before.length -> back + 1 to after.length
+            else -> back to after.length
+        }
+    }
+
+    /**
      * How far 1, 2, 3... steps reach into [text], up to [lines] of them, in
      * characters from the caret. Shorter than [lines] once the text runs out.
      */

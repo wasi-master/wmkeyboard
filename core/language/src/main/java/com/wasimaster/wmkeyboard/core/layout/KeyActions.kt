@@ -921,6 +921,7 @@ private fun TextEditAction.fallbackGlyph(): String = when (this) {
     TextEditAction.TYPE_CLIPBOARD -> "⌨📋"
     TextEditAction.CASE_UP -> "Aa↑"
     TextEditAction.CASE_DOWN -> "Aa↓"
+    TextEditAction.DELETE_WHOLE_LINE -> "↕⌫"
 }
 
 /**

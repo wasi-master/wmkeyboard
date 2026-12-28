@@ -25272,6 +25272,42 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Deletes the line the caret is on, whole (#1296): both sides of the caret
+     * and the line's break. The caret goes to the line's start first, so what
+     * goes is all after it and the strip's undo chip can put it back. A
+     * selection goes the way every other delete takes it, and a box of the
+     * keyboard's own has had its turn before this ([captureDeleteWholeLine]).
+     */
+    private fun deleteWholeLine() {
+        val ic = currentInputConnection ?: return
+        if (backspaceEditsBuffer() || isNullField()) {
+            onDelete()
+            return
+        }
+        if (hasSelection(ic)) {
+            trackDeletion { deleteLine(forward = false) }
+            return
+        }
+        clearCaretWord()
+        endCompositionForCaretKey(ic)
+        lastGestureWord = null
+        val before = ic.getTextBeforeCursor(DELETE_LINE_LOOKBACK, 0)?.toString().orEmpty()
+        val after = ic.getTextAfterCursor(DELETE_LINE_LOOKBACK, 0)?.toString().orEmpty()
+        val (back, ahead) = DeleteLines.whole(before, after)
+        if (back + ahead == 0) return
+        val extracted = runCatching { ic.getExtractedText(ExtractedTextRequest(), 0) }.getOrNull()
+        val start = extracted?.takeIf { it.selectionStart >= 0 }?.let { it.startOffset + it.selectionStart - back } ?: -1
+        invalidateExpectedSelection()
+        if (start >= 0 && (back == 0 || ic.setSelection(start, start))) {
+            trackForwardDeletion { ic.deleteSurroundingText(0, back + ahead) }
+        } else {
+            clearDeletionRun()
+            ic.deleteSurroundingText(back, ahead)
+        }
+        refreshSuggestions()
+    }
+
+    /**
      * The delete-line arms' preview (#1248): selects the [lines] lines the arm
      * would take, counted as [deleteLine] counts them, so the lift's
      * [onDeleteSwipeCommit] deletes them and leaving the arm's
@@ -69916,6 +69952,11 @@ open class WMKeyboardService : InputMethodService() {
             trackForwardDeletion { deleteLine(forward = true) }
             return
         }
+        if (action == TextEditAction.DELETE_WHOLE_LINE) {
+            if (haptic) vibrate()
+            deleteWholeLine()
+            return
+        }
         // Everything before the caret or after it (#1296), on the undo chip
         // the same way.
         if (action == TextEditAction.DELETE_TO_START) {
@@ -70055,7 +70096,7 @@ open class WMKeyboardService : InputMethodService() {
             TextEditAction.DELETE_WORD, TextEditAction.DELETE_WORD_FORWARD,
             TextEditAction.DELETE_LINE, TextEditAction.DELETE_LINE_FORWARD,
             TextEditAction.CLEAR_FIELD, TextEditAction.DELETE_TO_START, TextEditAction.DELETE_TO_END,
-            TextEditAction.CASE_UP, TextEditAction.CASE_DOWN,
+            TextEditAction.CASE_UP, TextEditAction.CASE_DOWN, TextEditAction.DELETE_WHOLE_LINE,
             -> Unit
             // Ctrl+Home / Ctrl+End are the editor's whole-text moves, the same
             // way Ctrl+Arrow is its word move; with select mode on they carry
@@ -70419,6 +70460,7 @@ open class WMKeyboardService : InputMethodService() {
                 captureDeleteBy(forward = false) { DeleteLines.step(it.text.substring(0, it.at), forward = false) }
             TextEditAction.DELETE_LINE_FORWARD ->
                 captureDeleteBy(forward = true) { DeleteLines.step(it.text.substring(it.at), forward = true) }
+            TextEditAction.DELETE_WHOLE_LINE -> captureDeleteWholeLine()
             TextEditAction.DELETE_TO_START -> captureDeleteBy(forward = false) { it.at }
             TextEditAction.DELETE_TO_END -> captureDeleteBy(forward = true) { it.text.length - it.at }
             TextEditAction.CLEAR_FIELD -> captureClear()
@@ -70473,6 +70515,17 @@ open class WMKeyboardService : InputMethodService() {
         if (before.text.isEmpty()) return true
         captureWrite(target, before, CaretText("", 0))
         return true
+    }
+
+    /** [deleteWholeLine] in the focused keyboard-owned field; false where it has no caret of its own. */
+    private fun captureDeleteWholeLine(): Boolean {
+        // A selection goes first, the way every other line delete takes it.
+        if (_uiState.value.captureCaretText()?.hasSelection == true) return captureDeleteBy(forward = false) { 0 }
+        val caret = _uiState.value.captureCaretText() ?: return false
+        val (back, ahead) = DeleteLines.whole(caret.text.substring(0, caret.at), caret.text.substring(caret.at))
+        // Both halves refuse the same boxes, so the first answers for both.
+        if (!captureDeleteBy(forward = true) { ahead }) return false
+        return captureDeleteBy(forward = false) { back }
     }
 
     /** The focused keyboard-owned field's selection set by [select]; false where it has none to set. */

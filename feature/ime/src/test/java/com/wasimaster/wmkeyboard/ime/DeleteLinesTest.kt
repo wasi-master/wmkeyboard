@@ -6,6 +6,19 @@ import org.junit.Test
 class DeleteLinesTest {
 
     @Test
+    fun `the whole line goes with one break and leaves no empty line`() {
+        // The break after it, wherever in the line the caret is.
+        assertEquals(1 to 3, DeleteLines.whole("one\nt", "wo\nthree"))
+        assertEquals(0 to 4, DeleteLines.whole("one\n", "two\nthree"))
+        // The last line has none after it, so the one in front goes.
+        assertEquals(4 to 0, DeleteLines.whole("one\ntwo", ""))
+        // An empty line is only its break, and a lone line is only itself.
+        assertEquals(0 to 1, DeleteLines.whole("one\n", "\ntwo"))
+        assertEquals(2 to 1, DeleteLines.whole("on", "e"))
+        assertEquals(0 to 0, DeleteLines.whole("", ""))
+    }
+
+    @Test
     fun `back takes the line up to its start, then the line above with its break`() {
         val before = "one\ntwo\nthr"
         assertEquals(3, DeleteLines.step(before, forward = false))

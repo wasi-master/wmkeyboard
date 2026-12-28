@@ -81,6 +81,11 @@ enum class TextEditAction {
     // Title → UPPER) or down (UPPER → Title → lower): what Thumb-Key's shift
     // arms do when swiped out and back, and an action for any key or flick.
     CASE_UP, CASE_DOWN,
+
+    // Issue #1296. The line the caret is on, whole, with its line break:
+    // Ctrl+Shift+K in a code editor. [DELETE_LINE] and [DELETE_LINE_FORWARD]
+    // each take only the caret's own side of it.
+    DELETE_WHOLE_LINE,
 }
 
 /**
@@ -99,7 +104,7 @@ val RepeatingTextEditActions: Set<TextEditAction> = setOf(
     TextEditAction.WORD_LEFT, TextEditAction.WORD_RIGHT,
     TextEditAction.BACKSPACE, TextEditAction.FORWARD_DELETE,
     TextEditAction.DELETE_WORD, TextEditAction.DELETE_WORD_FORWARD,
-    TextEditAction.DELETE_LINE, TextEditAction.DELETE_LINE_FORWARD,
+    TextEditAction.DELETE_LINE, TextEditAction.DELETE_LINE_FORWARD, TextEditAction.DELETE_WHOLE_LINE,
 )
 
 /** Whether a hold on a key running [action] repeats it. */

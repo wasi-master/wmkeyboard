@@ -194,6 +194,7 @@ internal fun textEditActionTitle(op: TextEditAction): Int = when (op) {
     TextEditAction.TYPE_CLIPBOARD -> R.string.textedit_action_type_clipboard
     TextEditAction.CASE_UP -> R.string.textedit_action_case_up
     TextEditAction.CASE_DOWN -> R.string.textedit_action_case_down
+    TextEditAction.DELETE_WHOLE_LINE -> R.string.textedit_action_delete_whole_line
 }
 
 /** The components a layout of [kind] may place; empty for the keys-only pad. */
