@@ -8,12 +8,16 @@
  *   amazon   A Fire tablet: no Play Store, so the app file first.
  *   desktop  A computer: the app file is the one thing it can download.
  *   ios      There is no version to install.
+ *   old      Android from before the oldest one the app runs on.
  */
-export type Device = 'android' | 'private' | 'amazon' | 'desktop' | 'ios';
+export type Device = 'android' | 'private' | 'amazon' | 'desktop' | 'ios' | 'old';
+
+/** Android 7, the app's minSdk 24. */
+const MIN_ANDROID = 7;
 
 export type Source = 'play' | 'fdroid' | 'github';
 
-export const ORDER: Record<Exclude<Device, 'ios'>, Source[]> = {
+export const ORDER: Record<Exclude<Device, 'ios' | 'old'>, Source[]> = {
 	android: ['play', 'fdroid', 'github'],
 	private: ['fdroid', 'github', 'play'],
 	amazon: ['github', 'fdroid', 'play'],
@@ -27,11 +31,27 @@ export type Signals = {
 	touchPoints?: number;
 	/** `navigator.userAgentData.brands`, names only */
 	brands?: string[];
-	/** The `model` client hint, which takes an async call to read. */
+	/** The `model` and `platformVersion` client hints, which take an async call to read. */
 	model?: string;
+	platformVersion?: string;
 };
 
-export function deviceOf({ ua, platform = '', touchPoints = 0, brands = [], model }: Signals): Device {
+/**
+ * The Android version, or undefined when nothing says. Chrome since 110 writes
+ * "Android 10" in every user agent and keeps the real one in the client hint,
+ * so the hint wins. Firefox raises anything older to 10 as well and has no
+ * hint: an old phone on it can't be told apart and is offered the downloads.
+ */
+export function androidVersion({ ua, platformVersion }: Signals): number | undefined {
+	const inUa = ua.match(/Android (\d+)/)?.[1];
+	if (!inUa) return undefined;
+	return Number.parseInt(platformVersion ?? '', 10) || Number(inUa);
+}
+
+export function deviceOf(signals: Signals): Device {
+	const { ua, platform = '', touchPoints = 0, brands = [], model } = signals;
+	// First, because it goes for a Fire tablet or a Huawei as much as for any other.
+	if ((androidVersion(signals) ?? MIN_ANDROID) < MIN_ANDROID) return 'old';
 	// Before the iPad test: Silk's desktop view calls itself a Mac, on a touch screen.
 	if (/\bSilk\//.test(ua) || /Android.*\bKF[A-Z]{2,}\b/.test(ua)) return 'amazon';
 	// iPadOS reports itself as a Mac; a touch screen gives it away.
@@ -52,7 +72,7 @@ export function deviceOf({ ua, platform = '', touchPoints = 0, brands = [], mode
  * specifications (developer.amazon.com/docs/device-specs). The processor says
  * nothing: the 32-bit ones here have 64-bit chips. Silk names the model in the
  * user agent, except in its desktop view. Models older than these run Android
- * 5 or less, which no build supports.
+ * 5 or less, and get the notice for `old`.
  */
 const FIRE_64 = /\bKF(TRWI|TRPWI|QUWI|RAWI|RAPWI|RASWI|TUWI|SNWI)\b/;
 const FIRE_32 = /\bKF(MUWI|MAWI|KAWI|ONWI)\b/;

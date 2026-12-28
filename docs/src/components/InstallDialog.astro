@@ -10,8 +10,8 @@
  * app outside a store. The first choice is the largest, and which one that is
  * depends on the device (src/lib/install-device.ts): Google Play on most
  * phones, F-Droid where Google isn't there or isn't wanted, the app file on a
- * computer or a Fire tablet. An iPhone gets no choices, only the news and a
- * way to pass the link on. The button keeps its href to the installation page,
+ * computer or a Fire tablet. An iPhone, or an Android too old for the app,
+ * gets no choices, only the news and a way to pass the link on. The button keeps its href to the installation page,
  * so with no script it still goes somewhere useful.
  */
 import { INSTALL_SOURCES } from '../lib/install-links.mjs';
@@ -35,17 +35,22 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 	<p class="wm-inst-kicker">Free · Android phones and tablets</p>
 	<h2 class="wm-inst-title" id="wm-inst-title">Install WM Keyboard</h2>
 
-	<!-- iPhone / iPad -->
-	<div class="wm-inst-ios" data-for="ios" hidden>
-		<p class="wm-inst-warn">
+	<!-- nothing to install here: an iPhone or iPad, or an Android too old for the app -->
+	<div class="wm-inst-none" data-for="ios old" hidden>
+		<p class="wm-inst-warn" data-for="old" hidden>
+			<strong>This device is too old for WM Keyboard.</strong> It runs Android <span data-android>6</span>, and the app needs
+			Android 7 or newer. Look for a system update in the device's settings. Without one, none of the downloads will install.
+		</p>
+		<p class="wm-inst-warn" data-for="ios">
 			<strong>There's no iPhone or iPad version yet.</strong> WM Keyboard only runs on Android for now. Donations can help
 			make an iOS version happen.
 		</p>
-		<a class="wm-inst-btn is-primary" href={DONATE_URL} rel="noopener" target="_blank">Donate</a>
+		<a class="wm-inst-btn is-primary" data-for="ios" href={DONATE_URL} rel="noopener" target="_blank">Donate</a>
 		<div class="wm-inst-desk">
 			<div class="wm-inst-qr"><canvas width="224" height="224" aria-label="QR code that opens this page on another device"></canvas></div>
 			<p>
-				<strong>Have an Android phone too?</strong> Point its camera at this code, or send the link to it or to your computer.
+				<strong data-for="ios">Have an Android phone too?</strong>
+				<strong data-for="old" hidden>Have a newer Android phone?</strong> Point its camera at this code, or send the link to it or to your computer.
 			</p>
 		</div>
 		<button type="button" class="wm-inst-btn" id="wm-inst-share">Share the link</button>
@@ -160,7 +165,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 </dialog>
 
 <script>
-	import { abiFor, deviceOf, ORDER, type Device } from '../lib/install-device';
+	import { abiFor, androidVersion, deviceOf, ORDER, type Device, type Signals } from '../lib/install-device';
 
 	// functions/api/apk.ts: with `?abi=` it redirects to that APK of the latest
 	// release, without it lists all three with their sizes.
@@ -183,10 +188,10 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		const nav = navigator as Navigator & {
 			userAgentData?: {
 				brands?: { brand: string }[];
-				getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string }>;
+				getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string; platformVersion?: string }>;
 			};
 		};
-		const signals = {
+		let signals: Signals = {
 			ua: nav.userAgent,
 			platform: nav.platform,
 			touchPoints: nav.maxTouchPoints,
@@ -225,7 +230,8 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 			dialog!.querySelectorAll<HTMLElement>('[data-for]').forEach((n) => {
 				n.hidden = !n.dataset.for!.split(' ').includes(device);
 			});
-			if (device === 'ios') return;
+			if (device === 'old') dialog!.querySelector('[data-android]')!.textContent = String(androidVersion(signals));
+			if (device === 'ios' || device === 'old') return;
 			const list = dialog!.querySelector('.wm-inst-list')!;
 			ORDER[device].forEach((source, i) => {
 				const option = list.querySelector<HTMLElement>(`[data-source="${source}"]`)!;
@@ -238,13 +244,18 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 			update();
 		}
 		arrange(deviceOf(signals));
-		// Only an ordinary-looking Android phone has more to say: see Vanadium in deviceOf.
-		if (device === 'android') {
+		// Chrome and its relatives keep the phone's real model and Android version
+		// for whoever asks. The answer takes a moment, and the dialog may be open by
+		// then: a scanned QR code lands on #install, which opens it at once.
+		if (device === 'android' || device === 'private') {
 			nav.userAgentData
-				?.getHighEntropyValues?.(['model'])
-				.then(({ model }) => {
-					const known = deviceOf({ ...signals, model });
-					if (known !== device && !dialog.open) arrange(known);
+				?.getHighEntropyValues?.(['model', 'platformVersion'])
+				.then(({ model, platformVersion }) => {
+					signals = { ...signals, model, platformVersion };
+					const known = deviceOf(signals);
+					if (known === device) return;
+					arrange(known);
+					if (dialog.open) drawQr();
 				})
 				.catch(() => {});
 		}
@@ -264,7 +275,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		});
 
 		function findApk() {
-			if (apkLooked || device === 'ios') return;
+			if (apkLooked || device === 'ios' || device === 'old') return;
 			apkLooked = true;
 			fetch(APK_API)
 				.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -278,9 +289,9 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		}
 
 		function drawQr() {
-			if (qrDrawn || (device !== 'desktop' && device !== 'ios')) return;
+			if (qrDrawn || !['desktop', 'ios', 'old'].includes(device)) return;
 			qrDrawn = true;
-			const canvas = dialog!.querySelector<HTMLCanvasElement>(`[data-for="${device}"] canvas`);
+			const canvas = dialog!.querySelector<HTMLCanvasElement>(`[data-for~="${device}"] canvas`);
 			if (!canvas) return;
 			import('qrcode')
 				.then((QR) =>
@@ -334,22 +345,31 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		margin: auto;
 		height: fit-content;
 		width: min(calc(100% - 2rem), 30rem);
+		max-height: calc(100vh - 2rem);
 		max-height: calc(100dvh - 2rem);
 		padding: 1.6rem 1.4rem 1.3rem;
 		border: 1px solid var(--sl-color-gray-5);
 		border-radius: 20px;
-		background:
-			radial-gradient(26rem 12rem at 50% -5rem, color-mix(in oklab, var(--wm-violet) 28%, transparent), transparent 70%),
-			var(--sl-color-gray-6);
+		/* Apart from the image: Android 5 and 6 stop at a Chrome without color-mix(),
+		   which would drop both and leave the dialog see-through. */
+		background-color: var(--sl-color-gray-6);
+		background-image: radial-gradient(
+			26rem 12rem at 50% -5rem,
+			color-mix(in oklab, var(--wm-violet) 28%, transparent),
+			transparent 70%
+		);
 		color: var(--sl-color-gray-2);
 		box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
 	:root[data-theme='light'] .wm-inst {
-		background:
-			radial-gradient(26rem 12rem at 50% -5rem, color-mix(in oklab, var(--wm-violet) 14%, transparent), transparent 70%),
-			#fff;
+		background-color: #fff;
+		background-image: radial-gradient(
+			26rem 12rem at 50% -5rem,
+			color-mix(in oklab, var(--wm-violet) 14%, transparent),
+			transparent 70%
+		);
 		border-color: var(--sl-color-gray-6);
 		box-shadow: 0 24px 70px rgba(20, 24, 60, 0.2);
 	}
@@ -434,7 +454,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		color: var(--sl-color-white);
 	}
 
-	.wm-inst-ios {
+	.wm-inst-none {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
