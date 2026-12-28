@@ -70,6 +70,7 @@ private val FOLDER_SHORTCUTS = listOf(FileShortcut.DOCUMENTS, FileShortcut.PICTU
  * keyboard's arrows walk the same order the eye does.
  */
 internal fun placeTargets(ui: FileManagerUi): List<FileAction> = buildList {
+    if (!ui.access && ui.canAskAccess) add(FileAction.AskPermission)
     if (ui.access) {
         ui.volumes.forEach { add(FileAction.OpenFolder(it.path)) }
         TILES.forEach { add(if (it == null) FileAction.OpenShortcut(FileShortcut.DOWNLOADS) else FileAction.OpenCategory(it)) }
@@ -85,7 +86,6 @@ internal fun placeTargets(ui: FileManagerUi): List<FileAction> = buildList {
         add(FileAction.AddRemote)
     }
     if (ui.showsBin) add(FileAction.OpenBin)
-    if (!ui.access && ui.canAskAccess) add(FileAction.AskPermission)
 }
 
 /** The recycle bin has a row while deleted files go to it, and with the setting off for as long as something is in it. */
@@ -109,6 +109,20 @@ internal fun PlacesFace(ui: FileManagerUi, focused: Int?, compact: Boolean, act:
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 6.dp)) {
         // The list's content can be built again on its own; the count starts over each time.
         at = 0
+        // First, where the phone's storage will be once it is allowed: at the
+        // end of the list it was below the fold, and the storage looked missing.
+        if (!ui.access && ui.canAskAccess) {
+            val allowFocus = next()
+            item(key = "allow") {
+                PlaceRow(
+                    stringResource(R.string.ime_files_allow_all),
+                    stringResource(R.string.ime_files_allow_all_detail),
+                    Icons.Outlined.Storage,
+                    kb.accent,
+                    allowFocus,
+                ) { act(FileAction.AskPermission) }
+            }
+        }
         if (ui.access && ui.volumes.isNotEmpty()) {
             val focus = ui.volumes.map { next() }
             item(key = "volumes") {
@@ -223,7 +237,10 @@ internal fun PlacesFace(ui: FileManagerUi, focused: Int?, compact: Boolean, act:
         item(key = "add-tree") {
             PlaceRow(
                 stringResource(R.string.ime_files_add_tree),
-                stringResource(R.string.ime_files_add_tree_detail).takeIf { !compact },
+                // A Play build can never list the phone's storage, so it says where that went.
+                stringResource(
+                    if (ui.canAskAccess) R.string.ime_files_add_tree_detail else R.string.ime_files_add_tree_detail_play,
+                ).takeIf { !compact || (!ui.canAskAccess && ui.trees.isEmpty()) },
                 Icons.Outlined.Add,
                 kb.secondaryText,
                 addFocus,
@@ -262,18 +279,6 @@ internal fun PlacesFace(ui: FileManagerUi, focused: Int?, compact: Boolean, act:
                     kb.secondaryText,
                     binFocus,
                 ) { act(FileAction.OpenBin) }
-            }
-        }
-        if (!ui.access && ui.canAskAccess) {
-            val allowFocus = next()
-            item(key = "allow") {
-                PlaceRow(
-                    stringResource(R.string.ime_files_allow_all),
-                    stringResource(R.string.ime_files_allow_all_detail),
-                    Icons.Outlined.Storage,
-                    kb.accent,
-                    allowFocus,
-                ) { act(FileAction.AskPermission) }
             }
         }
     }

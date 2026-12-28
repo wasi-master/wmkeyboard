@@ -139,6 +139,8 @@
     <string name="ime_files_one_pane_desc">One list</string>
     <string name="ime_files_add_tree">Add a folder</string>
     <string name="ime_files_add_tree_detail">A USB drive, an SD card, or a folder another app shares, such as a network drive</string>
+    <!-- The same line in the Google Play version, which may not ask for All files access. -->
+    <string name="ime_files_add_tree_detail_play">Google Play doesn\'t let a keyboard open all of the phone\'s storage. Add the folders you want here, a USB drive or an SD card.</string>
     <string name="ime_files_allow_all">All of the phone\'s storage</string>
     <string name="ime_files_allow_all_detail">Needs Android\'s All files access</string>
     <string name="ime_files_copy_to">Copy to %1$s</string>
