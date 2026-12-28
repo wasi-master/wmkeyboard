@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The hidden-settings store (prototype #hide, see SettingsHidden.kt): it holds
+ * The hidden-settings store (#2015, see SettingsHidden.kt): it holds
  * only the rows the user hid, so hiding and showing are add and remove, and a
  * row no entry names is never hidden.
  */
@@ -59,6 +59,34 @@ class SettingsHiddenTest {
             SettingsFavourite(link("bar"), "Bar"),
         )
         assertEquals(items, SettingsFavourites.decode(SettingsFavourites.encode(items)))
+    }
+
+    /** The check that keeps a page from building the search index for rows nobody hid. */
+    @Test
+    fun onlyARowThatSharesANameWithAHiddenOneIsLookedUp() {
+        val state = SettingsHiddenState(
+            listOf(SettingsFavourite("wmkeyboard://settings/typing?setting=foo_title", "Foo")),
+            titles = setOf("Fou"),
+        ) {}
+        assertTrue(state.mayHide("foo_title", "Anything"))
+        assertFalse(state.mayHide("bar_title", "Foo"))
+        // Without a resource the drawn title decides, in today's language or the one it was hidden in.
+        assertTrue(state.mayHide(null, "Foo"))
+        assertTrue(state.mayHide(null, "Fou"))
+        assertFalse(state.mayHide(null, "Bar"))
+        assertFalse(state.mayHide(null, null))
+    }
+
+    /** Hiding the row that opens the list would leave no way back. */
+    @Test
+    fun theRowThatOpensTheListIsNeverHidden() {
+        assertFalse(SettingsHiddenState.canHide(SettingLinkTarget("about", "hidden_manage_title")))
+        assertTrue(SettingsHiddenState.canHide(SettingLinkTarget("about", "settings_depth_title")))
+        // Not even from a list another device or an edited backup brought.
+        val state = SettingsHiddenState(
+            listOf(SettingsFavourite("wmkeyboard://settings/about?setting=hidden_manage_title", "Settings you hid")),
+        ) {}
+        assertFalse(state.mayHide("hidden_manage_title", "Settings you hid"))
     }
 
     @Test

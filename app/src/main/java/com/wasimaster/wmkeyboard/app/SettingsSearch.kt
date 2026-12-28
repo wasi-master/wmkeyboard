@@ -3655,6 +3655,10 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         about(R.string.settings_depth_title, R.string.settings_depth_subtitle),
         about(R.string.settings_hidden_rows_title, R.string.settings_hidden_rows_subtitle),
         about(R.string.settings_switched_off_rows_title, R.string.settings_switched_off_rows_subtitle),
+        entry(
+            R.string.hidden_manage_title, R.string.hidden_manage_empty_subtitle,
+            R.string.home_about_title, "about", keywords = R.string.search_kw_hidden_settings,
+        ),
         about(R.string.settings_also_under_title, R.string.settings_also_under_subtitle),
         about(R.string.help_pictures_title, R.string.help_pictures_subtitle),
         entry(

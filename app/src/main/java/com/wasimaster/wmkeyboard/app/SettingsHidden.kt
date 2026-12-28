@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -30,18 +31,18 @@ import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tune
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.ui.ScrollRail
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import kotlinx.coroutines.launch
 
 /*
- * Hidden settings (prototype): individual rows the user hid with a long press,
- * so a long settings list can be cut down to what they use. The pain is that
- * there are simply too many rows; depth (SettingsDepth.kt) trims by the
- * author's tiers, this trims by the user's own choice.
+ * Hidden settings (#2015): individual rows the user hid with a long press, so
+ * a long settings list can be cut down to what they use. Depth
+ * (SettingsDepth.kt) trims by the author's tiers, this trims by the user's own
+ * choice.
  *
  * Stored like a favourite (SettingsFavourites.kt): one `wmkeyboard://` link per
  * hidden row, plus the names it was drawn with for the list below. The store
@@ -49,23 +50,54 @@ import kotlinx.coroutines.launch
  * version adds is shown until the user hides it. A hidden row keeps its value
  * and is still reached by a search or a direct link: HighlightableRow draws it
  * in place while a DepthReveal is in force, exactly as a row above the depth is.
+ *
+ * It does not hang on the favourites button, and the row that opens the list
+ * can't be hidden itself: either would leave rows missing with no way back.
  */
 
 /**
- * The hidden rows as the settings screens use them: the list, its links as a
- * set for the check every named row makes while composing, and the edits that
- * write it back. Each edit is the whole new list, written in one go, as
- * favourites are.
+ * The hidden rows as the settings screens use them: the list, the check every
+ * named row makes while composing, and the edits that write it back. Each edit
+ * is the whole new list, written in one go, as favourites are.
+ *
+ * [titles] is what the rows are called in today's language, where that is
+ * known; the names they were hidden with count too.
  */
 @Stable
 internal class SettingsHiddenState(
     val items: List<SettingsFavourite>,
+    titles: Set<String> = emptySet(),
     private val write: (List<SettingsFavourite>) -> Unit,
 ) {
-    /** The hidden rows' links, for the O(1) membership check in [HighlightableRow]. */
+    /** The hidden rows' links. */
     val links: Set<String> = items.mapTo(HashSet()) { it.link }
 
+    /** The title resources the hidden rows are named by. */
+    private val names: Set<String> = items.mapNotNullTo(HashSet()) { item ->
+        SettingsDeepLink.parse(item.link)?.setting?.takeIf { it.isNotEmpty() }
+    }
+
+    private val titles: Set<String> = items.mapTo(HashSet(titles)) { it.label }
+
     fun contains(link: String): Boolean = link in links
+
+    /**
+     * Whether a row could be a hidden one, going by its title resource [name],
+     * or by its drawn [title] when it has none. Every row on a page asks, and
+     * the full answer builds the search index for a row that has only a title,
+     * so this turns away all but the rows that share a name with a hidden one.
+     */
+    fun mayHide(name: String?, title: String?): Boolean =
+        if (name != null) name != MANAGE_ROW && name in names else title != null && title in titles
+
+    /**
+     * Whether the row named by [key] or [title] on [route] is hidden. The link
+     * is made the way the hold menu makes the one it stores, so the two match
+     * for any row that has one.
+     */
+    fun hides(links: SettingLinkContext, route: String?, title: String?, @StringRes key: Int): Boolean =
+        mayHide(links.nameOf(key), title) &&
+            links.target(route, title, key)?.let { contains(SettingsFavourites.rowLink(it)) } == true
 
     /** Hides [item] unless its link is already hidden. */
     fun hide(item: SettingsFavourite) {
@@ -74,11 +106,20 @@ internal class SettingsHiddenState(
 
     /** Brings the row named by [link] back. */
     fun show(link: String) = write(items.filterNot { it.link == link })
+
+    companion object {
+        /** [HiddenSettingsRow]'s title resource. */
+        private const val MANAGE_ROW = "hidden_manage_title"
+
+        /** Whether the menu may offer to hide [target]: any row but the one that opens the list. */
+        fun canHide(target: SettingLinkTarget): Boolean = target.name != MANAGE_ROW
+    }
 }
 
 /**
  * The hidden rows, published by the settings root alongside the favourites
- * (see [LocalSettingsFavourites]). Null outside the settings host.
+ * (see [LocalSettingsFavourites]), and there whether or not those are. Null
+ * outside the settings host.
  */
 internal val LocalSettingsHidden = compositionLocalOf<SettingsHiddenState?> { null }
 
@@ -86,33 +127,47 @@ internal val LocalSettingsHidden = compositionLocalOf<SettingsHiddenState?> { nu
 @Composable
 internal fun rememberSettingsHidden(stored: List<String>, repository: SettingsRepository): SettingsHiddenState {
     val scope = rememberCoroutineScope()
-    return remember(stored, repository) {
-        SettingsHiddenState(SettingsFavourites.decode(stored)) { items ->
+    val context = LocalContext.current
+    val resources = context.resources
+    return remember(stored, repository, resources) {
+        val hidden = SettingsFavourites.decode(stored)
+        val titles = hidden.mapTo(HashSet()) { SettingsFavourites.title(it, null, resources, context.packageName) }
+        SettingsHiddenState(hidden, titles) { items ->
             scope.launch { repository.setSettingsHidden(SettingsFavourites.encode(items)) }
         }
     }
 }
 
 /**
+ * Whether the user hid the row being composed, named as [HighlightableRow]
+ * names it. Asks nothing at all until something is hidden.
+ */
+@Composable
+internal fun rowIsHidden(title: String?, @StringRes key: Int): Boolean {
+    val hidden = LocalSettingsHidden.current?.takeIf { it.items.isNotEmpty() } ?: return false
+    val links = LocalSettingLinks.current ?: return false
+    val route = currentLinkRoute()
+    return remember(hidden, links, route, title, key) { hidden.hides(links, route, title, key) }
+}
+
+/**
  * The row under About › App that opens the list of what the user has hidden.
  * Shown whatever the count, so the way back is there before anything is hidden
- * and after everything is shown again. Draws nothing where the feature is off.
+ * and after everything is shown again.
  */
 @Composable
 internal fun HiddenSettingsRow() {
     val hidden = LocalSettingsHidden.current ?: return
     var open by remember { mutableStateOf(false) }
     val count = hidden.items.size
-    WmRow(
-        title = stringResource(R.string.hidden_manage_title),
-        subtitle = if (count == 0) {
+    NavRow(
+        R.string.hidden_manage_title,
+        if (count == 0) {
             stringResource(R.string.hidden_manage_empty_subtitle)
         } else {
-            stringResource(R.string.hidden_manage_subtitle, count)
+            pluralStringResource(R.plurals.hidden_manage_count, count, count)
         },
-        icon = Icons.Outlined.VisibilityOff,
-        onClick = { open = true },
-    )
+    ) { open = true }
     if (open) HiddenSettingsSheet(onDismiss = { open = false })
 }
 

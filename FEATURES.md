@@ -4459,6 +4459,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Matches Lucene's reference output exactly on fr/de/es/pt/it/ru/sv/hu vocabularies (~260k words); candidates' stems cached (SearchStems, 1.5M-char budget)
 - **New settings after an update** `RARE` — The rows an update added wear a gold border, and a bar at the foot of every settings screen walks through them with Previous and Next (#970, #1242)
   - List of them all — A long press on the bar, or its list button, opens every new setting in one list with its path, the open one marked and the ones already on screen ticked; a tap steps the walk there (#1673)
+- **Hide a single setting** `RARE` — Touch and hold any settings row and hide it (#2015); it keeps its value, search and links still open it, and About, App, Settings you hid brings it back
 - **Settings search** `RARE` — About 500 hand-written index entries plus one per supported toolbar tool
   - Index structure
     - Every entry carries title, subtitle, breadcrumb, route and the title's string resource

@@ -1008,16 +1008,15 @@ private fun SettingsNavHost(
                 settings.watch { it.appUi.settingsFavourites },
                 repository,
             ).takeIf { settings.watch { it.appUi.favouritesButton } || openFavourites },
-            // Rows the user hid (prototype #hide): the long-press menu's Hide,
-            // the "Hidden settings" list, and the check every named row makes
-            // to leave itself out of the long list; see SettingsHidden.kt.
-            // Gated with favourites, the other hold-menu feature, so a row with
-            // neither still takes a plain long press (hold-to-copy-link keeps
-            // its gesture) and the whole thing has an off switch.
+            // Rows the user hid (#2015): the long-press menu's Hide, the
+            // "Settings you hid" list, and the check every named row makes to
+            // leave itself out of the page; see SettingsHidden.kt. Published
+            // whatever else is on, so that turning the favourites button off
+            // does not bring every hidden row back.
             LocalSettingsHidden provides rememberSettingsHidden(
                 settings.watch { it.appUi.hiddenSettings },
                 repository,
-            ).takeIf { settings.watch { it.appUi.favouritesButton } || openFavourites },
+            ),
             // "Icons in settings", animated once here for every row and
             // heading, so the screen the switch is on sees its tiles leave.
             LocalIconReveal provides rememberIconReveal(

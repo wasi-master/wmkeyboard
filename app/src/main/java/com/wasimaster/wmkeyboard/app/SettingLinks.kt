@@ -244,6 +244,10 @@ internal class SettingLinkContext(
         byTitle.values.flatten().mapTo(HashSet()) { it.key.substringAfter('#') }
     }
 
+    /** The name of the title resource [key], or null for a row without one. Never builds the index. */
+    fun nameOf(@StringRes key: Int): String? =
+        if (key == 0) null else runCatching { resources.getResourceEntryName(key) }.getOrNull()
+
     /**
      * The link target of a row on [route], named by its title resource [key]
      * or, failing that, by its drawn [title]. Null for a row nothing can name:
@@ -252,7 +256,7 @@ internal class SettingLinkContext(
     fun target(route: String?, title: String?, @StringRes key: Int): SettingLinkTarget? {
         val screen = route?.takeIf { SettingsRoutes.resolve(it) != null }
         if (key != 0) {
-            val name = runCatching { resources.getResourceEntryName(key) }.getOrNull() ?: return null
+            val name = nameOf(key) ?: return null
             // Without a screen the link leans on the index, so the row has to
             // be in it, or the link would open a "needs a newer version" prompt
             // for a row this very version has.
@@ -422,9 +426,10 @@ internal class RowInfo(val title: String, val detail: String)
  * A row's long press, open as a small menu: the row it was for, and where
  * under the finger the menu opens. One per row that can be held, made by
  * [rememberRowHold]; [settingLinkHold] fills it and [RowHoldMenu] draws it.
+ * [hideable] is false for a heading: hiding (#2015) is for single rows.
  */
 @Stable
-internal class RowHold {
+internal class RowHold(val hideable: Boolean) {
     /** The row the menu is open for, or null while it is closed or the row has no link. */
     var held by mutableStateOf<SettingLinkTarget?>(null)
 
@@ -452,26 +457,27 @@ internal class RowHold {
 
 /**
  * The [RowHold] for the row around the caller, or null when a long press has
- * nothing to offer: no favourites (#898), no link to copy ([holdCopiesLink]),
- * no [disabledReason] for a greyed-out row to give, and no [info] whose "?"
- * has left the row.
+ * nothing to offer: no favourites (#898), no hiding (#2015, for a [hideable]
+ * row), no link to copy ([holdCopiesLink]), no [disabledReason] for a
+ * greyed-out row to give, and no [info] whose "?" has left the row.
  */
 @Composable
-internal fun rememberRowHold(disabledReason: DisabledReason? = null, info: RowInfo? = null): RowHold? {
+internal fun rememberRowHold(
+    disabledReason: DisabledReason? = null,
+    info: RowInfo? = null,
+    hideable: Boolean = false,
+): RowHold? {
     val copies = holdCopiesLink()
-    if (!copies && LocalSettingsFavourites.current == null && LocalSettingsHidden.current == null &&
-        disabledReason == null && info == null
-    ) {
-        return null
-    }
-    return remember { RowHold() }
+    val hides = hideable && LocalSettingsHidden.current != null
+    if (!copies && !hides && LocalSettingsFavourites.current == null && disabledReason == null && info == null) return null
+    return remember(hideable) { RowHold(hideable) }
 }
 
 /**
- * Opens [hold]'s menu on a long press: add the row to favourites, and copy its
- * link while **Setting links** is on Hold. With favourites off there is
- * nothing to choose between, and the hold copies the link straight away, as
- * it always has.
+ * Opens [hold]'s menu on a long press: add the row to favourites, hide it
+ * (#2015), and copy its link while **Setting links** is on Hold. On a heading,
+ * which can't be hidden, there is nothing to choose between with favourites
+ * off, and the hold copies the link straight away, as it always has.
  *
  * The row's own click stays its own. The press is watched in the main pass,
  * after the row's controls have seen it, and given up the moment one of them
@@ -506,12 +512,14 @@ internal fun Modifier.settingLinkHold(
     val row = LocalRowLinkKey.current
     if ((links == null || row == null) && disabledReason == null && info == null) return this
     val route = currentLinkRoute()
-    val menu = LocalSettingsFavourites.current != null || LocalSettingsHidden.current != null
+    val pins = LocalSettingsFavourites.current != null
+    val hides = hold.hideable && LocalSettingsHidden.current != null
+    val copies = holdCopiesLink()
     val context = LocalContext.current
     val view = LocalView.current
     val config = LocalViewConfiguration.current
     val path = rememberSettingPath()
-    return pointerInput(hold, links, row, route, menu, path, disabledReason, info) {
+    return pointerInput(hold, links, row, route, pins, hides, copies, path, disabledReason, info) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             // The scope's own timeout: the gesture scope restricts suspension,
@@ -528,9 +536,11 @@ internal fun Modifier.settingLinkHold(
             if (!held) return@awaitEachGesture
             // A language, a layout, anything the user made: nothing to name.
             val target = if (links != null && row != null) links.target(route, row.title, row.key) else null
-            if (target == null && disabledReason == null && info == null) return@awaitEachGesture
+            val menu = disabledReason != null || info != null ||
+                (target != null && (pins || (hides && SettingsHiddenState.canHide(target))))
+            if (!menu && (target == null || !copies)) return@awaitEachGesture
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            if (menu || disabledReason != null || info != null) {
+            if (menu) {
                 hold.at = DpOffset(down.position.x.toDp(), (down.position.y - size.height).toDp())
                 hold.reason = disabledReason
                 hold.info = info
@@ -566,7 +576,10 @@ internal fun RowHoldMenu(hold: RowHold?) {
     val reason = hold.reason
     val info = hold.info
     val favourites = LocalSettingsFavourites.current
+    val hidden = LocalSettingsHidden.current
+        .takeIf { hold.hideable && target != null && SettingsHiddenState.canHide(target) }
     val copies = holdCopiesLink()
+    val more = target != null && (favourites != null || hidden != null || copies)
     val context = LocalContext.current
     val path = rememberSettingPath()
     val openLink = LocalOpenSettingLink.current
@@ -584,10 +597,10 @@ internal fun RowHoldMenu(hold: RowHold?) {
                     hold.explain = info
                 },
             )
-            if (reason != null || (target != null && (favourites != null || copies))) HorizontalDivider()
+            if (reason != null || more) HorizontalDivider()
         }
         if (reason != null) {
-            DisabledReasonMenuItems(reason, divider = target != null && (favourites != null || copies)) { link ->
+            DisabledReasonMenuItems(reason, divider = more) { link ->
                 close()
                 // A switch on this same screen is scrolled to and pulsed
                 // rather than opened again on top of it, which would leave
@@ -614,7 +627,6 @@ internal fun RowHoldMenu(hold: RowHold?) {
                 },
             )
         }
-        val hidden = LocalSettingsHidden.current
         if (hidden != null) {
             val link = remember(target) { SettingsFavourites.rowLink(target) }
             val isHidden = hidden.contains(link)
