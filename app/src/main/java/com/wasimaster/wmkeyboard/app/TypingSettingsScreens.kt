@@ -3759,6 +3759,7 @@ internal fun TypingSpacebarSettings(
     val spaceLanguage = settings.watch {
         it.spaceShortSwipe == SpaceSwipeAction.LANGUAGE || it.spaceLongSwipe == SpaceSwipeAction.LANGUAGE
     }
+    val manyLayouts = settings.watch { it.enabledLayoutIds.size > 2 }
     val spaceAccelerate = settings.watch { it.textEditing.spaceCursorAccelerate }
     val cursorMotion = settings.watch { it.textEditing.spaceCursorMotion }
     val spaceMagnifier = settings.watch { it.textEditing.spaceCursorMagnifier }
@@ -4006,6 +4007,18 @@ internal fun TypingSpacebarSettings(
                     info = stringResource(R.string.typing_language_swipe_loops_info),
                     default = SettingsDefaults.layoutBehavior.languageSwipeLoops,
                 ) { scope.launch { repository.setLanguageSwipeLoops(it) } }
+            }
+            // With two, a swipe only ever goes to the other one.
+            if (manyLayouts) {
+                item(level = SettingLevel.STANDARD) {
+                    ToggleSetting(
+                        R.string.typing_one_language_per_swipe_title,
+                        stringResource(R.string.typing_one_language_per_swipe_subtitle),
+                        settings.watch { it.layoutBehavior.oneLanguagePerSwipe },
+                        info = stringResource(R.string.typing_one_language_per_swipe_info),
+                        default = SettingsDefaults.layoutBehavior.oneLanguagePerSwipe,
+                    ) { scope.launch { repository.setOneLanguagePerSwipe(it) } }
+                }
             }
         }
     }

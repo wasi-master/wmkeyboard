@@ -32451,6 +32451,7 @@ internal fun KeyButton(
                     echoLanguageSwitch = languageSwitchEcho::show,
                     languageEchoTotalMs = settings.layoutBehavior.languageEchoMs,
                     languageSwipeLoops = settings.layoutBehavior.languageSwipeLoops,
+                    oneLanguagePerSwipe = settings.layoutBehavior.oneLanguagePerSwipe,
                     canDelete = canDelete,
                     canForwardDelete = canForwardDelete,
                     deleteSwipe = deleteSwipe,
@@ -36794,6 +36795,8 @@ private fun Modifier.pointerInputKey(
     languageEchoTotalMs: Int = 500,
     /** A language swipe past either end of the ring goes on round it, with no detent (#1698). */
     languageSwipeLoops: Boolean = true,
+    /** A quick language swipe stops at the first language it reaches; only turning back moves again. */
+    oneLanguagePerSwipe: Boolean = false,
     canDelete: () -> Boolean,
     canForwardDelete: () -> Boolean,
     deleteSwipe: DeleteSwipeCallbacks,
@@ -36830,7 +36833,7 @@ private fun Modifier.pointerInputKey(
             hapticOnLongPress, hapticOnLongPressRelease, vibrateOnSpace, spaceCursor2d,
             spaceSwipeDownHide, textEditing, alternates, pickerIsCarousel, pickerForLongRing,
             switcherExtraStop, languageEchoTotalMs, spaceTouchpad, keyRepeat, vibrateOnRepeat, soundOnRepeat,
-            flickDistanceDp, languageSwipeLoops,
+            flickDistanceDp, languageSwipeLoops, oneLanguagePerSwipe,
         ) {
             // The space bar's flick arms (#863), on the delete key's terms
             // (#769): an arm takes the directions it covers, and a swipe waits
@@ -37712,6 +37715,10 @@ private fun Modifier.pointerInputKey(
                                 // step only once the last one has settled: a flick
                                 // lands on the next language, never two over, and
                                 // the list ends wrap only on a deliberate pull.
+                                // One language per swipe never lets it settle, so
+                                // only a reversal steps again. Not after a hold:
+                                // there the row is a chooser to walk along.
+                                val walksOn = !oneLanguagePerSwipe || holdPreviewShown
                                 val step = stepLanguageRing(
                                     index = langIndex,
                                     travel = accumulated,
@@ -37719,7 +37726,7 @@ private fun Modifier.pointerInputKey(
                                     wrapPx = langWrapPx,
                                     last = ring.size - 1,
                                     lastDir = runDir,
-                                    settled = change.uptimeMillis - lastStepAt >= LanguageStepDwellMs,
+                                    settled = walksOn && change.uptimeMillis - lastStepAt >= LanguageStepDwellMs,
                                 )
                                 accumulated = step.remainder
                                 if (step.dir != 0) {

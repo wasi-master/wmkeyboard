@@ -12516,6 +12516,12 @@ data class LayoutBehaviorSettings(
      */
     val languageSwipeLoops: Boolean = true,
     /**
+     * A quick spacebar swipe switches one language however far or long it
+     * goes, and the next one takes another swipe. Off, a swipe that keeps
+     * moving walks on through the languages.
+     */
+    val oneLanguagePerSwipe: Boolean = false,
+    /**
      * Size multiplier for the small corner hint character on each key (the
      * first long-press alternate, shown when [KeyboardSettings.longPressHints]
      * is on). 1.0 keeps the default 10sp base.
@@ -18874,6 +18880,8 @@ class SettingsRepository(private val context: Context) {
             languageEchoMs = p[LANGUAGE_ECHO_MS]?.coerceIn(LanguageEchoMsRange)
                 ?: defaults.layoutBehavior.languageEchoMs,
             languageSwipeLoops = p[LANGUAGE_SWIPE_LOOPS] ?: defaults.layoutBehavior.languageSwipeLoops,
+            oneLanguagePerSwipe = BoardMotionPrefs.oneLanguagePerSwipe(p)
+                ?: defaults.layoutBehavior.oneLanguagePerSwipe,
             numeralSystemByLang = p[NUMERAL_SYSTEM_BY_LANG]
                 ?.let { decodeNumeralSystems(it) }
                 ?: defaults.layoutBehavior.numeralSystemByLang,
@@ -29456,6 +29464,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLanguageSwipeLoops(value: Boolean) =
         editPrefs { it[LANGUAGE_SWIPE_LOOPS] = value }
+
+    suspend fun setOneLanguagePerSwipe(value: Boolean) =
+        editPrefs { BoardMotionPrefs.setOneLanguagePerSwipe(it, value) }
 
     suspend fun setNumeralCommitScope(value: NumeralCommitScope) =
         editPrefs { it[NUMERAL_COMMIT_SCOPE] = value.name }

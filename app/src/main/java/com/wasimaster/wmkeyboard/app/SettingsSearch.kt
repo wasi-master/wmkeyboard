@@ -947,6 +947,7 @@ private fun SearchStrings.typingSpacebarRows(): List<SettingsSearchEntry> {
         row(R.string.typing_spacebar_language_arrows_title, R.string.typing_spacebar_language_arrows_subtitle),
         row(R.string.typing_language_echo_title, R.string.typing_language_echo_subtitle),
         row(R.string.typing_language_swipe_loops_title, R.string.typing_language_swipe_loops_subtitle),
+        row(R.string.typing_one_language_per_swipe_title, R.string.typing_one_language_per_swipe_subtitle),
         row(R.string.typing_space_hold_keys_label),
         row(R.string.typing_language_picker_style_title, R.string.typing_language_picker_style_subtitle),
         row(R.string.typing_space_hold_picker_long_ring_title, R.string.typing_space_hold_picker_long_ring_subtitle),

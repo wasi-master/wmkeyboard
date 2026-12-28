@@ -6,13 +6,15 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 /**
- * The DataStore keys of how a spacebar swipe moves the cursor and of the side
- * padding that moves only the letters. Their own object because
+ * The DataStore keys of how a spacebar swipe moves the cursor, of a language
+ * swipe that stops at one language, and of the side padding that moves only
+ * the letters. Their own object because
  * SettingsRepository's class initialiser, which holds most keys, is near its
  * size limit.
  */
 internal object BoardMotionPrefs {
     private val CURSOR_MOTION = stringPreferencesKey("space_cursor_motion")
+    private val ONE_LANGUAGE_PER_SWIPE = booleanPreferencesKey("one_language_per_swipe")
     private val SIDE_PAD_LETTERS_ONLY = booleanPreferencesKey("side_pad_letters_only")
 
     /** [TextEditingSettings.spaceCursorMotion] as stored, or null when it never was. */
@@ -21,6 +23,13 @@ internal object BoardMotionPrefs {
 
     fun setCursorMotion(p: MutablePreferences, value: SpaceCursorMotion) {
         p[CURSOR_MOTION] = value.name
+    }
+
+    /** [LayoutBehaviorSettings.oneLanguagePerSwipe] as stored, or null when it never was. */
+    fun oneLanguagePerSwipe(p: Preferences): Boolean? = p[ONE_LANGUAGE_PER_SWIPE]
+
+    fun setOneLanguagePerSwipe(p: MutablePreferences, value: Boolean) {
+        p[ONE_LANGUAGE_PER_SWIPE] = value
     }
 
     /** [LayoutBehaviorSettings.sidePadLettersOnly] as stored, or null when it never was. */
