@@ -1939,7 +1939,11 @@ open class WMKeyboardService : InputMethodService() {
 
     /** Told the current state at once, then every change. */
     private val crossWindowBlurListener =
-        java.util.function.Consumer<Boolean> { enabled -> windowFrost.crossWindowBlur.value = enabled }
+        java.util.function.Consumer<Boolean> { enabled ->
+            // For "the blur does nothing" reports: whether the phone allows it at all.
+            DebugLog.i("ime", "the phone blurs behind windows: $enabled")
+            windowFrost.crossWindowBlur.value = enabled
+        }
 
     /**
      * What the connection costs, combined with the settings the same way the
