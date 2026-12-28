@@ -1623,7 +1623,7 @@
     <string name="typing_ask_before_learning_subtitle">Offer a chip instead of counting how often you type the word</string>
     <string name="typing_word_menu_title">Word menu</string>
     <string name="typing_word_menu_subtitle">What pressing and holding a suggested word offers</string>
-    <string name="typing_word_menu_info">Press and hold a word on the suggestion strip to open a menu about it. "Edit" is always there: it opens a card that spells, weights and ranks the word, shows where it comes from, and carries the Never suggest, Add and Delete actions, so you can turn those off to keep the menu short. "Add" only appears while you type a word that is not in your personal dictionary, and "Delete" only for a word the keyboard can forget. "Synonyms" lists words with the same meaning, and tapping one puts it in place of the word. It appears for English words.</string>
+    <string name="typing_word_menu_info">Press and hold a word on the suggestion strip to open a menu about it. "Edit" is always there: it opens a card that spells, weights and ranks the word, shows where it comes from, and carries the Never suggest, Add and Delete actions, so you can turn those off to keep the menu short. "Add" only appears while you type a word that is not in your personal dictionary, and "Delete" only for a word the keyboard can forget. "Synonyms" lists words with the same meaning, and tapping one puts it in place of the word. It appears for English words. "Look up" opens the Dictionary tool on the word.</string>
     <!-- The three optional items of that menu, as chips. -->
     <string name="typing_word_menu_item_never_suggest">Never suggest</string>
     <string name="typing_word_menu_item_add">Add</string>
@@ -1631,6 +1631,7 @@
     <string name="typing_word_menu_item_synonyms">Synonyms</string>
     <string name="typing_word_menu_item_rank">Suggest higher or lower</string>
     <string name="typing_word_menu_item_correct">Correct to</string>
+    <string name="typing_word_menu_item_look_up">Look up</string>
     <string name="typing_synonym_sources_title">Synonym sources</string>
     <string name="typing_synonym_sources_subtitle">Where the word menu looks for synonyms, in order</string>
     <string name="typing_synonym_sources_info">The keyboard asks the first source that is on. When it has no synonyms for the word, or cannot be reached, the keyboard asks the next one. Drag a source to change the order, and turn off a source to never ask it. Online sources receive only the word you held, and a look-up is not stopped by Data saver, because you ask for it.</string>

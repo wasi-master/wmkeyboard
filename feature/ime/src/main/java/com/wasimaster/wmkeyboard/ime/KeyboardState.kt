@@ -3043,6 +3043,9 @@ sealed interface WordMenuAction {
      * same as one added on the Learned corrections screen.
      */
     data class CorrectTo(val word: String) : WordMenuAction
+
+    /** Open the Dictionary tool on [word] (#1977). */
+    data class LookUp(val word: String) : WordMenuAction
 }
 
 /** What the word card can ask of the service, once open (#99). */
@@ -3122,6 +3125,8 @@ data class WordMenuFacts(
     val resettable: Boolean = false,
     /** Whether the held word is on the never-suggest list. */
     val blacklisted: Boolean = false,
+    /** Whether the held word can be looked up: it has a letter, and the Dictionary tool is not locked. */
+    val lookable: Boolean = false,
     /**
      * The word the caret is inside, when a swipe wrote it and its path is
      * still kept, so the menu can offer to search that path against every

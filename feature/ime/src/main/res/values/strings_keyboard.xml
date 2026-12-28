@@ -275,6 +275,7 @@
     <!-- The spelling bar, before anything has been typed into it. %1$s is the
          word being respelled. -->
     <string name="ime_word_menu_correct">Correct \"<xliff:g id="word" example="kagay">%1$s</xliff:g>\" to…</string>
+    <string name="ime_word_menu_look_up">Look up \"<xliff:g id="word" example="serendipity">%1$s</xliff:g>\"</string>
     <string name="ime_word_correct_hint">Type what \"<xliff:g id="word" example="kagay">%1$s</xliff:g>\" should become</string>
     <string name="ime_word_correct_label"><xliff:g id="word" example="kagay">%1$s</xliff:g> →</string>
     <string name="ime_word_spell_hint">Type a new spelling for \"<xliff:g id="word" example="teh">%1$s</xliff:g>\"</string>

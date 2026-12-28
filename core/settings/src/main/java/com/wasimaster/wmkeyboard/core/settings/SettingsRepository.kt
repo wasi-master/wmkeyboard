@@ -13178,8 +13178,8 @@ enum class LanguageDetectionStrength { GENTLE, BALANCED, AGGRESSIVE }
  * strip is pressed and held (#99). "Edit" is not here because it is always
  * offered: it opens the word card, which carries every one of these actions
  * too, so hiding all of them still leaves everything reachable. [SYNONYMS]
- * is the one the card does not carry (#321): it replaces the word in the
- * text rather than editing it in the dictionary.
+ * is one the card does not carry (#321): it replaces the word in the
+ * text rather than editing it in the dictionary. [LOOK_UP] is the other.
  */
 enum class WordMenuItem {
     NEVER_SUGGEST,
@@ -13192,6 +13192,9 @@ enum class WordMenuItem {
 
     /** "Correct to…": teach autocorrect a fix for the held word. */
     CORRECT,
+
+    /** "Look up": the held word in the Dictionary tool (#1977). */
+    LOOK_UP,
 }
 
 /**
@@ -15035,6 +15038,9 @@ class SettingsRepository(private val context: Context) {
 
         /** The same for [WordMenuItem.CORRECT]. */
         private const val WORD_MENU_CORRECT_MARK = "~correct"
+
+        /** The same for [WordMenuItem.LOOK_UP] (#1977). */
+        private const val WORD_MENU_LOOK_UP_MARK = "~lookup"
         private val SYNONYM_SOURCES = stringPreferencesKey("synonym_sources")
         private val WORD_RANK_CONTROL = stringPreferencesKey("word_rank_control")
         private val DELETE_EDITS_IMPORTED_LISTS = booleanPreferencesKey("delete_edits_imported_lists")
@@ -18580,7 +18586,8 @@ class SettingsRepository(private val context: Context) {
                     val items = stored.mapNotNullTo(mutableSetOf()) { runCatching { WordMenuItem.valueOf(it) }.getOrNull() }
                     val withSynonyms = if (WORD_MENU_SYNONYMS_MARK in stored) items else items + WordMenuItem.SYNONYMS
                     val withRank = if (WORD_MENU_RANK_MARK in stored) withSynonyms else withSynonyms + WordMenuItem.RANK
-                    if (WORD_MENU_CORRECT_MARK in stored) withRank else withRank + WordMenuItem.CORRECT
+                    val withCorrect = if (WORD_MENU_CORRECT_MARK in stored) withRank else withRank + WordMenuItem.CORRECT
+                    if (WORD_MENU_LOOK_UP_MARK in stored) withCorrect else withCorrect + WordMenuItem.LOOK_UP
                 }
                 ?: defaults.suggestionStrip.wordMenuItems,
             synonymSources = p[SYNONYM_SOURCES]?.let(SynonymSources::decode)
@@ -28203,7 +28210,9 @@ class SettingsRepository(private val context: Context) {
     /** Replaces the whole set of optional held-word menu items (#99). */
     suspend fun setWordMenuItems(value: Set<WordMenuItem>) =
         editPrefs {
-            it[WORD_MENU_ITEMS] = value.mapTo(mutableSetOf(WORD_MENU_SYNONYMS_MARK, WORD_MENU_RANK_MARK, WORD_MENU_CORRECT_MARK)) { item -> item.name }
+            it[WORD_MENU_ITEMS] = value.mapTo(
+                mutableSetOf(WORD_MENU_SYNONYMS_MARK, WORD_MENU_RANK_MARK, WORD_MENU_CORRECT_MARK, WORD_MENU_LOOK_UP_MARK),
+            ) { item -> item.name }
         }
 
     /** Replaces the synonym sources, order and switches together (#321). */

@@ -73079,6 +73079,7 @@ open class WMKeyboardService : InputMethodService() {
             resettable = isResettable(trimmed),
             blacklisted = _uiState.value.let { it.settings.suggestionSources.blacklisted(trimmed, it.language.id) },
             synonyms = synonymsOffered(trimmed),
+            lookable = trimmed.any(Char::isLetter) && !toolShut(ToolbarTool.DICTIONARY),
             rankSteps = wordRanks.offsetOf(trimmed),
         )
     }
@@ -73097,6 +73098,10 @@ open class WMKeyboardService : InputMethodService() {
             is WordMenuAction.Synonyms -> openSynonyms(action.word)
             is WordMenuAction.RankStep -> onSuggestionRankSlide(action.word, action.steps, block = false)
             is WordMenuAction.CorrectTo -> startWordSpell(action.word, correcting = true)
+            is WordMenuAction.LookUp -> {
+                vibrate()
+                onVocabFullDictionary(action.word.trim())
+            }
         }
     }
 

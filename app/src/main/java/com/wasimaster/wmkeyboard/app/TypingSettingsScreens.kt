@@ -1947,6 +1947,7 @@ internal fun TypingSuggestionsSettings(
             val synonyms = stringResource(R.string.typing_word_menu_item_synonyms)
             val rank = stringResource(R.string.typing_word_menu_item_rank)
             val correct = stringResource(R.string.typing_word_menu_item_correct)
+            val lookUp = stringResource(R.string.typing_word_menu_item_look_up)
             MultiChoiceSetting(
                 R.string.typing_word_menu_title,
                 subtitle = stringResource(R.string.typing_word_menu_subtitle),
@@ -1959,6 +1960,7 @@ internal fun TypingSuggestionsSettings(
                         WordMenuItem.SYNONYMS -> synonyms
                         WordMenuItem.RANK -> rank
                         WordMenuItem.CORRECT -> correct
+                        WordMenuItem.LOOK_UP -> lookUp
                     }
                 },
                 selected = settings.watch { it.suggestionStrip.wordMenuItems },

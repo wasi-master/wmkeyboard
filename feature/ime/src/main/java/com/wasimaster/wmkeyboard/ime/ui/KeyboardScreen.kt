@@ -139,6 +139,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.InsertDriveFile
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.KeyboardArrowRight
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.MenuBook
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Redo
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Link
@@ -8056,6 +8057,13 @@ internal fun RowScope.LatinSuggestionChips(
                             label = stringResource(R.string.ime_word_menu_synonyms, held),
                             icon = Icons.Outlined.SwapHoriz,
                         ) { act(WordMenuAction.Synonyms(held)) }
+                    }
+                    // The held word in the Dictionary tool (#1977).
+                    if (heldFacts.lookable && WordMenuItem.LOOK_UP in menuItems) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_look_up, held),
+                            icon = Icons.AutoMirrored.Outlined.MenuBook,
+                        ) { act(WordMenuAction.LookUp(held)) }
                     }
                     // The slide's rank steps as two taps (#970), for whoever never
                     // finds the slide. Not on a blacklisted word, which no rank
