@@ -387,6 +387,31 @@ class UserLexiconTest {
     }
 
     @Test
+    fun theWordsVersionFollowsTheWordsAndNotTheirCounts() {
+        val lexicon = UserLexicon(null)
+        lexicon.learnWord("আমি", langId = "bn")
+        val one = lexicon.wordsVersion()
+        val mutations = lexicon.mutationCount()
+        lexicon.learnWord("আমি", 3, langId = "bn", caseEvidence = true)
+        lexicon.setCount("আমি", 9)
+        lexicon.learnBigram("আমি", "তুমি")
+        assertEquals(one, lexicon.wordsVersion())
+        assertTrue(lexicon.mutationCount() > mutations)
+
+        lexicon.addWord("তুমি")
+        val two = lexicon.wordsVersion()
+        assertTrue(two > one)
+        assertTrue(lexicon.rename("তুমি", "আমি"))
+        val merged = lexicon.wordsVersion()
+        assertTrue(merged > two)
+        lexicon.forget("আমি")
+        val forgotten = lexicon.wordsVersion()
+        assertTrue(forgotten > merged)
+        lexicon.clear()
+        assertTrue(lexicon.wordsVersion() > forgotten)
+    }
+
+    @Test
     fun setCountClampsAndReachesTheTrie() {
         val lexicon = UserLexicon(null)
         lexicon.learnWord("hello", 50)

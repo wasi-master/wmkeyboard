@@ -86,6 +86,13 @@ object WhistleEngine {
         // a load that fails leaves none: the next phrase must load again.
         loadedModel = null
         nativeLoad(canonical.readBytes())?.let { throw IllegalStateException(it) }
+        // The bridge keeps the bytes it was last given, and Needle works from a
+        // copy of its own: one byte in their place lets 17 MB go. Needle refuses
+        // anything under 12 bytes before it touches the loaded model, so the
+        // error is expected. Not empty: the bridge returns before it lets go.
+        // Read in needle_load of the pinned libneedle.a (16752fb7); check again
+        // when that is bumped.
+        nativeLoad(ByteArray(1))
         loadedModel = canonical
         loadedStamp = stamp
     }

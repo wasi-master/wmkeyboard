@@ -57,14 +57,17 @@ object PinyinShortcuts {
         return out.distinct()
     }
 
-    /** The date, time or weekday a two-letter [buffer] asks for, or empty. */
-    fun expand(buffer: String, now: Calendar = Calendar.getInstance()): List<String> {
-        val year = now.get(Calendar.YEAR)
-        val month = now.get(Calendar.MONTH) + 1
-        val day = now.get(Calendar.DAY_OF_MONTH)
-        val hour = now.get(Calendar.HOUR_OF_DAY)
-        val minute = now.get(Calendar.MINUTE)
-        val weekday = WEEKDAYS[now.get(Calendar.DAY_OF_WEEK) - 1]
+    /** The date, time or weekday a two-letter [buffer] asks for, or empty. [now] is the current time when null. */
+    fun expand(buffer: String, now: Calendar? = null): List<String> {
+        // Asked for every ranking of every letter, so the clock is read only for these three.
+        if (buffer != "rq" && buffer != "sj" && buffer != "xq") return emptyList()
+        val clock = now ?: Calendar.getInstance()
+        val year = clock.get(Calendar.YEAR)
+        val month = clock.get(Calendar.MONTH) + 1
+        val day = clock.get(Calendar.DAY_OF_MONTH)
+        val hour = clock.get(Calendar.HOUR_OF_DAY)
+        val minute = clock.get(Calendar.MINUTE)
+        val weekday = WEEKDAYS[clock.get(Calendar.DAY_OF_WEEK) - 1]
         return when (buffer) {
             "rq" -> listOf(
                 "${year}年${month}月${day}日",

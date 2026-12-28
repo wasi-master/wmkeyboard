@@ -36,14 +36,14 @@ class SpellingMap private constructor(
     private val spellingText: String,
     private val spellingAt: IntArray,
     /** Spelling `i`'s forms: forms `formStart[i] until formStart[i + 1]`, best first. */
-    private val formStart: IntArray,
+    private val formStart: CharArray,
     /** Every form end to end, in spelling order: form `k` is `formText[formAt[k] until formAt[k + 1]]`. */
-    private val formText: String,
+    private val formText: PackedText,
     private val formAt: IntArray,
     /** Spelling positions sorted by spelling, for [lookup]. */
-    private val sorted: IntArray,
+    private val sorted: CharArray,
     /** Spelling positions that came from a loanword list, sorted. */
-    private val loanwords: IntArray,
+    private val loanwords: CharArray,
 ) {
     // Flat arrays rather than a LinkedHashMap of lists: this map is loaded for
     // as long as a phonetic layout is enabled, and at ~14,000 spellings with
@@ -53,7 +53,11 @@ class SpellingMap private constructor(
     // And the words themselves as two packed strings rather than a String
     // each: Bangla's 13,918 spellings and their 14,727 forms were 790 KB of
     // string objects, at 16 bytes of header apiece over 5 to 6 letters, and
-    // are 250 KB of text this way. A lookup cuts out only the forms it returns.
+    // are 250 KB of text this way, 170 KB with the forms at a byte a letter
+    // ([PackedText]). A lookup cuts out only the forms it returns.
+    //
+    // Positions and form numbers are `Char`s, read as numbers: two bytes each,
+    // which [load] checks is enough.
 
     /** Spelling [i]. */
     private fun spellingOf(i: Int): String = spellingText.substring(spellingAt[i], spellingAt[i + 1])
@@ -79,11 +83,12 @@ class SpellingMap private constructor(
         var high = sorted.size - 1
         while (low <= high) {
             val mid = (low + high) ushr 1
-            val cmp = compareSpelling(sorted[mid], key)
+            val position = sorted[mid].code
+            val cmp = compareSpelling(position, key)
             when {
                 cmp < 0 -> low = mid + 1
                 cmp > 0 -> high = mid - 1
-                else -> return sorted[mid]
+                else -> return position
             }
         }
         return -1
@@ -93,8 +98,8 @@ class SpellingMap private constructor(
     fun lookup(spelling: String): List<String> {
         val position = positionOf(spelling)
         if (position < 0) return emptyList()
-        val from = formStart[position]
-        val until = formStart[position + 1]
+        val from = formStart[position].code
+        val until = formStart[position + 1].code
         return List(until - from) { formOf(from + it) }
     }
 
@@ -110,7 +115,7 @@ class SpellingMap private constructor(
      */
     fun isLoanword(spelling: String): Boolean {
         val position = positionOf(spelling)
-        return position >= 0 && loanwords.binarySearch(position) >= 0
+        return position >= 0 && loanwords.binarySearch(position.toChar()) >= 0
     }
 
     val size: Int get() = spellingAt.size - 1
@@ -129,7 +134,10 @@ class SpellingMap private constructor(
 
     companion object {
         /** Empty map, used as the default when no asset is supplied (tests). */
-        val EMPTY = SpellingMap("", IntArray(1), IntArray(1), "", IntArray(1), IntArray(0), IntArray(0))
+        val EMPTY = SpellingMap("", IntArray(1), CharArray(1), PackedText.of(""), IntArray(1), CharArray(0), CharArray(0))
+
+        /** The most spellings or forms a map can hold: what fits the two bytes each is numbered in. */
+        private const val MAX_ENTRIES = 0xFFFF
 
         /**
          * Languages that ship a spelling map, by
@@ -176,13 +184,17 @@ class SpellingMap private constructor(
                 }
             }
             val order = byWord.keys.toTypedArray()
-            val formStart = IntArray(order.size + 1)
             var total = 0
+            for (forms in byWord.values) total += forms.size
+            // Every spelling has a form, so this bounds the spellings too.
+            require(total <= MAX_ENTRIES) { "$total forms are more than a spelling map holds" }
+            val formStart = CharArray(order.size + 1)
+            var first = 0
             for ((i, spelling) in order.withIndex()) {
-                formStart[i] = total
-                total += byWord.getValue(spelling).size
+                formStart[i] = first.toChar()
+                first += byWord.getValue(spelling).size
             }
-            formStart[order.size] = total
+            formStart[order.size] = first.toChar()
             val spellingAt = IntArray(order.size + 1)
             val spellingText = StringBuilder()
             for ((i, spelling) in order.withIndex()) {
@@ -204,11 +216,13 @@ class SpellingMap private constructor(
                 spellingText = spellingText.toString(),
                 spellingAt = spellingAt,
                 formStart = formStart,
-                formText = formText.toString(),
+                formText = PackedText.of(formText),
                 formAt = formAt,
-                sorted = order.indices.sortedBy { order[it] }.toIntArray(),
-                loanwords = order.indices.filter { order[it] in loanwords }.toIntArray(),
+                sorted = charsOf(order.indices.sortedBy { order[it] }),
+                loanwords = charsOf(order.indices.filter { order[it] in loanwords }),
             )
         }
+
+        private fun charsOf(positions: List<Int>) = CharArray(positions.size) { positions[it].toChar() }
     }
 }

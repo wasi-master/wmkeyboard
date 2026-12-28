@@ -20,7 +20,7 @@
 //! through (see [`KEYS`]). A word that needs any other key (the separator
 //! `;`, the blinder) has no spelling here and is typed.
 
-use std::collections::HashMap;
+use std::cmp::Ordering;
 use std::sync::{Arc, RwLock};
 
 use crate::khipro::{self, Variant};
@@ -58,7 +58,122 @@ enum Context {
     Reph,
 }
 
-type Pieces = HashMap<String, Vec<String>>;
+/// One context's pieces, each with the few key sequences that add it. An
+/// edition has some 66,000 pieces, so they sit in four arrays and not in a
+/// map of strings, whose blocks held ten times the memory.
+struct Pieces {
+    /// Every piece's UTF-8 text on end, in byte order.
+    text: Box<[u8]>,
+    /// Where each piece starts in `text`, and its end after the last.
+    starts: Box<[u32]>,
+    /// Where each piece's sequences start in `codes`, and their end after the last.
+    firsts: Box<[u32]>,
+    /// The key sequences ([`code_of`]), shortest first within a piece.
+    codes: Box<[u16]>,
+}
+
+impl Pieces {
+    /// The key sequences that add `piece`, shortest first; empty when nothing does.
+    fn get(&self, piece: &str) -> &[u16] {
+        let (mut lo, mut hi) = (0, self.starts.len() - 1);
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            match self.text[self.starts[mid] as usize..self.starts[mid + 1] as usize].cmp(piece.as_bytes()) {
+                Ordering::Less => lo = mid + 1,
+                Ordering::Greater => hi = mid,
+                Ordering::Equal => return &self.codes[self.firsts[mid] as usize..self.firsts[mid + 1] as usize],
+            }
+        }
+        &[]
+    }
+}
+
+/// What key sequences added in one context, in the order they were tried.
+#[derive(Default)]
+struct Recorded {
+    /// The added texts on end.
+    text: String,
+    /// Where each ends in `text`, and the keys that added it.
+    ends: Vec<(u32, u16)>,
+}
+
+impl Recorded {
+    fn record(&mut self, added: &str, keys: &str) {
+        if added.is_empty() {
+            return;
+        }
+        if keys.ends_with(REPH_KEYS) && added.ends_with(PENDING_REPH) {
+            self.text.push_str(&added[..added.len() - PENDING_REPH.len()]);
+            self.text.push_str(REPH);
+        } else {
+            self.text.push_str(added);
+        }
+        self.ends.push((self.text.len() as u32, code_of(keys)));
+    }
+
+    fn piece(&self, at: usize) -> &str {
+        let start = if at == 0 { 0 } else { self.ends[at - 1].0 };
+        &self.text[start as usize..self.ends[at].0 as usize]
+    }
+
+    /// The longest piece, in characters.
+    fn longest(&self) -> usize {
+        (0..self.ends.len()).map(|at| self.piece(at).chars().count()).max().unwrap_or(1)
+    }
+
+    /// Sorted by piece, each keeping the first `ALTERNATIVES` sequences
+    /// recorded for it: the sort is stable, so they stay in that order.
+    fn pack(self) -> Pieces {
+        let mut order: Vec<u32> = (0..self.ends.len() as u32).collect();
+        sort::by(&mut order, |&a, &b| self.piece(a as usize).as_bytes().cmp(self.piece(b as usize).as_bytes()));
+        let mut text = Vec::new();
+        let mut starts = Vec::new();
+        let mut firsts = Vec::new();
+        let mut codes: Vec<u16> = Vec::new();
+        let mut last = "";
+        for &at in &order {
+            let piece = self.piece(at as usize);
+            // No piece is empty, so the first one always opens an entry.
+            if piece != last {
+                starts.push(text.len() as u32);
+                firsts.push(codes.len() as u32);
+                text.extend_from_slice(piece.as_bytes());
+                last = piece;
+            }
+            if codes.len() - (firsts[firsts.len() - 1] as usize) < ALTERNATIVES {
+                codes.push(self.ends[at as usize].1);
+            }
+        }
+        starts.push(text.len() as u32);
+        firsts.push(codes.len() as u32);
+        Pieces {
+            text: text.into(),
+            starts: starts.into(),
+            firsts: firsts.into(),
+            codes: codes.into(),
+        }
+    }
+}
+
+/// A key sequence as one number, its keys the digits: a to z are 1 to 26 and
+/// the slicer 27. `MAX_KEYS` of them fit.
+const RADIX: u16 = 28;
+const _: () = assert!(KEYS.len() == RADIX as usize - 1 && (RADIX as usize).pow(MAX_KEYS as u32) <= 1 << 16);
+
+fn code_of(keys: &str) -> u16 {
+    keys.bytes().fold(0, |code, key| {
+        code * RADIX + if key == b'/' { RADIX - 1 } else { (key - b'a') as u16 + 1 }
+    })
+}
+
+/// Writes the keys of `code` onto `keys`.
+fn push_keys(keys: &mut String, code: u16) {
+    if code == 0 {
+        return;
+    }
+    push_keys(keys, code / RADIX);
+    keys.push(KEYS.as_bytes()[(code % RADIX) as usize - 1] as char);
+}
 
 struct Tables {
     /// Bangla → keys, typed at the start of a word.
@@ -109,10 +224,10 @@ pub fn warm(variant: Variant) {
 
 /// Reads the pieces off one edition's touchscreen rules. About 55,000 conversions, once.
 fn build(variant: Variant) -> Tables {
-    let mut start: Pieces = HashMap::new();
-    let mut after_consonant: Pieces = HashMap::new();
-    let mut after_vowel: Pieces = HashMap::new();
-    let mut after_reph: Pieces = HashMap::new();
+    let mut start = Recorded::default();
+    let mut after_consonant = Recorded::default();
+    let mut after_vowel = Recorded::default();
+    let mut after_reph = Recorded::default();
     let consonant_carrier = convert(CONSONANT_KEY, variant);
     let vowel_carrier = convert(VOWEL_KEY, variant);
     // `rr` shows as রর until a consonant follows and turns it into a reph, so
@@ -120,46 +235,31 @@ fn build(variant: Variant) -> Tables {
     // after a vowel and a reph that has already joined.
     let reph_carrier = format!("{vowel_carrier}{REPH}");
     // Sequences come shortest first, so the first few recorded are the shortest.
-    fn record(map: &mut Pieces, added: &str, keys: &str) {
-        let piece = if keys.ends_with(REPH_KEYS) && added.ends_with(PENDING_REPH) {
-            format!("{}{REPH}", &added[..added.len() - PENDING_REPH.len()])
-        } else {
-            added.to_string()
-        };
-        if piece.is_empty() {
-            return;
-        }
-        let held = map.entry(piece).or_default();
-        if held.len() < ALTERNATIVES {
-            held.push(keys.to_string());
-        }
-    }
     for keys in sequences() {
-        record(&mut start, &convert(&keys, variant), &keys);
+        start.record(&convert(&keys, variant), &keys);
         let out = convert(&format!("{CONSONANT_KEY}{keys}"), variant);
         if let Some(rest) = out.strip_prefix(consonant_carrier.as_str()) {
-            record(&mut after_consonant, rest, &keys);
+            after_consonant.record(rest, &keys);
         }
         let out = convert(&format!("{VOWEL_KEY}{keys}"), variant);
         if let Some(rest) = out.strip_prefix(vowel_carrier.as_str()) {
-            record(&mut after_vowel, rest, &keys);
+            after_vowel.record(rest, &keys);
         }
         let out = convert(&format!("{VOWEL_KEY}{REPH_KEYS}{keys}"), variant);
         if let Some(rest) = out.strip_prefix(reph_carrier.as_str()) {
-            record(&mut after_reph, rest, &keys);
+            after_reph.record(rest, &keys);
         }
     }
-    let longest_in = |map: &Pieces| map.keys().map(|k| k.chars().count()).max().unwrap_or(1);
     let longest = [&start, &after_consonant, &after_vowel, &after_reph]
         .into_iter()
-        .map(longest_in)
+        .map(Recorded::longest)
         .max()
         .unwrap();
     Tables {
-        start,
-        after_consonant,
-        after_vowel,
-        after_reph,
+        start: start.pack(),
+        after_consonant: after_consonant.pack(),
+        after_vowel: after_vowel.pack(),
+        after_reph: after_reph.pack(),
         longest,
     }
 }
@@ -230,13 +330,16 @@ fn cut(word: &str, variant: Variant) -> Option<Cut> {
             for length in (1..=t.longest.min(n - i)).rev() {
                 let piece: String = chars[i..i + length].iter().collect();
                 for map in &maps {
-                    let Some(options) = map.get(&piece) else {
+                    let options = map.get(&piece);
+                    if options.is_empty() {
                         continue;
-                    };
+                    }
                     let next = cuts[i + length].get_or_insert_with(Vec::new);
-                    for keys in options {
+                    for &code in options {
+                        let mut keys = c.keys.clone();
+                        push_keys(&mut keys, code);
                         next.push(Cut {
-                            keys: format!("{}{keys}", c.keys),
+                            keys,
                             context: context_after(&piece),
                         });
                     }
@@ -351,8 +454,65 @@ mod tests {
     //! Mirrors `KhiproRomanizerTest.kt`: every spelling it gives must convert
     //! back to the word.
 
-    use super::{precomposed, spellings, KEYS};
-    use crate::khipro::{self, Variant};
+    use std::collections::HashMap;
+
+    use super::*;
+
+    #[test]
+    fn a_key_sequence_survives_its_code() {
+        for keys in sequences() {
+            let mut back = String::new();
+            push_keys(&mut back, code_of(&keys));
+            assert_eq!(keys, back);
+        }
+    }
+
+    /// The packed pieces against a map of strings filled one sequence at a time.
+    #[test]
+    fn the_packed_pieces_are_the_recorded_ones() {
+        for variant in [Variant::Touchscreen, Variant::DarkTouchscreen] {
+            let packed = build(variant);
+            let reph = convert(VOWEL_KEY, variant) + REPH;
+            let contexts = [
+                (&packed.start, "", String::new()),
+                (&packed.after_consonant, "k", convert("k", variant)),
+                (&packed.after_vowel, "a", convert("a", variant)),
+                (&packed.after_reph, "arr", reph),
+            ];
+            let mut longest = 1;
+            for (pieces, before, carrier) in contexts {
+                let mut map: HashMap<String, Vec<String>> = HashMap::new();
+                for keys in sequences() {
+                    let out = convert(&format!("{before}{keys}"), variant);
+                    let Some(added) = out.strip_prefix(carrier.as_str()) else { continue };
+                    let piece = match added.strip_suffix(PENDING_REPH) {
+                        Some(head) if keys.ends_with(REPH_KEYS) => format!("{head}{REPH}"),
+                        _ => added.to_string(),
+                    };
+                    if !piece.is_empty() {
+                        let held = map.entry(piece).or_default();
+                        if held.len() < ALTERNATIVES {
+                            held.push(keys);
+                        }
+                    }
+                }
+                assert_eq!(map.len(), pieces.starts.len() - 1);
+                for (piece, want) in &map {
+                    let spelled = |&code: &u16| {
+                        let mut keys = String::new();
+                        push_keys(&mut keys, code);
+                        keys
+                    };
+                    assert_eq!(want, &pieces.get(piece).iter().map(spelled).collect::<Vec<_>>(), "{piece}");
+                    longest = longest.max(piece.chars().count());
+                }
+                for absent in ["", "k", "\u{10FFFF}"] {
+                    assert!(pieces.get(absent).is_empty() || map.contains_key(absent));
+                }
+            }
+            assert_eq!(longest, packed.longest);
+        }
+    }
 
     #[test]
     fn every_spelling_converts_back_to_the_word() {

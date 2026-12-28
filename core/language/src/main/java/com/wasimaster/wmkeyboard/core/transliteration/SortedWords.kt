@@ -20,4 +20,11 @@ interface SortedWords {
      * place in its own list, or its frequency counted down.
      */
     fun rank(i: Int): Long
+
+    /**
+     * The words that begin with [prefix], best [rank] first and equal ones in
+     * word order, at most [limit]. A list that has to be worked out first
+     * answers this without doing so.
+     */
+    fun startingWith(prefix: String, limit: Int): List<String> = PhoneticIndex.completionsIn(this, prefix, limit)
 }

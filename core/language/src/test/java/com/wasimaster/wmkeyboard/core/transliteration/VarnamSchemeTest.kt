@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.transliteration
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,6 +41,22 @@ class VarnamSchemeTest {
         for (lang in VarnamSchemes.languages) {
             val s = scheme(lang)
             assertTrue(lang, s.tokenize("ka") != null)
+        }
+    }
+
+    @Test fun equalSymbolsAreKeptOnce() {
+        for (lang in VarnamSchemes.languages) {
+            val s = scheme(lang)
+            val kept = HashMap<VarnamScheme.Symbol, VarnamScheme.Symbol>()
+            var symbols = 0
+            for (line in File(dir, "$lang.tsv").readLines()) {
+                if (line.isEmpty() || line.startsWith('#')) continue
+                for (symbol in s.tokenize(line.substringBefore('\t')).orEmpty().flatMap { it.asIterable() }) {
+                    symbols++
+                    assertSame("$lang $symbol", kept.getOrPut(symbol) { symbol }, symbol)
+                }
+            }
+            assertTrue(lang, kept.size < symbols)
         }
     }
 

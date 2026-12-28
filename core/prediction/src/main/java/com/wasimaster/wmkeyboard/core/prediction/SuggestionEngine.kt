@@ -1446,7 +1446,7 @@ class SuggestionEngine(
     }
 
     /**
-     * When on, words on the bundled [offensiveWords] set are treated like the
+     * When on, words on the bundled [offensiveByLanguage] lists are treated like the
      * blacklist: never offered in the strip and never used as an autocorrect
      * target, so the keyboard won't suggest or "correct" a neutral typo into a
      * slur. The user can still type and commit any of them verbatim — this only
@@ -1456,38 +1456,33 @@ class SuggestionEngine(
     var blockOffensiveWords: Boolean = false
 
     /**
-     * The bundled set of potentially-offensive words, lowercased. Only consulted
-     * when [blockOffensiveWords] is on. Empty until the service loads it.
+     * The bundled lists of potentially-offensive words, lowercased, by the
+     * language whose list flags them. Only consulted when
+     * [blockOffensiveWords] is on. Empty until the service loads them.
      *
-     * Kept packed ([PackedWordSet]) whatever set is handed in: English's list
-     * alone is 7,748 words, about 840 KB as the hash sets the service reads
-     * them into (217 KB of strings, 312 KB of nodes and table per set, and
-     * this union is a second set over the same words), and 96 KB packed.
-     * Ukrainian, Polish and Russian lists are as long again each, in two-byte
-     * letters.
-     */
-    @Volatile
-    var offensiveWords: Set<String> = emptySet()
-        set(value) {
-            field = PackedWordSet.of(value)
-        }
-
-    /**
-     * The same words by the language whose list flags them, so a flag can be
-     * weighed against the language a word actually belongs to (#465). English's
-     * list holds `wel`, `nog` and `ging`, which are harmless everyday Dutch;
-     * unioned, they vanished from a Dutch keyboard that had English on too.
-     * Empty means every flag counts, as before.
+     * By language so that a flag can be weighed against the language a word
+     * actually belongs to (#465). English's list holds `wel`, `nog` and
+     * `ging`, which are harmless everyday Dutch; read as one set, they
+     * vanished from a Dutch keyboard that had English on too.
+     *
+     * Kept packed ([PackedWordSet]) whatever sets are handed in: English's
+     * list alone is 7,748 words, 530 KB as the hash set the service reads them
+     * into and 94 KB packed. Ukrainian, Polish and Russian lists are as long
+     * again each. And kept once: the union of them all, which the first look
+     * used to be made in, was a second copy of every word.
      */
     @Volatile
     var offensiveByLanguage: Map<String, Set<String>> = emptyMap()
         set(value) {
-            // Packed like [offensiveWords], and one language's list is the
-            // union itself when that is all there is, so the words are held
-            // once rather than twice.
-            val union = offensiveWords
-            field = value.mapValues { (_, words) -> PackedWordSet.of(words).sameAs(union) }
+            val packed = value.mapValues { (_, words) -> PackedWordSet.of(words) }
+            field = packed
+            // After the map, which has the last word on a flag found here.
+            offensiveLists = packed.values.toTypedArray()
         }
+
+    /** The lists of [offensiveByLanguage] alone: asked for every candidate the strip weighs, without an iterator each time. */
+    @Volatile
+    private var offensiveLists: Array<PackedWordSet> = emptyArray()
 
     /**
      * When on, a word typed entirely in capitals (SHOUTING, or an acronym like
@@ -1709,9 +1704,10 @@ class SuggestionEngine(
 
     /** True when the offensive filter is on and [word] is a blocked word. */
     private fun offensive(word: String): Boolean {
-        if (!blockOffensiveWords || offensiveWords.isEmpty()) return false
+        val lists = offensiveLists
+        if (!blockOffensiveWords || lists.isEmpty()) return false
         val lower = word.lowered()
-        if (lower !in offensiveWords) return false
+        if (lists.none { lower in it }) return false
         // A word the user added by hand is one they asked for by name.
         if (userLexicon.isAddedByHand(lower)) return false
         return !clearedByItsLanguage(lower)
@@ -3657,9 +3653,13 @@ class SuggestionEngine(
     @Volatile
     private var walkSourcesCache: CachedWalkSources? = null
 
-    /** For a keyboard off screen: the copy of the learned words the walks read, made again by the next one. */
+    /**
+     * For a keyboard off screen: the copy of the learned words the walks read
+     * and the user's own phonetic words, each made again by the next pass.
+     */
     fun releaseWalks() {
         walkSourcesCache = null
+        ownPhoneticWords = null
         userLexicon.releaseWalk()
     }
 
@@ -7068,7 +7068,7 @@ class SuggestionEngine(
     private class OwnPhoneticWords(
         val language: String,
         val index: PhoneticIndex,
-        val mutations: Long,
+        val wordsVersion: Long,
         val byKey: Map<String, List<String>>,
     )
 
@@ -7081,7 +7081,9 @@ class SuggestionEngine(
      * word list would have given, had it held them (#1567). Empty for an index
      * with no such key.
      *
-     * Filed once per change to the lexicon, not per keystroke. [rebuild] false
+     * Filed once per change to the words themselves, not per keystroke or per
+     * use of one: how often a word was used, and whether it is suppressed, is
+     * asked when it is offered. [rebuild] false
      * (the main thread's commit preview) takes the filing as it stands, since
      * the strip's own pass on the worker refiles it first.
      */
@@ -7089,18 +7091,19 @@ class SuggestionEngine(
         val index = backend.index
         val key = index.inputKey(composing)?.takeIf { it.isNotEmpty() } ?: return emptyList()
         val language = backend.scheme.languageId
-        val mutations = userLexicon.mutationCount()
+        // Before the words are read: a change in between has them filed again.
+        val version = userLexicon.wordsVersion()
         var filed = ownPhoneticWords?.takeIf { it.language == language && it.index === index }
-        if (filed == null || (rebuild && filed.mutations != mutations)) {
+        if (filed == null || (rebuild && filed.wordsVersion != version)) {
             if (!rebuild && filed == null) return emptyList()
-            filed = fileOwnPhoneticWords(backend, mutations).also { ownPhoneticWords = it }
+            filed = fileOwnPhoneticWords(backend, version).also { ownPhoneticWords = it }
         }
         val words = filed.byKey[key] ?: return emptyList()
         return words.filterNot(::suppressed)
             .sortedWith(compareByDescending<String> { ownWordScore(it) }.thenBy { it })
     }
 
-    private fun fileOwnPhoneticWords(backend: PhoneticBackend, mutations: Long): OwnPhoneticWords {
+    private fun fileOwnPhoneticWords(backend: PhoneticBackend, wordsVersion: Long): OwnPhoneticWords {
         val index = backend.index
         val isNative = backend.scheme.isNative
         val byKey = HashMap<String, MutableList<String>>()
@@ -7109,7 +7112,7 @@ class SuggestionEngine(
             val key = index.wordKey(word)?.takeIf { it.isNotEmpty() } ?: continue
             byKey.getOrPut(key) { ArrayList(1) }.add(word)
         }
-        return OwnPhoneticWords(backend.scheme.languageId, index, mutations, byKey)
+        return OwnPhoneticWords(backend.scheme.languageId, index, wordsVersion, byKey)
     }
 
     /** How strongly the user holds [word] as their own: its uses, moved by its rank adjustment. */
@@ -11062,17 +11065,17 @@ fun phoneticPickKey(languageId: String, typed: String): String = "$languageId\u0
 /**
  * A read-only set of words packed end to end into one string and found by
  * binary search, for the big fixed word sets the engine only ever asks
- * `in` of ([SuggestionEngine.offensiveWords], [SuggestionEngine.regionalAvoid]).
+ * `in` of ([SuggestionEngine.offensiveByLanguage], [SuggestionEngine.regionalAvoid]).
  *
  * A `HashSet<String>` spends about 28 bytes on each short word's `String` and
  * another 40 on its node and table slot; here a word costs its characters and
- * one `Int` of [starts], so English's 7,748 offensive words are 96 KB instead
+ * one `Int` of [starts], so English's 7,748 offensive words are 94 KB instead
  * of 530 KB a set. A look-up is about 13 short comparisons where the hash
  * set made one, asked once per candidate the strip weighs.
  */
 internal class PackedWordSet private constructor(
     /** Every word, distinct and in [String.compareTo] order, end to end. */
-    private val text: String,
+    private val text: PackedText,
     /** Word `i` is `text[starts[i] until starts[i + 1]]`. */
     private val starts: IntArray,
 ) : AbstractSet<String>() {
@@ -11119,12 +11122,8 @@ internal class PackedWordSet private constructor(
         }
     }
 
-    /** [other] in place of this when the two hold the same words, so equal sets are kept once. */
-    fun sameAs(other: Set<String>): Set<String> =
-        if (other is PackedWordSet && other.text == text && other.starts.contentEquals(starts)) other else this
-
     companion object {
-        private val EMPTY = PackedWordSet("", IntArray(1))
+        private val EMPTY = PackedWordSet(PackedText.of(""), IntArray(1))
 
         /** [words] packed; a set that already is one comes back as it is. */
         fun of(words: Set<String>): PackedWordSet {
@@ -11141,7 +11140,7 @@ internal class PackedWordSet private constructor(
             starts[sorted.size] = total
             val text = StringBuilder(total)
             for (word in sorted) text.append(word)
-            return PackedWordSet(text.toString(), starts)
+            return PackedWordSet(PackedText.of(text), starts)
         }
     }
 }

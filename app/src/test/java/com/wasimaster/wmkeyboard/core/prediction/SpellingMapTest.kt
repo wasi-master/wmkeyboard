@@ -63,6 +63,37 @@ class SpellingMapTest {
         assertEquals(listOf("পিক", "ছবি"), m.lookup("pic"))
     }
 
+    @Test fun everyShippedMapAnswersAsAPlainParseOfIt() {
+        for (scheme in PhoneticSchemes.all.filter { it.spellingAssets.isNotEmpty() }) {
+            val files = scheme.spellingAssets.map { java.io.File("src/main/assets/$it") }
+            val plain = LinkedHashMap<String, LinkedHashSet<String>>()
+            val loans = HashSet<String>()
+            for ((position, file) in files.withIndex()) {
+                for (line in file.readLines().filterNot { it.isBlank() || it.trim().startsWith("#") }) {
+                    val spelling = line.substringBefore('\t').trim().lowercase()
+                    plain.getOrPut(spelling) { LinkedHashSet() }.add(line.substringAfter('\t').trim())
+                    if (position < scheme.loanwordAssetCount) loans.add(spelling)
+                }
+            }
+            val streams = files.map { it.inputStream() }
+            val map = SpellingMap.load(*streams.toTypedArray(), loanwordStreams = scheme.loanwordAssetCount)
+            streams.forEach { it.close() }
+            val id = scheme.languageId
+            assertEquals(id, plain.size, map.size)
+            // In file order, which the romanized converter reads them in.
+            assertEquals(id, plain.keys.toList(), map.spellings.toList())
+            for ((spelling, forms) in plain) {
+                assertEquals("$id $spelling", forms.toList(), map.lookup(spelling))
+                assertEquals("$id $spelling", spelling in loans, map.isLoanword(spelling))
+                for (near in listOf(spelling + "q", spelling.dropLast(1), "a$spelling")) {
+                    assertEquals("$id $near", near in plain, map.contains(near))
+                    assertEquals("$id $near", plain[near]?.toList().orEmpty(), map.lookup(near))
+                    assertEquals("$id $near", near in loans, map.isLoanword(near))
+                }
+            }
+        }
+    }
+
     @Test fun theHindiAssetsAreWellFormed() {
         for (name in listOf("en_hi.tsv", "hi_rom.tsv")) {
             val lines = java.io.File("src/main/assets/dictionaries/$name")

@@ -11,7 +11,6 @@
 //! - Manipuri in Meetei Mayek is [`meetei`], its own syllable walk, because
 //!   the script's closing letters are not what the Indic engine's virama does.
 
-use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::arabic_script::{self, Table, Vowel};
@@ -144,24 +143,19 @@ pub const OTHERS: &[&str] = &[
     "skr", "yi", "mn", "sat", "mni",
 ];
 
-/// The Indic engine for one of [`INDIC`]'s languages.
+/// The Indic engine for one of [`INDIC`]'s languages, built the first time
+/// that language is asked for.
 pub fn indic_engine(language_id: &str) -> Option<&'static indic::Engine> {
-    static ENGINES: OnceLock<HashMap<&'static str, indic::Engine>> = OnceLock::new();
-    ENGINES
-        .get_or_init(|| {
-            INDIC
-                .iter()
-                .map(|&(id, script, model)| {
-                    let mut profile = Profile::new(id, script, model);
-                    // ड़ and ढ़, which every one of these writes, and the ळ of
-                    // the western ones. Capitals, as Gujarati's profile has them.
-                    profile.extra_consonants =
-                        vec![("L", "\u{933}"), ("R", "\u{921}\u{93C}"), ("Rh", "\u{922}\u{93C}")];
-                    (id, indic::Engine::new(profile))
-                })
-                .collect()
-        })
-        .get(language_id)
+    static ENGINES: [OnceLock<indic::Engine>; INDIC.len()] = [const { OnceLock::new() }; INDIC.len()];
+    let at = INDIC.iter().position(|&(id, _, _)| id == language_id)?;
+    Some(ENGINES[at].get_or_init(|| {
+        let (id, script, model) = INDIC[at];
+        let mut profile = Profile::new(id, script, model);
+        // ड़ and ढ़, which every one of these writes, and the ळ of
+        // the western ones. Capitals, as Gujarati's profile has them.
+        profile.extra_consonants = vec![("L", "\u{933}"), ("R", "\u{921}\u{93C}"), ("Rh", "\u{922}\u{93C}")];
+        indic::Engine::new(profile)
+    }))
 }
 
 /// Transliterates roman text in a language of [`OTHERS`]. Any other id passes
@@ -190,15 +184,11 @@ pub fn variants(language_id: &str, input: &str) -> Vec<String> {
 // ---- Arabic script ----------------------------------------------------------
 
 fn arabic_engine(language_id: &str) -> Option<&'static arabic_script::Engine> {
-    static ENGINES: OnceLock<HashMap<&'static str, arabic_script::Engine>> = OnceLock::new();
-    ENGINES
-        .get_or_init(|| {
-            OTHERS
-                .iter()
-                .filter_map(|&id| arabic_table(id).map(|table| (id, arabic_script::Engine::new(table))))
-                .collect()
-        })
-        .get(language_id)
+    // One cell a language, holding `None` for the four that are not Arabic script.
+    static ENGINES: [OnceLock<Option<arabic_script::Engine>>; OTHERS.len()] =
+        [const { OnceLock::new() }; OTHERS.len()];
+    let at = OTHERS.iter().position(|&id| id == language_id)?;
+    ENGINES[at].get_or_init(|| arabic_table(language_id).map(arabic_script::Engine::new)).as_ref()
 }
 
 /// Urdu's table with `letters` read ahead of its own, which wins a tie.

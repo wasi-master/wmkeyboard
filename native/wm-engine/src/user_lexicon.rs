@@ -681,6 +681,9 @@ pub struct UserLexicon {
     /// Moves on every change to [`UserLexicon::trie`], for the caller's
     /// exported copy.
     trie_version: i64,
+    /// Moves when the set of words, or a word's shown spelling, changes; not
+    /// when a count does. For a caller that files the words themselves.
+    words_version: i64,
 }
 
 impl UserLexicon {
@@ -694,6 +697,10 @@ impl UserLexicon {
 
     pub fn trie_version(&self) -> i64 {
         self.trie_version
+    }
+
+    pub fn words_version(&self) -> i64 {
+        self.words_version
     }
 
     pub fn is_dirty(&self) -> bool {
@@ -714,6 +721,7 @@ impl UserLexicon {
         let generation = self.generation;
         if !self.words.contains_key(key) {
             self.words.insert(key.into(), Word::new(generation));
+            self.words_version += 1;
         }
         self.words.get_mut(key).expect("just inserted")
     }
@@ -818,6 +826,7 @@ impl UserLexicon {
                 if let Some(shape) = shape {
                     self.word_case.insert(key.into(), shape.into());
                 }
+                self.words_version += 1;
                 (-left).clamp(1, MAX_CASE_VOTES)
             }
         };
@@ -836,6 +845,7 @@ impl UserLexicon {
             self.word_case.insert(key.into(), surface.into());
             Some(MAX_CASE_VOTES)
         };
+        self.words_version += 1;
         if let Some(w) = self.words.get_mut(key) {
             w.set_votes(votes);
         }
@@ -900,6 +910,8 @@ impl UserLexicon {
             return true;
         }
         let Some(old) = self.words.remove(old_key) else { return false };
+        // Here, not only in `word_or_new`: the target may already be a word.
+        self.words_version += 1;
         self.word_case.remove(old_key);
         let existing = self.words.get(new_key).copied();
         let w = self.word_or_new(new_key);
@@ -1146,6 +1158,7 @@ impl UserLexicon {
             self.skip1grams.remove(key);
             self.skip2grams.remove(key);
         }
+        self.words_version += 1;
     }
 
     /// `forgetAll`, over keys.
@@ -1188,6 +1201,7 @@ impl UserLexicon {
         self.trigrams = HashMap::new();
         self.skip1grams = HashMap::new();
         self.skip2grams = HashMap::new();
+        self.words_version += 1;
     }
 
     fn rebuild_trie(&mut self) {
@@ -1472,6 +1486,8 @@ impl UserLexicon {
                 w.set(BY_HAND, true);
             }
         }
+        // The junk dropped and the spellings read since the words went in.
+        self.words_version += 1;
         self.rebuild_trie();
     }
 
@@ -2103,6 +2119,71 @@ mod tests {
         assert!(back.is_case_pinned("wmk"));
         assert_eq!(Some("WMK"), back.display_of("wmk"));
         assert_eq!(lex.all_words(), back.all_words());
+    }
+
+    #[test]
+    fn the_words_version_moves_with_the_words_and_not_with_their_counts() {
+        let mut lex = UserLexicon::new();
+        let mut seen = lex.words_version();
+        let mut moved = |lex: &UserLexicon| {
+            let before = std::mem::replace(&mut seen, lex.words_version());
+            assert!(lex.words_version() >= before);
+            lex.words_version() != before
+        };
+        lex.learn_word("আমি", Some("আমি"), 1, "bn", false);
+        assert!(moved(&lex), "a new word");
+        lex.learn_word("আমি", Some("আমি"), 1, "bn", false);
+        lex.learn_word("আমি", None, 3, "en", false);
+        lex.set_count("আমি", 40);
+        lex.set_language("আমি", "bn");
+        lex.learn_bigram("আমি", "তুমি");
+        assert!(!lex.set_count("তুমি", 2));
+        lex.prepare_save().expect("dirty");
+        assert!(!moved(&lex), "counts, a tag, a pair and a save");
+
+        lex.add_word("তুমি", false, None, 1, false);
+        assert!(moved(&lex), "a word added");
+        lex.add_word("তুমি", false, None, 1, false);
+        assert!(!moved(&lex), "the same one again");
+        assert!(!lex.rename("নেই", "আছে", "আছে", true));
+        assert!(!moved(&lex), "no such word to rename");
+        assert!(lex.rename("তুমি", "তুমিও", "তুমিও", false));
+        assert!(moved(&lex), "a respelling");
+        assert!(lex.rename("তুমিও", "আমি", "আমি", false));
+        assert!(moved(&lex), "a respelling onto a word already there");
+        assert_eq!(1, lex.word_count());
+
+        // The spelling shown, by hand and by votes.
+        lex.learn_word("boston", None, 1, "en", false);
+        assert!(moved(&lex));
+        lex.learn_word("boston", Some("Boston"), 1, "en", false);
+        assert_eq!(Some("Boston"), lex.display_of("boston"));
+        assert!(moved(&lex), "voted into capitals");
+        lex.learn_word("boston", Some("Boston"), 1, "en", false);
+        assert!(!moved(&lex), "the spelling it already has");
+        assert!(lex.rename("boston", "boston", "BOSTON", true));
+        assert!(moved(&lex), "spelled by hand");
+
+        lex.forget_all(&HashSet::from(["boston".to_string()]));
+        assert!(moved(&lex), "a word forgotten");
+        let json = lex.snapshot_json();
+        lex.clear(true);
+        assert!(moved(&lex), "cleared");
+        assert!(lex.load(&json));
+        assert!(moved(&lex), "loaded");
+        lex.reset_for_reload();
+        assert!(moved(&lex), "dropped for a reload");
+        assert!(lex.load(&json));
+        lex.finish_reload();
+        assert!(moved(&lex), "loaded again");
+
+        for i in 0..=MAX_WORDS {
+            lex.learn_word(&format!("w{i}"), None, 1, "en", false);
+        }
+        assert!(moved(&lex));
+        lex.prepare_save().expect("dirty");
+        assert_eq!(EVICT_TO, lex.word_count());
+        assert!(moved(&lex), "compacted");
     }
 
     #[test]

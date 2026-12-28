@@ -97,12 +97,23 @@ object KhiproGlideSpellings {
         }.getOrNull() ?: trie
     }
 
-    /** The spellings of a few words held in memory: the user's own, which change as they type. */
-    fun ofWords(words: List<Pair<String, Int>>, dark: Boolean = false): WordSource {
+    /**
+     * The spellings of a few words held in memory: the user's own, which change as they type.
+     *
+     * [known] keeps what each word came out as, a word with no spelling
+     * included, so the next call spells only the words new since. It is for
+     * one edition, and the caller clears it when the Khipro spec changes.
+     */
+    fun ofWords(
+        words: List<Pair<String, Int>>,
+        dark: Boolean = false,
+        known: MutableMap<String, List<String>> = HashMap(),
+    ): WordSource {
+        known.keys.retainAll(words.mapTo(HashSet()) { it.first })
         val spelled = ArrayList<String>()
         val frequencies = ArrayList<Int>()
         for ((word, frequency) in words) {
-            for (spelling in KhiproRomanizer.spellings(word, dark)) {
+            for (spelling in known.getOrPut(word) { KhiproRomanizer.spellings(word, dark) }) {
                 spelled += spelling
                 frequencies += frequency.coerceAtLeast(1)
             }

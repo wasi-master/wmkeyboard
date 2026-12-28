@@ -1,8 +1,10 @@
 package com.wasimaster.wmkeyboard.core.transliteration
 
 import java.io.File
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -99,6 +101,124 @@ class PhoneticTableTest {
         } finally {
             file.delete()
         }
+    }
+
+    /** A list folded on the phone, written to a file by its own [PackedPhoneticTable.write] and mapped back. */
+    private fun mapped(languageId: String, entries: List<Pair<String, Int>>, use: (PackedPhoneticTable) -> Unit) {
+        val file = File.createTempFile("phonetic", ".wmpi")
+        try {
+            val table = PhoneticTables.build(languageId, entries, "1:2:3", entries.size)
+            file.outputStream().use(table::write)
+            use(PackedPhoneticTable.open(file)!!)
+        } finally {
+            file.delete()
+        }
+    }
+
+    private fun assertSameTable(heap: PhoneticTable, mapped: PhoneticTable, keys: List<String>, entries: List<Pair<String, Int>>) {
+        fun rows(table: PhoneticTable) = keys.map { key -> table.rows(key).map { listOf(it.word, it.frequency, it.detail, it.flags) } }
+        assertEquals(rows(heap), rows(mapped))
+        assertEquals(entries.map { heap.frequencyOf(it.first) }, entries.map { mapped.frequencyOf(it.first) })
+        assertEquals(heap.maxFrequency to heap.minFrequency, mapped.maxFrequency to mapped.minFrequency)
+        val prefixes = entries.flatMap { (word, _) -> (1..3).map { word.take(it) } }.distinct()
+        assertEquals(prefixes.map { heap.words.startingWith(it, 3) }, prefixes.map { mapped.words.startingWith(it, 3) })
+    }
+
+    @Test fun greekKeptInAFileAnswersAsTheIndexInMemory() {
+        val greek = listOf("καλημέρα" to 900, "καλή" to 700, "καλοί" to 700, "κάλλος" to 40, "θέλω" to 500, "ξέρω" to 500, "και" to 9000)
+        val typed = listOf("kalimera", "kalhmera", "kali", "thelo", "8elw", "xero", "kserw", "ke", "kai", "zzz")
+        mapped("el", greek) { table ->
+            assertTrue(PhoneticTables.fits("el", table))
+            assertEquals("1:2:3", table.sourceTag)
+            assertEquals(greek.size, table.sourceWords)
+            val inMemory = GreekPhoneticIndex(greek)
+            val kept = PhoneticTables.index("el", table)
+            assertEquals(typed.map { inMemory.lookup(it) }, typed.map { kept.lookup(it) })
+            assertEquals(listOf("καλή", "καλοί"), kept.lookup("kali"))
+            assertSameTable(GreekPhoneticIndex.table(greek), table, listOf("kalimera", "kali", "kalos", "8elo", "3ero", "ke", ""), greek)
+        }
+    }
+
+    @Test fun aMinorLanguageKeptInAFileAnswersAsTheTableInMemory() {
+        val pashto = listOf("ښار" to 800, "شار" to 900, "پښتو" to 1200, "زه" to 3000, "کور" to 700, "ګور" to 700)
+        val typed = listOf("shar", "xar", "shaar", "pashto", "pashtu", "paxto", "za", "kor", "gor", "zzz")
+        mapped("ps", pashto) { table ->
+            assertTrue(PhoneticTables.fits("ps", table))
+            val inMemory = PhoneticTables.build("ps", pashto)
+            fun found(from: PhoneticTable): List<Pair<List<String>, Int>> {
+                val index = PhoneticTables.index("ps", from)
+                return typed.map { index.lookup(it) to index.matchStrength(it) }
+            }
+            assertEquals(found(inMemory), found(table))
+            assertEquals(listOf("شار", "ښار"), found(table)[0].first)
+            assertSameTable(inMemory, table, emptyList(), pashto)
+        }
+    }
+
+    /** Words in a few letters, so that prefixes are shared by many, most of them at one of a few counts. */
+    private fun crowded(count: Int, seed: Int): List<Pair<String, Int>> {
+        val random = Random(seed)
+        val seen = LinkedHashMap<String, Int>()
+        while (seen.size < count) {
+            val word = String(CharArray(random.nextInt(1, 8)) { "कखगमर"[random.nextInt(5)] })
+            seen.putIfAbsent(word, random.nextInt(1, 12) * 100)
+        }
+        return seen.toList()
+    }
+
+    /** The completions as [words]' own list has them, by walking it: what they are read off everywhere else. */
+    private fun assertCompletions(table: PhoneticTable) {
+        val words = table.words
+        assertSame(words, table.words)
+        val letters = "कखगमर".map { it.toString() }
+        val two = letters.flatMap { a -> letters.map { a + it } }
+        val prefixes = letters + two + two.flatMap { a -> letters.map { a + it } } + listOf("", "प", "कप", "\uFFFF")
+        val asked = prefixes.flatMap { prefix -> listOf(0, 1, 3, 24).map { prefix to it } }
+        // Asked first: after the list has been worked out it could be answering from that.
+        val answered = asked.map { (prefix, limit) -> words.startingWith(prefix, limit) }
+        assertEquals(asked.map { (prefix, limit) -> PhoneticIndex.completionsIn(words, prefix, limit) }, answered)
+        val listed = (0 until words.size).map { words.word(it) to words.rank(it) }
+        val sorted = asked.map { (prefix, limit) ->
+            listed.filter { prefix.isNotEmpty() && it.first.startsWith(prefix) }
+                .sortedWith(compareBy({ it.second }, { it.first })).take(limit).map { it.first }
+        }
+        assertEquals(sorted, answered)
+    }
+
+    @Test fun completionsOfAFilteredOrCombinedTableAreThoseOfItsWordList() {
+        val all = crowded(4000, seed = 1)
+        val table = PhoneticTables.build("hi", all)
+        val own = PhoneticTables.build("hi", crowded(600, seed = 2))
+        val filters = listOf<(String) -> Boolean>(
+            { true },
+            { it.hashCode() % 3 != 0 },
+            // Leaves some prefixes a word or two, and some none.
+            { it.length > 5 && !it.startsWith("कख") && it.hashCode() % 11 == 0 },
+            { false },
+        )
+        assertCompletions(table)
+        for (keep in filters) {
+            assertCompletions(PhoneticTable.filter(table, keep))
+            assertCompletions(PhoneticTable.combine(listOf(PhoneticTable.filter(table, keep), own)))
+            assertCompletions(PhoneticTable.filter(PhoneticTable.combine(listOf(table, own)), keep))
+        }
+        assertCompletions(PhoneticTable.combine(listOf(own, table)))
+    }
+
+    @Test fun completionsAskAboutAFewWordsAndNotTheList() {
+        var asked = 0
+        val filtered = PhoneticTable.filter(PhoneticTables.build("hi", crowded(4000, seed = 3))) {
+            asked++
+            true
+        }
+        val index = PhoneticTables.index("hi", filtered)
+        assertEquals(24, index.completions("क", 24).size)
+        assertTrue("$asked", asked in 24..200)
+        // Read whole, the list is worked out once and stays the same object.
+        asked = 0
+        assertEquals(4000, index.sortedWords!!.size)
+        assertSame(index.sortedWords, filtered.words)
+        assertEquals(4000, asked)
     }
 
     @Test fun anEmptyTableIsEmpty() {

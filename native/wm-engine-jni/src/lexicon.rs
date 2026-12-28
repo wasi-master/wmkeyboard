@@ -391,6 +391,10 @@ lexicon_fn!(read Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative
     Some(lex.mutation_count())
 });
 
+lexicon_fn!(read Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lexWordsVersion() -> jlong, 0, |_env, lex| {
+    Some(lex.words_version())
+});
+
 lexicon_fn!(read Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lexTrieVersion() -> jlong, 0, |_env, lex| {
     Some(lex.trie_version())
 });

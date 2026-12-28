@@ -44,10 +44,14 @@ class KhiproComposer private constructor(private val dark: Boolean) : Composer {
         variant = Khipro.Variant.of(dark, desktop = hardwareKeyboard)
     }
 
-    /** Parses both of this edition's specs now rather than on the first keystroke. */
-    fun warm() {
+    /**
+     * Parses this edition's specs now rather than on the first keystroke. The
+     * [desktop] one is only for a phone with a physical keyboard attached; one
+     * attached later has it parsed by the first key typed on it.
+     */
+    fun warm(desktop: Boolean) {
         Khipro.warm(Khipro.Variant.of(dark, desktop = false))
-        Khipro.warm(Khipro.Variant.of(dark, desktop = true))
+        if (desktop) Khipro.warm(Khipro.Variant.of(dark, desktop = true))
     }
 
     override val isTransliterating: Boolean get() = true

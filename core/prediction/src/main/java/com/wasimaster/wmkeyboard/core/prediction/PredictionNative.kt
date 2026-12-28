@@ -259,6 +259,7 @@ internal object PredictionNative {
     external fun lexPrepareSave(handle: Long): ByteArray?
     external fun lexMarkUnsaved(handle: Long)
     external fun lexMutationCount(handle: Long): Long
+    external fun lexWordsVersion(handle: Long): Long
     external fun lexTrieVersion(handle: Long): Long
 
     /** `[childStart, labels, targets, frequency, maxSubtree, isWord, longArrayOf(version)]`. */

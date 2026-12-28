@@ -49,9 +49,13 @@ interface PhoneticTable {
 
     /**
      * Every word with a frequency, once each, in [String.compareTo] order and
-     * ranked by that frequency: what desktop Avro's search and Khipro's
-     * completions walk ([BengaliPhoneticIndex]). The same object every time it
-     * is read, so a caller can tell the list has not changed.
+     * ranked by that frequency. The same object every time it is read, so a
+     * caller can tell the list has not changed.
+     *
+     * Walked whole by desktop Avro's search, Khipro's glide and
+     * [VarnamScheme]; a filtered or combined table works its list out for
+     * them, once. Completions, which every phonetic strip asks for, need only
+     * [SortedWords.startingWith] and leave that undone.
      */
     val words: SortedWords
 
@@ -113,10 +117,30 @@ private class CombinedTable(private val parts: List<PhoneticTable>) : PhoneticTa
 
     /**
      * The parts' word lists merged, a word in more than one part once, with
-     * its highest frequency. Worked out the first time it is read, which only
-     * desktop Avro's search and Khipro do: two ints a word.
+     * its highest frequency. Worked out the first time a word of it is read,
+     * at five bytes a word; [SortedWords.startingWith] asks the parts instead.
      */
-    override val words: SortedWords by lazy { merge() }
+    override val words: SortedWords = object : SortedWords {
+        private val merged by lazy { merge() }
+        override val size: Int get() = merged.size
+        override fun length(i: Int): Int = merged.length(i)
+        override fun charAt(i: Int, at: Int): Char = merged.charAt(i, at)
+        override fun word(i: Int): String = merged.word(i)
+        override fun rank(i: Int): Long = merged.rank(i)
+
+        // A word among the best [limit] of all is among the best [limit] of
+        // the part that ranks it highest: whatever is ahead of it there is
+        // ahead of it here too.
+        override fun startingWith(prefix: String, limit: Int): List<String> {
+            if (limit <= 0) return emptyList()
+            return parts.flatMap { it.words.startingWith(prefix, limit) }
+                .distinct()
+                .map { it to frequencyOf(it) }
+                .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+                .take(limit)
+                .map { it.first }
+        }
+    }
 
     private fun merge(): SortedWords {
         val lists = parts.map { it.words }
@@ -178,19 +202,23 @@ private class FilteredTable(private val inner: PhoneticTable, private val keep: 
     override fun frequencyOf(word: String): Int = if (keep(word)) inner.frequencyOf(word) else 0
     override fun rows(key: String): List<PhoneticRow> = inner.rows(key).filter { keep(it.word) }
 
-    /** The kept words' places in [inner]'s list, worked out the first time it is read. */
-    override val words: SortedWords by lazy {
-        val all = inner.words
-        val kept = IntArray(all.size)
-        var n = 0
-        for (i in 0 until all.size) if (keep(all.word(i))) kept[n++] = i
-        object : SortedWords {
-            override val size: Int get() = n
-            override fun length(i: Int): Int = all.length(kept[i])
-            override fun charAt(i: Int, at: Int): Char = all.charAt(kept[i], at)
-            override fun word(i: Int): String = all.word(kept[i])
-            override fun rank(i: Int): Long = all.rank(kept[i])
+    override val words: SortedWords = object : SortedWords {
+        private val all = inner.words
+
+        /** The kept words' places in [inner]'s list, worked out the first time one is read. */
+        private val kept: IntArray by lazy {
+            val places = IntArray(all.size)
+            var n = 0
+            for (i in places.indices) if (keep(all.word(i))) places[n++] = i
+            if (n == places.size) places else places.copyOf(n)
         }
+
+        override val size: Int get() = kept.size
+        override fun length(i: Int): Int = all.length(kept[i])
+        override fun charAt(i: Int, at: Int): Char = all.charAt(kept[i], at)
+        override fun word(i: Int): String = all.word(kept[i])
+        override fun rank(i: Int): Long = all.rank(kept[i])
+        override fun startingWith(prefix: String, limit: Int): List<String> = PhoneticIndex.completionsIn(all, prefix, limit, keep)
     }
 }
 
@@ -428,6 +456,11 @@ class PackedPhoneticTable private constructor(
         override fun word(i: Int): String = wordAt(i)
 
         override fun rank(i: Int): Long = -buf.getInt(wordFreqOff + i * 4).toLong()
+    }
+
+    /** Writes the bytes of a table built in memory, which [open] then maps. Not for one that is mapped already. */
+    fun write(out: OutputStream) {
+        out.write(buf.array(), buf.arrayOffset(), buf.capacity())
     }
 
     override fun frequencyOf(word: String): Int {

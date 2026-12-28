@@ -29,8 +29,9 @@ class VarnamScheme private constructor(
     /**
      * One reading of one pattern. [value] stands at the start of a word,
      * [sign] after a consonant (a vowel's sign; empty when it has none).
+     * A `data class` so that [read] can keep equal ones once.
      */
-    class Symbol(
+    data class Symbol(
         val type: Int,
         val value: String,
         val sign: String,
@@ -135,6 +136,10 @@ class VarnamScheme private constructor(
          */
         fun read(input: InputStream): VarnamScheme {
             val byPattern = HashMap<String, ArrayList<Symbol>>()
+            // Malayalam's 7,236 symbols are 3,401 different ones, in 1,797
+            // different strings: each is kept once, and these go after the read.
+            val texts = HashMap<String, String>()
+            val symbols = HashMap<Symbol, Symbol>()
             input.bufferedReader().useLines { lines ->
                 for (line in lines) {
                     if (line.isEmpty() || line.startsWith('#')) continue
@@ -142,13 +147,13 @@ class VarnamScheme private constructor(
                     if (f.size < 7) continue
                     val symbol = Symbol(
                         type = f[1].toIntOrNull() ?: continue,
-                        value = f[2],
-                        sign = f[3],
+                        value = texts.getOrPut(f[2]) { f[2] },
+                        sign = texts.getOrPut(f[3]) { f[3] },
                         exact = f[4] == "1",
                         stands = f[5].toIntOrNull() ?: 0,
                         weight = f[6].toIntOrNull() ?: 0,
                     )
-                    byPattern.getOrPut(f[0]) { ArrayList() } += symbol
+                    byPattern.getOrPut(f[0]) { ArrayList() } += symbols.getOrPut(symbol) { symbol }
                 }
             }
             val longest = byPattern.keys.maxOfOrNull { it.length } ?: 0

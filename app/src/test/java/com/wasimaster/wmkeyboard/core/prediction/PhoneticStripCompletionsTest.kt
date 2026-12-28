@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.prediction
 
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import com.wasimaster.wmkeyboard.core.transliteration.HindiPhoneticIndex
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,6 +95,61 @@ class PhoneticStripCompletionsTest {
             englishSources = false
         }
         assertEquals("রহমাতুল্লাহি", engine.strip("rohmatullahi").first())
+        assertEquals("রহমাতুল্লাহি", engine.phoneticCommit("bn", "rohmatullahi")!!.output)
+    }
+
+    /** The own words are filed once per change to the words, so every such change has to reach the strip. */
+    @Test
+    fun `own words are found after the lexicon changes`() {
+        val file = File.createTempFile("lexicon", ".json").apply { delete() }
+        try {
+            val lexicon = UserLexicon(file).apply { learnWord("রহমাতুল্লাহি", langId = "bn") }
+            val engine = SuggestionEngine(Trie(), bangla, lexicon).apply {
+                primaryLanguageId = "bn"
+                englishSources = false
+            }
+            fun offered(word: String) = word in engine.strip("rohmatullahi")
+            assertTrue(offered("রহমাতুল্লাহি"))
+            assertFalse(offered("রহমাতুল্লাহী"))
+
+            // A use alone does not file them again, and its count still counts.
+            val version = lexicon.wordsVersion()
+            lexicon.learnWord("রহমাতুল্লাহি", count = 2, langId = "bn")
+            assertEquals(version, lexicon.wordsVersion())
+            assertEquals("রহমাতুল্লাহি", engine.strip("rohmatullahi").first())
+
+            lexicon.learnWord("রহমাতুল্লাহী", langId = "bn")
+            assertTrue(offered("রহমাতুল্লাহী"))
+            lexicon.save()
+            lexicon.forget("রহমাতুল্লাহী")
+            assertFalse(offered("রহমাতুল্লাহী"))
+            assertTrue(offered("রহমাতুল্লাহি"))
+            // The file still has it.
+            lexicon.reload()
+            assertTrue(offered("রহমাতুল্লাহী"))
+            assertTrue(lexicon.rename("রহমাতুল্লাহী", "আমরা"))
+            assertFalse(offered("রহমাতুল্লাহী"))
+            lexicon.clear()
+            assertFalse(offered("রহমাতুল্লাহি"))
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun `own words are the same after a hidden keyboard let go of them`() {
+        val lexicon = UserLexicon(null).apply {
+            learnWord("রহমাতুল্লাহি", count = 3, langId = "bn")
+            learnWord("রহমাতুল্লাহী", langId = "bn")
+        }
+        val engine = SuggestionEngine(Trie(), bangla, lexicon).apply {
+            primaryLanguageId = "bn"
+            englishSources = false
+        }
+        val before = engine.strip("rohmatullahi")
+        assertTrue(before.toString(), "রহমাতুল্লাহী" in before)
+        engine.releaseWalks()
+        assertEquals(before, engine.strip("rohmatullahi"))
         assertEquals("রহমাতুল্লাহি", engine.phoneticCommit("bn", "rohmatullahi")!!.output)
     }
 

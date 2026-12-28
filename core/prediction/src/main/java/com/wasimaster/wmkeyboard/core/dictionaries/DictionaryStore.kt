@@ -2,10 +2,14 @@ package com.wasimaster.wmkeyboard.core.dictionaries
 
 import android.content.Context
 import com.wasimaster.wmkeyboard.config.BuildConfig
+import com.wasimaster.wmkeyboard.core.prediction.MappedTrie
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrieCodec
+import com.wasimaster.wmkeyboard.core.transliteration.PackedPhoneticTable
+import com.wasimaster.wmkeyboard.core.transliteration.PhoneticTables
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * File layout for `.wmdict` binary dictionaries under `filesDir/dict/`:
@@ -252,26 +256,105 @@ object DictionaryStore {
             PackedTrieCodec.write(capitals, out)
         }
 
+    /**
+     * [baseName]'s phonetic table over its bundled list, mapped from the file
+     * [write] packs it into on the first run of a version. Null where that
+     * cannot be written or read back, and the caller keeps its own in memory.
+     *
+     * Named `.wmdict` like the lists, though it is not one, because that is
+     * what [ensureBundledFile] clears away when the app is updated. Only what
+     * comes out of the APK may go in: this is device-protected storage.
+     */
+    fun bundledPhonetic(context: Context, baseName: String, write: (OutputStream) -> Unit): PackedPhoneticTable? {
+        val file = ensureBundledFile(context, "${baseName}_phonetic", write) ?: return null
+        PackedPhoneticTable.open(file)?.takeIf { PhoneticTables.fits(baseName, it) }?.let { return it }
+        // Damaged, or from another revision of the fold: packed again at the next start.
+        file.delete()
+        return null
+    }
+
+    /**
+     * [langId]'s downloaded list folded on the phone, for want of a published
+     * table that fits it ([PhoneticIndexDownloads]), and mapped from a file of
+     * its own from then on: Greek's is 10 MB, which every start folded again
+     * and held in memory. Still held there where the file cannot be written;
+     * null with no list.
+     *
+     * The file is in [cacheDir], since it can always be made again and would
+     * be exported with the downloads if it were among them. Its tag names the
+     * app's version, which the folding is part of, and the list by its length
+     * and date, so a table over any other list is folded again, never read.
+     */
+    fun foldedPhonetic(filesDir: File, cacheDir: File, langId: String): PackedPhoneticTable? {
+        val list = downloadedFile(filesDir, langId)
+        val file = foldedPhoneticFile(cacheDir, langId)
+        if (!list.isFile) {
+            file.delete()
+            return null
+        }
+        // Asked before the list is opened: one replaced in between leaves a
+        // table that is out of date to the next start, not one that looks new.
+        val tag = "${BuildConfig.VERSION_CODE}:${list.length()}:${list.lastModified()}"
+        return synchronized(writeLocks.getOrPut(file.path) { Any() }) {
+            val kept = PackedPhoneticTable.open(file)?.takeIf { PhoneticTables.fits(langId, it) && it.sourceTag == tag }
+            kept ?: foldList(list, langId, tag)?.let { table ->
+                // No use to anyone now, and room for the new one on a full disk.
+                file.delete()
+                file.parentFile?.mkdirs()
+                writeBundled(file, table::write)?.let(PackedPhoneticTable::open) ?: table
+            }
+        }
+    }
+
+    /** Where [foldedPhonetic] keeps [langId]'s table. */
+    fun foldedPhoneticFile(cacheDir: File, langId: String): File = File(File(cacheDir, "phonetic"), "$langId.wmpi")
+
+    private fun foldList(list: File, langId: String, tag: String): PackedPhoneticTable? {
+        val entries = MappedTrie.open(list)?.entries().orEmpty()
+        return if (entries.isEmpty()) null else PhoneticTables.build(langId, entries, tag, entries.size)
+    }
+
     /** `<baseName>.wmdict` among the bundled files, which [write] writes when this version has not yet. */
     private fun ensureBundledFile(context: Context, baseName: String, write: (OutputStream) -> Unit): File? {
         val dir = bundledDir(context.filesDir)
         if (!dir.isDirectory && !dir.mkdirs()) return null
-        val marker = File(dir, ".version")
-        val version = BuildConfig.VERSION_CODE.toString()
-        val stale = runCatching { marker.readText() }.getOrNull() != version
-        if (stale) {
-            // Formats or wordlists may have changed with the app; drop every
-            // extracted copy so each is re-inflated from the new APK.
-            dir.listFiles { file -> file.name.endsWith(".wmdict") }?.forEach { it.delete() }
-            runCatching { marker.writeText(version) }.getOrElse { return null }
+        // One thread at a time: a second one that also saw the old version
+        // would delete what the first had made for the new one.
+        synchronized(versionLock) {
+            val marker = File(dir, ".version")
+            val version = BuildConfig.VERSION_CODE.toString()
+            val stale = runCatching { marker.readText() }.getOrNull() != version
+            if (stale) {
+                // Formats or wordlists may have changed with the app; drop every
+                // extracted copy so each is re-inflated from the new APK.
+                dir.listFiles { file -> file.name.endsWith(".wmdict") }?.forEach { it.delete() }
+                runCatching { marker.writeText(version) }.getOrElse { return null }
+            }
         }
         val out = File(dir, "$baseName.wmdict")
         if (out.isFile) return out
+        // One writer a file, since they share its temporary name. Not one for
+        // all: a phonetic table reads the list beside it while it is written.
+        return synchronized(writeLocks.getOrPut(baseName) { Any() }) { if (out.isFile) out else writeBundled(out, write) }
+    }
+
+    private val versionLock = Any()
+    private val writeLocks = ConcurrentHashMap<String, Any>()
+
+    /** [out] as [write] writes it, whole or not at all; null when it could not be written. */
+    private fun writeBundled(out: File, write: (OutputStream) -> Unit): File? {
+        val tmp = File(out.path + ".tmp")
         return try {
-            val tmp = File(dir, "$baseName.wmdict.tmp")
-            tmp.outputStream().use(write)
+            tmp.outputStream().use {
+                write(it)
+                // On the disk before it has its name, so a power cut cannot
+                // leave a file under it that is only as long as it should be.
+                runCatching { it.fd.sync() }
+            }
             if (tmp.renameTo(out)) out else throw IOException("rename failed")
         } catch (_: IOException) {
+            // What did fit is no use, least of all on a disk that is full.
+            tmp.delete()
             null
         }
     }

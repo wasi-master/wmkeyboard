@@ -757,6 +757,7 @@ internal suspend fun deleteLanguageData(
     val filesDir = context.filesDir
     val neural = orphanedNeuralModel(context, settings, langId) != null
     DictionaryStore.delete(filesDir, langId)
+    DictionaryStore.foldedPhoneticFile(context.cacheDir, langId).delete()
     WordlistDownloadManager.refresh(filesDir)
     // Leaves a "declined" mark behind, which is what stops the
     // automatic pass fetching the keywords straight back.

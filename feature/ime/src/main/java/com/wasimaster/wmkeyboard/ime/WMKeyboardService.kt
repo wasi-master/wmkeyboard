@@ -929,6 +929,7 @@ import com.wasimaster.wmkeyboard.core.transliteration.BengaliGraphemes
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import com.wasimaster.wmkeyboard.core.transliteration.PhoneticIndex
 import com.wasimaster.wmkeyboard.core.transliteration.PhoneticTable
+import com.wasimaster.wmkeyboard.core.transliteration.PhoneticTableBuilder
 import com.wasimaster.wmkeyboard.core.transliteration.PhoneticTables
 import com.wasimaster.wmkeyboard.core.transliteration.SortedWords
 import com.wasimaster.wmkeyboard.core.transliteration.Khipro
@@ -3991,11 +3992,11 @@ open class WMKeyboardService : InputMethodService() {
      * The offensive-word lists for [langIds], by language.
      *
      * One asset per language under `dictionaries/offensive/`, and a language
-     * with no list contributes nothing rather than failing the read. The
-     * engine gets them unioned for the quick check and apart for the second
-     * look: one language's list flags plain words of another (English's holds
-     * Dutch `wel`, `nog` and `ging`, #465), so a flag only stands where the
-     * word is not simply a word of a language that does not flag it.
+     * with no list contributes nothing rather than failing the read. Kept
+     * apart, because one language's list flags plain words of another
+     * (English's holds Dutch `wel`, `nog` and `ging`, #465), so a flag only
+     * stands where the word is not simply a word of a language that does not
+     * flag it.
      *
      * Assets, so this works at a locked boot and with no network. The lists
      * hold only entries spelled in letters; see the header on any of them.
@@ -4017,12 +4018,6 @@ open class WMKeyboardService : InputMethodService() {
             if (words.isNotEmpty()) byLanguage[langId] = words
         }
         return byLanguage
-    }
-
-    /** Hands [byLanguage] to the engine, unioned for the fast check and kept apart for #465. */
-    private fun SuggestionEngine.applyOffensiveWords(byLanguage: Map<String, Set<String>>) {
-        offensiveWords = byLanguage.values.flatMapTo(HashSet()) { it }
-        offensiveByLanguage = byLanguage
     }
 
     /**
@@ -4220,18 +4215,24 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * [scheme]'s index over the user's lists: the table the data repo built
-     * over the downloaded list when it is here and fits that list, with only
-     * the imported lists folded on the phone (#716); otherwise every word
-     * folded on the phone, as before, while the table is fetched.
+     * over the downloaded list when it is here and fits that list, otherwise
+     * the one folded on the phone, once for each list and version of the app
+     * ([DictionaryStore.foldedPhonetic]). Either way the table is mapped, and
+     * only the imported lists are folded at every start (#716).
      */
     private fun phoneticIndex(scheme: PhoneticScheme): PhoneticIndex {
         val langId = scheme.languageId
         val imported = if (userUnlocked) CustomDictionaries.entries(filesDir, langId) else emptyList()
         if (!PhoneticTables.supports(langId)) return scheme.buildIndex(phoneticEntries(langId, imported))
         val prebuilt = prebuiltPhoneticTable(langId, imported)
+        // The published table takes the place of the phone's own.
+        if (prebuilt != null) DictionaryStore.foldedPhoneticFile(cacheDir, langId).delete()
+        val folds = userUnlocked && foldsShippedList(langId, imported)
+        val listed = prebuilt
+            ?: (if (folds) DictionaryStore.foldedPhonetic(filesDir, cacheDir, langId) else null)
             ?: return scheme.buildIndex(phoneticEntries(langId, imported))
         val own = if (imported.isEmpty()) PhoneticTable.EMPTY else PhoneticTables.build(langId, imported)
-        return PhoneticTables.index(langId, PhoneticTable.combine(listOf(prebuilt, own)))
+        return PhoneticTables.index(langId, PhoneticTable.combine(listOf(listed, own)))
     }
 
     /**
@@ -7358,7 +7359,7 @@ open class WMKeyboardService : InputMethodService() {
                     val widened = withContext(Dispatchers.Default) {
                         readOffensiveWords(offensiveLangs)
                     }
-                    suggestionEngine?.applyOffensiveWords(widened)
+                    suggestionEngine?.offensiveByLanguage = widened
                     loadedOffensiveLangs = offensiveLangs
                 }
                 // Imported word lists are per language, so the active one
@@ -7783,9 +7784,10 @@ open class WMKeyboardService : InputMethodService() {
                 // a Khipro layout that is switched on pays for that here
                 // rather than on its first keystroke.
                 val enabled = _uiState.value.settings
+                val hardware = hasHardwareKeyboard()
                 enabled.enabledLayoutIds.mapNotNullTo(HashSet()) { id ->
                     resolveLayout(enabled.customLayouts, id).resolvedComposer() as? KhiproComposer
-                }.forEach(KhiproComposer::warm)
+                }.forEach { it.warm(desktop = hardware) }
                 // Older installs inflated the bundled lists into
                 // credential-encrypted storage; they live in the
                 // device-protected area now (see [openLanguageDictionary]).
@@ -7927,7 +7929,7 @@ open class WMKeyboardService : InputMethodService() {
                 phoneticPicks = phoneticPickStore.snapshot()
                 wordSpellings = this@WMKeyboardService.wordSpellings
                 bengaliEndings = avroEndings
-                applyOffensiveWords(offensiveSet)
+                offensiveByLanguage = offensiveSet
                 blockOffensiveWords = _uiState.value.settings.suggestionStrip.blockOffensiveWords
                 skipAllCapsAutocorrect = _uiState.value.settings.correction.skipAllCaps
                 dictionaryCapitalsEnabled = _uiState.value.settings.correction.dictionaryCapitals
@@ -8014,6 +8016,7 @@ open class WMKeyboardService : InputMethodService() {
                     spellings = loanwords,
                     phonetic = suggestionEngine?.bengaliIndex ?: buildBengaliIndex(),
                     downloadedRomanized = customTries["bn_rom"] ?: PackedTrie.EMPTY,
+                    file = bengaliGlideFile(),
                     nativeFrequency = { word ->
                         suggestionEngine?.bengaliIndex?.frequencyOf(word) ?: 0
                     },
@@ -24515,7 +24518,7 @@ open class WMKeyboardService : InputMethodService() {
             // Shown only when the spellings are really being worked out, which
             // on a downloaded list is minutes; a cached list says nothing.
             var notify: DownloadNotifications.Handle? = null
-            val (main, personal) = withContext(Dispatchers.Default) {
+            val (main, own, personal) = withContext(Dispatchers.Default) {
                 val main = glide.main.takeIf {
                     glide.list === words && glide.table == tableSize && glide.spec == spec
                 }
@@ -24545,7 +24548,14 @@ open class WMKeyboardService : InputMethodService() {
                         null
                     }
                 val own = userLexicon.allWords().filter { (word, _) -> word.any { it in '\u0980'..'\u09FF' } }
-                main to KhiproGlideSpellings.ofWords(own, dark)
+                if (glide.spelledSpec != spec) {
+                    glide.spelled.clear()
+                    glide.spelledSpec = spec
+                }
+                // Learning a word of any language brings this here, and then
+                // the index handed over last time still says it all.
+                val same = main === glide.main && own == glide.own && glide.spec == spec
+                Triple(main, own, if (same) null else KhiproGlideSpellings.ofWords(own, dark, glide.spelled))
             }
             if (main != null) notify?.done() else notify?.failed()
             glide.main = main
@@ -24553,6 +24563,8 @@ open class WMKeyboardService : InputMethodService() {
             glide.learned = learned
             glide.table = tableSize
             glide.spec = spec
+            glide.own = own
+            if (personal == null) return@launch
             val index = RomanizedIndex.deterministic(main ?: PackedTrie.EMPTY, personal, KhiproRomanizer.KEYS) {
                 Khipro.convert(it, variant)
             }
@@ -24829,6 +24841,13 @@ open class WMKeyboardService : InputMethodService() {
         var learned = -1L
         var table = -1L
         var spec: String? = null
+
+        /** The learned Bangla words and counts in the index, null before the first one. */
+        var own: List<Pair<String, Int>>? = null
+
+        /** Their spellings, kept so that only new words are spelled, and the spec they are from. */
+        val spelled = HashMap<String, List<String>>()
+        var spelledSpec: String? = null
     }
 
     /** Classic's, then Dark's. */
@@ -80116,10 +80135,23 @@ open class WMKeyboardService : InputMethodService() {
     private suspend fun reloadImportedLists(langIds: Collection<String>) {
         if (langIds.isEmpty() || !userUnlocked) return
         val engine = suggestionEngine ?: return
+        // Beside the lists it reads, and off the caller's thread: it looks up
+        // every spelling and may write a file.
+        var bengaliGlide: RomanizedIndex? = null
         val rebuilt = withContext(Dispatchers.Default) {
             val imported = HashMap<String, WordSource>()
             val sources = langIds.associateWith { loadCustomDictionary(it, imported) }
             val bengali = if ("bn" in langIds) buildBengaliIndex() else null
+            if ("bn_rom" in langIds) {
+                val index = bengali ?: engine.bengaliIndex
+                bengaliGlide = RomanizedIndex.of(
+                    spellings = engine.spellingMap,
+                    phonetic = index,
+                    downloadedRomanized = sources["bn_rom"] ?: PackedTrie.EMPTY,
+                    file = bengaliGlideFile(),
+                    nativeFrequency = index::frequencyOf,
+                )
+            }
             Triple(sources, imported, bengali)
         }
         customDictionaries = customDictionaries + rebuilt.first
@@ -80131,14 +80163,7 @@ open class WMKeyboardService : InputMethodService() {
         val secondaryIds = _uiState.value.settings.secondaryLanguages[lang.id].orEmpty()
         engine.secondaryDictionaries = secondaryIds.filter { it != "en" }
             .map { id -> SecondaryDictionary(id, customDictionaries[id] ?: PackedTrie.EMPTY) }
-        if ("bn_rom" in langIds) {
-            romanizedGlides = romanizedGlides + ("bn" to RomanizedIndex.of(
-                spellings = engine.spellingMap,
-                phonetic = engine.bengaliIndex,
-                downloadedRomanized = customDictionaries["bn_rom"] ?: PackedTrie.EMPTY,
-                nativeFrequency = engine.bengaliIndex::frequencyOf,
-            ))
-        }
+        bengaliGlide?.let { romanizedGlides = romanizedGlides + ("bn" to it) }
         // An imported list, native or romanized, is part of what a phonetic
         // language's index and glide are built over.
         val phoneticTouched = loadedExtraPhonetic.any { token ->
@@ -80334,6 +80359,7 @@ open class WMKeyboardService : InputMethodService() {
                 spellings = engine.spellingMap,
                 phonetic = engine.bengaliIndex,
                 downloadedRomanized = customDictionaries["bn_rom"] ?: PackedTrie.EMPTY,
+                file = bengaliGlideFile(),
                 nativeFrequency = engine.bengaliIndex::frequencyOf,
             ))
             // A download can be the thing that makes a language glidable, and
@@ -80496,6 +80522,9 @@ open class WMKeyboardService : InputMethodService() {
      * since the ranking brought every one of them in. Until the table is here,
      * or when it does not fit the list, every word is folded on the phone.
      *
+     * The bundled list alone is folded once a version and mapped from then on
+     * ([DictionaryStore.bundledPhonetic]).
+     *
      * Shared across service instances through [PhoneticIndexCache], as the
      * other phonetic indexes are (#716): the system recreates the service
      * every few seconds at times, and each instance folding its own copy
@@ -80531,11 +80560,43 @@ open class WMKeyboardService : InputMethodService() {
         // Left out for the user's own lists, which turned out not to fit the fold.
         val listed = bengaliDictionary
             ?: if (loadedBengali && foldsShippedList("bn", imported)) openShippedList("bn") else null
+        val bundledOnly = listed != null && imported.isEmpty() &&
+            !(userUnlocked && DictionaryStore.downloadedFile(filesDir, "bn").isFile)
+        if (bundledOnly) bundledBengaliIndex(bundledTrie)?.let { return it }
         val primary = BengaliPhoneticIndex.withBundledRanking(listed?.entries().orEmpty()) {
             bundledTrie?.entries().orEmpty()
         }
         return BengaliPhoneticIndex(primary + imported)
     }
+
+    /**
+     * The index over [bundled], Bangla's bundled list, and nothing of the
+     * user's: 1.1 MB, mapped from the file it is packed into on the first run
+     * of a version. Held in memory as before where that file cannot be had, a
+     * full disk; null with no list to fold.
+     */
+    private fun bundledBengaliIndex(bundled: MappedTrie?): BengaliPhoneticIndex? {
+        // Kept for the fallback, so a disk that is always full costs one fold a start and not two.
+        var filed: PhoneticTableBuilder? = null
+        val saved = DictionaryStore.bundledPhonetic(dictionaryContext, "bn") { out ->
+            val entries = bundled?.entries().orEmpty()
+            if (entries.isEmpty()) throw IOException("no bundled list")
+            val builder = PhoneticTableBuilder(BengaliPhoneticIndex.FOLD, BengaliPhoneticIndex.REVISION)
+            BengaliPhoneticIndex.file(builder, BengaliPhoneticIndex.withBundledRanking(entries) { entries })
+            filed = builder
+            builder.write(out, sourceTag = "bn", sourceWords = entries.size)
+        }
+        return (saved ?: filed?.build())?.let { BengaliPhoneticIndex(it) }
+    }
+
+    /**
+     * Where Bangla's swipe spellings are kept ([RomanizedIndex.of]); null on a
+     * locked boot. Among the caches, which is all it is, and never in
+     * device-protected storage: the frequencies in it can come from lists the
+     * user imported.
+     */
+    private fun bengaliGlideFile(): File? =
+        if (userUnlocked) File(File(cacheDir, "glide").apply { mkdirs() }, "bn_spellings.wmdict") else null
 
     fun openSettings() {
         vibrate()

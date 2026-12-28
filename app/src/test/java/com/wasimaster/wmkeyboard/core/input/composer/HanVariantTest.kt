@@ -268,6 +268,25 @@ class HanVariantTest {
     }
 
     @Test
+    fun `two words written the same in traditional are offered once, in the first one's place`() {
+        loadShipped()
+        PinyinSyllables.valid = setOf("fa")
+        CjkDictionaries.pinyin = ConversionDictionary.parse(
+            sequenceOf("fa\t发\t900", "fa\t法\t800", "fa\t髮\t700", "fa\t罚\t600"),
+        )
+        assertEquals(listOf("发", "法", "髮", "罚"), PinyinComposer.candidates("fa"))
+        CjkConfig.traditionalOutput = true
+        assertEquals(listOf("發", "髮", "法", "罰"), PinyinComposer.candidates("fa"))
+        assertEquals(2, PinyinComposer.consumedFor("fa", "髮"))
+        // Learned as the word that put the form there.
+        val store = CjkUserHistory(null)
+        CjkLearning.store = store
+        PinyinComposer.learnChoice("fa", 1)
+        assertEquals(1, store.countFor("pinyin", "fa", "发"))
+        assertEquals(0, store.countFor("pinyin", "fa", "髮"))
+    }
+
+    @Test
     fun `hong kong keeps standard vocabulary`() {
         loadShipped()
         CjkConfig.traditionalOutput = true

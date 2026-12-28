@@ -15,10 +15,12 @@ import java.io.File
  * rows of it for Japanese, and then held about 4 MB of Java heap and, after the
  * first swipe, another 2 MB for the native walk's copy. The file holds the very
  * trie that was built, so a swipe reads the same words in the same order.
+ *
+ * Bangla's romanized spellings are kept here too ([RomanizedIndex.of]).
  */
 object GlideSpellingsFile {
 
-    /** Bumped when the spellings worked out of the same table change, so files of an older version are rebuilt. */
+    /** Bumped when the trie made from the same sources changes, so files of an older version are rebuilt. */
     private const val VERSION = 1
 
     /** What a build made. [whole] is false when something it reads was missing, and then nothing is saved. */

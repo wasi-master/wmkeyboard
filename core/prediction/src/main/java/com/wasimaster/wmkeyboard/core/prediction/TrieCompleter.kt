@@ -91,29 +91,63 @@ internal object TrieCompleter {
 
     private fun from(walker: TrieWalker, node: Int, prefix: String, limit: Int): List<Suggestion> {
         val results = ArrayList<Suggestion>(limit)
-        val heap = PriorityQueue<Frontier>(compareByDescending { it.priority })
+        // Compared as ints: compareByDescending boxes both on every comparison.
+        val heap = PriorityQueue<Frontier> { a, b -> b.priority.compareTo(a.priority) }
         val children = ChildBuffer()
-        heap.add(Frontier(node, prefix, walker.maxSubtree(node)))
+        val spelled = StringBuilder()
+        heap.add(Frontier(node, null, NO_LABEL, walker.maxSubtree(node)))
         while (heap.isNotEmpty() && results.size < limit) {
             val f = heap.poll() ?: break
             if (f.node < 0) {
                 // A completed word: priority is its exact frequency, and no
                 // unopened branch outranks it, so it is safe to emit now.
-                results.add(Suggestion(f.text, f.priority))
+                results.add(Suggestion(spell(prefix, f.parent, spelled), f.priority))
             } else {
                 if (walker.isWord(f.node)) {
-                    heap.add(Frontier(-1, f.text, walker.frequency(f.node)))
+                    heap.add(Frontier(-1, f, NO_LABEL, walker.frequency(f.node)))
                 }
                 val count = walker.childrenInto(f.node, children)
                 for (i in 0 until count) {
                     val child = children.nodes[i]
-                    heap.add(Frontier(child, f.text + children.labels[i], walker.maxSubtree(child)))
+                    heap.add(Frontier(child, f, children.labels[i], walker.maxSubtree(child)))
                 }
             }
         }
         return results
     }
 
-    /** A heap entry: a subtree to expand ([node] >= 0) or a word to emit ([node] < 0). */
-    private class Frontier(val node: Int, val text: String, val priority: Int)
+    /**
+     * [prefix] and the labels from the walk's first node down to [at]. Turned
+     * round a letter at a time: [StringBuilder.reverse] keeps what look like
+     * surrogate pairs in order, and here they are the wrong way round.
+     */
+    private fun spell(prefix: String, at: Frontier?, out: StringBuilder): String {
+        out.setLength(0)
+        var entry = at
+        while (entry != null) {
+            // The first node has no parent and no label: [prefix] is its spelling.
+            val parent = entry.parent ?: break
+            out.append(entry.label)
+            entry = parent
+        }
+        var low = 0
+        var high = out.length - 1
+        while (low < high) {
+            val label = out[low]
+            out.setCharAt(low++, out[high])
+            out.setCharAt(high--, label)
+        }
+        return if (prefix.isEmpty()) out.toString() else prefix + out
+    }
+
+    private const val NO_LABEL = '\u0000'
+
+    /**
+     * A heap entry: a subtree to expand ([node] >= 0) or a word to emit
+     * ([node] < 0). It knows the entry it was reached from and the letter that
+     * led here, and a word is spelled from those only once it is emitted: of
+     * the 20,000 branches the 1,500 commonest English words open, that is one
+     * string in fourteen.
+     */
+    private class Frontier(val node: Int, val parent: Frontier?, val label: Char, val priority: Int)
 }

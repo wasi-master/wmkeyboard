@@ -172,18 +172,26 @@ class GreekPhoneticIndex(private val table: PhoneticTable) : PhoneticIndex {
     override val maxFrequency: Int get() = table.maxFrequency
 
     companion object {
-        private const val FOLD = 4
-        private const val REVISION = 1
+        /** [PhoneticTable] fold id of this index's tables. */
+        internal const val FOLD = 4
 
-        /** Files [entries], at most the [boundedEntries] budget of them, by sound. */
+        /** Version of the fold; bumped as [HindiPhoneticIndex.REVISION] is. */
+        internal const val REVISION = 1
+
+        /** [entries] filed by [file], in memory. */
         fun table(entries: List<Pair<String, Int>>): PhoneticTable {
             val builder = PhoneticTableBuilder(FOLD, REVISION)
+            file(builder, entries)
+            return builder.build()
+        }
+
+        /** Files [entries] into [builder], at most the [boundedEntries] budget of them, by sound. */
+        internal fun file(builder: PhoneticTableBuilder, entries: List<Pair<String, Int>>) {
             for ((word, frequency) in boundedEntries(entries)) {
                 val key = GreekFold.ofGreek(word)
                 // The table's keys are ASCII. A word that leaves anything else in its key isn't plain Greek.
                 if (key.isNotEmpty() && key.all { it.code < 128 }) builder.add(key, word, frequency, "", 0)
             }
-            return builder.build()
         }
     }
 }

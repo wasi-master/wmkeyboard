@@ -62,12 +62,10 @@ interface PhoneticIndex {
      * first, at most [limit] of them: what a layout whose keys already spell
      * the word (Khipro) asks to finish it, and what a phonetic strip offers
      * for a word typed partway. Read off [sortedWords], so an index that keeps
-     * none answers nothing.
+     * none answers nothing; asked for this alone, a table never works out its
+     * whole word list ([SortedWords.startingWith]).
      */
-    fun completions(prefix: String, limit: Int): List<String> {
-        val words = sortedWords ?: return emptyList()
-        return completionsIn(words, prefix, limit)
-    }
+    fun completions(prefix: String, limit: Int): List<String> = sortedWords?.startingWith(prefix, limit).orEmpty()
 
     /**
      * How good [lookup]'s best answer for [input] is: that word's frequency,
@@ -94,8 +92,16 @@ interface PhoneticIndex {
          * prefix over a big downloaded list is a run of up to hundreds of
          * thousands (Arabic's ال), so the walk reads each word's rank and
          * never its letters, and allocates nothing.
+         *
+         * With [keep], only the words it accepts. It is asked last, about a
+         * word that would go in: a few dozen of a long run, not all of it.
          */
-        fun completionsIn(words: SortedWords, prefix: String, limit: Int): List<String> {
+        fun completionsIn(
+            words: SortedWords,
+            prefix: String,
+            limit: Int,
+            keep: ((String) -> Boolean)? = null,
+        ): List<String> {
             if (prefix.isEmpty() || limit <= 0) return emptyList()
             val from = firstFrom(0, words.size) { compareWord(words, it, prefix) >= 0 }
             val until = firstFrom(from, words.size) { !startsWith(words, it, prefix) }
@@ -106,6 +112,7 @@ interface PhoneticIndex {
             for (i in from until until) {
                 val rank = words.rank(i)
                 if (kept == best.size && rank >= ranks[kept - 1]) continue
+                if (keep != null && !keep(words.word(i))) continue
                 var p = if (kept < best.size) kept++ else kept - 1
                 while (p > 0 && ranks[p - 1] > rank) {
                     ranks[p] = ranks[p - 1]
@@ -115,7 +122,7 @@ interface PhoneticIndex {
                 ranks[p] = rank
                 best[p] = i
             }
-            return best.map(words::word)
+            return List(kept) { words.word(best[it]) }
         }
 
         /** The first index in [from]..<[size] where [past] holds, as it then does for every later one; [size] if none. */

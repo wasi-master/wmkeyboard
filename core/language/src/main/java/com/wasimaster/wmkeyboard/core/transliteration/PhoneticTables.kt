@@ -26,12 +26,14 @@ object PhoneticTables {
         URDU(UrduPhoneticIndex.FOLD, UrduPhoneticIndex.REVISION),
         BENGALI(BengaliPhoneticIndex.FOLD, BengaliPhoneticIndex.REVISION),
         ALPHABET(AlphabetPhoneticIndex.FOLD, AlphabetPhoneticIndex.REVISION),
+        GREEK(GreekPhoneticIndex.FOLD, GreekPhoneticIndex.REVISION),
     }
 
     private fun foldOf(languageId: String): Fold? = when {
         languageId == "hi" || IndicProfiles.forLanguage(languageId) != null -> Fold.HINDI
         languageId == "ur" || languageId == "fa" || languageId == "ar" -> Fold.URDU
         languageId == "bn" || languageId == "as" -> Fold.BENGALI
+        languageId == "el" -> Fold.GREEK
         languageId in MinorPhonetic.arabic -> Fold.URDU
         languageId in MinorPhonetic.languages -> Fold.ALPHABET
         else -> null
@@ -61,11 +63,16 @@ object PhoneticTables {
         return table.fold == fold.id && table.foldRevision == fold.revision
     }
 
-    /** [languageId]'s table over [entries], built in memory. */
-    fun build(languageId: String, entries: List<Pair<String, Int>>): PhoneticTable {
+    /** [languageId]'s table over [entries], built in memory. [sourceTag] and [sourceWords] are for one that will be kept in a file. */
+    fun build(
+        languageId: String,
+        entries: List<Pair<String, Int>>,
+        sourceTag: String = "",
+        sourceWords: Int = 0,
+    ): PackedPhoneticTable {
         val builder = builder(languageId)
         file(languageId, builder, entries)
-        return builder.build()
+        return builder.build(sourceTag, sourceWords)
     }
 
     /** [languageId]'s table over [entries], written to [out] for publishing. */
@@ -87,6 +94,7 @@ object PhoneticTables {
             languageId == "ur" -> UrduPhoneticIndex.file(builder, entries)
             languageId == "bn" -> BengaliPhoneticIndex.file(builder, entries)
             languageId == "as" -> AssamesePhoneticIndex.file(builder, entries)
+            languageId == "el" -> GreekPhoneticIndex.file(builder, entries)
             profile != null -> {
                 val prep = IndicProfiles.devanagariPrep(languageId)
                 HindiPhoneticIndex.file(builder, boundedEntries(entries)) { prep(profile.script.toDevanagari(it)) }
@@ -107,6 +115,7 @@ object PhoneticTables {
             languageId == "ur" -> UrduPhoneticIndex(table)
             languageId == "bn" -> BengaliPhoneticIndex(table)
             languageId == "as" -> AssamesePhoneticIndex(table)
+            languageId == "el" -> GreekPhoneticIndex(table)
             profile != null -> IndicPhoneticIndex(
                 table = table,
                 spellingOf = profile.script::toDevanagari,

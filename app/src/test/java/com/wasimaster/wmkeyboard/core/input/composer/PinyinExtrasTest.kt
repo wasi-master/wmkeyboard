@@ -255,6 +255,10 @@ class PinyinExtrasTest {
         assertEquals(listOf("2026年10月13日", "二〇二六年十月十三日", "2026-10-13", "10月13日"), PinyinShortcuts.expand("rq", day))
         assertEquals(listOf("14:05", "14点5分", "下午2点5分"), PinyinShortcuts.expand("sj", day))
         assertEquals(listOf("星期二", "周二", "礼拜二"), PinyinShortcuts.expand("xq", day))
+        for (other in listOf("", "r", "rqi", "sjq", "xi", "nihao")) {
+            assertEquals(other, emptyList<String>(), PinyinShortcuts.expand(other, day))
+            assertEquals(other, emptyList<String>(), PinyinShortcuts.expand(other))
+        }
         val rq = cands("rq")
         assertEquals(rq.toString(), 2, PinyinComposer.consumedFor("rq", rq[1]))
         assertTrue(rq[1].endsWith("日"))

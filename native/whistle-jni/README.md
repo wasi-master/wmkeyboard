@@ -44,8 +44,11 @@ false, and the engine is not offered.
 
 ## Contract with Kotlin
 
-- `nativeLoad(bytes) -> String?`: null on success, else the reason. The bytes
-  are kept for the life of the process; the C API has no unload.
+- `nativeLoad(bytes) -> String?`: null on success, else the reason. The C API
+  has no unload, and the engine keeps its own copy of the model for the life of
+  the process. The bridge keeps the last array it was given, so Kotlin sends one
+  byte after a load, which Needle refuses, to have the model's array freed. At
+  the next rebuild, pass the local vector and drop `model_bytes` and that call.
 - `nativeTranscribe(pcm, language, keywords) -> String`: 16 kHz mono float PCM
   in [-1, 1], at most 30 s. `language` is one of the seven codes, or null to
   detect. `keywords` is null or newline-separated words to bias towards. Returns

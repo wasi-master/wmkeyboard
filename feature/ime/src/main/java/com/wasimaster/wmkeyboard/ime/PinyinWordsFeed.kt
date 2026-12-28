@@ -57,7 +57,7 @@ internal class PinyinWordsFeed {
     fun refresh(scope: CoroutineScope, lexicon: UserLexicon, engine: SuggestionEngine) {
         val words = Words(
             Same(lexicon), lexicon.mutationCount(), Same(engine), engine.blacklist,
-            engine.blockOffensiveWords, Same(engine.offensiveWords), engine.learnedWordMinCount,
+            engine.blockOffensiveWords, Same(engine.offensiveByLanguage), engine.learnedWordMinCount,
         )
         val tables = Tables(
             Same(CjkDictionaries.pinyin), CjkConfig.traditionalOutput, HanVariant.region,

@@ -577,11 +577,14 @@ object PinyinComposer : Composer {
             ?: return CjkDictionaries.pinyin.candidates(buffer, LOOKUP_LIMIT)
                 .flatMap { word -> HanVariant.traditionalForms(word).map { Cand(it, buffer.length, buffer, word) } }
                 .distinctBy { it.text }
-        val decoded = found
-            .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading, c.text) } }
-            // Converting to Traditional can merge two Simplified words onto one
-            // form, so de-duplicate after the conversion rather than before it.
-            .distinctBy { it.text }
+        // Converting to Traditional can merge two Simplified words onto one
+        // form, so repeats are dropped by the converted text. One loop: this
+        // runs over up to 128 candidates for every letter.
+        val seen = HashSet<String>(found.size * 2)
+        val decoded = ArrayList<Cand>(found.size)
+        for (c in found) for (form in HanVariant.traditionalForms(c.text)) {
+            if (seen.add(form)) decoded.add(Cand(form, c.consumed, c.reading, c.text))
+        }
         // Grouped by how much of the buffer each covers: a single character
         // picked for `wo` last week moves up among the single characters, not
         // above every reading of the four letters typed (#580).

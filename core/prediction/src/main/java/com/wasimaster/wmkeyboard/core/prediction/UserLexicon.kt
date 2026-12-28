@@ -51,6 +51,14 @@ class UserLexicon(private val storageFile: File?) {
     fun mutationCount(): Long = PredictionNative.lexMutationCount(native)
 
     /**
+     * Moves when a word joins or leaves the store or is written another way,
+     * and not when one is merely used again: for what is made from the words
+     * alone, where [mutationCount] would have it made again after every word
+     * typed.
+     */
+    fun wordsVersion(): Long = PredictionNative.lexWordsVersion(native)
+
+    /**
      * [count] grades the strength of the signal: a suggestion the user
      * deliberately tapped teaches harder than a word that merely got
      * committed in passing.

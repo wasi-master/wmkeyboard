@@ -147,6 +147,40 @@ class BengaliPhoneticIndexTest {
         assertEquals("145c1f751f8244ed9f87b41a3be815c4a3a188ca3fe5ba6f78742690b31d6df9", digest)
     }
 
+    /** The table the keyboard keeps of the bundled list, mapped, against the one it used to hold in memory. */
+    @Test fun aMappedTableAnswersAsTheOneInMemory() {
+        val list = listOf(File("dictionaries-src/bn.txt"), File("app/dictionaries-src/bn.txt")).first { it.isFile }
+        val listed = list.readLines().filterNot { it.startsWith("#") }.mapNotNull { line ->
+            val at = line.lastIndexOf(' ')
+            line.substring(at + 1).toIntOrNull()?.let { line.substring(0, at) to it }
+        }
+        val ranked = BengaliPhoneticIndex.withBundledRanking(listed) { listed }
+        val held = BengaliPhoneticIndex.table(ranked)
+        val file = File.createTempFile("bn_phonetic", ".wmdict")
+        try {
+            val builder = PhoneticTableBuilder(BengaliPhoneticIndex.FOLD, BengaliPhoneticIndex.REVISION)
+            BengaliPhoneticIndex.file(builder, ranked)
+            file.outputStream().use { builder.write(it, sourceTag = "bn", sourceWords = listed.size) }
+            val mapped = PackedPhoneticTable.open(file)!!
+            assertEquals(true, PhoneticTables.fits("bn", mapped))
+            assertEquals(held.maxFrequency, mapped.maxFrequency)
+            assertEquals(held.minFrequency, mapped.minFrequency)
+            assertEquals(held.words.size, mapped.words.size)
+            for (i in 0 until held.words.size) {
+                val word = held.words.word(i)
+                assertEquals(word, mapped.words.word(i))
+                assertEquals(held.words.rank(i), mapped.words.rank(i))
+                assertEquals(held.frequencyOf(word), mapped.frequencyOf(word))
+            }
+            fun rows(table: PhoneticTable, key: String) = table.rows(key).map { listOf(it.word, it.frequency, it.detail, it.flags) }
+            for (key in ranked.mapTo(HashSet()) { BengaliPhoneticIndex(emptyList()).wordKey(it.first) }) {
+                assertEquals(key, rows(held, key), rows(mapped, key))
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test fun unknownInputHasNoSiblings() {
         assertEquals(null, top("zzzq"))
     }

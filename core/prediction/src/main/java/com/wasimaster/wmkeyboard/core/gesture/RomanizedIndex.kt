@@ -6,6 +6,7 @@ import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
 import com.wasimaster.wmkeyboard.core.prediction.PhoneticCorrection
 import com.wasimaster.wmkeyboard.core.prediction.WordSource
 import com.wasimaster.wmkeyboard.core.transliteration.PhoneticIndex
+import java.io.File
 import kotlin.math.ln
 
 /**
@@ -128,11 +129,19 @@ class RomanizedIndex private constructor(
          * rare one, which is the whole reason a swipe over Avro can be decided
          * at all. [downloadedRomanized] is the user's romanized word list if
          * they have one and [PackedTrie.EMPTY] if they do not.
+         *
+         * [file], for a language with enough spellings to be worth it, keeps
+         * them mapped rather than on the heap ([GlideSpellingsFile]): Bangla's
+         * are 318 KB there, and the native walks copied them once more. The
+         * file is signed with the spellings and frequencies themselves, not
+         * with the lists they came from, so one written over another word list
+         * can never answer for this one.
          */
         fun of(
             spellings: SpellingMap,
             phonetic: PhoneticIndex,
             downloadedRomanized: WordSource = PackedTrie.EMPTY,
+            file: File? = null,
             nativeFrequency: (String) -> Int,
         ): RomanizedIndex {
             val curated = ArrayList<Pair<String, Int>>()
@@ -152,8 +161,29 @@ class RomanizedIndex private constructor(
             val resolve = { spelling: String ->
                 spellings.lookup(spelling).ifEmpty { phonetic.lookup(spelling) }
             }
-            return RomanizedIndex(PackedTrie.of(curated), downloadedRomanized, resolve, alphabet)
+            val trie = if (file == null) {
+                PackedTrie.of(curated)
+            } else {
+                GlideSpellingsFile.load(file, signatureOf(curated)) { GlideSpellingsFile.Built(PackedTrie.of(curated)) }
+            }
+            return RomanizedIndex(trie, downloadedRomanized, resolve, alphabet)
         }
+
+        /** What [spelled]'s trie is made of, and so all it depends on: every spelling and its frequency, in order (64-bit FNV-1a). */
+        private fun signatureOf(spelled: List<Pair<String, Int>>): String {
+            var hash = FNV_OFFSET
+            for ((spelling, frequency) in spelled) {
+                for (ch in spelling) hash = (hash xor ch.code.toLong()) * FNV_PRIME
+                // No letter's code, so "ab" 1 and "a" 1 are never one run of the same numbers.
+                hash = (hash xor SPELLING_END) * FNV_PRIME
+                hash = (hash xor frequency.toLong()) * FNV_PRIME
+            }
+            return "${spelled.size}:${java.lang.Long.toHexString(hash)}"
+        }
+
+        private const val FNV_OFFSET = -0x340d631b7bdddcdbL
+        private const val FNV_PRIME = 0x100000001b3L
+        private const val SPELLING_END = 0x10000L
 
         /**
          * A romanization whose spellings each stand for exactly one word,
