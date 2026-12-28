@@ -7809,7 +7809,6 @@
     <string name="layout_split_left_width_title">Szerokość lewej połowy</string>
     <string name="layout_split_right_width_subtitle">Szerokość prawych klawiszy</string>
     <string name="layout_split_right_width_title">Szerokość prawej połowy</string>
-    <string name="layout_split_see_through_info">Gdy ta opcja jest włączona, przerwę między dwoma połówkami podzielonej klawiatury widać na wylot: widać aplikację pod nią, a stuknięcie w przerwie trafia do aplikacji, tak jak nad klawiaturą. Pasek sugerowanych słów, pasek narzędzi i inne wiersze nad klawiszami również rozdzielają się wokół przerwy, więc ciągnie się ona od góry klawiatury w dół. Otwarty panel nadal zajmuje całą szerokość. Spacja zachowana jako jeden klawisz w poprzek przerwy pozostaje pełna. Działa to tylko dla zadokowanej klawiatury, a nie pływającej. To ustawienie jest domyślnie wyłączone.</string>
     <string name="layout_split_see_through_subtitle">Pokaż aplikację pomiędzy połówkami i pozwól, aby dotknięcia w tym miejscu do niej docierały</string>
     <string name="layout_split_see_through_title">Przezroczysta przerwa</string>
     <string name="layout_split_spacebar_info">Gdy to ustawienie jest włączone, spacja jest dzielona pomiędzy obie połówki, podobnie jak każdy inny rząd, a środek dolnego rzędu pozostaje pusty. Gdy jest wyłączone, spacja pozostaje jednym klawiszem i wypełnia lukę, dzięki czemu oba kciuki mogą ją nacisnąć w miejscu, w którym się stykają. Pozostałe klawisze w dolnym rzędzie pozostają w swoich połówkach. To ustawienie jest domyślnie włączone.</string>

@@ -7811,7 +7811,6 @@
     <string name="layout_split_left_width_title">Kairiosios pusės plotis</string>
     <string name="layout_split_right_width_subtitle">Dešinės pusės klavišų plotis</string>
     <string name="layout_split_right_width_title">Dešiniosios pusės plotis</string>
-    <string name="layout_split_see_through_info">Kai tai įjungta, tarpas tarp dviejų padalintos klaviatūros puselių yra permatomas: matote programą už jos, o bakstelėjimas tarpelyje nukreipiamas į programą, kaip ir virš klaviatūros. Pasiūlymų juosta, įrankių juosta ir kitos eilutės virš klavišų taip pat pasidalina aplink tarpą, todėl jis tęsiasi nuo klaviatūros viršaus iki apačios. Atviras skydelis vis tiek užima visą plotį. Tarpas, kuris paliekamas kaip vienas klavišas per tarpą, lieka vientisas. Veikia tik prijungtai klaviatūrai, o ne plaukiojančiai. Pagal nutylėjimą šis nustatymas yra išjungtas.</string>
     <string name="layout_split_see_through_subtitle">Rodyti programėlę tarp pusnių ir leisti paspaudimams ten ją pasiekti</string>
     <string name="layout_split_see_through_title">Peršviečiamas tarpas</string>
     <string name="layout_split_spacebar_info">Kai ši funkcija įjungta, tarpo klavišas padalijamas tarp dviejų pusių, kaip ir bet kuri kita eilutė, o apatinės eilutės centras lieka tuščias. Kai ši funkcija išjungta, tarpo klavišas išlieka vienas ir užpildo tarpą, todėl abu nykščiai gali jį paspausti ten, kur jie susitinka. Kiti apatinės eilutės klavišai lieka savo pusėse. Šis nustatymas įjungtas pagal numatytuosius nustatymus.</string>

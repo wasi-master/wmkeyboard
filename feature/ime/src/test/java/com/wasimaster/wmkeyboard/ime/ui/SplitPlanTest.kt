@@ -64,6 +64,19 @@ class SplitPlanTest {
         assertEquals(0.380f, shares.minOf { it.second }, 0.001f)
     }
 
+    /** What the letter side padding (#1943) is worked out from. */
+    @Test
+    fun `a row weighs what its halves and its gap are drawn at`() {
+        val percent = SplitPlan(gapPercent = 12, halves = SplitHalfScales(0.7f, 1f))
+        for (row in tablet.rows) for (plan in listOf(plan(hands), percent)) {
+            val cut = plan.cutRow(row, grid)
+            val pad = sidePadFor(row, grid).coerceAtLeast(0f)
+            val left = (pad + cut.left.sumOf { it.width.toDouble() }.toFloat()) * cut.leftScale
+            val right = (pad + cut.right.sumOf { it.width.toDouble() }.toFloat()) * cut.rightScale
+            assertEquals(left + cut.gapWeight + right, plan.rowWeight(row, grid), 0.01f)
+        }
+    }
+
     /** The odd key of a long row goes into the gap's side, not into the other letters' width. */
     @Test
     fun `a half's letters are equally wide on every row`() {

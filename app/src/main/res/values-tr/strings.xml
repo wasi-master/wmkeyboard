@@ -7810,7 +7810,6 @@
     <string name="layout_split_left_width_title">Sol yarım genişlik</string>
     <string name="layout_split_right_width_subtitle">Sağdaki tuşların ne kadar geniş olduğu</string>
     <string name="layout_split_right_width_title">Sağ yarım genişliği</string>
-    <string name="layout_split_see_through_info">Bu özellik açık olduğunda, bölünmüş bir klavyenin iki yarısı arasındaki boşluk şeffaftır: arkasındaki uygulamayı görürsünüz ve boşluktaki bir dokunuş, klavyenin üzerindekinde olduğu gibi uygulamaya gider. Öneri şeridi, araç çubuğu ve tuşların üzerindeki diğer satırlar da boşluğun etrafında bölünür, böylece klavyenin üstünden aşağıya doğru uzanır. Açık bir panel yine de tüm genişliği kaplar. Boşluk boyunca tek tuş olarak tutulan bir boşluk çubuğu sağlam kalır. Yalnızca yüzer klavye için değil, sabitlenmiş klavye için çalışır. Bu ayar varsayılan olarak kapalıdır.</string>
     <string name="layout_split_see_through_subtitle">Uygulamayı yarıların arasında göster ve dokunmaların ona ulaşmasına izin ver</string>
     <string name="layout_split_see_through_title">Şeffaf boşluk</string>
     <string name="layout_split_spacebar_info">Bu özellik açıkken, diğer tüm satırlarda olduğu gibi boşluk çubuğu iki yarıya bölünür ve alt satırın ortası boş kalır. Bu kapalıyken, boşluk çubuğu tek bir tuş olarak kalır ve boşluğu doldurur, böylece iki baş parmak da buluştukları yerde ona basabilir. Alt satırdaki diğer tuşlar kendi yarılarında kalır. Bu ayar varsayılan olarak açıktır.</string>

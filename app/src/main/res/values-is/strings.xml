@@ -7799,7 +7799,6 @@
     <string name="layout_split_left_width_title">Breidd vinstri helmingar</string>
     <string name="layout_split_right_width_subtitle">Hversu breiðir lyklarnir til hægri eru</string>
     <string name="layout_split_right_width_title">Breidd hægri helmings</string>
-    <string name="layout_split_see_through_info">Þegar þetta er virkt er bilið á milli helminga skipts lyklaborðs gegnsætt: þú sérð forritið fyrir aftan það og smellur í bilinu fer í forritið, eins og fyrir ofan lyklaborðið. Tillögustrikan, tólastikan og aðrar raðir yfir lyklunum skiptast einnig í kringum bilið þannig að það nær frá efri hluta lyklaborðsins og niður. Opinn spjald tekur þó samt alla breiddina. Bilaner sem er hafður sem einn takki yfir bilið heldur sér föstum. Þetta virkar aðeins fyrir fast lyklaborð, ekki fljótandi. Þessi stilling er óvirk sjálfkrafa.</string>
     <string name="layout_split_see_through_subtitle">Sýndu appið á milli helminganna og láttu smelli þar ná í það</string>
     <string name="layout_split_see_through_title">Gegnsætt bil</string>
     <string name="layout_split_spacebar_info">Þegar þetta er virkt er bilslánni skipt á milli helminganna eins og hverri annarri röð, og miðja neðstu raðarinnar er tóm. Þegar þetta er óvirkt er bilsláin einn takki sem fyllir upp í bilið, svo báðir þumlar geta ýtt á hana þar sem þeir mætast. Aðrir takkar í neðstu röðinni haldast í sínum helmingum. Þessi stilling er virk sjálfgefið.</string>

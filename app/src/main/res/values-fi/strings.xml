@@ -7808,7 +7808,6 @@
     <string name="layout_split_left_width_title">Vasemman puolikkaan leveys</string>
     <string name="layout_split_right_width_subtitle">Oikeanpuoleisten näppäimien leveys</string>
     <string name="layout_split_right_width_title">Oikean puolikkaan leveys</string>
-    <string name="layout_split_see_through_info">Kun tämä on käytössä, jaetun näppäimistön kahden puoliskon välinen rako on läpinäkyvä: näet sen takana olevan sovelluksen, ja raossa napauttaminen osuu sovellukseen kuten näppäimistön yläpuolella. Ehdotuspalkki, työkalurivi ja muut näppäinten yläpuolella olevat rivit jakautuvat myös rakon ympärille, joten se ulottuu näppäimistön yläosasta alaspäin. Avoin paneeli vie silti koko leveyden. Välilyönti, joka pidetään yhtenä näppäimenä rakon yli, pysyy kiinteänä. Tämä toimii vain telakoidulla näppäimistöllä, ei kelluvalla. Tämä asetus on poissa käytöstä oletuksena.</string>
     <string name="layout_split_see_through_subtitle">Näytä sovellus puolikkaiden välissä ja salli napautusten siellä yltää siihen</string>
     <string name="layout_split_see_through_title">Läpinäkyvä rako</string>
     <string name="layout_split_spacebar_info">Kun tämä on päällä, välilyönti jaetaan kahden puoliskon välille kuten mikä tahansa muu rivi, ja alarivin keskiosa on tyhjä. Kun tämä on pois päältä, välilyönti pysyy yhtenä näppäimenä ja täyttää aukon, joten molemmat peukalot voivat painaa sitä kohdasta, jossa ne kohtaavat. Alarivin muut näppäimet pysyvät omilla puoliskoillaan. Tämä asetus on oletuksena päällä.</string>

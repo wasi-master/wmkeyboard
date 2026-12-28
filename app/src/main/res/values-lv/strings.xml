@@ -7810,7 +7810,6 @@
     <string name="layout_split_left_width_title">Kreisās puses platums</string>
     <string name="layout_split_right_width_subtitle">Cik platas ir labās puses taustiņi</string>
     <string name="layout_split_right_width_title">Labās puses platums</string>
-    <string name="layout_split_see_through_info">Kad šis iestatījums ir ieslēgts, sprauga starp sadalītās tastatūras abām pusēm ir caurspīdīga: jūs redzat lietotni aiz tās, un pieskāriens spraugā darbojas tāpat kā virs tastatūras. Ieteikumu josla, rīkjosla un citas rindas virs taustiņiem arī sadalās ap spraugu, tāpēc tā stiepjas no tastatūras augšas līdz apakšai. Atvērts panelis joprojām aizņem visu platumu. Atstarpes taustiņš, kas pāri spraugai saglabāts kā viens taustiņš, paliek pilns. Tas darbojas tikai noenkurotajai tastatūrai, nevis peldošajai. Pēc noklusējuma šis iestatījums ir izslēgts.</string>
     <string name="layout_split_see_through_subtitle">Rādīt lietotni starp pusēm un ļaut pieskārieniem tur sasniegt to</string>
     <string name="layout_split_see_through_title">Caurspīdīga atstarpe</string>
     <string name="layout_split_spacebar_info">Kad šis ir ieslēgts, atstarpes taustiņš tiek sadalīts starp divām pusēm, tāpat kā jebkura cita rinda, un apakšējās rindas vidus ir tukšs. Kad šis ir izslēgts, atstarpes taustiņš paliek kā viens taustiņš un aizpilda atstarpi, tādēļ abi īkšķi var to nospiest vietā, kur tie satiekas. Pārējie apakšējās rindas taustiņi paliek savās pusēs. Šis iestatījums pēc noklusējuma ir ieslēgts.</string>

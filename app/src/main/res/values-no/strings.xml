@@ -7807,7 +7807,6 @@
     <string name="layout_split_left_width_title">Venstre halvdel bredde</string>
     <string name="layout_split_right_width_subtitle">Hvor brede tastene til høyre er</string>
     <string name="layout_split_right_width_title">Bredde på høyre halvdel</string>
-    <string name="layout_split_see_through_info">Når dette er på, er mellomrommet mellom de to halvdelene av et delt tastatur gjennomsiktig: du ser appen bak det, og et trykk i mellomrommet går til appen, slik det gjør over tastatur. Forslagslinjen, verktøylinjene og de andre radene over tastene deles rundt gapet også, slik at det går fra toppen av tastaturet og ned. Et åpent panel tar fortsatt hele bredden. En mellomromstøtte som beholdes som én tast over gapet forblir hel. Det fungerer bare for det dokkede tastaturet, ikke det flytende. Denne innstillingen er av som standard.</string>
     <string name="layout_split_see_through_subtitle">Vis appen mellom halvdelene, og la trykk der nå den</string>
     <string name="layout_split_see_through_title">Gjennomsiktig åpning</string>
     <string name="layout_split_spacebar_info">Når dette er på, deles mellomromstasten mellom de to halvdelene som alle andre rader, og midten av den nederste raden er tom. Når dette er av, forblir mellomromstasten som én tast og fyller gapet, slik at begge tomlene kan trykke på den der de møtes. De andre tastene på den nederste raden forblir i sine respektive halvdeler. Denne innstillingen er på som standard.</string>

@@ -7807,7 +7807,6 @@
     <string name="layout_split_left_width_title">左半部宽庥</string>
     <string name="layout_split_right_width_subtitle">右侧按键的宽度</string>
     <string name="layout_split_right_width_title">右半部分宽度</string>
-    <string name="layout_split_see_through_info">开启此功能后，分体键盘两半之间的间隙将变为透明：您可以看到它后面的应用，并且点击间隙会直接操作应用，就像在键盘上方一样。建议栏、工具栏和按键上方的其他行也会围绕间隙拆分，因此它从键盘顶部一直延伸到底部。打开的面板仍然占据整个宽度。跨越间隙保持为一个按键的空格键将保持不透明。此功能仅适用于固定键盘，不适用于悬浮键盘。此设置默认关闭。</string>
     <string name="layout_split_see_through_subtitle">在两半之间显示应用，并允许点击该区域以对其进行操作</string>
     <string name="layout_split_see_through_title">透视间隙</string>
     <string name="layout_split_spacebar_info">开启此项后，空格键会像其他行一样在中间分开，底部一行的中心为空。关闭此项后，空格键保持为一个整体并填补空隙，以便双手拇指在中间位置都能按下。底部一行的其他按键保持在各自的一半区域内。此设置默认为开启。</string>

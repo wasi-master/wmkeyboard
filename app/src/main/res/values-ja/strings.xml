@@ -7810,7 +7810,6 @@
     <string name="layout_split_left_width_title">左半分の幅</string>
     <string name="layout_split_right_width_subtitle">右側のキーの幅</string>
     <string name="layout_split_right_width_title">右半分の幅</string>
-    <string name="layout_split_see_through_info">この機能がオンの場合、分割キーボードの左右の隙間がシースルーになり、背面のアプリが表示されます。隙間をタップすると、キーボードの上部と同様にアプリへのタップとして処理されます。候補バー、ツールバー、およびキーの上の他の行も隙間を挟んで分割されるため、キーボードの上部から下部まで適用されます。開いたパネルは依然として全幅を占有します。隙間にまたがる1つのキーとして維持されるスペースバーは、そのまま維持されます。フローティングキーボードではなく、ドッキングされたキーボードのみで機能します。この設定はデフォルトでオフになっています。</string>
     <string name="layout_split_see_through_subtitle">左右の分割キーボードの間にアプリを表示し、その場所タップを透過させます</string>
     <string name="layout_split_see_through_title">すきまを透かす</string>
     <string name="layout_split_spacebar_info">これがオンの場合、スペースキーは他の列と同様に左右半分に分割され、一番下の列の中央は空になります。これがオフの場合、スペースキーは1つのキーのままで隙間を埋めるため、左右の親指が中央でキーを押すことができます。一番下の列にある他のキーは、そのまま左右半分に残ります。この設定はデフォルトでオンになっています。</string>

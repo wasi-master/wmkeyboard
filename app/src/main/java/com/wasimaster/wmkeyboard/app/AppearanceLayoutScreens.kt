@@ -3403,7 +3403,7 @@ internal fun LayoutOneHandedSettings(
                 ),
                 selected = settings.watch { it.layoutBehavior.splitGap },
                 default = SettingsDefaults.layoutBehavior.splitGap,
-                info = stringResource(R.string.layout_split_see_through_info),
+                info = stringResource(R.string.layout_split_gap_content_info),
             ) { scope.launch { repository.setSplitGap(it) } }
         }
         // One switch per orientation (#584): each remembers its own, as the

@@ -7811,7 +7811,6 @@
     <string name="layout_split_left_width_title">Bal fél szélessége</string>
     <string name="layout_split_right_width_subtitle">Milyen szélesek a jobb oldali billentyűk</string>
     <string name="layout_split_right_width_title">Jobb fél szélesség</string>
-    <string name="layout_split_see_through_info">Ha ez be van kapcsolva, a kettéválasztott billentyűzet két fele közötti rés átlátszó: mögötte látja az alkalmazást, és a résbe történő koppintás az alkalmazásba jut, akárcsak a billentyűzet felett. A javaslatsáv, az eszköztár és a billentyűk feletti egyéb sorok szintén szétválnak a rés mentén, így az a billentyűzet tetejétől lefelé fut. A nyitott panel továbbra is a teljes szélességet elfoglalja. A résen át egységes billentyűként megmaradó szóköz szilárd marad. Ez csak a dokkolt billentyűzethez működik, a lebegőhöz nem. Ez a beállítás alapértelmezés szerint ki van kapcsolva.</string>
     <string name="layout_split_see_through_subtitle">Mutassa az alkalmazást a felek között, és engedje, hogy az ottani érintések elérjék azt</string>
     <string name="layout_split_see_through_title">Átlátszó rés</string>
     <string name="layout_split_spacebar_info">Amikor ez be van kapcsolva, a szóköz a többi sorhoz hasonlóan két félre oszlik, az alsó sor közepe pedig üres. Ha ki van kapcsolva, a szóköz egyetlen billentyűként tölti ki a hézagot, így mindkét hüvelykujj lenyomhatja ott, ahol találkoznak. Az alsó sor többi billentyűje a saját oldalán marad. Ez a beállítás alapértelmezés szerint be van kapcsolva.</string>

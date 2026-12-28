@@ -69,9 +69,16 @@ internal class SplitGapCutout(
      */
     private val bridgePx: Float = 0f,
     override val host: Any? = null,
-    /** What is under the last row's keys, for the holes to run down through; null keeps them to the rows. */
-    private val foot: BoardFoot? = null,
+    foot: BoardFoot? = null,
 ) : DrawnShift {
+    /**
+     * What is under the last row's keys, for the holes to run down through;
+     * null keeps them to the rows. It changes with the navigation bar and the
+     * bottom padding, and the cutout stays: a new one would have no holes
+     * until the board was laid out again.
+     */
+    var foot by mutableStateOf(foot)
+
     /** Each spacer's hole in window pixels, keyed by the spacer. */
     val gaps = mutableStateMapOf<Any, Rect>()
 
@@ -179,6 +186,7 @@ internal class SplitGapCutout(
      * whole row too high to be taken for it.
      */
     private fun toFoot(hole: Rect): Rect {
+        val foot = this.foot
         if (foot == null || boardBottom.isNaN()) return hole
         val floor = boardBottom - foot.navigationPx
         val below = floor - hole.bottom

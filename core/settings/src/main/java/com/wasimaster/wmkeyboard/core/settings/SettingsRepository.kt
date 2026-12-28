@@ -15457,15 +15457,9 @@ class SettingsRepository(private val context: Context) {
         private val FULL_WIDTH_BARS = booleanPreferencesKey("full_width_bars")
         private val SPLIT_ONLY_LARGE = booleanPreferencesKey("split_only_large_screens")
         private val SPLIT_SPACEBAR = booleanPreferencesKey("split_spacebar")
-        private val SPLIT_GAP_SEE_THROUGH = booleanPreferencesKey("split_gap_see_through")
-        private val SPLIT_GAP_OVER_APP = booleanPreferencesKey("split_gap_over_app")
         private val SPLIT_LEFT_WIDTH = intPreferencesKey("split_left_width")
         private val SPLIT_RIGHT_WIDTH = intPreferencesKey("split_right_width")
         private val SPLIT_FLOAT_APART = booleanPreferencesKey("split_float_apart")
-        private val SPLIT_CUT = stringPreferencesKey("split_cut")
-        private val SPLIT_HALF_UNIT = stringPreferencesKey("split_half_unit")
-        private val SPLIT_LEFT_DP = intPreferencesKey("split_left_dp")
-        private val SPLIT_RIGHT_DP = intPreferencesKey("split_right_dp")
         private val SPLIT_LEFT_X = floatPreferencesKey("split_left_x")
         private val SPLIT_LEFT_Y = floatPreferencesKey("split_left_y")
         private val SPLIT_RIGHT_X = floatPreferencesKey("split_right_x")
@@ -19071,20 +19065,16 @@ class SettingsRepository(private val context: Context) {
             splitOnlyOnLargeScreens = p[SPLIT_ONLY_LARGE]
                 ?: defaults.layoutBehavior.splitOnlyOnLargeScreens,
             splitSpacebar = p[SPLIT_SPACEBAR] ?: defaults.layoutBehavior.splitSpacebar,
-            splitGap = splitGap(p) ?: defaults.layoutBehavior.splitGap,
+            splitGap = SplitPrefs.gap(p) ?: defaults.layoutBehavior.splitGap,
             splitHalves = SplitHalvesSettings(
-                cut = p[SPLIT_CUT]?.let { runCatching { SplitCut.valueOf(it) }.getOrNull() }
-                    ?: defaults.layoutBehavior.splitHalves.cut,
+                cut = SplitPrefs.cut(p) ?: defaults.layoutBehavior.splitHalves.cut,
                 leftWidthPercent = (p[SPLIT_LEFT_WIDTH] ?: defaults.layoutBehavior.splitHalves.leftWidthPercent)
                     .coerceIn(SplitHalfWidthRange),
                 rightWidthPercent = (p[SPLIT_RIGHT_WIDTH] ?: defaults.layoutBehavior.splitHalves.rightWidthPercent)
                     .coerceIn(SplitHalfWidthRange),
-                unit = p[SPLIT_HALF_UNIT]?.let { runCatching { SplitHalfUnit.valueOf(it) }.getOrNull() }
-                    ?: defaults.layoutBehavior.splitHalves.unit,
-                leftWidthDp = (p[SPLIT_LEFT_DP] ?: defaults.layoutBehavior.splitHalves.leftWidthDp)
-                    .coerceIn(SplitHalfDpRange),
-                rightWidthDp = (p[SPLIT_RIGHT_DP] ?: defaults.layoutBehavior.splitHalves.rightWidthDp)
-                    .coerceIn(SplitHalfDpRange),
+                unit = SplitPrefs.halfUnit(p) ?: defaults.layoutBehavior.splitHalves.unit,
+                leftWidthDp = SplitPrefs.leftDp(p) ?: defaults.layoutBehavior.splitHalves.leftWidthDp,
+                rightWidthDp = SplitPrefs.rightDp(p) ?: defaults.layoutBehavior.splitHalves.rightWidthDp,
                 floatApart = p[SPLIT_FLOAT_APART] ?: defaults.layoutBehavior.splitHalves.floatApart,
                 place = floatingHalvesPlace(p),
             ),
@@ -27901,10 +27891,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[SPLIT_SPACEBAR] = value }
 
     suspend fun setSplitGap(value: SplitGap) =
-        editPrefs {
-            it[SPLIT_GAP_SEE_THROUGH] = value != SplitGap.SOLID
-            it[SPLIT_GAP_OVER_APP] = value == SplitGap.OVER_APP
-        }
+        editPrefs { SplitPrefs.setGap(it, value) }
 
     suspend fun setSplitLeftWidth(value: Int) =
         editPrefs { it[SPLIT_LEFT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
@@ -27913,16 +27900,16 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[SPLIT_RIGHT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
 
     suspend fun setSplitHalfUnit(value: SplitHalfUnit) =
-        editPrefs { it[SPLIT_HALF_UNIT] = value.name }
+        editPrefs { SplitPrefs.setHalfUnit(it, value) }
 
     suspend fun setSplitLeftWidthDp(value: Int) =
-        editPrefs { it[SPLIT_LEFT_DP] = value.coerceIn(SplitHalfDpRange) }
+        editPrefs { SplitPrefs.setLeftDp(it, value) }
 
     suspend fun setSplitRightWidthDp(value: Int) =
-        editPrefs { it[SPLIT_RIGHT_DP] = value.coerceIn(SplitHalfDpRange) }
+        editPrefs { SplitPrefs.setRightDp(it, value) }
 
     suspend fun setSplitCut(value: SplitCut) =
-        editPrefs { it[SPLIT_CUT] = value.name }
+        editPrefs { SplitPrefs.setCut(it, value) }
 
     suspend fun setSplitFloatApart(value: Boolean) =
         editPrefs { it[SPLIT_FLOAT_APART] = value }
@@ -27935,8 +27922,6 @@ class SettingsRepository(private val context: Context) {
             it[SPLIT_RIGHT_X] = place.rightX.coerceIn(0f, 1f)
             it[SPLIT_RIGHT_Y] = place.rightY.coerceIn(0f, 1f)
         }
-
-    private fun splitGap(p: Preferences): SplitGap? = SplitGap.of(p[SPLIT_GAP_SEE_THROUGH], p[SPLIT_GAP_OVER_APP])
 
     /** The stored places of the floating halves; null unless all four numbers are there. */
     private fun floatingHalvesPlace(p: Preferences): FloatingHalvesPlace? {

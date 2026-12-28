@@ -7807,7 +7807,6 @@
     <string name="layout_split_left_width_title">Vasaku poole laius</string>
     <string name="layout_split_right_width_subtitle">Kui laiad on parempoolsed klahvid</string>
     <string name="layout_split_right_width_title">Parem poollaius</string>
-    <string name="layout_split_see_through_info">Kui see on sisse lülitatud, on jagatud klaviatuuri kahe poole vaheline ala läbipaistev: näete selle taga olevat rakendust ja vahes tehtud puudutus läheb rakendusse, nagu ka klaviatuuri kohal. Soovitusteriba, tööriistariba ja muud klahvide kohal olevad read jagunevad samuti ümber vahe, nii et see ulatub klaviatuuri ülaosast alla. Avatud paneel võtab siiski enda alla kogu laiuse. Tühikuklahv, mis jääb üle vahe üheks klahviks, püsib ühtsena. See toimib ainult kinnitatud klaviatuuri, mitte ujuva klaviatuuri puhul. See säte on vaikimisi väljas.</string>
     <string name="layout_split_see_through_subtitle">Kuva rakendust poolte vahel ja lase sealsetel puudutustel selleni jõuda</string>
     <string name="layout_split_see_through_title">Läbipaistev vahe</string>
     <string name="layout_split_spacebar_info">Kui see on sisse lülitatud, jaotatakse tühikuklahv kahe poole vahel, nagu kõik teisedki read, ja alumise rea keskosa on tühi. Kui see on välja lülitatud, jääb tühikuklahv üheks klahviks ja täidab tühimiku, nii et mõlemad pöidlad saavad seda nende kohtumispunktis vajutada. Teised alumise rea klahvid jäävad oma pooltele. See säte on vaikimisi sisse lülitatud.</string>

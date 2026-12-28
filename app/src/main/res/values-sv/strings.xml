@@ -7800,7 +7800,6 @@
     <string name="layout_split_left_width_title">Vänster halva bredd</string>
     <string name="layout_split_right_width_subtitle">Hur breda tangenterna till höger är</string>
     <string name="layout_split_right_width_title">Höger halvas bredd</string>
-    <string name="layout_split_see_through_info">När detta är aktiverat är glappet mellan de två halvorna av ett delat tangentbord genomskinligt: du ser appen bakom det, och ett tryck i glappet går till appen, precis som ovanför tangentbordet. Förslagsremsan, verktygsfältet och de andra raderna ovanför tangentkombinationerna delas runt glappet också, så det löper från toppen av tangentbordet och ner. En öppen panel tar fortfarande upp hela bredden. En mellanslagstangent som hålls som en tangent över glappet förblir solid. Det fungerar endast för det dockade tangentbordet, inte det flytande. Denna inställning är av som standard.</string>
     <string name="layout_split_see_through_subtitle">Visa appen mellan halvorna och låt tryck där nå den</string>
     <string name="layout_split_see_through_title">Genomskinlig mellanrum</string>
     <string name="layout_split_spacebar_info">När detta är på, är mellanslagstangenten uppdelad mellan de två halvorna precis som alla andra rader, och mitten av den nedersta raden är tom. När detta är av, förblir mellanslagstangenten en enda tangent och fyller ut mellanrummet, så att båda tummarna kan trycka på den där de möts. De andra tangenterna på den nedersta raden stannar i sina respektive halvor. Denna inställning är aktiverad som standard.</string>

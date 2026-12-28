@@ -927,10 +927,6 @@ internal object SettingsRowIcons {
         put(R.string.layout_split_gap_title) { Icons.Outlined.SpaceBar }
         put(R.string.layout_split_left_width_title) { Icons.Outlined.Straighten }
         put(R.string.layout_split_right_width_title) { Icons.Outlined.Straighten }
-        put(R.string.layout_split_unit_title) { Icons.Outlined.Straighten }
-        put(R.string.layout_split_left_dp_title) { Icons.Outlined.Straighten }
-        put(R.string.layout_split_right_dp_title) { Icons.Outlined.Straighten }
-        put(R.string.layout_split_cut_title) { Icons.Outlined.ContentCut }
         put(R.string.layout_split_spacebar_title) { Icons.Outlined.SpaceBar }
         put(R.string.layout_split_see_through_title) { Icons.Outlined.TouchApp }
         put(R.string.layout_split_large_only_title) { Icons.Outlined.TabletAndroid }
@@ -3357,6 +3353,10 @@ internal object SettingsRowIcons {
         put(R.string.theme_board_effect_palette_title) { Icons.Outlined.Palette }
         put(R.string.theme_board_effect_keycap_wash_title) { Icons.Outlined.WaterDrop }
         put(R.string.theme_board_effect_keycap_wash_intensity_title) { Icons.Outlined.Tune }
+        put(R.string.layout_split_unit_title) { Icons.Outlined.Straighten }
+        put(R.string.layout_split_left_dp_title) { Icons.Outlined.Straighten }
+        put(R.string.layout_split_right_dp_title) { Icons.Outlined.Straighten }
+        put(R.string.layout_split_cut_title) { Icons.Outlined.ContentCut }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()

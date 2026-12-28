@@ -7811,7 +7811,6 @@
     <string name="layout_split_left_width_title">Šířka levé poloviny</string>
     <string name="layout_split_right_width_subtitle">Jak široké jsou klávesy vpravo</string>
     <string name="layout_split_right_width_title">Šířka pravé poloviny</string>
-    <string name="layout_split_see_through_info">Když je toto zapnuto, mezera mezi dvěma polovinami rozdělené klávesnice je průhledná: vidíte aplikaci za ní a klepnutí do mezery jde do aplikace, stejně jako nad klávesnicí. Lišta návrhů, panel nástrojů a další řádky nad klávesami se kolem mezery také rozdělují, takže vede od horní části klávesnice dolů. Otevřený panel stále zabírá celou šířku. Mezikerník, který je ponechán jako jedna klávesa přes mezeru, zůstává pevný. Funguje to pouze pro ukotvenou klávesnici, nikoli pro plovoucí. Toto nastavení je ve výchozím nastavení vypnuto.</string>
     <string name="layout_split_see_through_subtitle">Zobrazit aplikaci mezi polovinami a umožnit klepnutím dosáhnout na ni</string>
     <string name="layout_split_see_through_title">Průhledná mezera</string>
     <string name="layout_split_spacebar_info">Když je tato funkce zapnutá, mezerník je rozdělen mezi dvě poloviny jako každý jiný řádek a střed spodního řádku je prázdný. Když je tato funkce vypnutá, mezerník zůstává jako jedna klávesa a vyplňuje mezeru, takže jej oba palce mohou stisknout tam, kde se setkávají. Ostatní klávesy na spodním řádku zůstávají ve svých polovinách. Toto nastavení je ve výchozím stavu zapnuto.</string>

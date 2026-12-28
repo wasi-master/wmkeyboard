@@ -33,6 +33,15 @@ class SplitGapCutoutTest {
         assertEquals(100f, cutout.holes().single().bottom)
     }
 
+    /** The navigation bar comes and goes without the holes being laid out again. */
+    @Test fun aNewFootMovesTheHolesItAlreadyHas() {
+        val cutout = SplitGapCutout(foot = BoardFoot(paddingPx = 20f, navigationPx = 30f))
+        cutout.put("last", Rect(150f, 40f, 250f, 100f))
+        cutout.putBoard(Offset.Zero, 150)
+        cutout.foot = BoardFoot(paddingPx = 50f, navigationPx = 0f)
+        assertEquals(150f, cutout.holes().single().bottom)
+    }
+
     @Test fun nothingElseIsMoved() {
         val cutout = cutout()
         // The keys, and what stands beside the bar.

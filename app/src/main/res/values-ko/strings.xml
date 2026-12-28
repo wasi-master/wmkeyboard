@@ -7798,7 +7798,6 @@
     <string name="layout_split_left_width_title">왼쪽 절반 너비</string>
     <string name="layout_split_right_width_subtitle">오른쪽 키의 너비</string>
     <string name="layout_split_right_width_title">오른쪽 절반 너비</string>
-    <string name="layout_split_see_through_info">이 기능이 켜져 있으면 분할 키보드의 양쪽 절반 사이의 간격이 투명해집니다. 뒤에 있는 앱이 보이고 키보드 위에서와 마찬가지로 간격을 탭하면 앱이 실행됩니다. 제안 스트립, 도구 모음 및 키 위의 다른 행들도 간격 주위로 분할되어 키보드 상단부터 아래로 이어집니다. 열린 패널은 여전히 전체 너비를 차지합니다. 간격 전체에 걸쳐 하나의 키로 유지되는 스페이스바는 단단하게 유지됩니다. 플로팅 키보드가 아닌 고정된 키보드에서만 작동합니다. 이 설정은 기본적으로 꺼져 있습니다.</string>
     <string name="layout_split_see_through_subtitle">두 분할 사이에 앱을 표시하고 해당 영역을 탭하여 앱을 조작할 수 있도록 허용합니다</string>
     <string name="layout_split_see_through_title">투명 간격</string>
     <string name="layout_split_spacebar_info">이 설정이 켜져 있으면 스페이스바가 다른 행처럼 두 반쪽으로 나뉘며, 하단 행 중앙은 비어 있게 됩니다. 이 설정이 꺼져 있으면 스페이스바가 하나의 키로 유지되어 간격을 채우므로 양쪽 엄지손가락으로 누를 수 있습니다. 하단 행의 다른 키들은 각자의 반쪽에 유지됩니다. 이 설정은 기본적으로 켜져 있습니다.</string>

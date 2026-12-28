@@ -7813,7 +7813,6 @@
     <string name="layout_split_left_width_title">Šírka ľavej polovice</string>
     <string name="layout_split_right_width_subtitle">Aké široké sú klávesy vpravo</string>
     <string name="layout_split_right_width_title">Šírka pravej polovice</string>
-    <string name="layout_split_see_through_info">Keď je toto zapnuté, medzera medzi dvoma polovicami rozdelenej klávesnice je priehľadná: vidíte aplikáciu pod ňou a ťuknutie do medzery prejde do aplikácie, tak ako nad klávesnicou. Panel návrhov, panel nástrojov a ďalšie riadky nad klávesami sa rozdelia aj okolo medzery, takže prebieha zhora až nadol klávesnice. Otvorený panel stále zaberá celú šírku. Medzerník, ktorý je zachovaný ako jeden kláves cez medzeru, zostáva plný. Funguje to iba pre pripnutú klávesnicu, nie pre plávajúcu. Toto nastavenie je predvolene vypnuté.</string>
     <string name="layout_split_see_through_subtitle">Zobraziť aplikáciu medzi polovicami a umožniť klepnutiam na ňu dosiahnuť</string>
     <string name="layout_split_see_through_title">Priehľadná medzera</string>
     <string name="layout_split_spacebar_info">Keď je toto nastavenie zapnuté, medzerník je rozdelený medzi dve polovice, rovnako ako ostatné klávesy v riadku, a stred spodného riadku je prázdny. Keď je vypnuté, medzerník zostane ako jeden celok a vypĺňa medzeru, takže ho oba palce môžu stlačiť v mieste, kde sa stretávajú. Ostatné klávesy v spodnom riadku zostávajú vo svojich poloviciach. Toto nastavenie je štandardne zapnuté.</string>

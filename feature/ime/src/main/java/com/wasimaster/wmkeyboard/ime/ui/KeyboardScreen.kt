@@ -2919,9 +2919,10 @@ private fun DockedKeyboardFrame(
         paddingPx = with(density) { (KeyRowsPadVertical + boardBottomRoom).toPx() },
         navigationPx = navigationBarInsets().getBottom(density).toFloat(),
     )
-    val gapCutout = remember(gapSeeThrough, gapBridgePx, view, gapFoot) {
+    val gapCutout = remember(gapSeeThrough, gapBridgePx, view) {
         if (gapSeeThrough) SplitGapCutout(gapBridgePx, host = view, foot = gapFoot) else null
     }
+    SideEffect { gapCutout?.foot = gapFoot }
     val gapHoles = remember(gapCutout) { Modifier.splitGapHoles(gapCutout) }
     SplitGapReporter(gapCutout)
     // Rows left out while the app above is short of room (#1551). Not while

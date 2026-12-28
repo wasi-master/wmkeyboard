@@ -7811,7 +7811,6 @@
     <string name="layout_split_left_width_title">Širina leve polovice</string>
     <string name="layout_split_right_width_subtitle">Kako široke so tipke na desni</string>
     <string name="layout_split_right_width_title">Širina desne polovice</string>
-    <string name="layout_split_see_through_info">Ko je to vklopljeno, je vrzel med obema polovicama razdeljene tipkovnice prosojna: vidite aplikacijo v ozadju, dotik v vrzeli pa se prenese v aplikacijo, tako kot nad tipkovnico. Predlagana vrstica, orodna vrstica in druge vrstice nad tipkami se prav tako razdelijo okoli vrzeli, tako da poteka od vrha tipkovnice navzdol. Odprto okno še vedno zaseda celotno širino. Preslednica, ki ostane ena tipka čez vrzel, ostane polna. Deluje samo za zasidrano tipkovnico, ne pa za lebdečo. Ta nastavitev je privzeto izklopljena.</string>
     <string name="layout_split_see_through_subtitle">Pokaži aplikacijo med polovicama in dovoli, da se dotiki tam dotaknejo je</string>
     <string name="layout_split_see_through_title">Prosojna vrzel</string>
     <string name="layout_split_spacebar_info">Ko je to vklopljeno, je preslednica razdeljena med dve polovici kot vsaka druga vrstica, sredina spodnje vrstice pa je prazna. Ko je to izklopljeno, preslednica ostane ena tipka in zapolni vrzel, tako da jo lahko oba palca pritisneta tam, kjer se srečata. Druge tipke v spodnji vrstici ostanejo v svojih polovicah. Ta nastavitev je privzeto vklopljena.</string>

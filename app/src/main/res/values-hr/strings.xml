@@ -7806,7 +7806,6 @@
     <string name="layout_split_left_width_title">Širina lijeve polovice</string>
     <string name="layout_split_right_width_subtitle">Koliko su široke tipke s desne strane</string>
     <string name="layout_split_right_width_title">Širina desne polovice</string>
-    <string name="layout_split_see_through_info">Kada je ovo uključeno, razmak između dviju polovica razdvojene tipkovnice je proziran: vidite aplikaciju iza nje, a dodir u razmaku odlazi na aplikaciju, kao što je slučaj iznad tipkovnice. Traka s prijedlozima, alatna traka i drugi redovi preko tipki također se razdvajaju oko praznine, tako da se proteže od vrha tipkovnice prema dolje. Otvorena ploča i dalje zauzima cijelu širinu. Razmaknica koja se drži kao jedna tipka preko praznine ostaje čvrsta. Radi samo za usidrenu tipkovnicu, ne i za lebdeću. Ova postavka je prema zadanim postavkama isključena.</string>
     <string name="layout_split_see_through_subtitle">Prikaži aplikaciju između polovica i dopusti da dodiri ondje dopru do nje</string>
     <string name="layout_split_see_through_title">Prozirni razmak</string>
     <string name="layout_split_spacebar_info">Kada je ovo uključeno, razmaknica je podijeljena između dvije polovice kao i svaki drugi red, a sredina donjeg reda je prazna. Kada je ovo isključeno, razmaknica ostaje kao jedna tipka i popunjava prazninu, tako da je oba palca mogu pritisnuti gdje se susreću. Ostale tipke u donjem redu ostaju u svojim polovicama. Ova je postavka uključena prema zadanim postavkama.</string>

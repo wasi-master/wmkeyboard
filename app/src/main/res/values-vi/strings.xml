@@ -7810,7 +7810,6 @@
     <string name="layout_split_left_width_title">Chiều rộng nửa bên trái</string>
     <string name="layout_split_right_width_subtitle">Độ rộng của các phím bên phải</string>
     <string name="layout_split_right_width_title">Chiều rộng nửa bên phải</string>
-    <string name="layout_split_see_through_info">Khi tính năng này bật, khoảng trống giữa hai nửa của bàn phím tách đôi sẽ trong suốt: bạn có thể nhìn thấy ứng dụng phía sau và thao tác chạm vào khoảng trống sẽ chuyển đến ứng dụng, giống như trên bàn phím. Thanh gợi ý, thanh công cụ và các hàng khác phía trên phím cũng tách ra xung quanh khoảng trống, vì vậy nó chạy từ đầu bàn phím xuống. Một bảng điều khiển mở vẫn chiếm toàn bộ chiều rộng. Phím cách được giữ là một phím bắc qua khoảng trống sẽ ở dạng đặc. Tính năng này chỉ hoạt động đối với bàn phím cố định, không hoạt động đối với bàn phím nổi. Cài đặt này bị tắt theo mặc định.</string>
     <string name="layout_split_see_through_subtitle">Hiển thị ứng dụng giữa hai nửa bàn phím và cho phép các thao tác chạm ở đó tác động đến ứng dụng</string>
     <string name="layout_split_see_through_title">Khoảng trống trong suốt</string>
     <string name="layout_split_spacebar_info">Khi bật tính năng này, phím cách sẽ được chia đôi giữa hai nửa giống như các hàng khác và phần giữa của hàng dưới cùng sẽ trống. Khi tắt, phím cách vẫn là một phím duy nhất và lấp đầy khoảng trống để cả hai ngón cái đều có thể nhấn vào nơi chúng gặp nhau. Các phím khác trên hàng dưới cùng vẫn nằm trong nửa của chúng. Cài đặt này được bật theo mặc định.</string>
