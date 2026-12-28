@@ -5214,6 +5214,9 @@ private val SliderPillGap = 8.dp
 /** The readout pill's own horizontal padding, both sides. */
 private val SliderPillPadding = 16.dp
 
+/** The widest a readout can get and still share the name's line; about "1,000 ms" at the largest text size. */
+private val SliderPillMaxWidth = 128.dp
+
 /**
  * The narrowest a row's title may be left. Below this it stops reading as
  * words and becomes a letter or two a line, which is the failure this whole
@@ -5757,6 +5760,33 @@ internal fun SliderSetting(
         floor = 0.dp,
         cap = Dp.Infinity,
     )
+    // A readout can be words at one end of the track ("Follow the toolbar"),
+    // and in Russian those took the whole line and left the name a letter a
+    // line. One that wide goes on a line of its own over the slider.
+    val pillBelow = !onTitleLine && pillWidth > SliderPillMaxWidth
+    // A slider cannot be landed on one exact millisecond by thumb, so the
+    // number is a button that takes it typed (#415). The pill is what says so;
+    // a bare number reads as a label.
+    val pill = @Composable {
+        Text(
+            readout,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = if (typed && enabled) {
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .clickable(
+                        onClickLabel = stringResource(CommonR.string.common_type_setting_value_desc, title),
+                        role = Role.Button,
+                    ) { typing = true }
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            } else {
+                Modifier
+            },
+        )
+    }
     HighlightableRow(title, highlightKey, disabledReason = disabledReason.takeUnless { enabled }, info = info) {
         IconedRow(
             icon = icon,
@@ -5804,28 +5834,12 @@ internal fun SliderSetting(
                     )
                     Spacer(Modifier.width(SliderPillGap))
                 }
-                // A slider cannot be landed on one exact millisecond by thumb,
-                // so the number is a button that takes it typed (#415). The
-                // pill is what says so; a bare number reads as a label.
-                Text(
-                    readout,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    modifier = if (typed && enabled) {
-                        Modifier
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                            .clickable(
-                                onClickLabel = stringResource(CommonR.string.common_type_setting_value_desc, title),
-                                role = Role.Button,
-                            ) { typing = true }
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    } else {
-                        Modifier
-                    },
-                )
+                if (!pillBelow) pill()
             },
         ) {
+            if (pillBelow) {
+                Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.CenterEnd) { pill() }
+            }
             if (!onTitleLine) {
                 WmSlider(
                     value = slider.value,
