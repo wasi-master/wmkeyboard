@@ -40,7 +40,7 @@ com.wasimaster.wmkeyboard.ime.ui.KbTheme.copy-euDGjQQ  400  3328  # a resolved t
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.build  33200  256  # the row icon table (lambdas), built once per visit to the settings app
 com.wasimaster.wmkeyboard.app.ToolDetailScreensKt.ToolDetailSettings  15700  832  # settings screen
 com.wasimaster.wmkeyboard.app.LayoutEditorScreensKt.KeyLayoutEditorScreen  23200  3520  # settings screen
-com.wasimaster.wmkeyboard.app.ThemeKeyboardPreviewKt.ThemeKeyboardPreview  3700  3264  # theme editor preview: settings app, not the typing keyboard
+com.wasimaster.wmkeyboard.app.ThemeKeyboardPreviewKt.ThemeKeyboardPreview  3900  3264  # theme editor preview: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeAssetBoardKt.ThemeAssetBoard  1400  3200  # theme editor asset board: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeTryKt.ThemeTryDialog$lambda$5$0  1700  3200  # trying a theme on: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeScreensKt.ThemeEditorContent  14100  1728  # settings app, composed or run on open
