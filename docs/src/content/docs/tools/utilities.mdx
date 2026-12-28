@@ -237,11 +237,13 @@ This tool is separate from the **symbol row** (off by default), a strip of one-t
 
 The preview updates as you type, up to **Longest text** characters (500 to 4,000, default 2,000). Past that it replaces the code with "The text is too long for one QR code," followed by your current character count. A longer payload encodes at a lower error correction level, which is why the two rows sit together in settings. **Send as image** commits the PNG through the same `commitContent` path the clipboard and sticker tools use. If the receiving field or app doesn't advertise support for it, the code falls back to the system clipboard instead, with a toast telling you to paste it in.
 
+To let another phone scan the code from your screen, tap it. The keys go away and the code fills their place, with the text and **Send as an image** above it. Tap the code or the text to bring the keys back. The keys-down button at the end of the suggestion strip does the same (since the next version after 0.6.9).
+
 ### Options
 
 <SettingsPath path="Tools / QR code generator / Options" />
 
-- **Image size**: a slider from 256 to 2048 px, defaulting to **1024**. This only affects the PNG that gets sent. The on-panel preview is a fixed small size regardless.
+- **Image size**: a slider from 256 to 2048 px, defaulting to **1024**. This only affects the PNG that gets sent. The code on the panel is drawn at a size of its own.
 - **Send as**: Image or Sticker, defaulting to **Image**. It's the same Image/Sticker switch the GIF and sticker tools use, but it has no visible effect here. A WhatsApp-style sticker only goes out for WebP source images, and a generated QR code is always saved as a PNG, so it sends as a plain image either way.
 - **Save to gallery**: off by default. Also copies each generated code into **Pictures/WM Keyboard**.
 - **Error correction**: a segmented L/M/Q/H row, defaulting to **M**. Higher levels survive more smudging and damage but fit less text into the same code.

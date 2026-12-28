@@ -55268,6 +55268,7 @@ open class WMKeyboardService : InputMethodService() {
                 runCatching {
                     val bitmap = QrCodeGen.bitmap(
                         content, state.settings.scanner.qrSizePx, state.settings.scanner.qrEcc.name,
+                        maxChars = state.settings.toolLimits.qrMaxChars,
                     ) ?: error("Too much text for one QR code")
                     val dir = File(cacheDir, "media").apply { mkdirs() }
                     val target = File(dir, "qr_${content.hashCode().toUInt()}.png")

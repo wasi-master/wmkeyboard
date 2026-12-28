@@ -19804,7 +19804,7 @@ private fun KeyboardBody(
                     },
                 ) { UnitConverterPanel(state, onToolInsert, converter, onToolPrefillConsumed) }
                 PanelMode.CURRENCY -> CurrencyTool(state, onPanelChange, converter, onToolInsert, onToolPrefillConsumed)
-                PanelMode.QR_GEN -> QrGeneratorPanel(state, onQrSend)
+                PanelMode.QR_GEN -> QrGeneratorPanel(state, onQrSend, onQueryTap = onMediaQueryTap)
                 PanelMode.TEXT_REPEAT -> FullBleedTool(
                     state, title = "",
                     onClose = { onPanelChange(PanelMode.TEXT_REPEAT) },

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -455,26 +456,37 @@ internal fun StepperRow(
 
 // ---- QR code generator ----
 
+/** The panel over the key rows; with them put down it takes their height on top. */
+private val QrPanelHeight = 148.dp
+private const val QR_PREVIEW_PX = 384
+private const val QR_LARGE_PX = 1024
+
 /**
  * QR code of content the user types into the panel itself (keystrokes reroute
  * into the shared search buffer via [PanelMode.hasMediaSearch], so the key
  * rows show below). It opens seeded with the field text as a convenience, but
  * from there it is independent of the focused field. Send commits the code as
  * a PNG.
+ *
+ * With the keys put down, by a tap on the code or by the strip's own button,
+ * the panel takes their height and the code fills it, for another phone to
+ * scan. A tap on the code or on the text brings them back ([onQueryTap]).
  */
 @Composable
 internal fun QrGeneratorPanel(
     state: KeyboardUiState,
     onSend: () -> Unit,
+    onQueryTap: () -> Unit,
 ) {
     val kb = LocalKbTheme.current
     val content = state.mediaQuery
     // Preview renders small and cheap; the inserted PNG uses the size setting.
     val qrMaxChars = state.settings.toolLimits.qrMaxChars
-    val bitmap = remember(content, state.settings.scanner.qrEcc, qrMaxChars) {
+    val large = !state.mediaSearchActive
+    val bitmap = remember(content, state.settings.scanner.qrEcc, qrMaxChars, large) {
         QrCodeGen.bitmap(
             content,
-            sizePx = 384,
+            sizePx = if (large) QR_LARGE_PX else QR_PREVIEW_PX,
             ecc = state.settings.scanner.qrEcc.name,
             maxChars = qrMaxChars,
         )
@@ -490,30 +502,41 @@ internal fun QrGeneratorPanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(148.dp)
+            .height(QrPanelHeight + if (large) keyRowsHeight(state) else 0.dp)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
-        // Editable content line with a faked caret — keys reroute into the
-        // buffer, so the platform draws no cursor of its own.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .panelFieldBox()
-                .clip(RoundedCornerShape(18.dp))
-                .frostGlass(kb, RoundedCornerShape(18.dp), FrostSurface.CHIPS)
-                .background(kb.chip)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SearchQueryText(
-                query = content.replace("\n", " "),
-                placeholder = stringResource(R.string.ime_qr_content_hint),
-                active = state.mediaSearchActive,
-                textColor = kb.suggestionText,
-                placeholderColor = kb.secondaryText,
-                fontSize = 13.sp,
-                modifier = Modifier.weight(1f),
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Editable content line with a faked caret — keys reroute into the
+            // buffer, so the platform draws no cursor of its own.
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .panelFieldBox()
+                    .clip(RoundedCornerShape(18.dp))
+                    .frostGlass(kb, RoundedCornerShape(18.dp), FrostSurface.CHIPS)
+                    .background(kb.chip)
+                    .clickable(enabled = large, onClick = onQueryTap)
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchQueryText(
+                    query = content.replace("\n", " "),
+                    placeholder = stringResource(R.string.ime_qr_content_hint),
+                    active = state.mediaSearchActive,
+                    textColor = kb.suggestionText,
+                    placeholderColor = kb.secondaryText,
+                    fontSize = 13.sp,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            // Up here, so the code below has all the room there is.
+            if (large && bitmap != null) {
+                Spacer(Modifier.width(8.dp))
+                ToolPanelChip(
+                    stringResource(R.string.ime_qr_send_action),
+                    modifier = Modifier.focusRing(state.focusedIndex(FocusRegion.ACTIONS) == 0),
+                ) { onSend() }
+            }
         }
         Spacer(Modifier.height(6.dp))
         Row(
@@ -540,6 +563,21 @@ internal fun QrGeneratorPanel(
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
+            } else if (large) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = stringResource(R.string.ime_qr_image_desc),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(androidx.compose.ui.graphics.Color.White)
+                        .clickable(
+                            onClickLabel = stringResource(R.string.ime_qr_smaller_action),
+                            onClick = onQueryTap,
+                        )
+                        .padding(8.dp),
+                )
             } else {
                 Image(
                     bitmap = bitmap.asImageBitmap(),
@@ -550,6 +588,10 @@ internal fun QrGeneratorPanel(
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(10.dp))
                         .background(androidx.compose.ui.graphics.Color.White)
+                        .clickable(
+                            onClickLabel = stringResource(R.string.ime_qr_larger_action),
+                            onClick = onQueryTap,
+                        )
                         .padding(4.dp),
                 )
                 Column(
@@ -572,6 +614,11 @@ internal fun QrGeneratorPanel(
                             content.length,
                             state.settings.scanner.qrEcc.name,
                         ),
+                        color = kb.secondaryText,
+                        fontSize = 10.sp,
+                    )
+                    Text(
+                        stringResource(R.string.ime_qr_larger_hint),
                         color = kb.secondaryText,
                         fontSize = 10.sp,
                     )

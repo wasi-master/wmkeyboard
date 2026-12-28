@@ -187,6 +187,11 @@
         <item quantity="other">%1$d characters · error correction <xliff:g id="level" example="M">%2$s</xliff:g></item>
     </plurals>
     <string name="ime_qr_image_desc">QR code</string>
+    <!-- Under the small preview of the code -->
+    <string name="ime_qr_larger_hint">Tap the code to make it larger</string>
+    <!-- Read out by TalkBack: what a tap on the code does -->
+    <string name="ime_qr_larger_action">Show the code larger</string>
+    <string name="ime_qr_smaller_action">Bring the keys back</string>
     <string name="ime_qr_send_action">Send as an image</string>
     <string name="ime_qr_empty">Type on the keys below to make a QR code.</string>
     <!-- %1$d is how many characters the user typed. -->
