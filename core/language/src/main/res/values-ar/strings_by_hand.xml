@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_lang_repair_rule_too_long">طابقت قاعدة الكتابة %1$d أكثر من %2$d حرفاً. أزالها التطبيق.</string>
+</resources>

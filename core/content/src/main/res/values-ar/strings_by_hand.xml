@@ -5,4 +5,5 @@
      declared twice fails the build. -->
 <resources>
     <string name="core_content_snippet_text_bad_header">يبدأ بـ === ولكنه ليس سطر تشغيل === كاملاً. لبدء سطر نصي بـ ===، اكتب \\=== بدلاً من ذلك</string>
+<string name="core_content_selection_macro_add_nikud">إضافة النيّقود</string>
 </resources>

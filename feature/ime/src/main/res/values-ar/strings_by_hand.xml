@@ -3,8 +3,94 @@
      never writes these keys into strings.xml beside this file, so a Play pull
      keeps them. A key here must not also be in that strings.xml: a resource
      declared twice fails the build. -->
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ime_gif_need_key_body">تحتاج أداة GIF إلى مفتاح API من KLIPY أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
     <string name="ime_sticker_need_key_body">تحتاج أداة الملصقات إلى مفتاح API من KLIPY أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
     <string name="ime_sticker_no_packs_empty">لا توجد حزم ملصقات بعد. قم بإنشاء حزمة في الإعدادات. يمكنك أيضاً الضغط مع الاستمرار على ملصق من KLIPY أو GIPHY لحفظه هنا.</string>
+    <string name="ime_reply_notice_screen_empty">لم يتم العثور على أي رسائل على الشاشة.</string>
+    <string name="ime_kde_type_stop">إيقاف الكتابة على الكمبيوتر</string>
+    <string name="ime_kde_pc_typing">الكتابة من %1$s</string>
+    <string name="ime_wmpass_generator_info">من مولّد WM Pass، بالطريقة المُعدّة هناك.</string>
+    <string name="ime_clock_sound_missing">لم يتم العثور على الصوت</string>
+    <string name="ime_clock_week_day_of_year">الأسبوع %1$d، اليوم %2$d من السنة</string>
+    <plurals name="ime_clock_workdays">
+        <item quantity="zero">%d أيام عمل</item>
+        <item quantity="one">%d يوم عمل</item>
+        <item quantity="two">%d يوما عمل</item>
+        <item quantity="few">%d أيام عمل</item>
+        <item quantity="many">%d يوم عمل</item>
+        <item quantity="other">%d يوم عمل</item>
+    </plurals>
+    <string name="ime_clock_focus_today">التركيز اليوم: %1$s</string>
+    <string name="ime_clock_timed_today">الوقت المسجّل اليوم: %1$s</string>
+    <string name="ime_files_preview_position">%1$d من %2$d</string>
+    <string name="ime_ha_status_connecting">جارٍ الاتصال…</string>
+    <string name="ime_ha_status_live">مباشر</string>
+    <string name="ime_ha_status_rest">متصل</string>
+    <string name="ime_ha_status_offline">غير متصل</string>
+    <string name="ime_ha_status_token">تم تسجيل الخروج</string>
+    <string name="ime_ha_status_cache">آخر حالة معروفة</string>
+    <string name="ime_ha_battery">البطارية</string>
+    <string name="ime_plugin_needs_permission">طلبت هذه الإضافة شيئًا لم تسمح به: <xliff:g id="permissions" example="Internet access">%1$s</xliff:g>.</string>
+    <string name="ime_plugin_allow_action">السماح…</string>
+    <string name="ime_music_listen_action">استمع</string>
+    <string name="ime_music_listen_anyway">استمع على أي حال</string>
+    <string name="ime_music_picture_desc">إرسال الأغنية كصورة</string>
+<string name="ime_music_picture_sent">تم إرسال الصورة</string>
+<string name="ime_music_history_insert">إدراج</string>
+<string name="ime_music_history_off">السجل متوقف في الإعدادات؛ لن يُحفظ أي جديد</string>
+<string name="ime_notes_tasks_progress"><xliff:g id="done" example="3">%1$d</xliff:g>/<xliff:g id="total" example="5">%2$d</xliff:g></string>
+<string name="ime_send_instance_pick">اختر مثيل Send</string>
+<string name="ime_send_expiry">ينتهي</string>
+<string name="ime_send_upload_hold">اضغط مطولاً لمزيد من طرق الرفع</string>
+<string name="ime_send_uploading">جارٍ التشفير والرفع</string>
+<string name="ime_send_done_title">الرابط جاهز</string>
+<string name="ime_moon_full_info">القمر المكتمل: %1$s</string>
+<string name="ime_moon_new_info">القمر الجديد: %1$s</string>
+<string-array name="ime_calendar_weekday_initials">
+        <item>ح</item>
+        <item>ن</item>
+        <item>ث</item>
+        <item>ر</item>
+        <item>خ</item>
+        <item>ج</item>
+        <item>س</item>
+    </string-array>
+<string name="ime_calendar_discard_action">تجاهل</string>
+<string-array name="ime_calendar_ordinals">
+        <item>الأول</item>
+        <item>الثاني</item>
+        <item>الثالث</item>
+        <item>الرابع</item>
+        <item>الخامس</item>
+    </string-array>
+<string name="ime_calendar_add_reminder">إضافة تذكير</string>
+<string name="ime_calendar_save">حفظ</string>
+<string name="ime_numpad_enter_desc">إدخال</string>
+<string name="ime_todo_progress_label"><xliff:g id="done" example="2">%1$d</xliff:g>/<xliff:g id="total" example="5">%2$d</xliff:g></string>
+<string name="ime_scanner_library_import">لا تستطيع هذه النسخة التي تعمل دون اتصال تنزيل مكتبة الماسح الضوئي. احصل عليها واستوردها من الإعدادات › الخصوصية › مكتبات الميزات. أو ثبّت النسخة القياسية فوق هذه النسخة من صفحة الإصدار نفسها، وستنزّلها بنفسها. ستبقى إعداداتك والكلمات التي تعلّمتها كما هي.</string>
+<string name="ime_scanner_library_consent">تنزيل مكتبات الميزات متوقف. فعّله من الإعدادات › الخصوصية › مكتبات الميزات، ثم حاول مرة أخرى.</string>
+<string name="ime_docscan_library_body_sized">يحتاج ماسح المستندات إلى تنزيل مكتبته مرة واحدة، <xliff:g id="size" example="2.4 MB">%1$s</xliff:g>.</string>
+<string name="ime_screen_capture_failed">تعذّر التقاط الشاشة. تحقق من Shizuku أو مدير صلاحيات الجذر لديك.</string>
+<string name="ime_ai_download_paused">توقف التنزيل. ابدأه من جديد في إعدادات الأداة.</string>
+<string name="ime_screen_translate_reading">جارٍ قراءة الشاشة…</string>
+<string name="ime_screen_translate_working">جارٍ الترجمة…</string>
+<string name="ime_screen_translate_nothing">لا يوجد هنا نص تستطيع لوحة المفاتيح قراءته. لا يمكن ترجمة الألعاب والصور والفيديو والتطبيقات التي تخفي نصها.</string>
+<string name="ime_screen_translate_same">لا يوجد هنا ما يُترجم إلى %1$s</string>
+<string name="ime_screen_translate_partly">لم تُترجم بعض أجزاء النص</string>
+<string name="ime_screen_translate_models">يحتاج المترجم على هذا الهاتف إلى تنزيل لهذا النص. افتح إعدادات الترجمة للحصول عليه.</string>
+<string name="ime_screen_translate_settings">فتح إعدادات الترجمة</string>
+<string name="ime_screen_translate_original">إظهار النص الأصلي</string>
+<string name="ime_screen_translate_show">إظهار الترجمة</string>
+<string name="ime_screen_translate_copy">نسخ الترجمة</string>
+<string name="ime_screen_translate_whole">إظهار الكل</string>
+<string name="ime_screen_translate_with_original">إظهاره مع النص الأصلي</string>
+<string name="ime_floating_pick_hint">انقر كلمة للبحث عن معناها</string>
+<string name="ime_floating_pick_nothing">لا يوجد نص هناك للبحث عنه</string>
+<string name="ime_screenshot_failed">لم يلتقط Android لقطة الشاشة</string>
+<string name="ime_floating_away_hidden">أُخفي الزر العائم حتى تبدّل لوحات المفاتيح مرة أخرى</string>
+<string name="ime_floating_away_failed">لم يبدّل Android إلى WM Keyboard. اخترها من قائمة لوحات مفاتيح Android وحاول مرة أخرى.</string>
+<string name="ime_floating_system_failed">لم يضغط Android ذلك الزر</string>
+<string name="ime_floating_device_shell_hint">%1$s. اسمح للوحة المفاتيح في Shizuku، أو فعّل «استخدام الجذر»، وستبدّل بنفسها</string>
+<string name="ime_share_system_desc">صفحة مشاركة Android، مع جهات اتصالها وكل ما توفره غير ذلك</string>
 </resources>

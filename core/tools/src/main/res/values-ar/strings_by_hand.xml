@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_tools_clock_full_screen_lost_title">لا يمكن للمنبهات إضاءة شاشة القفل</string>
+<string name="core_tools_clock_full_screen_lost_text">أوقف Android تنبيهات ملء الشاشة لـ WM Keyboard مع التحديث. وإلى أن تعيد تشغيلها، لن يظهر المنبه عند رنينه إلا كإشعار. انقر لإعادة تشغيلها.</string>
+<string name="core_tools_clock_full_screen_allow">السماح</string>
+<string name="core_tools_element_eu">اليوروبيوم</string>
+<string name="core_tools_provider_metasearch_desc">بحث لوحة المفاتيح الخاص بها. يستعلم من Mwmbl وMarginalia وWikipedia وWiby في الوقت نفسه ويدمج نتائجها على هاتفك. تأتي الصور من Wikimedia Commons، أو من Openverse عندما لا يستجيب Commons. لا حاجة إلى مفتاح ولا إلى أي إعداد.</string>
+</resources>
