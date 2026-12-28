@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import android.provider.UserDictionary
+import java.util.Locale
 
 /**
  * Android's system personal dictionary ([UserDictionary]), both ways.
@@ -54,8 +55,12 @@ object SystemUserDictionary {
      * Adds [word] to the system dictionary if it isn't already there. Safe to
      * call from any thread, but does content-provider I/O, so callers should
      * run it off the main thread. No-ops on blank or single-character words.
+     *
+     * The row is filed under the language of [localeTag] (#2014), as Android's
+     * own dictionary screen files a word, or under all languages when it is
+     * null: a word nobody said the language of.
      */
-    fun add(context: Context, word: String) {
+    fun add(context: Context, word: String, localeTag: String?) {
         val cleaned = word.trim()
         if (cleaned.length < 2) return
         val key = cleaned.lowercase()
@@ -64,16 +69,32 @@ object SystemUserDictionary {
             if (!added.add(key)) return
         }
         runCatching {
-            // locale = null makes the word valid for every locale, which suits a
-            // multi-language keyboard where the same field mixes scripts.
             UserDictionary.Words.addWord(
                 context,
                 cleaned,
                 FREQUENCY,
                 null,
-                null,
+                rowLocale(localeTag, phoneLocales(context)),
             )
         }
+    }
+
+    private fun phoneLocales(context: Context): List<Locale> {
+        val list = context.resources.configuration.locales
+        return (0 until list.size()).map { list[it] }
+    }
+
+    /**
+     * The locale a row of [localeTag]'s language is written with. The phone's
+     * own locale of that language when it has one, so the word is in the list
+     * Android's screen shows for it (English (United Kingdom), say), and the
+     * language with the tag's country otherwise. No script or variant: the
+     * column holds `sr_RS`, and Android's screen cannot read more than that.
+     */
+    internal fun rowLocale(localeTag: String?, phone: List<Locale>): Locale? {
+        val asked = localeTag?.let(Locale::forLanguageTag)?.takeIf { it.language.isNotEmpty() } ?: return null
+        val own = phone.firstOrNull { it.language == asked.language }
+        return Locale(asked.language, (own ?: asked).country)
     }
 
     /**
@@ -268,8 +289,9 @@ object SystemUserDictionary {
      * is not remembered as added either, so a later try can still write it.
      * Content-provider I/O; call it off the main thread.
      */
-    fun addAll(context: Context, words: Collection<String>): Int {
+    fun addAll(context: Context, words: Collection<String>, localeTagOf: (String) -> String?): Int {
         var written = 0
+        val phone = phoneLocales(context)
         for (word in words) {
             val cleaned = word.trim()
             if (cleaned.length < 2) continue
@@ -283,7 +305,8 @@ object SystemUserDictionary {
                 val values = ContentValues().apply {
                     put(UserDictionary.Words.WORD, cleaned)
                     put(UserDictionary.Words.FREQUENCY, FREQUENCY)
-                    putNull(UserDictionary.Words.LOCALE)
+                    // A null value is a row for all languages.
+                    put(UserDictionary.Words.LOCALE, rowLocale(localeTagOf(cleaned), phone)?.toString())
                     put(UserDictionary.Words.APP_ID, 0)
                 }
                 context.contentResolver.insert(UserDictionary.Words.CONTENT_URI, values) != null

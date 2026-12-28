@@ -925,7 +925,11 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                 androidPicker = null
                 if (picker.export) {
                     scope.launch {
-                        val written = withContext(Dispatchers.IO) { SystemUserDictionary.addAll(context, chosen) }
+                        val written = withContext(Dispatchers.IO) {
+                            SystemUserDictionary.addAll(context, chosen) { word ->
+                                lexicon?.languageOf(word)?.let { LanguageRegistry.byId(it).localeTag }
+                            }
+                        }
                         Toast.makeText(
                             context,
                             context.resources.safeQuantityString(R.plurals.backup_android_exported_toast, written, written),

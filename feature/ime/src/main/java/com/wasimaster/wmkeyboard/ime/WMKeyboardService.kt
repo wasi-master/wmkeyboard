@@ -31734,11 +31734,12 @@ open class WMKeyboardService : InputMethodService() {
         handAddedWord = WordKey.of(word)
         // Filed under the language being typed, so a word added on the Arabic
         // keyboard is not offered as an English one too.
-        userLexicon.addWord(spelling, caseEvidence = trusted, langId = learnLanguageId(word, _uiState.value))
+        val langId = learnLanguageId(word, _uiState.value)
+        userLexicon.addWord(spelling, caseEvidence = trusted, langId = langId)
         saveWordsForOpenPage()
         if (_uiState.value.settings.addWordsToSystemDictionary) {
             serviceScope.launch(Dispatchers.IO) {
-                SystemUserDictionary.add(applicationContext, spelling)
+                SystemUserDictionary.add(applicationContext, spelling, LanguageRegistry.byId(langId).localeTag)
             }
         }
         refreshSuggestions()
@@ -34636,7 +34637,7 @@ open class WMKeyboardService : InputMethodService() {
         if (settings.addWordsToSystemDictionary) {
             val mirrored = if (entry.caseTrusted) entry.word else entry.word.lowercase()
             serviceScope.launch(Dispatchers.IO) {
-                SystemUserDictionary.add(applicationContext, mirrored)
+                SystemUserDictionary.add(applicationContext, mirrored, LanguageRegistry.byId(entry.langId).localeTag)
             }
         }
     }
@@ -35299,7 +35300,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.settings.addWordsToSystemDictionary) {
             val mirrored = if (caseTrusted) word else word.lowercase()
             serviceScope.launch(Dispatchers.IO) {
-                SystemUserDictionary.add(applicationContext, mirrored)
+                SystemUserDictionary.add(applicationContext, mirrored, LanguageRegistry.byId(langId).localeTag)
             }
         }
     }
@@ -67965,7 +67966,8 @@ open class WMKeyboardService : InputMethodService() {
         saveWordsForOpenPage()
         if (settings.addWordsToSystemDictionary && mirrored.isNotEmpty()) {
             serviceScope.launch(Dispatchers.IO) {
-                for (word in mirrored) SystemUserDictionary.add(applicationContext, word)
+                // Out of a text, so nobody said which language each is.
+                for (word in mirrored) SystemUserDictionary.add(applicationContext, word, localeTag = null)
             }
         }
     }
@@ -73090,7 +73092,8 @@ open class WMKeyboardService : InputMethodService() {
         // this same answer, not a use to be counted on top of it (#115). A
         // selected word has no space coming.
         if (composing) handAddedWord = WordKey.of(word)
-        userLexicon.addWord(word, caseEvidence = true, langId = learnLanguageId(word, _uiState.value))
+        val langId = learnLanguageId(word, _uiState.value)
+        userLexicon.addWord(word, caseEvidence = true, langId = langId)
         saveWordsForOpenPage()
         val state = _uiState.value
         if (state.settings.suggestionSources.blacklistedAnywhere(word)) {
@@ -73098,7 +73101,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (state.settings.addWordsToSystemDictionary) {
             serviceScope.launch(Dispatchers.IO) {
-                SystemUserDictionary.add(applicationContext, word)
+                SystemUserDictionary.add(applicationContext, word, LanguageRegistry.byId(langId).localeTag)
             }
         }
         refreshSuggestions()
@@ -73655,8 +73658,9 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         if (_uiState.value.settings.addWordsToSystemDictionary) {
+            val localeTag = userLexicon.languageOf(spelling)?.let { LanguageRegistry.byId(it).localeTag }
             serviceScope.launch(Dispatchers.IO) {
-                SystemUserDictionary.add(applicationContext, spelling)
+                SystemUserDictionary.add(applicationContext, spelling, localeTag)
             }
         }
         refreshSuggestions()
