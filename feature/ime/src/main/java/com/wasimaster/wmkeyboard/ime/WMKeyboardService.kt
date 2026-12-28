@@ -10313,9 +10313,9 @@ open class WMKeyboardService : InputMethodService() {
                     syncSummonButton()
                 }
                 if (how.seconds < 60) {
-                    resources.getQuantityString(R.plurals.ime_floating_button_hidden_seconds_toast, how.seconds, how.seconds)
+                    safeQuantityString(R.plurals.ime_floating_button_hidden_seconds_toast, how.seconds, how.seconds)
                 } else {
-                    (how.seconds / 60).let { resources.getQuantityString(R.plurals.ime_floating_button_hidden_minutes_toast, it, it) }
+                    (how.seconds / 60).let { safeQuantityString(R.plurals.ime_floating_button_hidden_minutes_toast, it, it) }
                 }
             }
         }
@@ -47105,8 +47105,7 @@ open class WMKeyboardService : InputMethodService() {
         val offTheTop = verdict !is GlideVerdict.Word &&
             com.wasimaster.wmkeyboard.core.gesture.GlideOverhang.escaped(points, rawKeyMapFor(keys, keyWidthPx), keyWidthPx)
         val flickedUp = offTheTop && verdict is GlideVerdict.Leader && !verdict.carried &&
-            !state.typingTestActive && !state.wordSpellActive && state.captureTarget() == null &&
-            octopusFlickWord(state, points, keys, keyWidthPx) != null
+            state.captureTarget() == null && octopusFlickWord(state, points, keys, keyWidthPx) != null
         if (verdict is GlideVerdict.Cancel || offTheTop && !flickedUp) {
             cancelGlide()
             return
@@ -77131,7 +77130,9 @@ open class WMKeyboardService : InputMethodService() {
         // The copy goes by the listener (#612): taken for a new copy, it made
         // the clip just edited jump to the top of the history.
         if (saved != null && saved.text != edit.original && clipboardHolds(edit.original)) {
-            if (!KeyboardClipboard.holdForPaste(saved.text)) ClipboardWriteGate.writeText(this, saved.text, selfWrite = true)
+            if (!KeyboardClipboard.holdForPaste(saved.text)) {
+                ClipboardWriteGate.writeText(this, saved.text, sensitive = saved.sensitive, selfWrite = true)
+            }
         }
         _uiState.update { state ->
             backToClipSearch(

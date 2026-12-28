@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import com.wasimaster.wmkeyboard.core.settings.PluginToolPlace
 import com.wasimaster.wmkeyboard.core.settings.pluginIds
 import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.ui.PluginIcon
 import com.wasimaster.wmkeyboard.ime.ui.toolColor
 import android.app.Activity
@@ -595,7 +596,7 @@ internal fun NewShortcutButtonPicker(onDismiss: () -> Unit, onMade: (String) -> 
                 val id = made
                 if (id == null) {
                     if (staged != null) withContext(Dispatchers.IO) { runCatching { staged.delete() } }
-                    Toast.makeText(context, context.getString(R.string.custombuttons_full, MAX_CUSTOM_BUTTONS), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.safeString(R.string.custombuttons_full, MAX_CUSTOM_BUTTONS), Toast.LENGTH_LONG).show()
                     onDismiss()
                 } else {
                     onMade(id)

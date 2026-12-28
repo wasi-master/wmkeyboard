@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowUpward
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AspectRatio
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AudioFile
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixHigh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoStories
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Backup
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BarChart
@@ -285,6 +286,7 @@ object BuiltinIcons {
         "Assignment" to { Icons.AutoMirrored.Outlined.Assignment },
         "AudioFile" to { Icons.Outlined.AudioFile },
         "AutoAwesome" to { Icons.Outlined.AutoAwesome },
+        "AutoFixHigh" to { Icons.Outlined.AutoFixHigh },
         "AutoStories" to { Icons.Outlined.AutoStories },
         "Backspace" to { Icons.AutoMirrored.Outlined.Backspace },
         "Backup" to { Icons.Outlined.Backup },

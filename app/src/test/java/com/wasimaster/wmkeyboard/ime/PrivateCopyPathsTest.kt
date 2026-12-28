@@ -37,14 +37,16 @@ class PrivateCopyPathsTest {
      * 4. the link a system copy had, put back by Undo
      * 5. a pasted clip moved to the top, when copies aren't private
      * 6. Paste next, when copies aren't private
+     * 7. the clip just edited, when it is the one on the clipboard and copies
+     *    aren't private (#612)
      *
      * Before changing the number, check that a new write can't put a private
      * copy there.
      */
     @Test
-    fun `the service writes text straight to the system clipboard in six places`() {
+    fun `the service writes text straight to the system clipboard in seven places`() {
         val service = File(root, "ime/WMKeyboardService.kt")
         assertTrue("source not found at ${service.absolutePath}", service.isFile)
-        assertEquals(6, writes(service))
+        assertEquals(7, writes(service))
     }
 }

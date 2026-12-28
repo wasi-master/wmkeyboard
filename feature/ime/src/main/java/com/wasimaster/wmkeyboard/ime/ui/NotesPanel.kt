@@ -59,6 +59,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
@@ -478,7 +479,7 @@ private fun RowScope.NotesEditHeader(state: KeyboardUiState, title: String, titl
         val words = text.split(NoteWordBreak).count { it.isNotEmpty() }
         com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
             context,
-            context.getString(R.string.ime_notes_word_count, words, text.length),
+            context.safeString(R.string.ime_notes_word_count, words, text.length),
             com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_SHORT,
         ).show()
     }

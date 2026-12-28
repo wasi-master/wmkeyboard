@@ -91,6 +91,7 @@ import com.wasimaster.wmkeyboard.core.settings.CustomToggle
 import com.wasimaster.wmkeyboard.core.settings.GeneratorPreset
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.customButtonById
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.AppCatalog
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.floating.FloatingAppIcons
@@ -330,9 +331,9 @@ object CustomButtonFaces {
 
     /** A generator button's name (#1882): what it makes and how long, "Password (5)". */
     fun generatorName(context: Context, preset: GeneratorPreset): String = when (preset.mode) {
-        GeneratorPreset.Mode.PASSWORD -> context.getString(R.string.ime_custom_generate_password, preset.length)
-        GeneratorPreset.Mode.PIN -> context.getString(R.string.ime_custom_generate_pin, preset.length)
-        GeneratorPreset.Mode.PASSPHRASE -> context.getString(R.string.ime_custom_generate_passphrase, preset.words)
+        GeneratorPreset.Mode.PASSWORD -> context.safeString(R.string.ime_custom_generate_password, preset.length)
+        GeneratorPreset.Mode.PIN -> context.safeString(R.string.ime_custom_generate_pin, preset.length)
+        GeneratorPreset.Mode.PASSPHRASE -> context.safeString(R.string.ime_custom_generate_passphrase, preset.words)
     }
 
     /**
