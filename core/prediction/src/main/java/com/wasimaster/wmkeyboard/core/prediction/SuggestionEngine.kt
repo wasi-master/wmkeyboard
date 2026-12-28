@@ -5260,8 +5260,15 @@ class SuggestionEngine(
         // beside the word typed on the strip ([accentTwinBeside]).
         // A word that is no word already leads with its accents back
         // ([accentedSpelling]); this is for the one typed right.
+        // Nor a spelling that only lacks the apostrophe offered below: the
+        // Italian list keeps the slip `cè`, and beside `ce` it took the place
+        // of *c'è*.
+        val apostrophe = if (ambiguous) null else apostropheReading(lower)
         val accentTwin = if (known && !ambiguous && primaryLanguageId != VietnameseForms.LANGUAGE) {
-            accentTwinOf(lower, walked)
+            accentTwinOf(lower, walked)?.takeUnless { twin ->
+                apostrophe != null && apostrophe.spelling.length > twin.length &&
+                    apostrophe.spelling.filter(Char::isLetter).equals(twin, ignoreCase = true)
+            }
         } else {
             null
         }
@@ -5314,7 +5321,7 @@ class SuggestionEngine(
         // at all (#215, #240).
         var recased: String? = null
         if (!ambiguous) {
-            apostropheReading(lower)?.let {
+            apostrophe?.let {
                 merged.merge(it.spelling, it.score, ::maxOf)
                 it.typedScore?.let { lifted -> merged.merge(lower, lifted, ::maxOf) }
                 if (it.shadowed && it.spelling.equals(lower, ignoreCase = true)) recased = it.spelling
