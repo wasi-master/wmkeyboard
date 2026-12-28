@@ -10,7 +10,8 @@ to the sibling wmkeyboard-data checkout (cjk/s2t_phrases.txt, or $WMKB_DATA/cjk)
 and the size and SHA-256 printed for it go into CjkDictCatalog.kt.
 
 HanVariant.kt runs OpenCC's own s2t / s2tw / s2twp / s2hk conversion chains over these
-files, so they are copied verbatim rather than flattened: every row keeps all of
+files, so they are copied verbatim rather than flattened (the Japanese character
+table alone has some values reordered, see JP_OLD_FORMS): every row keeps all of
 its values (the converter takes the first, as OpenCC does), and identity rows
 like 皇后 -> 皇后 stay, because they are what stops the character table turning
 the 后 into 後.
@@ -51,6 +52,31 @@ COPIES = {
     "jp_shinjitai_phrases.txt": "JPShinjitaiPhrases",
     "jp_shinjitai_characters.txt": "JPShinjitaiCharacters",
 }
+
+# OpenCC lists these new forms with themselves as the first value and the old
+# form behind it, for text that is only partly Japanese, so its first value left
+# 竹内 and 税 as they were under a switch that promises the old forms. The value
+# named here goes first. Rows where the character really is its own old form
+# (値, 床, 群) or stands for a word of its own (才, 御, 連) stay as OpenCC has them.
+JP_OLD_FORMS = {
+    "侠": "俠", "倶": "俱", "兎": "兔", "内": "內", "呉": "吳", "嘘": "噓",
+    "姉": "姊", "姫": "姬", "彦": "彥", "悦": "悅", "戸": "戶", "掴": "摑",
+    "晋": "晉", "没": "沒", "涛": "濤", "溌": "潑", "焔": "焰", "産": "產",
+    "砺": "礪", "税": "稅", "竃": "竈", "絶": "絕", "繋": "繫", "聡": "聰",
+    "舎": "舍", "舗": "舖", "莱": "萊", "蝉": "蟬", "輌": "輛", "醗": "醱",
+    "鋭": "銳",
+}
+
+
+def old_forms_first(rows: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """[rows] with the old form [JP_OLD_FORMS] names in front."""
+    out = []
+    for key, values in rows:
+        old = JP_OLD_FORMS.get(key)
+        if old:
+            values = " ".join([old] + [v for v in values.split(" ") if v != old])
+        out.append((key, values))
+    return out
 
 
 def fetch(name: str) -> list[tuple[str, str]]:
@@ -108,7 +134,8 @@ def write(name: str, source: str, rows: list[tuple[str, str]], out: Path = OUT) 
 
 def main() -> int:
     for asset, source in COPIES.items():
-        write(asset, source, fetch(source))
+        rows = fetch(source)
+        write(asset, source, old_forms_first(rows) if source == "JPShinjitaiCharacters" else rows)
 
     # t2s.json: TSPhrases, then TSCharacters, short-circuit.
     ts_phrases, ts_chars = first(fetch("TSPhrases")), first(fetch("TSCharacters"))

@@ -93,6 +93,12 @@ class HanVariantTest {
         // 弁 has three old forms; the word picks one.
         assertEquals("辯論", HanVariant.toKyujitai("弁論"))
         assertEquals("辨當", HanVariant.toKyujitai("弁当"))
+        // Characters OpenCC lists with themselves first: the old form is what is written.
+        assertEquals("竹內", HanVariant.toKyujitai("竹内"))
+        assertEquals("稅", HanVariant.toKyujitai("税"))
+        assertEquals("店舖", HanVariant.toKyujitai("店舗"))
+        // Its own old form, so it stays.
+        assertEquals("値", HanVariant.toKyujitai("値"))
         // Kana pass through untouched.
         assertEquals("がっこう", HanVariant.toKyujitai("がっこう"))
         // Chinese Traditional output is a separate switch.
