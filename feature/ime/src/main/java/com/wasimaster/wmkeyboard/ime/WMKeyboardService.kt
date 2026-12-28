@@ -44775,9 +44775,7 @@ open class WMKeyboardService : InputMethodService() {
             minTravelPx = keyWidthPx * OCTOPUS_MIN_TRAVEL_WIDTHS,
             sensitivity = octopus.flickSensitivity,
         )
-        if (!taken) return false
-        onOctopusPick(word.word, OctopusSource.FLICK)
-        return true
+        return if (taken) word.word else null
     }
 
     /**

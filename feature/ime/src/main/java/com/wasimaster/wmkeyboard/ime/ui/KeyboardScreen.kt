@@ -21448,7 +21448,7 @@ internal fun Key.slotPunctuation(): Char? {
         KeyRole.Comma -> ','
         else -> null
     }
-    return if (slot != null && text != '@' && text != '<' && text != '>') slot else text
+    return if (slot != null && text != '@' && text != '<' && text != '>' && text != '/') slot else text
 }
 
 /**
