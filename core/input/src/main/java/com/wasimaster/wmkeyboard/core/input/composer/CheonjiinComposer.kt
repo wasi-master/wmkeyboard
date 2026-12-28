@@ -23,7 +23,8 @@ package com.wasimaster.wmkeyboard.core.input.composer
  * the final into the next syllable (가거), with no state carried between
  * keystrokes. ㆍ is also the old vowel arae-a, which no pad of strokes types,
  * so [HangulComposer.composeStrokePad] leaves a waiting one alone. Backspace takes
- * one buffer character — a whole consonant, or one stroke (ㅏ back to ㅣ).
+ * what is on screen: a whole consonant, a whole vowel, or a waiting dot
+ * ([backspaceBuffer]).
  */
 object CheonjiinComposer : Composer {
 
@@ -35,6 +36,28 @@ object CheonjiinComposer : Composer {
 
     override fun composeBuffer(buffer: String): String =
         HangulComposer.composeStrokePad(foldStrokes(buffer))
+
+    override val decidesBackspace: Boolean get() = true
+
+    /**
+     * A finished vowel goes whole, as on Samsung's pad (#2020). Taken back a
+     * stroke at a time, ㅓ left its ㆍ waiting, and the ㅣ ㆍ typed to correct
+     * it to ㅏ joined that dot into ㅕ. Waiting dots go one at a time, counted
+     * as they are drawn: a third dot is one dot again, so five of them are one
+     * press and not five.
+     */
+    override fun backspaceBuffer(buffer: String): String {
+        val start = buffer.indexOfLast { !isStroke(it) } + 1
+        if (start == buffer.length) return super.backspaceBuffer(buffer)
+        val run = foldDots(buffer.substring(start))
+        var last = 0
+        var i = 0
+        while (i < run.length) {
+            last = i
+            i += vowelAt(run, i)?.second ?: 1
+        }
+        return buffer.substring(0, start) + run.substring(0, last)
+    }
 
     /** ㅣ, the vertical stroke. Also the vowel ㅣ on its own. */
     const val I = 'ㅣ'
@@ -109,12 +132,16 @@ object CheonjiinComposer : Composer {
         return out.toString()
     }
 
+    /** The longest vowel spelled from [at] in [run], and how many strokes it takes. */
+    private fun vowelAt(run: String, at: Int): Pair<Char, Int>? =
+        (minOf(LONGEST, run.length - at) downTo 1).firstNotNullOfOrNull { len ->
+            VOWELS[run.substring(at, at + len)]?.let { it to len }
+        }
+
     private fun readRun(run: String, out: StringBuilder) {
         var i = 0
         while (i < run.length) {
-            val vowel = (minOf(LONGEST, run.length - i) downTo 1).firstNotNullOfOrNull { len ->
-                VOWELS[run.substring(i, i + len)]?.let { it to len }
-            }
+            val vowel = vowelAt(run, i)
             if (vowel != null) {
                 out.append(vowel.first)
                 i += vowel.second

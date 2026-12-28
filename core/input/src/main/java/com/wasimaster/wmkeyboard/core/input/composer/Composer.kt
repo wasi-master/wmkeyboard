@@ -79,6 +79,12 @@ interface Composer {
         if (buffer.isEmpty()) buffer else buffer.dropLast(1)
 
     /**
+     * Whether a backspace over a word being composed is [backspaceBuffer]'s to
+     * decide. Where it is not, one key goes, whatever it had spelled.
+     */
+    val decidesBackspace: Boolean get() = isConversion
+
+    /**
      * [backspaceBuffer] with the caret inside the reading ([editsReadingInPlace]):
      * what is left of [buffer] and where its caret goes. The default takes
      * from the keys before [caret] on their own, which is right wherever what

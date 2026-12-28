@@ -82,6 +82,34 @@ class CheonjiinComposerTest {
         )
     }
 
+    /** What is on screen after each backspace, until nothing is left. */
+    private fun backspaces(buffer: String): List<String> =
+        generateSequence(CheonjiinComposer.backspaceBuffer(buffer)) { left ->
+            left.takeIf { it.isNotEmpty() }?.let(CheonjiinComposer::backspaceBuffer)
+        }.map(::compose).toList()
+
+    @Test fun `backspace takes a finished vowel whole`() {
+        assertTrue(CheonjiinComposer.decidesBackspace)
+        assertEquals(listOf("ㄱ", ""), backspaces("ㄱㆍㅣ"))
+        assertEquals(listOf("ㄱ", ""), backspaces("ㄱㅣㆍㆍ"))
+        assertEquals(listOf("ㅇ", ""), backspaces("ㅇㆍㅡㅣㆍㅣ"))
+        assertEquals(listOf("가", "ㄱ", ""), backspaces("ㄱㅣㆍㄴ"))
+        // ㅓ typed for ㅏ, taken back and typed again.
+        assertEquals("가", compose(CheonjiinComposer.backspaceBuffer("ㄱㆍㅣ") + "ㅣㆍ"))
+        assertEquals("갸", compose(CheonjiinComposer.backspaceBuffer("ㄱㆍㆍㅣ") + "ㅣㆍㆍ"))
+    }
+
+    @Test fun `backspace takes waiting dots as they are drawn`() {
+        assertEquals(listOf(""), backspaces("ㆍ"))
+        assertEquals(listOf("ㆍ", ""), backspaces("ㆍㆍ"))
+        assertEquals(listOf(""), backspaces("ㆍㆍㆍㆍㆍ"))
+        assertEquals(listOf("ㆍ", ""), backspaces("ㆍㆍㆍㆍ"))
+        assertEquals(listOf("각", "가", "ㄱ", ""), backspaces("ㄱㅣㆍㄱㆍ"))
+        // Only the last vowel of a run goes.
+        assertEquals("ㅡ", CheonjiinComposer.backspaceBuffer("ㅡㅡ"))
+        assertEquals("", CheonjiinComposer.backspaceBuffer(""))
+    }
+
     @Test fun `text that is not a stroke is left alone`() {
         assertEquals("abc", CheonjiinComposer.foldStrokes("abc"))
         assertEquals("", compose(""))

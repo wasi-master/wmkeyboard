@@ -18958,7 +18958,7 @@ open class WMKeyboardService : InputMethodService() {
         // the last key rather than the whole syllable it helped build (#454).
         val run = if (composesInCapture(state.composer)) liveCaptureComposition(state, before) else null
         if (run != null) {
-            val keys = if (state.composer.isConversion) state.composer.backspaceBuffer(run.keys) else run.keys.dropLast(1)
+            val keys = if (state.composer.decidesBackspace) state.composer.backspaceBuffer(run.keys) else run.keys.dropLast(1)
             rewriteCaptureComposition(state, target, before, run, keys)
             return true
         }
@@ -23846,9 +23846,10 @@ open class WMKeyboardService : InputMethodService() {
             // tone key goes only when the letter it marks is the one going.
             // A conversion composer decides too: a syllable picked on a 九宫格
             // pad goes back to its digits whole rather than losing a letter
-            // and reading as another syllable (#635).
+            // and reading as another syllable (#635). So does 천지인, whose keys
+            // are the strokes a vowel is drawn with (#2020).
             val before = composing.toString()
-            val after = if (isVietnameseTransliterator(state) || state.composer.isConversion) {
+            val after = if (isVietnameseTransliterator(state) || state.composer.decidesBackspace) {
                 state.composer.backspaceBuffer(before)
             } else {
                 val length = if (
