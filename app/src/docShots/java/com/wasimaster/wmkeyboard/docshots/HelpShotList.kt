@@ -32,6 +32,7 @@ import com.wasimaster.wmkeyboard.core.settings.EmojiBarMode
 import com.wasimaster.wmkeyboard.core.settings.KeyLabelCase
 import com.wasimaster.wmkeyboard.core.settings.OneHandedMode
 import com.wasimaster.wmkeyboard.core.settings.SpacebarDisplay
+import com.wasimaster.wmkeyboard.core.settings.SplitGap
 import com.wasimaster.wmkeyboard.core.settings.ToolboxLayout
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.PanelMode
@@ -334,7 +335,7 @@ val HELP_SHOTS: List<HelpShot> = listOf(
         "layout_edge_centre_label" to KbShot("", mode = "blank", seed = { narrowBoard(); repo.setKeyboardAlignment(KeyboardAlignment.CENTER) }),
         "layout_edge_right_label" to KbShot("", mode = "blank", seed = { narrowBoard(); repo.setKeyboardAlignment(KeyboardAlignment.RIGHT) }),
     ),
-    toggle("layout_split_see_through_title", KbShot("", seed = { repo.setSplitKeyboard(true) }), crop = HelpCrop.KEYBOARD) { setSplitGapSeeThrough(it) },
+    toggle("layout_split_see_through_title", KbShot("", seed = { repo.setSplitKeyboard(true) }), crop = HelpCrop.KEYBOARD) { setSplitGap(if (it) SplitGap.SEE_THROUGH else SplitGap.SOLID) },
     gallery(
         "layout_floating_handle_title",
         "layout_floating_handle_bottom_label" to KbShot("", mode = "blank", seed = { floatingOn(); repo.setFloatingHandle(FloatingHandlePosition.BOTTOM) }),

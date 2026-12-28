@@ -11,7 +11,7 @@ import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 
 /**
  * The settings rows the assistant may change besides the ones [AssistantSetting]
- * lists by hand: 1066 rows, 50 to an object so no method here grows past what
+ * lists by hand: 1094 rows, 50 to an object so no method here grows past what
  * the runtime compiles.
  */
 internal object AssistantSettingsTable {
@@ -240,19 +240,20 @@ private object AssistantRows1 : AssistantRows() {
         switch(3, "ai_selection_menu", R.string.toolai_ai_selection_menu_title),
         switch(4, "ai_assistant", R.string.toolai_assistant_title),
         switch(5, "ai_assistant_voice", R.string.toolai_assistant_voice_title),
-        number(6, "key_corner_radius_dp", R.string.appearance_key_corner_radius_title, 0..28, "dp"),
-        decimal(7, "font_scale", R.string.appearance_key_label_size_title, 0.7f..2f, "×"),
+        switch(6, "app_room_when_needed", R.string.rows_app_room_needed_title),
+        number(7, "key_corner_radius_dp", R.string.appearance_key_corner_radius_title, 0..28, "dp"),
+        decimal(8, "font_scale", R.string.appearance_key_label_size_title, 0.7f..2f, "×"),
         choice(
-            8, "key_label_case", R.string.appearance_key_label_case_title,
+            9, "key_label_case", R.string.appearance_key_label_case_title,
             listOf(
                 "FOLLOW_SHIFT" to R.string.appearance_key_label_case_follow,
                 "LOWER" to R.string.appearance_key_label_case_lower,
                 "UPPER" to R.string.appearance_key_label_case_upper,
             ),
         ),
-        decimal(9, "hint_font_scale", R.string.appearance_key_hint_size_title, 0.5f..3f, "×"),
+        decimal(10, "hint_font_scale", R.string.appearance_key_hint_size_title, 0.5f..3f, "×"),
         choice(
-            10, "hint_corner", R.string.appearance_key_hint_corner_title,
+            11, "hint_corner", R.string.appearance_key_hint_corner_title,
             listOf(
                 "TOP_START" to R.string.appearance_key_hint_corner_top_start,
                 "TOP_CENTER" to R.string.appearance_key_hint_corner_top_center,
@@ -262,12 +263,12 @@ private object AssistantRows1 : AssistantRows() {
                 "BOTTOM_END" to R.string.appearance_key_hint_corner_bottom_end,
             ),
         ),
-        number(11, "hint_offset_dp", R.string.appearance_key_hint_offset_title, -6..16, "dp"),
-        number(12, "hint_offset_x_dp", R.string.appearance_key_hint_offset_x_title, -6..16, "dp"),
-        number(13, "label_offset_x_dp", R.string.appearance_key_label_offset_x_title, -12..12, "dp"),
-        number(14, "label_offset_y_dp", R.string.appearance_key_label_offset_y_title, -12..12, "dp"),
+        number(12, "hint_offset_dp", R.string.appearance_key_hint_offset_title, -6..16, "dp"),
+        number(13, "hint_offset_x_dp", R.string.appearance_key_hint_offset_x_title, -6..16, "dp"),
+        number(14, "label_offset_x_dp", R.string.appearance_key_label_offset_x_title, -12..12, "dp"),
+        number(15, "label_offset_y_dp", R.string.appearance_key_label_offset_y_title, -12..12, "dp"),
         choice(
-            15, "toolbar_placement", R.string.appearance_toolbar_placement_title,
+            16, "toolbar_placement", R.string.appearance_toolbar_placement_title,
             listOf(
                 "STRIP" to R.string.appearance_toolbar_placement_strip_label,
                 "ON_DEMAND_ROW" to R.string.appearance_toolbar_placement_button_label,
@@ -275,39 +276,39 @@ private object AssistantRows1 : AssistantRows() {
                 "ON_SWIPE" to R.string.appearance_toolbar_placement_swipe_label,
             ),
         ),
-        switch(16, "toolbar_show_strip", R.string.appearance_toolbar_show_strip_title),
-        switch(17, "toolbar_strip_only_with_words", R.string.appearance_toolbar_strip_only_words_title),
-        switch(18, "toolbar_tools_arrow", R.string.appearance_toolbar_tools_arrow_title),
+        switch(17, "toolbar_show_strip", R.string.appearance_toolbar_show_strip_title),
+        switch(18, "toolbar_strip_only_with_words", R.string.appearance_toolbar_strip_only_words_title),
+        switch(19, "toolbar_tools_arrow", R.string.appearance_toolbar_tools_arrow_title),
         choice(
-            19, "toolbar_landscape_column", R.string.appearance_toolbar_landscape_column_title,
+            20, "toolbar_landscape_column", R.string.appearance_toolbar_landscape_column_title,
             listOf(
                 "OFF" to R.string.appearance_toolbar_landscape_column_off_label,
                 "LEFT" to R.string.appearance_toolbar_landscape_column_left_label,
                 "RIGHT" to R.string.appearance_toolbar_landscape_column_right_label,
             ),
         ),
-        switch(20, "toolbar_swipe_down_hide", R.string.appearance_toolbar_swipe_down_title),
-        switch(21, "toolbar_drag_to_rearrange", R.string.appearance_toolbar_drag_title),
-        switch(22, "toolbar_hold_hint_icons", R.string.appearance_toolbar_hold_icons_title),
-        switch(23, "toolbar_only_with_hardware_keyboard", R.string.appearance_toolbar_hardware_only_title),
-        switch(24, "hardware_keys_auto_hide", R.string.appearance_toolbar_hardware_auto_hide_title),
-        switch(25, "reverse_toolbar_for_rtl", R.string.appearance_toolbar_rtl_title),
-        number(26, "toolbar_padding_top_dp", R.string.appearance_toolbar_padding_top_title, -12..24, "dp"),
-        number(27, "toolbar_padding_bottom_dp", R.string.appearance_toolbar_padding_bottom_title, -12..24, "dp"),
-        switch(28, "status_icons_alarm", R.string.appearance_status_alarm_title),
-        switch(29, "status_icons_special_days", R.string.appearance_status_special_days_title),
-        switch(30, "status_icons_clock", R.string.appearance_status_clock_title),
-        switch(31, "status_icons_todo", R.string.appearance_status_todo_title),
-        switch(32, "status_icons_chips", R.string.appearance_status_chips_title),
-        switch(33, "keep_tools_across_apps", R.string.appearance_toolbar_keep_tools_title),
-        switch(34, "keep_tools_in_app", R.string.appearance_toolbar_keep_tools_in_app_title),
-        switch(35, "toolbar_labels", R.string.appearance_toolbar_labels_title),
-        number(36, "toolbar_label_size", R.string.appearance_toolbar_label_size_title, 7..14, "sp"),
-        switch(37, "toolbar_labels_fixed_width", R.string.appearance_toolbar_labels_fixed_title),
-        switch(38, "toolbar_pinned_tool_colors", R.string.appearance_toolbar_pinned_colors_title),
-        percent(39, "suggestion_text_scale", R.string.appearance_suggestion_text_size_title, 80..300),
+        switch(21, "toolbar_swipe_down_hide", R.string.appearance_toolbar_swipe_down_title),
+        switch(22, "toolbar_drag_to_rearrange", R.string.appearance_toolbar_drag_title),
+        switch(23, "toolbar_hold_hint_icons", R.string.appearance_toolbar_hold_icons_title),
+        switch(24, "toolbar_only_with_hardware_keyboard", R.string.appearance_toolbar_hardware_only_title),
+        switch(25, "hardware_keys_auto_hide", R.string.appearance_toolbar_hardware_auto_hide_title),
+        switch(26, "reverse_toolbar_for_rtl", R.string.appearance_toolbar_rtl_title),
+        number(27, "toolbar_padding_top_dp", R.string.appearance_toolbar_padding_top_title, -12..24, "dp"),
+        number(28, "toolbar_padding_bottom_dp", R.string.appearance_toolbar_padding_bottom_title, -12..24, "dp"),
+        switch(29, "status_icons_alarm", R.string.appearance_status_alarm_title),
+        switch(30, "status_icons_special_days", R.string.appearance_status_special_days_title),
+        switch(31, "status_icons_clock", R.string.appearance_status_clock_title),
+        switch(32, "status_icons_todo", R.string.appearance_status_todo_title),
+        switch(33, "status_icons_chips", R.string.appearance_status_chips_title),
+        switch(34, "keep_tools_across_apps", R.string.appearance_toolbar_keep_tools_title),
+        switch(35, "keep_tools_in_app", R.string.appearance_toolbar_keep_tools_in_app_title),
+        switch(36, "toolbar_labels", R.string.appearance_toolbar_labels_title),
+        number(37, "toolbar_label_size", R.string.appearance_toolbar_label_size_title, 7..14, "sp"),
+        switch(38, "toolbar_labels_fixed_width", R.string.appearance_toolbar_labels_fixed_title),
+        switch(39, "toolbar_pinned_tool_colors", R.string.appearance_toolbar_pinned_colors_title),
+        percent(40, "suggestion_text_scale", R.string.appearance_suggestion_text_size_title, 80..300),
         choice(
-            40, "suggestion_long_words", R.string.appearance_long_words_title,
+            41, "suggestion_long_words", R.string.appearance_long_words_title,
             listOf(
                 "NARROW_THEN_SHRINK" to R.string.appearance_long_words_narrow_then_shrink,
                 "SHRINK_THEN_NARROW" to R.string.appearance_long_words_shrink_then_narrow,
@@ -316,15 +317,14 @@ private object AssistantRows1 : AssistantRows() {
                 "CUT_OFF" to R.string.appearance_long_words_cut_off,
             ),
         ),
-        percent(41, "suggestion_narrowest_letters", R.string.appearance_narrowest_letters_title, 50..100),
-        percent(42, "suggestion_smallest_text", R.string.appearance_smallest_text_title, 50..100),
-        number(43, "suggestion_chip_padding", R.string.appearance_suggestion_spacing_title, 0..24, "dp"),
-        number(44, "tool_circle_radius_dp", R.string.appearance_tool_circle_title, 0..20, "dp", zero = CommonR.string.common_off to "off"),
-        switch(45, "toolbar_size_over_theme", R.string.appearance_tool_size_over_theme_title),
-        number(46, "toolbar_tool_width_dp", R.string.appearance_tool_width_title, 38..96, "dp"),
-        number(47, "toolbar_tool_height_dp", R.string.appearance_tool_height_title, 28..64, "dp"),
-        number(48, "toolbar_icon_size_dp", R.string.appearance_tool_icon_size_title, 14..30, "dp"),
-        number(49, "field_button_dp", R.string.appearance_field_button_size_title, 24..48, "dp"),
+        percent(42, "suggestion_narrowest_letters", R.string.appearance_narrowest_letters_title, 50..100),
+        percent(43, "suggestion_smallest_text", R.string.appearance_smallest_text_title, 50..100),
+        number(44, "suggestion_chip_padding", R.string.appearance_suggestion_spacing_title, 0..24, "dp"),
+        number(45, "tool_circle_radius_dp", R.string.appearance_tool_circle_title, 0..20, "dp", zero = CommonR.string.common_off to "off"),
+        switch(46, "toolbar_size_over_theme", R.string.appearance_tool_size_over_theme_title),
+        number(47, "toolbar_tool_width_dp", R.string.appearance_tool_width_title, 38..96, "dp"),
+        number(48, "toolbar_tool_height_dp", R.string.appearance_tool_height_title, 28..64, "dp"),
+        number(49, "toolbar_icon_size_dp", R.string.appearance_tool_icon_size_title, 14..30, "dp"),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -334,50 +334,50 @@ private object AssistantRows1 : AssistantRows() {
         3 -> s.ai.selectionMenu
         4 -> s.ai.assistant
         5 -> s.ai.assistantVoice
-        6 -> s.keyCornerRadiusDp
-        7 -> s.fontScale
-        8 -> s.layoutBehavior.labelCase.name
-        9 -> s.layoutBehavior.hintFontScale
-        10 -> s.layoutBehavior.hintCorner.name
-        11 -> s.layoutBehavior.hintOffsetDp
-        12 -> s.layoutBehavior.hintOffsetXDp
-        13 -> s.layoutBehavior.labelOffsetXDp
-        14 -> s.layoutBehavior.labelOffsetYDp
-        15 -> s.toolbarBehavior.placement.name
-        16 -> s.toolbarBehavior.showStrip
-        17 -> s.toolbarBehavior.stripOnlyWithWords
-        18 -> s.toolbarBehavior.toolsArrow
-        19 -> s.toolbarBehavior.landscapeColumn.name
-        20 -> s.toolbarBehavior.swipeDownHide
-        21 -> s.toolbarBehavior.dragToRearrange
-        22 -> s.toolbarBehavior.holdHintIcons
-        23 -> s.toolbarBehavior.onlyWithHardwareKeyboard
-        24 -> s.toolbarBehavior.hardwareKeysAutoHide
-        25 -> s.toolbarBehavior.reverseForRtl
-        26 -> s.toolbarBehavior.paddingTopDp
-        27 -> s.toolbarBehavior.paddingBottomDp
-        28 -> s.toolbarBehavior.statusIcons.alarm
-        29 -> s.toolbarBehavior.statusIcons.specialDays
-        30 -> s.toolbarBehavior.statusIcons.clock
-        31 -> s.toolbarBehavior.statusIcons.todo
-        32 -> s.toolbarBehavior.statusIcons.chips
-        33 -> s.toolbarBehavior.keepToolsAcrossApps
-        34 -> s.toolbarBehavior.keepToolsInApp
-        35 -> s.toolbarLabels
-        36 -> s.toolbarLabelSize
-        37 -> s.toolbarBehavior.labelsFixedWidth
-        38 -> s.toolbarBehavior.pinnedToolColors
-        39 -> s.suggestionStrip.textScale
-        40 -> s.suggestionStrip.longWords.name
-        41 -> s.suggestionStrip.narrowestLetters
-        42 -> s.suggestionStrip.smallestText
-        43 -> s.suggestionStrip.chipPadding
-        44 -> s.toolCircleRadiusDp
-        45 -> s.toolbarBehavior.sizeOverTheme
-        46 -> s.toolbarBehavior.toolWidthDp
-        47 -> s.toolbarBehavior.toolHeightDp
-        48 -> s.toolbarBehavior.iconSizeDp
-        49 -> s.toolbarBehavior.fieldButtonDp
+        6 -> s.rows.appRoomWhenNeeded
+        7 -> s.keyCornerRadiusDp
+        8 -> s.fontScale
+        9 -> s.layoutBehavior.labelCase.name
+        10 -> s.layoutBehavior.hintFontScale
+        11 -> s.layoutBehavior.hintCorner.name
+        12 -> s.layoutBehavior.hintOffsetDp
+        13 -> s.layoutBehavior.hintOffsetXDp
+        14 -> s.layoutBehavior.labelOffsetXDp
+        15 -> s.layoutBehavior.labelOffsetYDp
+        16 -> s.toolbarBehavior.placement.name
+        17 -> s.toolbarBehavior.showStrip
+        18 -> s.toolbarBehavior.stripOnlyWithWords
+        19 -> s.toolbarBehavior.toolsArrow
+        20 -> s.toolbarBehavior.landscapeColumn.name
+        21 -> s.toolbarBehavior.swipeDownHide
+        22 -> s.toolbarBehavior.dragToRearrange
+        23 -> s.toolbarBehavior.holdHintIcons
+        24 -> s.toolbarBehavior.onlyWithHardwareKeyboard
+        25 -> s.toolbarBehavior.hardwareKeysAutoHide
+        26 -> s.toolbarBehavior.reverseForRtl
+        27 -> s.toolbarBehavior.paddingTopDp
+        28 -> s.toolbarBehavior.paddingBottomDp
+        29 -> s.toolbarBehavior.statusIcons.alarm
+        30 -> s.toolbarBehavior.statusIcons.specialDays
+        31 -> s.toolbarBehavior.statusIcons.clock
+        32 -> s.toolbarBehavior.statusIcons.todo
+        33 -> s.toolbarBehavior.statusIcons.chips
+        34 -> s.toolbarBehavior.keepToolsAcrossApps
+        35 -> s.toolbarBehavior.keepToolsInApp
+        36 -> s.toolbarLabels
+        37 -> s.toolbarLabelSize
+        38 -> s.toolbarBehavior.labelsFixedWidth
+        39 -> s.toolbarBehavior.pinnedToolColors
+        40 -> s.suggestionStrip.textScale
+        41 -> s.suggestionStrip.longWords.name
+        42 -> s.suggestionStrip.narrowestLetters
+        43 -> s.suggestionStrip.smallestText
+        44 -> s.suggestionStrip.chipPadding
+        45 -> s.toolCircleRadiusDp
+        46 -> s.toolbarBehavior.sizeOverTheme
+        47 -> s.toolbarBehavior.toolWidthDp
+        48 -> s.toolbarBehavior.toolHeightDp
+        49 -> s.toolbarBehavior.iconSizeDp
         else -> Unit
     }
 
@@ -389,110 +389,112 @@ private object AssistantRows1 : AssistantRows() {
             3 -> r.setAiSelectionMenu(v as Boolean)
             4 -> r.setAiAssistant(v as Boolean)
             5 -> r.setAiAssistantVoice(v as Boolean)
-            6 -> r.setKeyCornerRadiusDp(v as Int)
-            7 -> r.setFontScale(v as Float)
-            8 -> r.setKeyLabelCase(com.wasimaster.wmkeyboard.core.settings.KeyLabelCase.valueOf(v as String))
-            9 -> r.setHintFontScale(v as Float)
-            10 -> r.setHintCorner(com.wasimaster.wmkeyboard.core.settings.HintCorner.valueOf(v as String))
-            11 -> r.setHintOffsetDp(v as Int)
-            12 -> r.setHintOffsetXDp(v as Int)
-            13 -> r.setLabelOffsetXDp(v as Int)
-            14 -> r.setLabelOffsetYDp(v as Int)
-            15 -> r.setToolbarPlacement(com.wasimaster.wmkeyboard.core.settings.ToolbarPlacement.valueOf(v as String))
-            16 -> r.setToolbarShowStrip(v as Boolean)
-            17 -> r.setToolbarStripOnlyWithWords(v as Boolean)
-            18 -> r.setToolbarToolsArrow(v as Boolean)
-            19 -> r.setToolbarLandscapeColumn(com.wasimaster.wmkeyboard.core.settings.ToolbarColumn.valueOf(v as String))
-            20 -> r.setToolbarSwipeDownHide(v as Boolean)
-            21 -> r.setToolbarDragToRearrange(v as Boolean)
-            22 -> r.setToolbarHoldHintIcons(v as Boolean)
-            23 -> r.setToolbarOnlyWithHardwareKeyboard(v as Boolean)
-            24 -> r.setHardwareKeysAutoHide(v as Boolean)
-            25 -> r.setReverseToolbarForRtl(v as Boolean)
-            26 -> r.setToolbarPaddingTopDp(v as Int)
-            27 -> r.setToolbarPaddingBottomDp(v as Int)
-            28 -> r.updateStatusIcons { it.copy(alarm = v as Boolean) }
-            29 -> r.updateStatusIcons { it.copy(specialDays = v as Boolean) }
-            30 -> r.updateStatusIcons { it.copy(clock = v as Boolean) }
-            31 -> r.updateStatusIcons { it.copy(todo = v as Boolean) }
-            32 -> r.updateStatusIcons { it.copy(chips = v as Boolean) }
-            33 -> r.setKeepToolsAcrossApps(v as Boolean)
-            34 -> r.setKeepToolsInApp(v as Boolean)
-            35 -> r.setToolbarLabels(v as Boolean)
-            36 -> r.setToolbarLabelSize(v as Int)
-            37 -> r.setToolbarLabelsFixedWidth(v as Boolean)
-            38 -> r.setToolbarPinnedToolColors(v as Boolean)
-            39 -> r.setSuggestionTextScale(v as Float)
-            40 -> r.setSuggestionLongWords(com.wasimaster.wmkeyboard.core.ui.LongWordFit.valueOf(v as String))
-            41 -> r.setSuggestionNarrowestLetters(v as Float)
-            42 -> r.setSuggestionSmallestText(v as Float)
-            43 -> r.setSuggestionChipPadding(v as Int)
-            44 -> r.setToolCircleRadiusDp(v as Int)
-            45 -> r.setToolbarSizeOverTheme(v as Boolean)
-            46 -> r.setToolbarToolWidthDp(v as Int)
-            47 -> r.setToolbarToolHeightDp(v as Int)
-            48 -> r.setToolbarIconSizeDp(v as Int)
-            49 -> r.setFieldButtonDp(v as Int)
+            6 -> r.setAppRoomWhenNeeded(v as Boolean)
+            7 -> r.setKeyCornerRadiusDp(v as Int)
+            8 -> r.setFontScale(v as Float)
+            9 -> r.setKeyLabelCase(com.wasimaster.wmkeyboard.core.settings.KeyLabelCase.valueOf(v as String))
+            10 -> r.setHintFontScale(v as Float)
+            11 -> r.setHintCorner(com.wasimaster.wmkeyboard.core.settings.HintCorner.valueOf(v as String))
+            12 -> r.setHintOffsetDp(v as Int)
+            13 -> r.setHintOffsetXDp(v as Int)
+            14 -> r.setLabelOffsetXDp(v as Int)
+            15 -> r.setLabelOffsetYDp(v as Int)
+            16 -> r.setToolbarPlacement(com.wasimaster.wmkeyboard.core.settings.ToolbarPlacement.valueOf(v as String))
+            17 -> r.setToolbarShowStrip(v as Boolean)
+            18 -> r.setToolbarStripOnlyWithWords(v as Boolean)
+            19 -> r.setToolbarToolsArrow(v as Boolean)
+            20 -> r.setToolbarLandscapeColumn(com.wasimaster.wmkeyboard.core.settings.ToolbarColumn.valueOf(v as String))
+            21 -> r.setToolbarSwipeDownHide(v as Boolean)
+            22 -> r.setToolbarDragToRearrange(v as Boolean)
+            23 -> r.setToolbarHoldHintIcons(v as Boolean)
+            24 -> r.setToolbarOnlyWithHardwareKeyboard(v as Boolean)
+            25 -> r.setHardwareKeysAutoHide(v as Boolean)
+            26 -> r.setReverseToolbarForRtl(v as Boolean)
+            27 -> r.setToolbarPaddingTopDp(v as Int)
+            28 -> r.setToolbarPaddingBottomDp(v as Int)
+            29 -> r.updateStatusIcons { it.copy(alarm = v as Boolean) }
+            30 -> r.updateStatusIcons { it.copy(specialDays = v as Boolean) }
+            31 -> r.updateStatusIcons { it.copy(clock = v as Boolean) }
+            32 -> r.updateStatusIcons { it.copy(todo = v as Boolean) }
+            33 -> r.updateStatusIcons { it.copy(chips = v as Boolean) }
+            34 -> r.setKeepToolsAcrossApps(v as Boolean)
+            35 -> r.setKeepToolsInApp(v as Boolean)
+            36 -> r.setToolbarLabels(v as Boolean)
+            37 -> r.setToolbarLabelSize(v as Int)
+            38 -> r.setToolbarLabelsFixedWidth(v as Boolean)
+            39 -> r.setToolbarPinnedToolColors(v as Boolean)
+            40 -> r.setSuggestionTextScale(v as Float)
+            41 -> r.setSuggestionLongWords(com.wasimaster.wmkeyboard.core.ui.LongWordFit.valueOf(v as String))
+            42 -> r.setSuggestionNarrowestLetters(v as Float)
+            43 -> r.setSuggestionSmallestText(v as Float)
+            44 -> r.setSuggestionChipPadding(v as Int)
+            45 -> r.setToolCircleRadiusDp(v as Int)
+            46 -> r.setToolbarSizeOverTheme(v as Boolean)
+            47 -> r.setToolbarToolWidthDp(v as Int)
+            48 -> r.setToolbarToolHeightDp(v as Int)
+            49 -> r.setToolbarIconSizeDp(v as Int)
         }
     }
 
     override fun pin(row: Int, theme: ThemeSpec): Any? = when (row) {
-        7 -> theme.fontScale
-        9 -> theme.hintFontScale
+        8 -> theme.fontScale
+        10 -> theme.hintFontScale
         else -> null
     }
 }
 
 private object AssistantRows2 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "second_toolbar", R.string.appearance_second_toolbar_title),
-        switch(1, "emoji_toolbar", R.string.appearance_strip_buttons_show_title),
-        switch(2, "toolbox_strip_row", R.string.appearance_strip_buttons_drag_title),
-        switch(3, "strip_own_size", R.string.langemoji_strip_own_size_title),
-        number(4, "strip_tool_width_dp", R.string.langemoji_strip_tool_width_title, 20..64, "dp"),
-        number(5, "strip_icon_size_dp", R.string.langemoji_strip_icon_size_title, 14..30, "dp"),
-        number(6, "strip_tool_gap_dp", R.string.langemoji_strip_tool_gap_title, 0..12, "dp"),
+        number(0, "field_button_dp", R.string.appearance_field_button_size_title, 24..48, "dp"),
+        switch(1, "second_toolbar", R.string.appearance_second_toolbar_title),
+        switch(2, "emoji_toolbar", R.string.appearance_strip_buttons_show_title),
+        switch(3, "toolbox_strip_row", R.string.appearance_strip_buttons_drag_title),
+        switch(4, "strip_own_size", R.string.langemoji_strip_own_size_title),
+        number(5, "strip_tool_width_dp", R.string.langemoji_strip_tool_width_title, 20..64, "dp"),
+        number(6, "strip_icon_size_dp", R.string.langemoji_strip_icon_size_title, 14..30, "dp"),
+        number(7, "strip_tool_gap_dp", R.string.langemoji_strip_tool_gap_title, 0..12, "dp"),
         choice(
-            7, "toolbox_layout", R.string.appearance_toolbox_layout_title,
+            8, "toolbox_layout", R.string.appearance_toolbox_layout_title,
             listOf(
                 "ICONS" to R.string.appearance_toolbox_layout_icons_label,
                 "PILLS" to R.string.appearance_toolbox_layout_pills_label,
             ),
         ),
-        number(8, "toolbox_columns", R.string.appearance_toolbox_columns_title, 3..6, "per row"),
-        number(9, "toolbox_pill_columns", R.string.appearance_toolbox_pill_columns_title, 1..3, "per row"),
-        switch(10, "toolbox_pill_filled", R.string.appearance_toolbox_pill_filled_title),
-        switch(11, "toolbox_paginate", R.string.appearance_toolbox_paginate_title),
-        number(12, "toolbox_page_size", R.string.appearance_toolbox_page_size_title, 4..40, "per page"),
-        number(13, "toolbox_label_size", R.string.appearance_toolbox_label_size_title, 0..16, "sp", zero = R.string.appearance_toolbox_label_size_follow to "follow toolbar"),
-        number(14, "toolbox_cell_spacing", R.string.appearance_toolbox_cell_spacing_title, 0..16, "dp"),
-        switch(15, "toolbox_back_lowers_keys", R.string.appearance_toolbox_back_lowers_title),
-        switch(16, "toolbox_search_button", R.string.appearance_toolbox_search_button_title),
-        switch(17, "toolbox_search_at_end", R.string.appearance_toolbox_search_at_end_title),
-        switch(18, "toolbox_add_cell", R.string.appearance_toolbox_add_cell_title),
-        switch(19, "number_row_shift_symbols", R.string.layout_number_row_shift_symbols_title),
-        switch(20, "number_row_hints", R.string.layout_number_row_hints_title),
-        switch(21, "number_row_in_symbols", R.string.layout_number_row_in_symbols_title),
-        switch(22, "number_row_on_keypad", R.string.layout_number_row_on_keypad_title),
-        switch(23, "arrow_row", R.string.layout_arrow_row_title),
-        switch(24, "arrow_row_on_top", R.string.layout_arrow_row_on_top_title),
+        number(9, "toolbox_columns", R.string.appearance_toolbox_columns_title, 3..6, "per row"),
+        number(10, "toolbox_pill_columns", R.string.appearance_toolbox_pill_columns_title, 1..3, "per row"),
+        switch(11, "toolbox_pill_filled", R.string.appearance_toolbox_pill_filled_title),
+        switch(12, "toolbox_paginate", R.string.appearance_toolbox_paginate_title),
+        number(13, "toolbox_page_size", R.string.appearance_toolbox_page_size_title, 4..40, "per page"),
+        number(14, "toolbox_label_size", R.string.appearance_toolbox_label_size_title, 0..16, "sp", zero = R.string.appearance_toolbox_label_size_follow to "follow toolbar"),
+        number(15, "toolbox_cell_spacing", R.string.appearance_toolbox_cell_spacing_title, 0..16, "dp"),
+        switch(16, "toolbox_back_lowers_keys", R.string.appearance_toolbox_back_lowers_title),
+        switch(17, "toolbox_return", R.string.appearance_toolbox_return_title),
+        switch(18, "toolbox_search_button", R.string.appearance_toolbox_search_button_title),
+        switch(19, "toolbox_search_at_end", R.string.appearance_toolbox_search_at_end_title),
+        switch(20, "toolbox_add_cell", R.string.appearance_toolbox_add_cell_title),
+        switch(21, "number_row_shift_symbols", R.string.layout_number_row_shift_symbols_title),
+        switch(22, "number_row_hints", R.string.layout_number_row_hints_title),
+        switch(23, "number_row_in_symbols", R.string.layout_number_row_in_symbols_title),
+        switch(24, "number_row_on_keypad", R.string.layout_number_row_on_keypad_title),
+        switch(25, "arrow_row", R.string.layout_arrow_row_title),
+        switch(26, "arrow_row_on_top", R.string.layout_arrow_row_on_top_title),
         choice(
-            25, "symbols_page", R.string.layout_symbols_page_title,
+            27, "symbols_page", R.string.layout_symbols_page_title,
             listOf(
                 "STANDARD" to R.string.layout_symbols_page_standard_label,
                 "NUMBER_PAD" to R.string.layout_symbols_page_number_pad_label,
             ),
         ),
-        switch(26, "letters_rows_on_symbols", R.string.layout_letters_rows_title),
-        switch(27, "symbols_return_to_letters", R.string.layout_symbols_return_title),
-        switch(28, "symbols_return_on_space", R.string.layout_symbols_return_space_title),
-        switch(29, "symbols_return_on_send", R.string.layout_symbols_return_send_title),
-        switch(30, "symbols_return_on_newline", R.string.layout_symbols_return_newline_title),
-        switch(31, "back_leaves_symbols", R.string.layout_back_leaves_symbols_title),
-        switch(32, "rtl_brackets_as_written", R.string.layout_rtl_brackets_as_written_title),
-        choice(33, "numeral_commit_scope", R.string.layout_numeral_scope_title, com.wasimaster.wmkeyboard.core.script.NumeralCommitScope.entries.map { it.name to it.labelRes }),
+        switch(28, "letters_rows_on_symbols", R.string.layout_letters_rows_title),
+        switch(29, "symbols_return_to_letters", R.string.layout_symbols_return_title),
+        switch(30, "symbols_return_on_space", R.string.layout_symbols_return_space_title),
+        switch(31, "symbols_return_on_send", R.string.layout_symbols_return_send_title),
+        switch(32, "symbols_return_on_newline", R.string.layout_symbols_return_newline_title),
+        switch(33, "back_leaves_symbols", R.string.layout_back_leaves_symbols_title),
+        switch(34, "rtl_brackets_as_written", R.string.layout_rtl_brackets_as_written_title),
+        choice(35, "numeral_commit_scope", R.string.layout_numeral_scope_title, com.wasimaster.wmkeyboard.core.script.NumeralCommitScope.entries.map { it.name to it.labelRes }),
         choice(
-            34, "bottom_row_preset", R.string.layout_bottom_row_preset_title,
+            36, "bottom_row_preset", R.string.layout_bottom_row_preset_title,
             listOf(
                 "AS_LAID_OUT" to R.string.layout_bottom_row_preset_as_laid_out,
                 "CLASSIC" to R.string.layout_bottom_row_preset_classic,
@@ -502,161 +504,169 @@ private object AssistantRows2 : AssistantRows() {
             ),
         ),
         choice(
-            35, "hold_actions_key", R.string.layout_hold_actions_key_title,
+            37, "hold_actions_key", R.string.layout_hold_actions_key_title,
             listOf(
                 "ENTER" to R.string.layout_hold_actions_key_enter,
                 "COMMA" to R.string.layout_hold_actions_key_comma,
                 "GLOBE" to R.string.layout_hold_actions_key_globe,
             ),
         ),
-        switch(36, "comma_as_emoji", R.string.layout_comma_emoji_title),
-        switch(37, "enter_long_press_emoji", R.string.keypress_enter_emoji_title),
-        switch(38, "symbols_numpad_key", R.string.layout_symbols_numpad_key_title),
-        switch(39, "symbols_text_edit_key", R.string.layout_symbols_text_edit_key_title),
-        switch(40, "show_globe_key", R.string.layout_show_globe_title),
-        switch(41, "globe_recent_order", R.string.layout_globe_recent_title),
-        switch(42, "globe_as_emoji", R.string.layout_globe_emoji_title),
-        switch(43, "swap_comma_and_globe", R.string.layout_swap_comma_globe_title),
-        switch(44, "globe_in_one_place", R.string.layout_globe_in_one_place_title),
-        number(45, "key_height_dp", R.string.layout_key_height_title, 24..100, "dp"),
-        number(46, "toolbar_height_dp", R.string.layout_toolbar_height_title, 24..80, "dp"),
-        percent(47, "side_pad_left_scale", R.string.layout_side_padding_left_title, 0..30),
-        percent(48, "side_pad_right_scale", R.string.layout_side_padding_right_title, 0..30),
-        percent(49, "key_gap_scale", R.string.layout_key_spacing_title, 0..200),
+        switch(38, "comma_as_emoji", R.string.layout_comma_emoji_title),
+        choice(
+            39, "web_comma_key", R.string.layout_web_comma_title,
+            listOf(
+                "COMMA" to R.string.layout_web_comma_comma,
+                "SLASH" to R.string.layout_web_comma_slash,
+                "DOT_COM" to R.string.layout_web_comma_dot_com,
+            ),
+        ),
+        switch(40, "enter_long_press_emoji", R.string.keypress_enter_emoji_title),
+        switch(41, "symbols_numpad_key", R.string.layout_symbols_numpad_key_title),
+        switch(42, "symbols_text_edit_key", R.string.layout_symbols_text_edit_key_title),
+        switch(43, "show_globe_key", R.string.layout_show_globe_title),
+        switch(44, "globe_recent_order", R.string.layout_globe_recent_title),
+        switch(45, "globe_as_emoji", R.string.layout_globe_emoji_title),
+        switch(46, "swap_comma_and_globe", R.string.layout_swap_comma_globe_title),
+        switch(47, "globe_in_one_place", R.string.layout_globe_in_one_place_title),
+        number(48, "key_height_dp", R.string.layout_key_height_title, 24..100, "dp"),
+        number(49, "toolbar_height_dp", R.string.layout_toolbar_height_title, 24..80, "dp"),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.toolbarBehavior.secondRow
-        1 -> s.emojiToolbar
-        2 -> s.toolbox.stripButtonsRow
-        3 -> s.toolbarBehavior.stripOwnSize
-        4 -> s.toolbarBehavior.stripToolWidthDp
-        5 -> s.toolbarBehavior.stripIconSizeDp
-        6 -> s.toolbarBehavior.stripToolGapDp
-        7 -> s.toolbox.layout.name
-        8 -> s.toolboxColumns
-        9 -> s.toolbox.pillColumns
-        10 -> s.toolbox.pillFilled
-        11 -> s.toolbox.paginate
-        12 -> s.toolbox.pageSize
-        13 -> s.toolbox.labelSizeSp
-        14 -> s.toolbox.cellSpacingDp
-        15 -> s.toolbox.backLowersKeys
-        16 -> s.toolbox.searchButton
-        17 -> s.toolbox.searchAtEnd
-        18 -> s.toolbox.addCell
-        19 -> s.layoutBehavior.numberRowShiftSymbols
-        20 -> s.layoutBehavior.numberRowHints
-        21 -> s.layoutBehavior.numberRowInSymbols
-        22 -> s.layoutBehavior.numberRowOnKeypad
-        23 -> s.layoutBehavior.arrowRow
-        24 -> s.layoutBehavior.arrowRowOnTop
-        25 -> s.layoutBehavior.symbolsPage.name
-        26 -> s.layoutBehavior.lettersRowsOnSymbols
-        27 -> s.layoutBehavior.symbolsReturnToLetters
-        28 -> s.layoutBehavior.symbolsReturnOnSpace
-        29 -> s.layoutBehavior.symbolsReturnOnSend
-        30 -> s.layoutBehavior.symbolsReturnOnNewline
-        31 -> s.layoutBehavior.backLeavesSymbols
-        32 -> s.layoutBehavior.rtlBracketsAsWritten
-        33 -> s.layoutBehavior.numeralCommitScope.name
-        34 -> s.bottomRow.preset.name
-        35 -> s.bottomRow.holdKey.name
-        36 -> s.commaAsEmoji
-        37 -> s.layoutBehavior.enterLongPressEmoji
-        38 -> s.layoutBehavior.symbolsNumpadKey
-        39 -> s.layoutBehavior.symbolsTextEditKey
-        40 -> s.showGlobeKey
-        41 -> s.globeRecentOrder
-        42 -> s.globeAsEmoji
-        43 -> s.swapCommaAndGlobe
-        44 -> s.layoutBehavior.globeInOnePlace
-        45 -> s.keyHeightDp
-        46 -> s.toolbarHeightDp
-        47 -> s.layoutBehavior.sidePadLeftScale
-        48 -> s.layoutBehavior.sidePadRightScale
-        49 -> s.keyGapScale
+        0 -> s.toolbarBehavior.fieldButtonDp
+        1 -> s.toolbarBehavior.secondRow
+        2 -> s.emojiToolbar
+        3 -> s.toolbox.stripButtonsRow
+        4 -> s.toolbarBehavior.stripOwnSize
+        5 -> s.toolbarBehavior.stripToolWidthDp
+        6 -> s.toolbarBehavior.stripIconSizeDp
+        7 -> s.toolbarBehavior.stripToolGapDp
+        8 -> s.toolbox.layout.name
+        9 -> s.toolboxColumns
+        10 -> s.toolbox.pillColumns
+        11 -> s.toolbox.pillFilled
+        12 -> s.toolbox.paginate
+        13 -> s.toolbox.pageSize
+        14 -> s.toolbox.labelSizeSp
+        15 -> s.toolbox.cellSpacingDp
+        16 -> s.toolbox.backLowersKeys
+        17 -> s.toolbox.returnToToolbox
+        18 -> s.toolbox.searchButton
+        19 -> s.toolbox.searchAtEnd
+        20 -> s.toolbox.addCell
+        21 -> s.layoutBehavior.numberRowShiftSymbols
+        22 -> s.layoutBehavior.numberRowHints
+        23 -> s.layoutBehavior.numberRowInSymbols
+        24 -> s.layoutBehavior.numberRowOnKeypad
+        25 -> s.layoutBehavior.arrowRow
+        26 -> s.layoutBehavior.arrowRowOnTop
+        27 -> s.layoutBehavior.symbolsPage.name
+        28 -> s.layoutBehavior.lettersRowsOnSymbols
+        29 -> s.layoutBehavior.symbolsReturnToLetters
+        30 -> s.layoutBehavior.symbolsReturnOnSpace
+        31 -> s.layoutBehavior.symbolsReturnOnSend
+        32 -> s.layoutBehavior.symbolsReturnOnNewline
+        33 -> s.layoutBehavior.backLeavesSymbols
+        34 -> s.layoutBehavior.rtlBracketsAsWritten
+        35 -> s.layoutBehavior.numeralCommitScope.name
+        36 -> s.bottomRow.preset.name
+        37 -> s.bottomRow.holdKey.name
+        38 -> s.commaAsEmoji
+        39 -> s.bottomRow.webComma.name
+        40 -> s.layoutBehavior.enterLongPressEmoji
+        41 -> s.layoutBehavior.symbolsNumpadKey
+        42 -> s.layoutBehavior.symbolsTextEditKey
+        43 -> s.showGlobeKey
+        44 -> s.globeRecentOrder
+        45 -> s.globeAsEmoji
+        46 -> s.swapCommaAndGlobe
+        47 -> s.layoutBehavior.globeInOnePlace
+        48 -> s.keyHeightDp
+        49 -> s.toolbarHeightDp
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setSecondToolbar(v as Boolean)
-            1 -> r.setEmojiToolbar(v as Boolean)
-            2 -> r.setToolboxStripRow(v as Boolean)
-            3 -> r.setStripOwnSize(v as Boolean)
-            4 -> r.setStripToolWidthDp(v as Int)
-            5 -> r.setStripIconSizeDp(v as Int)
-            6 -> r.setStripToolGapDp(v as Int)
-            7 -> r.setToolboxLayout(com.wasimaster.wmkeyboard.core.settings.ToolboxLayout.valueOf(v as String))
-            8 -> r.setToolboxColumns(v as Int)
-            9 -> r.setToolboxPillColumns(v as Int)
-            10 -> r.setToolboxPillFilled(v as Boolean)
-            11 -> r.setToolboxPaginate(v as Boolean)
-            12 -> r.setToolboxPageSize(v as Int)
-            13 -> r.setToolboxLabelSize(v as Int)
-            14 -> r.setToolboxCellSpacing(v as Int)
-            15 -> r.setToolboxBackLowersKeys(v as Boolean)
-            16 -> r.setToolboxSearchButton(v as Boolean)
-            17 -> r.setToolboxSearchAtEnd(v as Boolean)
-            18 -> r.setToolboxAddCell(v as Boolean)
-            19 -> r.setNumberRowShiftSymbols(v as Boolean)
-            20 -> r.setNumberRowHints(v as Boolean)
-            21 -> r.setNumberRowInSymbols(v as Boolean)
-            22 -> r.setNumberRowOnKeypad(v as Boolean)
-            23 -> r.setArrowRow(v as Boolean)
-            24 -> r.setArrowRowOnTop(v as Boolean)
-            25 -> r.setSymbolsPage(com.wasimaster.wmkeyboard.core.layout.SymbolsPage.valueOf(v as String))
-            26 -> r.setLettersRowsOnSymbols(v as Boolean)
-            27 -> r.setSymbolsReturnToLetters(v as Boolean)
-            28 -> r.setSymbolsReturnOnSpace(v as Boolean)
-            29 -> r.setSymbolsReturnOnSend(v as Boolean)
-            30 -> r.setSymbolsReturnOnNewline(v as Boolean)
-            31 -> r.setBackLeavesSymbols(v as Boolean)
-            32 -> r.setRtlBracketsAsWritten(v as Boolean)
-            33 -> r.setNumeralCommitScope(com.wasimaster.wmkeyboard.core.script.NumeralCommitScope.valueOf(v as String))
-            34 -> r.setBottomRowPreset(com.wasimaster.wmkeyboard.core.layout.BottomRowPreset.valueOf(v as String))
-            35 -> r.setHoldActionsKey(com.wasimaster.wmkeyboard.core.layout.HoldActionsKey.valueOf(v as String))
-            36 -> r.setCommaAsEmoji(v as Boolean)
-            37 -> r.setEnterLongPressEmoji(v as Boolean)
-            38 -> r.setSymbolsNumpadKey(v as Boolean)
-            39 -> r.setSymbolsTextEditKey(v as Boolean)
-            40 -> r.setShowGlobeKey(v as Boolean)
-            41 -> r.setGlobeRecentOrder(v as Boolean)
-            42 -> r.setGlobeAsEmoji(v as Boolean)
-            43 -> r.setSwapCommaAndGlobe(v as Boolean)
-            44 -> r.setGlobeInOnePlace(v as Boolean)
-            45 -> r.setKeyHeightDp(v as Int)
-            46 -> r.setToolbarHeightDp(v as Int)
-            47 -> r.setSidePadLeftScale(v as Float)
-            48 -> r.setSidePadRightScale(v as Float)
-            49 -> r.setKeyGapScale(v as Float)
+            0 -> r.setFieldButtonDp(v as Int)
+            1 -> r.setSecondToolbar(v as Boolean)
+            2 -> r.setEmojiToolbar(v as Boolean)
+            3 -> r.setToolboxStripRow(v as Boolean)
+            4 -> r.setStripOwnSize(v as Boolean)
+            5 -> r.setStripToolWidthDp(v as Int)
+            6 -> r.setStripIconSizeDp(v as Int)
+            7 -> r.setStripToolGapDp(v as Int)
+            8 -> r.setToolboxLayout(com.wasimaster.wmkeyboard.core.settings.ToolboxLayout.valueOf(v as String))
+            9 -> r.setToolboxColumns(v as Int)
+            10 -> r.setToolboxPillColumns(v as Int)
+            11 -> r.setToolboxPillFilled(v as Boolean)
+            12 -> r.setToolboxPaginate(v as Boolean)
+            13 -> r.setToolboxPageSize(v as Int)
+            14 -> r.setToolboxLabelSize(v as Int)
+            15 -> r.setToolboxCellSpacing(v as Int)
+            16 -> r.setToolboxBackLowersKeys(v as Boolean)
+            17 -> r.setToolboxReturn(v as Boolean)
+            18 -> r.setToolboxSearchButton(v as Boolean)
+            19 -> r.setToolboxSearchAtEnd(v as Boolean)
+            20 -> r.setToolboxAddCell(v as Boolean)
+            21 -> r.setNumberRowShiftSymbols(v as Boolean)
+            22 -> r.setNumberRowHints(v as Boolean)
+            23 -> r.setNumberRowInSymbols(v as Boolean)
+            24 -> r.setNumberRowOnKeypad(v as Boolean)
+            25 -> r.setArrowRow(v as Boolean)
+            26 -> r.setArrowRowOnTop(v as Boolean)
+            27 -> r.setSymbolsPage(com.wasimaster.wmkeyboard.core.layout.SymbolsPage.valueOf(v as String))
+            28 -> r.setLettersRowsOnSymbols(v as Boolean)
+            29 -> r.setSymbolsReturnToLetters(v as Boolean)
+            30 -> r.setSymbolsReturnOnSpace(v as Boolean)
+            31 -> r.setSymbolsReturnOnSend(v as Boolean)
+            32 -> r.setSymbolsReturnOnNewline(v as Boolean)
+            33 -> r.setBackLeavesSymbols(v as Boolean)
+            34 -> r.setRtlBracketsAsWritten(v as Boolean)
+            35 -> r.setNumeralCommitScope(com.wasimaster.wmkeyboard.core.script.NumeralCommitScope.valueOf(v as String))
+            36 -> r.setBottomRowPreset(com.wasimaster.wmkeyboard.core.layout.BottomRowPreset.valueOf(v as String))
+            37 -> r.setHoldActionsKey(com.wasimaster.wmkeyboard.core.layout.HoldActionsKey.valueOf(v as String))
+            38 -> r.setCommaAsEmoji(v as Boolean)
+            39 -> r.setWebCommaKey(com.wasimaster.wmkeyboard.core.layout.WebCommaKey.valueOf(v as String))
+            40 -> r.setEnterLongPressEmoji(v as Boolean)
+            41 -> r.setSymbolsNumpadKey(v as Boolean)
+            42 -> r.setSymbolsTextEditKey(v as Boolean)
+            43 -> r.setShowGlobeKey(v as Boolean)
+            44 -> r.setGlobeRecentOrder(v as Boolean)
+            45 -> r.setGlobeAsEmoji(v as Boolean)
+            46 -> r.setSwapCommaAndGlobe(v as Boolean)
+            47 -> r.setGlobeInOnePlace(v as Boolean)
+            48 -> r.setKeyHeightDp(v as Int)
+            49 -> r.setToolbarHeightDp(v as Int)
         }
     }
 
     override fun pin(row: Int, theme: ThemeSpec): Any? = when (row) {
-        45 -> theme.keyHeightDp
-        46 -> theme.toolbarHeightDp
-        49 -> theme.keyGapScale
+        48 -> theme.keyHeightDp
+        49 -> theme.toolbarHeightDp
         else -> null
     }
 }
 
 private object AssistantRows3 : AssistantRows() {
     override fun settings() = listOf(
-        percent(0, "key_gap_column_scale", R.string.layout_key_spacing_columns_title, 0..200),
-        percent(1, "key_gap_row_scale", R.string.layout_key_spacing_rows_title, 0..200),
-        switch(2, "fill_rows", R.string.layout_fill_rows_title),
-        switch(3, "extend_edge_keys", R.string.layout_extend_edge_keys_title),
-        switch(4, "hide_system_keyboard_bar", R.string.layout_hide_system_keyboard_bar_title),
-        switch(5, "full_height_window", R.string.layout_full_height_window_title),
-        number(6, "board_corner_top_dp", R.string.layout_board_corner_top_title, 0..40, "dp", zero = R.string.layout_board_corner_square to "square"),
-        number(7, "board_corner_bottom_dp", R.string.layout_board_corner_bottom_title, 0..40, "dp", zero = R.string.layout_board_corner_square to "square"),
-        number(8, "board_inverse_corner_dp", R.string.layout_board_inverse_corner_title, 0..40, "dp", zero = R.string.layout_board_inverse_corner_off to "off"),
-        number(9, "keyboard_width_percent", R.string.layout_keyboard_width_title, 50..100, "%"),
-        switch(10, "full_width_bars", R.string.layout_full_width_bars_title),
+        percent(0, "side_pad_left_scale", R.string.layout_side_padding_left_title, 0..30),
+        percent(1, "side_pad_right_scale", R.string.layout_side_padding_right_title, 0..30),
+        switch(2, "side_pad_letters_only", R.string.layout_side_padding_letters_title),
+        percent(3, "key_gap_scale", R.string.layout_key_spacing_title, 0..200),
+        percent(4, "key_gap_column_scale", R.string.layout_key_spacing_columns_title, 0..200),
+        percent(5, "key_gap_row_scale", R.string.layout_key_spacing_rows_title, 0..200),
+        switch(6, "fill_rows", R.string.layout_fill_rows_title),
+        switch(7, "extend_edge_keys", R.string.layout_extend_edge_keys_title),
+        switch(8, "hide_system_keyboard_bar", R.string.layout_hide_system_keyboard_bar_title),
+        switch(9, "full_height_window", R.string.layout_full_height_window_title),
+        number(10, "board_corner_top_dp", R.string.layout_board_corner_top_title, 0..40, "dp", zero = R.string.layout_board_corner_square to "square"),
+        number(11, "board_corner_bottom_dp", R.string.layout_board_corner_bottom_title, 0..40, "dp", zero = R.string.layout_board_corner_square to "square"),
+        number(12, "board_inverse_corner_dp", R.string.layout_board_inverse_corner_title, 0..40, "dp", zero = R.string.layout_board_inverse_corner_off to "off"),
+        number(13, "keyboard_width_percent", R.string.layout_keyboard_width_title, 50..100, "%"),
+        switch(14, "full_width_bars", R.string.layout_full_width_bars_title),
         choice(
-            11, "keyboard_alignment", R.string.layout_keyboard_position_title,
+            15, "keyboard_alignment", R.string.layout_keyboard_position_title,
             listOf(
                 "LEFT" to R.string.layout_edge_left_label,
                 "CENTER" to R.string.layout_edge_centre_label,
@@ -664,199 +674,241 @@ private object AssistantRows3 : AssistantRows() {
             ),
         ),
         choice(
-            12, "one_handed_mode", R.string.layout_one_handed_title,
+            16, "one_handed_mode", R.string.layout_one_handed_title,
             listOf(
                 "OFF" to CommonR.string.common_off,
                 "LEFT" to R.string.layout_edge_left_label,
                 "RIGHT" to R.string.layout_edge_right_label,
             ),
         ),
-        switch(13, "one_handed_portrait_only", R.string.layout_one_handed_portrait_only_title),
-        switch(14, "split_keyboard", R.string.layout_split_title),
-        switch(15, "split_only_on_large_screens", R.string.layout_split_large_only_title),
-        number(16, "split_gap_percent", R.string.layout_split_gap_title, 5..60, "%"),
-        number(17, "split_left_width", R.string.layout_split_left_width_title, 40..100, "%"),
-        number(18, "split_right_width", R.string.layout_split_right_width_title, 40..100, "%"),
-        switch(19, "split_spacebar", R.string.layout_split_spacebar_title),
-        switch(20, "split_gap_see_through", R.string.layout_split_see_through_title),
-        switch(21, "landscape_fullscreen", R.string.layout_landscape_fullscreen_title),
-        switch(22, "portrait_fullscreen", R.string.layout_portrait_fullscreen_title),
+        switch(17, "one_handed_portrait_only", R.string.layout_one_handed_portrait_only_title),
+        switch(18, "split_keyboard", R.string.layout_split_title),
+        switch(19, "split_only_on_large_screens", R.string.layout_split_large_only_title),
         choice(
-            23, "floating_handle", R.string.layout_floating_handle_title,
+            20, "split_half_unit", R.string.layout_split_unit_title,
+            listOf(
+                "PERCENT" to R.string.layout_split_unit_percent_label,
+                "DP" to R.string.layout_split_unit_dp_label,
+            ),
+        ),
+        number(21, "split_left_width_dp", R.string.layout_split_left_dp_title, 160..600, "dp"),
+        number(22, "split_right_width_dp", R.string.layout_split_right_dp_title, 160..600, "dp"),
+        number(23, "split_gap_percent", R.string.layout_split_gap_title, 5..60, "%"),
+        number(24, "split_left_width", R.string.layout_split_left_width_title, 40..100, "%"),
+        number(25, "split_right_width", R.string.layout_split_right_width_title, 40..100, "%"),
+        choice(
+            26, "split_cut", R.string.layout_split_cut_title,
+            listOf(
+                "MIDDLE" to R.string.layout_split_cut_middle_label,
+                "HANDS" to R.string.layout_split_cut_hands_label,
+            ),
+        ),
+        switch(27, "split_spacebar", R.string.layout_split_spacebar_title),
+        choice(
+            28, "split_gap", R.string.layout_split_see_through_title,
+            listOf(
+                "SOLID" to R.string.layout_split_gap_solid_label,
+                "SEE_THROUGH" to R.string.layout_split_gap_see_through_label,
+                "OVER_APP" to R.string.layout_split_gap_over_app_label,
+            ),
+        ),
+        switch(29, "landscape_fullscreen", R.string.layout_landscape_fullscreen_title),
+        switch(30, "portrait_fullscreen", R.string.layout_portrait_fullscreen_title),
+        choice(
+            31, "floating_handle", R.string.layout_floating_handle_title,
             listOf(
                 "BOTTOM" to R.string.layout_floating_handle_bottom_label,
                 "TOP" to R.string.layout_floating_handle_top_label,
             ),
         ),
         choice(
-            24, "floating_dock_press", R.string.layout_floating_dock_title,
+            32, "floating_dock_press", R.string.layout_floating_dock_title,
             listOf(
                 "TAP" to R.string.layout_floating_dock_tap_label,
                 "TAP_TWICE" to R.string.layout_floating_dock_tap_twice_label,
                 "HOLD" to R.string.layout_floating_dock_hold_label,
             ),
         ),
-        switch(25, "split_float_apart", R.string.layout_floating_halves_title),
-        number(26, "floating_width_dp", R.string.layout_floating_width_title, 240..500, "dp"),
-        percent(27, "floating_height_scale", R.string.layout_floating_height_title, 60..160),
-        switch(28, "persistent_keyboard", R.string.layout_persistent_title),
-        switch(29, "browser_tall", R.string.tooldetail_browser_tall_title),
-        number(30, "browser_text_zoom", R.string.tooldetail_browser_text_size_title, 50..200, "%"),
-        switch(31, "browser_hide_bars_on_scroll", R.string.tooldetail_browser_hide_bars_title),
-        switch(32, "browser_open_search_results", R.string.tooldetail_browser_results_title),
-        switch(33, "browser_search_results_incognito", R.string.tooldetail_browser_results_incognito_title),
-        switch(34, "browser_keep_history", R.string.tooldetail_browser_keep_history_title),
-        switch(35, "calendar_holidays", R.string.tooldetail_calendar_holidays_title),
-        switch(36, "calendar_other_holidays", R.string.tooldetail_calendar_other_holidays_title),
-        switch(37, "calendar_month_holidays", R.string.tooldetail_calendar_month_holidays_title),
-        switch(38, "calendar_on_this_day", R.string.tooldetail_calendar_otd_title),
-        switch(39, "clipboard_search_all", R.string.clipboard_search_all_title),
-        switch(40, "data_saver_manual", R.string.datasaver_manual_title),
-        choice(41, "data_saver_trigger", R.string.datasaver_trigger_title, com.wasimaster.wmkeyboard.core.settings.DataSaverTrigger.entries.map { it.name to it.labelRes }),
-        switch(42, "offline_fallback", R.string.datasaver_offline_fallback_title),
+        switch(33, "split_float_apart", R.string.layout_floating_halves_title),
+        number(34, "floating_width_dp", R.string.layout_floating_width_title, 240..500, "dp"),
+        percent(35, "floating_height_scale", R.string.layout_floating_height_title, 60..160),
+        switch(36, "persistent_keyboard", R.string.layout_persistent_title),
+        switch(37, "browser_tall", R.string.tooldetail_browser_tall_title),
+        number(38, "browser_text_zoom", R.string.tooldetail_browser_text_size_title, 50..200, "%"),
+        switch(39, "browser_hide_bars_on_scroll", R.string.tooldetail_browser_hide_bars_title),
+        switch(40, "browser_open_search_results", R.string.tooldetail_browser_results_title),
+        switch(41, "browser_search_results_incognito", R.string.tooldetail_browser_results_incognito_title),
+        switch(42, "browser_keep_history", R.string.tooldetail_browser_keep_history_title),
+        switch(43, "calc_group_digits", R.string.tooldetail_calc_group_title),
         choice(
-            43, "suggestion_blacklist_scope", R.string.backup_blacklist_scope_title,
+            44, "calc_open_on", R.string.tooldetail_calc_open_on_title,
             listOf(
-                "ALL_LANGUAGES" to R.string.backup_blacklist_scope_all_label,
-                "CURRENT_LANGUAGE" to R.string.backup_blacklist_scope_current_label,
+                "CALCULATOR" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_calculator,
+                "SCIENTIFIC" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_scientific,
+                "EQUATIONS" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_equations,
+                "CONSTANTS" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_constants,
+                "FORMULAS" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_formulas,
+                "GRAPH" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_graph,
+                "CHART" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_chart,
+                "ELEMENTS" to com.wasimaster.wmkeyboard.ime.R.string.ime_math_tab_elements,
             ),
         ),
-        switch(44, "clipboard_copy_rules_to_system", R.string.clipboard_copy_rules_system_title),
-        switch(45, "clipboard_plain_letters", R.string.clipboard_plain_letters_title),
-        switch(46, "clipboard_clean_copied_links", R.string.clipboard_clean_links_title),
-        switch(47, "dictionary_translations", R.string.tooldetail_dictionary_translations_title),
-        switch(48, "dyn_stickers_enabled", R.string.dynsticker_enabled_title),
-        switch(49, "dyn_stickers_in_tray", R.string.dynsticker_in_tray_title),
+        switch(45, "calendar_holidays", R.string.tooldetail_calendar_holidays_title),
+        switch(46, "calendar_other_holidays", R.string.tooldetail_calendar_other_holidays_title),
+        switch(47, "calendar_month_holidays", R.string.tooldetail_calendar_month_holidays_title),
+        switch(48, "calendar_on_this_day", R.string.tooldetail_calendar_otd_title),
+        switch(49, "clipboard_search_all", R.string.clipboard_search_all_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.layoutBehavior.keyGapColumnScale
-        1 -> s.layoutBehavior.keyGapRowScale
-        2 -> s.layoutBehavior.fillRows
-        3 -> s.layoutBehavior.extendEdgeKeys
-        4 -> s.layoutBehavior.hideSystemKeyboardBar
-        5 -> s.layoutBehavior.fullHeightWindow
-        6 -> s.layoutBehavior.boardCornerTopDp
-        7 -> s.layoutBehavior.boardCornerBottomDp
-        8 -> s.layoutBehavior.boardInverseCornerDp
-        9 -> s.keyboardWidthPercent
-        10 -> s.layoutBehavior.fullWidthBars
-        11 -> s.keyboardAlignment.name
-        12 -> s.oneHandedMode.name
-        13 -> s.oneHanded.portraitOnly
-        14 -> s.splitKeyboard
-        15 -> s.layoutBehavior.splitOnlyOnLargeScreens
-        16 -> s.splitGapPercent
-        17 -> s.layoutBehavior.splitHalves.leftWidthPercent
-        18 -> s.layoutBehavior.splitHalves.rightWidthPercent
-        19 -> s.layoutBehavior.splitSpacebar
-        20 -> s.layoutBehavior.splitGapSeeThrough
-        21 -> s.layoutBehavior.landscapeFullscreen
-        22 -> s.layoutBehavior.portraitFullscreen
-        23 -> s.floatingHandle.name
-        24 -> s.layoutBehavior.floatingDockPress.name
-        25 -> s.layoutBehavior.splitHalves.floatApart
-        26 -> s.floatingWidthDp
-        27 -> s.floatingHeightScale
-        28 -> s.persistentKeyboard
-        29 -> s.browser.tall
-        30 -> s.browser.textZoom
-        31 -> s.browser.hideBarsOnScroll
-        32 -> s.browser.openSearchResults
-        33 -> s.browser.searchResultsIncognito
-        34 -> s.browser.keepHistory
-        35 -> s.calendarTool.holidays
-        36 -> s.calendarTool.otherHolidays
-        37 -> s.calendarTool.monthHolidays
-        38 -> s.calendarTool.onThisDay
-        39 -> s.clipboard.searchAllClipboards
-        40 -> s.dataSaver.manual
-        41 -> s.dataSaver.trigger.name
-        42 -> s.dataSaver.offlineFallback
-        43 -> s.suggestionSources.blacklistScope.name
-        44 -> s.clipboard.copyRulesToSystem
-        45 -> s.clipboard.plainLetters
-        46 -> s.clipboard.cleanCopiedLinks
-        47 -> s.dictionaryTranslations.enabled
-        48 -> s.gif.dynamic.enabled
-        49 -> s.gif.dynamic.inTray
+        0 -> s.layoutBehavior.sidePadLeftScale
+        1 -> s.layoutBehavior.sidePadRightScale
+        2 -> s.layoutBehavior.sidePadLettersOnly
+        3 -> s.keyGapScale
+        4 -> s.layoutBehavior.keyGapColumnScale
+        5 -> s.layoutBehavior.keyGapRowScale
+        6 -> s.layoutBehavior.fillRows
+        7 -> s.layoutBehavior.extendEdgeKeys
+        8 -> s.layoutBehavior.hideSystemKeyboardBar
+        9 -> s.layoutBehavior.fullHeightWindow
+        10 -> s.layoutBehavior.boardCornerTopDp
+        11 -> s.layoutBehavior.boardCornerBottomDp
+        12 -> s.layoutBehavior.boardInverseCornerDp
+        13 -> s.keyboardWidthPercent
+        14 -> s.layoutBehavior.fullWidthBars
+        15 -> s.keyboardAlignment.name
+        16 -> s.oneHandedMode.name
+        17 -> s.oneHanded.portraitOnly
+        18 -> s.splitKeyboard
+        19 -> s.layoutBehavior.splitOnlyOnLargeScreens
+        20 -> s.layoutBehavior.splitHalves.unit.name
+        21 -> s.layoutBehavior.splitHalves.leftWidthDp
+        22 -> s.layoutBehavior.splitHalves.rightWidthDp
+        23 -> s.splitGapPercent
+        24 -> s.layoutBehavior.splitHalves.leftWidthPercent
+        25 -> s.layoutBehavior.splitHalves.rightWidthPercent
+        26 -> s.layoutBehavior.splitHalves.cut.name
+        27 -> s.layoutBehavior.splitSpacebar
+        28 -> s.layoutBehavior.splitGap.name
+        29 -> s.layoutBehavior.landscapeFullscreen
+        30 -> s.layoutBehavior.portraitFullscreen
+        31 -> s.floatingHandle.name
+        32 -> s.layoutBehavior.floatingDockPress.name
+        33 -> s.layoutBehavior.splitHalves.floatApart
+        34 -> s.floatingWidthDp
+        35 -> s.floatingHeightScale
+        36 -> s.persistentKeyboard
+        37 -> s.browser.tall
+        38 -> s.browser.textZoom
+        39 -> s.browser.hideBarsOnScroll
+        40 -> s.browser.openSearchResults
+        41 -> s.browser.searchResultsIncognito
+        42 -> s.browser.keepHistory
+        43 -> s.toolbox.calc.groupDigits
+        44 -> s.toolbox.calc.openOn.name
+        45 -> s.calendarTool.holidays
+        46 -> s.calendarTool.otherHolidays
+        47 -> s.calendarTool.monthHolidays
+        48 -> s.calendarTool.onThisDay
+        49 -> s.clipboard.searchAllClipboards
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setKeyGapColumnScale(v as Float)
-            1 -> r.setKeyGapRowScale(v as Float)
-            2 -> r.setFillRows(v as Boolean)
-            3 -> r.setExtendEdgeKeys(v as Boolean)
-            4 -> r.setHideSystemKeyboardBar(v as Boolean)
-            5 -> r.setFullHeightWindow(v as Boolean)
-            6 -> r.setBoardCornerTopDp(v as Int)
-            7 -> r.setBoardCornerBottomDp(v as Int)
-            8 -> r.setBoardInverseCornerDp(v as Int)
-            9 -> r.setKeyboardWidthPercent(v as Int)
-            10 -> r.setFullWidthBars(v as Boolean)
-            11 -> r.setKeyboardAlignment(com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment.valueOf(v as String))
-            12 -> r.setOneHandedMode(com.wasimaster.wmkeyboard.core.settings.OneHandedMode.valueOf(v as String))
-            13 -> r.setOneHandedPortraitOnly(v as Boolean)
-            14 -> r.setSplitKeyboard(v as Boolean)
-            15 -> r.setSplitOnlyOnLargeScreens(v as Boolean)
-            16 -> r.setSplitGapPercent(v as Int)
-            17 -> r.setSplitLeftWidth(v as Int)
-            18 -> r.setSplitRightWidth(v as Int)
-            19 -> r.setSplitSpacebar(v as Boolean)
-            20 -> r.setSplitGapSeeThrough(v as Boolean)
-            21 -> r.setLandscapeFullscreen(v as Boolean)
-            22 -> r.setPortraitFullscreen(v as Boolean)
-            23 -> r.setFloatingHandle(com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition.valueOf(v as String))
-            24 -> r.setFloatingDockPress(com.wasimaster.wmkeyboard.core.settings.FloatingDockPress.valueOf(v as String))
-            25 -> r.setSplitFloatApart(v as Boolean)
-            26 -> r.setFloatingWidthDp(v as Int)
-            27 -> r.setFloatingHeightScale(v as Float)
-            28 -> r.setPersistentKeyboard(v as Boolean)
-            29 -> r.setBrowserTall(v as Boolean)
-            30 -> r.setBrowserTextZoom(v as Int)
-            31 -> r.setBrowserHideBarsOnScroll(v as Boolean)
-            32 -> r.setBrowserOpenSearchResults(v as Boolean)
-            33 -> r.setBrowserSearchResultsIncognito(v as Boolean)
-            34 -> r.setBrowserKeepHistory(v as Boolean)
-            35 -> r.setCalendarHolidays(v as Boolean)
-            36 -> r.setCalendarOtherHolidays(v as Boolean)
-            37 -> r.setCalendarMonthHolidays(v as Boolean)
-            38 -> r.setCalendarOnThisDay(v as Boolean)
-            39 -> r.setClipboardSearchAll(v as Boolean)
-            40 -> r.setDataSaverManual(v as Boolean)
-            41 -> r.setDataSaverTrigger(com.wasimaster.wmkeyboard.core.settings.DataSaverTrigger.valueOf(v as String))
-            42 -> r.setOfflineFallback(v as Boolean)
-            43 -> r.setSuggestionBlacklistScope(com.wasimaster.wmkeyboard.core.settings.BlacklistScope.valueOf(v as String))
-            44 -> r.setClipboardCopyRulesToSystem(v as Boolean)
-            45 -> r.setClipboardPlainLetters(v as Boolean)
-            46 -> r.setClipboardCleanCopiedLinks(v as Boolean)
-            47 -> r.setDictionaryTranslations(v as Boolean)
-            48 -> r.setDynStickersEnabled(v as Boolean)
-            49 -> r.setDynStickersInTray(v as Boolean)
+            0 -> r.setSidePadLeftScale(v as Float)
+            1 -> r.setSidePadRightScale(v as Float)
+            2 -> r.setSidePadLettersOnly(v as Boolean)
+            3 -> r.setKeyGapScale(v as Float)
+            4 -> r.setKeyGapColumnScale(v as Float)
+            5 -> r.setKeyGapRowScale(v as Float)
+            6 -> r.setFillRows(v as Boolean)
+            7 -> r.setExtendEdgeKeys(v as Boolean)
+            8 -> r.setHideSystemKeyboardBar(v as Boolean)
+            9 -> r.setFullHeightWindow(v as Boolean)
+            10 -> r.setBoardCornerTopDp(v as Int)
+            11 -> r.setBoardCornerBottomDp(v as Int)
+            12 -> r.setBoardInverseCornerDp(v as Int)
+            13 -> r.setKeyboardWidthPercent(v as Int)
+            14 -> r.setFullWidthBars(v as Boolean)
+            15 -> r.setKeyboardAlignment(com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment.valueOf(v as String))
+            16 -> r.setOneHandedMode(com.wasimaster.wmkeyboard.core.settings.OneHandedMode.valueOf(v as String))
+            17 -> r.setOneHandedPortraitOnly(v as Boolean)
+            18 -> r.setSplitKeyboard(v as Boolean)
+            19 -> r.setSplitOnlyOnLargeScreens(v as Boolean)
+            20 -> r.setSplitHalfUnit(com.wasimaster.wmkeyboard.core.settings.SplitHalfUnit.valueOf(v as String))
+            21 -> r.setSplitLeftWidthDp(v as Int)
+            22 -> r.setSplitRightWidthDp(v as Int)
+            23 -> r.setSplitGapPercent(v as Int)
+            24 -> r.setSplitLeftWidth(v as Int)
+            25 -> r.setSplitRightWidth(v as Int)
+            26 -> r.setSplitCut(com.wasimaster.wmkeyboard.core.settings.SplitCut.valueOf(v as String))
+            27 -> r.setSplitSpacebar(v as Boolean)
+            28 -> r.setSplitGap(com.wasimaster.wmkeyboard.core.settings.SplitGap.valueOf(v as String))
+            29 -> r.setLandscapeFullscreen(v as Boolean)
+            30 -> r.setPortraitFullscreen(v as Boolean)
+            31 -> r.setFloatingHandle(com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition.valueOf(v as String))
+            32 -> r.setFloatingDockPress(com.wasimaster.wmkeyboard.core.settings.FloatingDockPress.valueOf(v as String))
+            33 -> r.setSplitFloatApart(v as Boolean)
+            34 -> r.setFloatingWidthDp(v as Int)
+            35 -> r.setFloatingHeightScale(v as Float)
+            36 -> r.setPersistentKeyboard(v as Boolean)
+            37 -> r.setBrowserTall(v as Boolean)
+            38 -> r.setBrowserTextZoom(v as Int)
+            39 -> r.setBrowserHideBarsOnScroll(v as Boolean)
+            40 -> r.setBrowserOpenSearchResults(v as Boolean)
+            41 -> r.setBrowserSearchResultsIncognito(v as Boolean)
+            42 -> r.setBrowserKeepHistory(v as Boolean)
+            43 -> r.setCalcGroupDigits(v as Boolean)
+            44 -> r.setCalcOpenOn(com.wasimaster.wmkeyboard.core.settings.CalcPage.valueOf(v as String))
+            45 -> r.setCalendarHolidays(v as Boolean)
+            46 -> r.setCalendarOtherHolidays(v as Boolean)
+            47 -> r.setCalendarMonthHolidays(v as Boolean)
+            48 -> r.setCalendarOnThisDay(v as Boolean)
+            49 -> r.setClipboardSearchAll(v as Boolean)
         }
+    }
+
+    override fun pin(row: Int, theme: ThemeSpec): Any? = when (row) {
+        3 -> theme.keyGapScale
+        else -> null
     }
 }
 
 private object AssistantRows4 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "dyn_stickers_match_phrase", R.string.dynsticker_match_phrase_title),
-        switch(1, "dyn_stickers_match_inside", R.string.dynsticker_match_inside_title),
-        switch(2, "dyn_stickers_match_feelings", R.string.dynsticker_match_feelings_title),
+        switch(0, "data_saver_manual", R.string.datasaver_manual_title),
+        choice(1, "data_saver_trigger", R.string.datasaver_trigger_title, com.wasimaster.wmkeyboard.core.settings.DataSaverTrigger.entries.map { it.name to it.labelRes }),
+        switch(2, "offline_fallback", R.string.datasaver_offline_fallback_title),
         choice(
-            3, "dyn_stickers_generic", R.string.dynsticker_generic_title,
+            3, "suggestion_blacklist_scope", R.string.backup_blacklist_scope_title,
+            listOf(
+                "ALL_LANGUAGES" to R.string.backup_blacklist_scope_all_label,
+                "CURRENT_LANGUAGE" to R.string.backup_blacklist_scope_current_label,
+            ),
+        ),
+        switch(4, "clipboard_copy_rules_to_system", R.string.clipboard_copy_rules_system_title),
+        switch(5, "clipboard_plain_letters", R.string.clipboard_plain_letters_title),
+        switch(6, "clipboard_clean_copied_links", R.string.clipboard_clean_links_title),
+        switch(7, "dictionary_translations", R.string.tooldetail_dictionary_translations_title),
+        switch(8, "dyn_stickers_enabled", R.string.dynsticker_enabled_title),
+        switch(9, "dyn_stickers_in_tray", R.string.dynsticker_in_tray_title),
+        switch(10, "dyn_stickers_match_phrase", R.string.dynsticker_match_phrase_title),
+        switch(11, "dyn_stickers_match_inside", R.string.dynsticker_match_inside_title),
+        switch(12, "dyn_stickers_match_feelings", R.string.dynsticker_match_feelings_title),
+        choice(
+            13, "dyn_stickers_generic", R.string.dynsticker_generic_title,
             listOf(
                 "OFF" to R.string.dynsticker_generic_off,
                 "AFTER_MATCH" to R.string.dynsticker_generic_after,
                 "ALWAYS" to R.string.dynsticker_generic_always,
             ),
         ),
-        number(4, "dyn_stickers_max_in_tray", R.string.dynsticker_max_in_tray_title, 1..30, ""),
-        switch(5, "dyn_stickers_memes_in_tray", R.string.dynsticker_memes_in_tray_title),
-        switch(6, "dyn_stickers_animate_in_tray", R.string.dynsticker_animate_in_tray_title),
+        number(14, "dyn_stickers_max_in_tray", R.string.dynsticker_max_in_tray_title, 1..30, ""),
+        switch(15, "dyn_stickers_memes_in_tray", R.string.dynsticker_memes_in_tray_title),
+        switch(16, "dyn_stickers_animate_in_tray", R.string.dynsticker_animate_in_tray_title),
         choice(
-            7, "dyn_stickers_style", R.string.dynsticker_style_title,
+            17, "dyn_stickers_style", R.string.dynsticker_style_title,
             listOf(
                 "STRIP" to R.string.dynsticker_style_strip,
                 "CHIP" to R.string.dynsticker_style_chip,
@@ -864,62 +916,62 @@ private object AssistantRows4 : AssistantRows() {
             ),
         ),
         choice(
-            8, "dyn_stickers_order", R.string.dynsticker_order_title,
+            18, "dyn_stickers_order", R.string.dynsticker_order_title,
             listOf(
                 "AFTER_OWN" to R.string.dynsticker_order_after,
                 "FIRST" to R.string.dynsticker_order_first,
                 "ONLY_WHEN_NOTHING_ELSE" to R.string.dynsticker_order_only,
             ),
         ),
-        switch(9, "dyn_stickers_send_animated", R.string.dynsticker_send_animated_title),
-        switch(10, "dyn_stickers_panel_uses_typed", R.string.dynsticker_panel_typed_title),
+        switch(19, "dyn_stickers_send_animated", R.string.dynsticker_send_animated_title),
+        switch(20, "dyn_stickers_panel_uses_typed", R.string.dynsticker_panel_typed_title),
         choice(
-            11, "dyn_stickers_exact", R.string.dynsticker_exact_title,
+            21, "dyn_stickers_exact", R.string.dynsticker_exact_title,
             listOf(
                 "NEVER" to R.string.dynsticker_exact_never,
                 "IMPORTED" to R.string.dynsticker_exact_imported,
                 "ALWAYS" to R.string.dynsticker_exact_always,
             ),
         ),
-        switch(12, "dyn_stickers_auto_refresh", R.string.dynsticker_auto_refresh_title),
-        switch(13, "emoji_mix_panel_strip", R.string.emojimix_panel_strip_title),
-        switch(14, "emoji_mix_typing_suggest", R.string.emojimix_typing_title),
+        switch(22, "dyn_stickers_auto_refresh", R.string.dynsticker_auto_refresh_title),
+        switch(23, "emoji_mix_panel_strip", R.string.emojimix_panel_strip_title),
+        switch(24, "emoji_mix_typing_suggest", R.string.emojimix_typing_title),
         choice(
-            15, "emoji_mix_suggest_style", R.string.emojimix_style_title,
+            25, "emoji_mix_suggest_style", R.string.emojimix_style_title,
             listOf(
                 "STRIP" to R.string.emojimix_style_strip_label,
                 "CHIP" to R.string.emojimix_style_chip_label,
                 "TRAY" to R.string.emojimix_style_tray_label,
             ),
         ),
-        switch(16, "emoji_mix_replace_typed", R.string.emojimix_replace_title),
+        switch(26, "emoji_mix_replace_typed", R.string.emojimix_replace_title),
         choice(
-            17, "emoji_mix_order", R.string.emojimix_order_title,
+            27, "emoji_mix_order", R.string.emojimix_order_title,
             listOf(
                 "YOURS_FIRST" to R.string.emojimix_order_yours_label,
                 "SOURCE" to R.string.emojimix_order_source_label,
             ),
         ),
         choice(
-            18, "emoji_mix_send_mode", R.string.emojimix_send_title,
+            28, "emoji_mix_send_mode", R.string.emojimix_send_title,
             listOf(
                 "STICKER" to R.string.emojimix_send_sticker_label,
                 "IMAGE" to R.string.emojimix_send_image_label,
             ),
         ),
-        number(19, "emoji_mix_cell_size", R.string.emojimix_cell_size_title, 56..120, "dp"),
-        switch(20, "emoji_mix_auto_refresh", R.string.emojimix_auto_refresh_title),
-        switch(21, "emoji_full_bleed", R.string.langemoji_emoji_full_bleed_title),
-        switch(22, "emoji_prediction", R.string.langemoji_emoji_prediction_title),
+        number(29, "emoji_mix_cell_size", R.string.emojimix_cell_size_title, 56..120, "dp"),
+        switch(30, "emoji_mix_auto_refresh", R.string.emojimix_auto_refresh_title),
+        switch(31, "emoji_full_bleed", R.string.langemoji_emoji_full_bleed_title),
+        switch(32, "emoji_prediction", R.string.langemoji_emoji_prediction_title),
         choice(
-            23, "emoji_insert_mode", R.string.langemoji_emoji_insert_mode_title,
+            33, "emoji_insert_mode", R.string.langemoji_emoji_insert_mode_title,
             listOf(
                 "REPLACE" to R.string.langemoji_emoji_insert_replace_label,
                 "APPEND" to R.string.langemoji_emoji_insert_append_label,
             ),
         ),
         choice(
-            24, "emoji_bar_mode", R.string.langemoji_emoji_row_title,
+            34, "emoji_bar_mode", R.string.langemoji_emoji_row_title,
             listOf(
                 "OFF" to CommonR.string.common_off,
                 "BUTTON" to R.string.langemoji_emoji_bar_button_label,
@@ -927,7 +979,7 @@ private object AssistantRows4 : AssistantRows() {
             ),
         ),
         choice(
-            25, "emoji_bar_content", R.string.langemoji_emoji_bar_content_title,
+            35, "emoji_bar_content", R.string.langemoji_emoji_bar_content_title,
             listOf(
                 "MOST_USED" to R.string.langemoji_emoji_most_used_label,
                 "RECENTS" to R.string.langemoji_emoji_recent_label,
@@ -935,10 +987,11 @@ private object AssistantRows4 : AssistantRows() {
                 "TYPING" to R.string.langemoji_emoji_bar_typing_label,
             ),
         ),
-        number(26, "emoji_bar_count", R.string.langemoji_emoji_bar_count_title, 3..16, ""),
-        switch(27, "emoji_bar_scrollable", R.string.langemoji_emoji_bar_scroll_title),
+        number(36, "emoji_bar_count", R.string.langemoji_emoji_bar_count_title, 3..16, ""),
+        switch(37, "emoji_bar_scrollable", R.string.langemoji_emoji_bar_scroll_title),
+        switch(38, "emoji_bar_panel_button", R.string.langemoji_emoji_bar_panel_button_title),
         choice(
-            28, "emoji_default_skin_tone", R.string.langemoji_emoji_skin_tone_title,
+            39, "emoji_default_skin_tone", R.string.langemoji_emoji_skin_tone_title,
             listOf(
                 "NONE" to 0,
                 "LIGHT" to 0,
@@ -950,7 +1003,7 @@ private object AssistantRows4 : AssistantRows() {
             ),
         ),
         choice(
-            29, "emoji_default_gender", R.string.langemoji_emoji_gender_title,
+            40, "emoji_default_gender", R.string.langemoji_emoji_gender_title,
             listOf(
                 "PERSON" to R.string.langemoji_emoji_gender_person,
                 "WOMAN" to R.string.langemoji_emoji_gender_woman,
@@ -958,30 +1011,144 @@ private object AssistantRows4 : AssistantRows() {
                 "RANDOM" to R.string.langemoji_emoji_random_label,
             ),
         ),
-        switch(30, "emoji_tone_override_by_last_used", R.string.langemoji_emoji_tone_override_title),
-        switch(31, "hide_unrenderable_emoji", R.string.langemoji_emoji_hide_unrenderable_title),
-        switch(32, "emoji_unicode_search", R.string.langemoji_emoji_unicode_search_title),
-        switch(33, "emoji_unicode_suggestions", R.string.langemoji_emoji_unicode_suggestions_title),
-        number(34, "emoji_grid_cell_size", R.string.langemoji_emoji_grid_size_title, 36..64, ""),
-        number(35, "emoji_tab_min_width", R.string.langemoji_emoji_tab_width_title, 24..48, ""),
-        number(36, "emoji_grid_emoji_size", R.string.langemoji_emoji_size_title, 20..36, ""),
-        switch(37, "emoji_continuous_scroll", R.string.langemoji_emoji_continuous_title),
-        switch(38, "emoji_suggested_tab", R.string.langemoji_emoji_suggested_tab_title),
-        switch(39, "emoji_favourites_tab", R.string.langemoji_emoji_favourites_tab_title),
-        number(40, "media_panel_extra_height_dp", R.string.langemoji_panel_height_title, 0..400, "dp", zero = R.string.langemoji_panel_height_none to "same as keyboard"),
-        number(41, "emoji_recents_limit", R.string.langemoji_emoji_recents_title, 8..96, ""),
-        switch(42, "emoji_close_after_insert", R.string.langemoji_emoji_close_after_insert_title),
+        switch(41, "emoji_tone_override_by_last_used", R.string.langemoji_emoji_tone_override_title),
+        switch(42, "hide_unrenderable_emoji", R.string.langemoji_emoji_hide_unrenderable_title),
+        switch(43, "emoji_unicode_search", R.string.langemoji_emoji_unicode_search_title),
+        switch(44, "emoji_unicode_suggestions", R.string.langemoji_emoji_unicode_suggestions_title),
+        number(45, "emoji_grid_cell_size", R.string.langemoji_emoji_grid_size_title, 36..64, ""),
+        number(46, "emoji_tab_min_width", R.string.langemoji_emoji_tab_width_title, 24..48, ""),
+        number(47, "emoji_grid_emoji_size", R.string.langemoji_emoji_size_title, 20..36, ""),
+        switch(48, "emoji_continuous_scroll", R.string.langemoji_emoji_continuous_title),
+        switch(49, "emoji_suggested_tab", R.string.langemoji_emoji_suggested_tab_title),
+    )
+
+    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
+        0 -> s.dataSaver.manual
+        1 -> s.dataSaver.trigger.name
+        2 -> s.dataSaver.offlineFallback
+        3 -> s.suggestionSources.blacklistScope.name
+        4 -> s.clipboard.copyRulesToSystem
+        5 -> s.clipboard.plainLetters
+        6 -> s.clipboard.cleanCopiedLinks
+        7 -> s.dictionaryTranslations.enabled
+        8 -> s.gif.dynamic.enabled
+        9 -> s.gif.dynamic.inTray
+        10 -> s.gif.dynamic.matchPhrase
+        11 -> s.gif.dynamic.matchInside
+        12 -> s.gif.dynamic.matchFeelings
+        13 -> s.gif.dynamic.generic.name
+        14 -> s.gif.dynamic.maxInTray
+        15 -> s.gif.dynamic.memesInTray
+        16 -> s.gif.dynamic.animateInTray
+        17 -> s.gif.dynamic.style.name
+        18 -> s.gif.dynamic.order.name
+        19 -> s.gif.dynamic.sendAnimated
+        20 -> s.gif.dynamic.panelUsesTyped
+        21 -> s.gif.dynamic.exactEngine.name
+        22 -> s.gif.dynamic.autoRefresh
+        23 -> s.emoji.mix.panelStrip
+        24 -> s.emoji.mix.typingSuggest
+        25 -> s.emoji.mix.suggestStyle.name
+        26 -> s.emoji.mix.replaceTypedEmoji
+        27 -> s.emoji.mix.order.name
+        28 -> s.emoji.mix.sendMode.name
+        29 -> s.emoji.mix.cellSize
+        30 -> s.emoji.mix.autoRefresh
+        31 -> s.emojiFullBleed
+        32 -> s.emojiPrediction
+        33 -> s.emojiInsertMode.name
+        34 -> s.emojiBarMode.name
+        35 -> s.emojiBarContent.name
+        36 -> s.emoji.barCount
+        37 -> s.emoji.barScrollable
+        38 -> s.emoji.barPanelButton
+        39 -> s.emoji.defaultSkinTone.name
+        40 -> s.emoji.defaultGender.name
+        41 -> s.emoji.toneOverrideByLastUsed
+        42 -> s.emoji.hideUnrenderable
+        43 -> s.emoji.unicodeSearch
+        44 -> s.emoji.unicodeSuggestions
+        45 -> s.emoji.gridCellSize
+        46 -> s.emoji.tabMinWidth
+        47 -> s.emoji.gridEmojiSize
+        48 -> s.emoji.continuousScroll
+        49 -> s.emoji.suggestedTab
+        else -> Unit
+    }
+
+    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
+        when (row) {
+            0 -> r.setDataSaverManual(v as Boolean)
+            1 -> r.setDataSaverTrigger(com.wasimaster.wmkeyboard.core.settings.DataSaverTrigger.valueOf(v as String))
+            2 -> r.setOfflineFallback(v as Boolean)
+            3 -> r.setSuggestionBlacklistScope(com.wasimaster.wmkeyboard.core.settings.BlacklistScope.valueOf(v as String))
+            4 -> r.setClipboardCopyRulesToSystem(v as Boolean)
+            5 -> r.setClipboardPlainLetters(v as Boolean)
+            6 -> r.setClipboardCleanCopiedLinks(v as Boolean)
+            7 -> r.setDictionaryTranslations(v as Boolean)
+            8 -> r.setDynStickersEnabled(v as Boolean)
+            9 -> r.setDynStickersInTray(v as Boolean)
+            10 -> r.setDynStickersMatchPhrase(v as Boolean)
+            11 -> r.setDynStickersMatchInside(v as Boolean)
+            12 -> r.setDynStickersMatchFeelings(v as Boolean)
+            13 -> r.setDynStickersGeneric(com.wasimaster.wmkeyboard.core.settings.DynGenericMode.valueOf(v as String))
+            14 -> r.setDynStickersMaxInTray(v as Int)
+            15 -> r.setDynStickersMemesInTray(v as Boolean)
+            16 -> r.setDynStickersAnimateInTray(v as Boolean)
+            17 -> r.setDynStickersStyle(com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle.valueOf(v as String))
+            18 -> r.setDynStickersOrder(com.wasimaster.wmkeyboard.core.settings.DynOfferOrder.valueOf(v as String))
+            19 -> r.setDynStickersSendAnimated(v as Boolean)
+            20 -> r.setDynStickersPanelUsesTyped(v as Boolean)
+            21 -> r.setDynStickersExact(com.wasimaster.wmkeyboard.core.settings.DynExactMode.valueOf(v as String))
+            22 -> r.setDynStickersAutoRefresh(v as Boolean)
+            23 -> r.setEmojiMixPanelStrip(v as Boolean)
+            24 -> r.setEmojiMixTypingSuggest(v as Boolean)
+            25 -> r.setEmojiMixSuggestStyle(com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle.valueOf(v as String))
+            26 -> r.setEmojiMixReplaceTyped(v as Boolean)
+            27 -> r.setEmojiMixOrder(com.wasimaster.wmkeyboard.core.settings.EmojiMixOrder.valueOf(v as String))
+            28 -> r.setEmojiMixSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
+            29 -> r.setEmojiMixCellSize(v as Int)
+            30 -> r.setEmojiMixAutoRefresh(v as Boolean)
+            31 -> r.setEmojiFullBleed(v as Boolean)
+            32 -> r.setEmojiPrediction(v as Boolean)
+            33 -> r.setEmojiInsertMode(com.wasimaster.wmkeyboard.core.settings.EmojiInsertMode.valueOf(v as String))
+            34 -> r.setEmojiBarMode(com.wasimaster.wmkeyboard.core.settings.EmojiBarMode.valueOf(v as String))
+            35 -> r.setEmojiBarContent(com.wasimaster.wmkeyboard.core.settings.EmojiBarContent.valueOf(v as String))
+            36 -> r.setEmojiBarCount(v as Int)
+            37 -> r.setEmojiBarScrollable(v as Boolean)
+            38 -> r.setEmojiBarPanelButton(v as Boolean)
+            39 -> r.setEmojiDefaultSkinTone(com.wasimaster.wmkeyboard.core.settings.EmojiSkinTone.valueOf(v as String))
+            40 -> r.setEmojiDefaultGender(com.wasimaster.wmkeyboard.core.settings.EmojiDefaultGender.valueOf(v as String))
+            41 -> r.setEmojiToneOverrideByLastUsed(v as Boolean)
+            42 -> r.setHideUnrenderableEmoji(v as Boolean)
+            43 -> r.setEmojiUnicodeSearch(v as Boolean)
+            44 -> r.setEmojiUnicodeSuggestions(v as Boolean)
+            45 -> r.setEmojiGridCellSize(v as Int)
+            46 -> r.setEmojiTabMinWidth(v as Int)
+            47 -> r.setEmojiGridEmojiSize(v as Int)
+            48 -> r.setEmojiContinuousScroll(v as Boolean)
+            49 -> r.setEmojiSuggestedTab(v as Boolean)
+        }
+    }
+}
+
+private object AssistantRows5 : AssistantRows() {
+    override fun settings() = listOf(
+        switch(0, "emoji_favourites_tab", R.string.langemoji_emoji_favourites_tab_title),
+        number(1, "media_panel_extra_height_dp", R.string.langemoji_panel_height_title, 0..400, "dp", zero = R.string.langemoji_panel_height_none to "same as keyboard"),
+        number(2, "emoji_recents_limit", R.string.langemoji_emoji_recents_title, 8..96, ""),
+        switch(3, "emoji_close_after_insert", R.string.langemoji_emoji_close_after_insert_title),
         choice(
-            43, "emoji_media_switcher", R.string.langemoji_media_switcher_title,
+            4, "emoji_media_switcher", R.string.langemoji_media_switcher_title,
             listOf(
                 "OFF" to CommonR.string.common_off,
                 "TOP" to R.string.langemoji_media_switcher_top,
                 "BOTTOM" to R.string.langemoji_media_switcher_bottom,
             ),
         ),
-        switch(44, "emoji_remember_media_tab", R.string.langemoji_media_remember_title),
+        switch(5, "emoji_remember_media_tab", R.string.langemoji_media_remember_title),
         choice(
-            45, "emoji_tab_mode", R.string.langemoji_emoji_tab_mode_title,
+            6, "emoji_tab_mode", R.string.langemoji_emoji_tab_mode_title,
             listOf(
                 "RECENTS" to R.string.langemoji_emoji_recent_label,
                 "MOST_USED" to R.string.langemoji_emoji_most_used_label,
@@ -989,134 +1156,20 @@ private object AssistantRows4 : AssistantRows() {
                 "OFF" to R.string.langemoji_emoji_tab_off_label,
             ),
         ),
-        switch(46, "emoji_clear_recents_button", R.string.langemoji_emoji_clear_recents_title),
-        switch(47, "emoji_kaomoji_tabs", R.string.langemoji_emoji_kaomoji_title),
-        switch(48, "emoji_long_press_name", R.string.langemoji_emoji_long_press_name_title),
-        switch(49, "animated_emoji", R.string.langemoji_emoji_animated_title),
-    )
-
-    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.gif.dynamic.matchPhrase
-        1 -> s.gif.dynamic.matchInside
-        2 -> s.gif.dynamic.matchFeelings
-        3 -> s.gif.dynamic.generic.name
-        4 -> s.gif.dynamic.maxInTray
-        5 -> s.gif.dynamic.memesInTray
-        6 -> s.gif.dynamic.animateInTray
-        7 -> s.gif.dynamic.style.name
-        8 -> s.gif.dynamic.order.name
-        9 -> s.gif.dynamic.sendAnimated
-        10 -> s.gif.dynamic.panelUsesTyped
-        11 -> s.gif.dynamic.exactEngine.name
-        12 -> s.gif.dynamic.autoRefresh
-        13 -> s.emoji.mix.panelStrip
-        14 -> s.emoji.mix.typingSuggest
-        15 -> s.emoji.mix.suggestStyle.name
-        16 -> s.emoji.mix.replaceTypedEmoji
-        17 -> s.emoji.mix.order.name
-        18 -> s.emoji.mix.sendMode.name
-        19 -> s.emoji.mix.cellSize
-        20 -> s.emoji.mix.autoRefresh
-        21 -> s.emojiFullBleed
-        22 -> s.emojiPrediction
-        23 -> s.emojiInsertMode.name
-        24 -> s.emojiBarMode.name
-        25 -> s.emojiBarContent.name
-        26 -> s.emoji.barCount
-        27 -> s.emoji.barScrollable
-        28 -> s.emoji.defaultSkinTone.name
-        29 -> s.emoji.defaultGender.name
-        30 -> s.emoji.toneOverrideByLastUsed
-        31 -> s.emoji.hideUnrenderable
-        32 -> s.emoji.unicodeSearch
-        33 -> s.emoji.unicodeSuggestions
-        34 -> s.emoji.gridCellSize
-        35 -> s.emoji.tabMinWidth
-        36 -> s.emoji.gridEmojiSize
-        37 -> s.emoji.continuousScroll
-        38 -> s.emoji.suggestedTab
-        39 -> s.emoji.favouritesTab
-        40 -> s.emoji.panelExtraHeightDp
-        41 -> s.emoji.recentsLimit
-        42 -> s.emoji.closeAfterInsert
-        43 -> s.emoji.mediaSwitcher.name
-        44 -> s.emoji.rememberMediaTab
-        45 -> s.emojiTabMode.name
-        46 -> s.emojiClearRecentsButton
-        47 -> s.emoji.kaomojiTabs
-        48 -> s.emojiLongPressName
-        49 -> s.emoji.animated
-        else -> Unit
-    }
-
-    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
-        when (row) {
-            0 -> r.setDynStickersMatchPhrase(v as Boolean)
-            1 -> r.setDynStickersMatchInside(v as Boolean)
-            2 -> r.setDynStickersMatchFeelings(v as Boolean)
-            3 -> r.setDynStickersGeneric(com.wasimaster.wmkeyboard.core.settings.DynGenericMode.valueOf(v as String))
-            4 -> r.setDynStickersMaxInTray(v as Int)
-            5 -> r.setDynStickersMemesInTray(v as Boolean)
-            6 -> r.setDynStickersAnimateInTray(v as Boolean)
-            7 -> r.setDynStickersStyle(com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle.valueOf(v as String))
-            8 -> r.setDynStickersOrder(com.wasimaster.wmkeyboard.core.settings.DynOfferOrder.valueOf(v as String))
-            9 -> r.setDynStickersSendAnimated(v as Boolean)
-            10 -> r.setDynStickersPanelUsesTyped(v as Boolean)
-            11 -> r.setDynStickersExact(com.wasimaster.wmkeyboard.core.settings.DynExactMode.valueOf(v as String))
-            12 -> r.setDynStickersAutoRefresh(v as Boolean)
-            13 -> r.setEmojiMixPanelStrip(v as Boolean)
-            14 -> r.setEmojiMixTypingSuggest(v as Boolean)
-            15 -> r.setEmojiMixSuggestStyle(com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle.valueOf(v as String))
-            16 -> r.setEmojiMixReplaceTyped(v as Boolean)
-            17 -> r.setEmojiMixOrder(com.wasimaster.wmkeyboard.core.settings.EmojiMixOrder.valueOf(v as String))
-            18 -> r.setEmojiMixSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
-            19 -> r.setEmojiMixCellSize(v as Int)
-            20 -> r.setEmojiMixAutoRefresh(v as Boolean)
-            21 -> r.setEmojiFullBleed(v as Boolean)
-            22 -> r.setEmojiPrediction(v as Boolean)
-            23 -> r.setEmojiInsertMode(com.wasimaster.wmkeyboard.core.settings.EmojiInsertMode.valueOf(v as String))
-            24 -> r.setEmojiBarMode(com.wasimaster.wmkeyboard.core.settings.EmojiBarMode.valueOf(v as String))
-            25 -> r.setEmojiBarContent(com.wasimaster.wmkeyboard.core.settings.EmojiBarContent.valueOf(v as String))
-            26 -> r.setEmojiBarCount(v as Int)
-            27 -> r.setEmojiBarScrollable(v as Boolean)
-            28 -> r.setEmojiDefaultSkinTone(com.wasimaster.wmkeyboard.core.settings.EmojiSkinTone.valueOf(v as String))
-            29 -> r.setEmojiDefaultGender(com.wasimaster.wmkeyboard.core.settings.EmojiDefaultGender.valueOf(v as String))
-            30 -> r.setEmojiToneOverrideByLastUsed(v as Boolean)
-            31 -> r.setHideUnrenderableEmoji(v as Boolean)
-            32 -> r.setEmojiUnicodeSearch(v as Boolean)
-            33 -> r.setEmojiUnicodeSuggestions(v as Boolean)
-            34 -> r.setEmojiGridCellSize(v as Int)
-            35 -> r.setEmojiTabMinWidth(v as Int)
-            36 -> r.setEmojiGridEmojiSize(v as Int)
-            37 -> r.setEmojiContinuousScroll(v as Boolean)
-            38 -> r.setEmojiSuggestedTab(v as Boolean)
-            39 -> r.setEmojiFavouritesTab(v as Boolean)
-            40 -> r.setMediaPanelExtraHeightDp(v as Int)
-            41 -> r.setEmojiRecentsLimit(v as Int)
-            42 -> r.setEmojiCloseAfterInsert(v as Boolean)
-            43 -> r.setEmojiMediaSwitcher(com.wasimaster.wmkeyboard.core.settings.MediaSwitcher.valueOf(v as String))
-            44 -> r.setEmojiRememberMediaTab(v as Boolean)
-            45 -> r.setEmojiTabMode(com.wasimaster.wmkeyboard.core.settings.EmojiTabMode.valueOf(v as String))
-            46 -> r.setEmojiClearRecentsButton(v as Boolean)
-            47 -> r.setEmojiKaomojiTabs(v as Boolean)
-            48 -> r.setEmojiLongPressName(v as Boolean)
-            49 -> r.setAnimatedEmoji(v as Boolean)
-        }
-    }
-}
-
-private object AssistantRows5 : AssistantRows() {
-    override fun settings() = listOf(
-        switch(0, "send_emoji_as_sticker", R.string.langemoji_emoji_sticker_title),
-        switch(1, "multi_finger_swipes", R.string.typing_finger_swipes_title),
-        switch(2, "floating_button_docked", R.string.floating_button_docked_title),
-        number(3, "floating_button_flick_distance", R.string.floating_button_flick_distance_title, 12..96, "dp"),
-        switch(4, "floating_button_menu_labels", R.string.floating_button_menu_labels_title),
-        number(5, "floating_button_menu_item_size", R.string.floating_button_menu_item_size_title, 36..80, "dp"),
-        switch(6, "floating_button_menu_hold_floats", R.string.floating_button_menu_hold_floats_title),
-        number(7, "floating_button_menu_gap", R.string.floating_button_menu_gap_title, 8..96, "dp"),
+        switch(7, "emoji_clear_recents_button", R.string.langemoji_emoji_clear_recents_title),
+        switch(8, "emoji_kaomoji_tabs", R.string.langemoji_emoji_kaomoji_title),
+        switch(9, "emoji_long_press_name", R.string.langemoji_emoji_long_press_name_title),
+        switch(10, "animated_emoji", R.string.langemoji_emoji_animated_title),
+        switch(11, "send_emoji_as_sticker", R.string.langemoji_emoji_sticker_title),
+        switch(12, "multi_finger_swipes", R.string.typing_finger_swipes_title),
+        switch(13, "floating_button_docked", R.string.floating_button_docked_title),
+        number(14, "floating_button_flick_distance", R.string.floating_button_flick_distance_title, 12..96, "dp"),
+        switch(15, "floating_button_menu_labels", R.string.floating_button_menu_labels_title),
+        number(16, "floating_button_menu_item_size", R.string.floating_button_menu_item_size_title, 36..80, "dp"),
+        switch(17, "floating_button_menu_hold_floats", R.string.floating_button_menu_hold_floats_title),
+        number(18, "floating_button_menu_gap", R.string.floating_button_menu_gap_title, 8..96, "dp"),
         choice(
-            8, "floating_button_menu_animation", R.string.floating_button_menu_animation_title,
+            19, "floating_button_menu_animation", R.string.floating_button_menu_animation_title,
             listOf(
                 "SPRING" to R.string.floating_button_menu_animation_spring,
                 "POP" to R.string.floating_button_menu_animation_pop,
@@ -1126,7 +1179,7 @@ private object AssistantRows5 : AssistantRows() {
             ),
         ),
         choice(
-            9, "floating_button_style", R.string.floating_button_style_title,
+            20, "floating_button_style", R.string.floating_button_style_title,
             listOf(
                 "AUTO" to R.string.floating_button_style_auto,
                 "DARK" to R.string.floating_button_style_dark,
@@ -1135,7 +1188,7 @@ private object AssistantRows5 : AssistantRows() {
             ),
         ),
         choice(
-            10, "floating_button_shape", R.string.floating_button_shape_title,
+            21, "floating_button_shape", R.string.floating_button_shape_title,
             listOf(
                 "CIRCLE" to R.string.floating_button_shape_circle,
                 "SQUIRCLE" to R.string.floating_button_shape_squircle,
@@ -1150,19 +1203,19 @@ private object AssistantRows5 : AssistantRows() {
                 "HEART" to R.string.floating_button_shape_heart,
             ),
         ),
-        number(11, "floating_button_corner_roundness", R.string.floating_button_corner_title, 0..100, "%"),
-        switch(12, "floating_button_pill", R.string.floating_button_pill_title),
-        number(13, "floating_button_pill_thickness", R.string.floating_button_pill_thickness_title, 2..16, "dp"),
-        number(14, "floating_button_pill_length", R.string.floating_button_pill_length_title, 24..200, "dp"),
-        number(15, "floating_button_size", R.string.floating_button_size_title, 40..72, "dp"),
-        percent(16, "floating_button_opacity", R.string.floating_button_opacity_title, 30..100),
-        percent(17, "floating_button_idle_opacity", R.string.floating_button_idle_opacity_title, 15..100),
-        switch(18, "floating_button_tuck", R.string.floating_button_tuck_title),
-        switch(19, "floating_button_while_typing", R.string.floating_button_while_typing_title),
-        switch(20, "floating_button_over_keyboard", R.string.floating_button_over_keyboard_title),
-        switch(21, "floating_button_hide_in_landscape", R.string.floating_button_landscape_title),
+        number(22, "floating_button_corner_roundness", R.string.floating_button_corner_title, 0..100, "%"),
+        switch(23, "floating_button_pill", R.string.floating_button_pill_title),
+        number(24, "floating_button_pill_thickness", R.string.floating_button_pill_thickness_title, 2..16, "dp"),
+        number(25, "floating_button_pill_length", R.string.floating_button_pill_length_title, 24..200, "dp"),
+        number(26, "floating_button_size", R.string.floating_button_size_title, 40..72, "dp"),
+        percent(27, "floating_button_opacity", R.string.floating_button_opacity_title, 30..100),
+        percent(28, "floating_button_idle_opacity", R.string.floating_button_idle_opacity_title, 15..100),
+        switch(29, "floating_button_tuck", R.string.floating_button_tuck_title),
+        switch(30, "floating_button_while_typing", R.string.floating_button_while_typing_title),
+        switch(31, "floating_button_over_keyboard", R.string.floating_button_over_keyboard_title),
+        switch(32, "floating_button_hide_in_landscape", R.string.floating_button_landscape_title),
         choice(
-            22, "floating_button_drop_hide", R.string.floating_button_drop_hide_title,
+            33, "floating_button_drop_hide", R.string.floating_button_drop_hide_title,
             listOf(
                 "UNTIL_KEYBOARD" to R.string.floating_button_drop_hide_until_keyboard,
                 "SECONDS_15" to R.string.floating_button_drop_hide_15s,
@@ -1172,13 +1225,13 @@ private object AssistantRows5 : AssistantRows() {
                 "TURN_OFF" to R.string.floating_button_drop_hide_off,
             ),
         ),
-        switch(23, "floating_button_haptics", R.string.floating_button_haptics_title),
-        switch(24, "gesture_checkup_measure", R.string.typing_glide_checkup_measure_title),
-        switch(25, "gesture_auto_space_before", R.string.typing_space_before_glide_title),
-        switch(26, "kaomoji_split_emoticons", R.string.langemoji_kaomoji_split_title),
-        switch(27, "kaomoji_tag_tabs", R.string.langemoji_kaomoji_tag_tabs_title),
+        switch(34, "floating_button_haptics", R.string.floating_button_haptics_title),
+        switch(35, "gesture_checkup_measure", R.string.typing_glide_checkup_measure_title),
+        switch(36, "gesture_auto_space_before", R.string.typing_space_before_glide_title),
+        switch(37, "kaomoji_split_emoticons", R.string.langemoji_kaomoji_split_title),
+        switch(38, "kaomoji_tag_tabs", R.string.langemoji_kaomoji_tag_tabs_title),
         choice(
-            28, "kaomoji_start_view", R.string.langemoji_kaomoji_start_title,
+            39, "kaomoji_start_view", R.string.langemoji_kaomoji_start_title,
             listOf(
                 "LAST_USED" to R.string.langemoji_kaomoji_start_last,
                 "RECENT" to R.string.langemoji_kaomoji_start_recent,
@@ -1187,208 +1240,324 @@ private object AssistantRows5 : AssistantRows() {
             ),
         ),
         choice(
-            29, "kaomoji_rail", R.string.langemoji_kaomoji_rail_title,
+            40, "kaomoji_rail", R.string.langemoji_kaomoji_rail_title,
             listOf(
                 "LEFT" to R.string.langemoji_kaomoji_rail_left,
                 "RIGHT" to R.string.langemoji_kaomoji_rail_right,
                 "OFF" to CommonR.string.common_off,
             ),
         ),
-        switch(30, "kaomoji_suggest", R.string.langemoji_kaomoji_suggest_title),
-        switch(31, "kaomoji_in_search", R.string.langemoji_kaomoji_in_search_title),
+        switch(41, "kaomoji_suggest", R.string.langemoji_kaomoji_suggest_title),
+        switch(42, "kaomoji_in_search", R.string.langemoji_kaomoji_in_search_title),
         choice(
-            32, "key_sound_output", R.string.hardware_sound_output_title,
+            43, "key_sound_output", R.string.hardware_sound_output_title,
             listOf(
                 "ANYWHERE" to R.string.hardware_sound_output_anywhere,
                 "HEADPHONES" to R.string.hardware_sound_output_headphones,
                 "SPEAKER" to R.string.hardware_sound_output_speaker,
             ),
         ),
-        percent(33, "key_sound_volume", R.string.hardware_sound_volume_title, 1..200),
-        percent(34, "key_sound_pitch_variation", R.string.hardware_sound_pitch_title, 0..20, zero = CommonR.string.common_off to "off"),
-        switch(35, "backspace_swipe_delete", R.string.typing_backspace_swipe_title),
+        percent(44, "key_sound_volume", R.string.hardware_sound_volume_title, 1..200),
+        switch(45, "key_sound_headphone_volume_on", R.string.hardware_sound_headphone_volume_on_title),
+        percent(46, "key_sound_headphone_volume", R.string.hardware_sound_headphone_volume_title, 1..200),
+        percent(47, "key_sound_pitch_variation", R.string.hardware_sound_pitch_title, 0..20, zero = CommonR.string.common_off to "off"),
+        switch(48, "backspace_swipe_delete", R.string.typing_backspace_swipe_title),
         choice(
-            36, "backspace_swipe_unit", R.string.typing_backspace_unit_title,
+            49, "backspace_swipe_unit", R.string.typing_backspace_unit_title,
             listOf(
                 "WORD" to R.string.typing_backspace_unit_word,
                 "CHARACTER" to R.string.typing_backspace_unit_character,
             ),
         ),
-        switch(37, "backspace_swipe_preview", R.string.typing_backspace_preview_title),
-        switch(38, "backspace_swipe_selects", R.string.typing_backspace_selects_title),
-        number(39, "backspace_word_step_dp", R.string.typing_backspace_step_title, 32..120, "dp"),
-        number(40, "backspace_char_step_dp", R.string.typing_backspace_char_step_title, 8..48, "dp"),
-        switch(41, "backspace_swipe_up_clears", R.string.typing_backspace_up_clears_title),
-        switch(42, "delete_line_swipes", R.string.typing_backspace_lines_title),
-        switch(43, "delete_line_swipe_up", R.string.typing_backspace_lines_up_title),
-        switch(44, "delete_line_swipe_down", R.string.typing_backspace_lines_down_title),
-        switch(45, "forward_delete_swipe", R.string.typing_forward_delete_swipe_title),
-        switch(46, "shift_backspace_forward_delete", R.string.typing_shift_backspace_forward_title),
-        switch(47, "modifier_drag", R.string.typing_modifier_drag_title),
-        switch(48, "layer_drag", R.string.typing_layer_drag_title),
-        switch(49, "web_backspace_key_events", R.string.typing_web_backspace_key_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.emoji.sendAsSticker
-        1 -> s.gesture.multiFingerSwipes
-        2 -> s.summonButton.docked
-        3 -> s.summonButton.flickDistanceDp
-        4 -> s.summonButton.menuLabels
-        5 -> s.summonButton.menuItemSizeDp
-        6 -> s.summonButton.menuHoldFloats
-        7 -> s.summonButton.menuGapDp
-        8 -> s.summonButton.menuAnimation.name
-        9 -> s.summonButton.style.name
-        10 -> s.summonButton.shape.name
-        11 -> s.summonButton.cornerRoundness
-        12 -> s.summonButton.edgePill
-        13 -> s.summonButton.pillThicknessDp
-        14 -> s.summonButton.pillLengthDp
-        15 -> s.summonButton.sizeDp
-        16 -> s.summonButton.opacity
-        17 -> s.summonButton.idleOpacity
-        18 -> s.summonButton.tuck
-        19 -> s.summonButton.whileTyping
-        20 -> s.summonButton.overKeyboard
-        21 -> s.summonButton.hideInLandscape
-        22 -> s.summonButton.dropHide.name
-        23 -> s.summonButton.haptics
-        24 -> s.gesture.checkupMeasure
-        25 -> s.gesture.autoSpaceBeforeGlide
-        26 -> s.emoji.kaomoji.splitEmoticons
-        27 -> s.emoji.kaomoji.tagTabs
-        28 -> s.emoji.kaomoji.startView.name
-        29 -> s.emoji.kaomoji.rail.name
-        30 -> s.emoji.kaomoji.suggest
-        31 -> s.emoji.kaomoji.inSearch
-        32 -> s.sound.output.name
-        33 -> s.sound.volume
-        34 -> s.sound.pitchVariation
-        35 -> s.backspaceSwipeDelete
-        36 -> s.textEditing.backspaceSwipeUnit.name
-        37 -> s.textEditing.backspaceSwipePreview
-        38 -> s.textEditing.backspaceSwipeSelects
-        39 -> s.textEditing.backspaceWordStepDp
-        40 -> s.textEditing.backspaceCharStepDp
-        41 -> s.textEditing.backspaceSwipeUpClears
-        42 -> s.textEditing.deleteLineSwipes
-        43 -> s.textEditing.deleteLineSwipeUp
-        44 -> s.textEditing.deleteLineSwipeDown
-        45 -> s.textEditing.forwardDeleteSwipe
-        46 -> s.textEditing.shiftBackspaceForwardDelete
-        47 -> s.layoutBehavior.modifierDrag
-        48 -> s.layoutBehavior.layerDrag
-        49 -> s.textEditing.webBackspaceKeyEvents
+        0 -> s.emoji.favouritesTab
+        1 -> s.emoji.panelExtraHeightDp
+        2 -> s.emoji.recentsLimit
+        3 -> s.emoji.closeAfterInsert
+        4 -> s.emoji.mediaSwitcher.name
+        5 -> s.emoji.rememberMediaTab
+        6 -> s.emojiTabMode.name
+        7 -> s.emojiClearRecentsButton
+        8 -> s.emoji.kaomojiTabs
+        9 -> s.emojiLongPressName
+        10 -> s.emoji.animated
+        11 -> s.emoji.sendAsSticker
+        12 -> s.gesture.multiFingerSwipes
+        13 -> s.summonButton.docked
+        14 -> s.summonButton.flickDistanceDp
+        15 -> s.summonButton.menuLabels
+        16 -> s.summonButton.menuItemSizeDp
+        17 -> s.summonButton.menuHoldFloats
+        18 -> s.summonButton.menuGapDp
+        19 -> s.summonButton.menuAnimation.name
+        20 -> s.summonButton.style.name
+        21 -> s.summonButton.shape.name
+        22 -> s.summonButton.cornerRoundness
+        23 -> s.summonButton.edgePill
+        24 -> s.summonButton.pillThicknessDp
+        25 -> s.summonButton.pillLengthDp
+        26 -> s.summonButton.sizeDp
+        27 -> s.summonButton.opacity
+        28 -> s.summonButton.idleOpacity
+        29 -> s.summonButton.tuck
+        30 -> s.summonButton.whileTyping
+        31 -> s.summonButton.overKeyboard
+        32 -> s.summonButton.hideInLandscape
+        33 -> s.summonButton.dropHide.name
+        34 -> s.summonButton.haptics
+        35 -> s.gesture.checkupMeasure
+        36 -> s.gesture.autoSpaceBeforeGlide
+        37 -> s.emoji.kaomoji.splitEmoticons
+        38 -> s.emoji.kaomoji.tagTabs
+        39 -> s.emoji.kaomoji.startView.name
+        40 -> s.emoji.kaomoji.rail.name
+        41 -> s.emoji.kaomoji.suggest
+        42 -> s.emoji.kaomoji.inSearch
+        43 -> s.sound.output.name
+        44 -> s.sound.volume
+        45 -> s.sound.headphoneVolumeOn
+        46 -> s.sound.headphoneVolume
+        47 -> s.sound.pitchVariation
+        48 -> s.backspaceSwipeDelete
+        49 -> s.textEditing.backspaceSwipeUnit.name
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setSendEmojiAsSticker(v as Boolean)
-            1 -> r.setMultiFingerSwipes(v as Boolean)
-            2 -> r.setFloatingButtonDocked(v as Boolean)
-            3 -> r.setFloatingButtonFlickDistance(v as Int)
-            4 -> r.setFloatingButtonMenuLabels(v as Boolean)
-            5 -> r.setFloatingButtonMenuItemSize(v as Int)
-            6 -> r.setFloatingButtonMenuHoldFloats(v as Boolean)
-            7 -> r.setFloatingButtonMenuGap(v as Int)
-            8 -> r.setFloatingButtonMenuAnimation(com.wasimaster.wmkeyboard.core.settings.FloatingMenuAnimation.valueOf(v as String))
-            9 -> r.setFloatingButtonStyle(com.wasimaster.wmkeyboard.core.settings.FloatingButtonStyle.valueOf(v as String))
-            10 -> r.setFloatingButtonShape(com.wasimaster.wmkeyboard.core.settings.FloatingButtonShape.valueOf(v as String))
-            11 -> r.setFloatingButtonCornerRoundness(v as Int)
-            12 -> r.setFloatingButtonPill(v as Boolean)
-            13 -> r.setFloatingButtonPillThickness(v as Int)
-            14 -> r.setFloatingButtonPillLength(v as Int)
-            15 -> r.setFloatingButtonSize(v as Int)
-            16 -> r.setFloatingButtonOpacity(v as Float)
-            17 -> r.setFloatingButtonIdleOpacity(v as Float)
-            18 -> r.setFloatingButtonTuck(v as Boolean)
-            19 -> r.setFloatingButtonWhileTyping(v as Boolean)
-            20 -> r.setFloatingButtonOverKeyboard(v as Boolean)
-            21 -> r.setFloatingButtonHideInLandscape(v as Boolean)
-            22 -> r.setFloatingButtonDropHide(com.wasimaster.wmkeyboard.core.settings.FloatingDropHide.valueOf(v as String))
-            23 -> r.setFloatingButtonHaptics(v as Boolean)
-            24 -> r.setGestureCheckupMeasure(v as Boolean)
-            25 -> r.setGestureAutoSpaceBefore(v as Boolean)
-            26 -> r.setKaomojiSplitEmoticons(v as Boolean)
-            27 -> r.setKaomojiTagTabs(v as Boolean)
-            28 -> r.setKaomojiStartView(com.wasimaster.wmkeyboard.core.settings.KaomojiStartView.valueOf(v as String))
-            29 -> r.setKaomojiRail(com.wasimaster.wmkeyboard.core.settings.KaomojiRailSide.valueOf(v as String))
-            30 -> r.setKaomojiSuggest(v as Boolean)
-            31 -> r.setKaomojiInSearch(v as Boolean)
-            32 -> r.setKeySoundOutput(com.wasimaster.wmkeyboard.core.settings.KeySoundOutput.valueOf(v as String))
-            33 -> r.setKeySoundVolume(v as Float)
-            34 -> r.setKeySoundPitchVariation(v as Float)
-            35 -> r.setBackspaceSwipeDelete(v as Boolean)
-            36 -> r.setBackspaceSwipeUnit(com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit.valueOf(v as String))
-            37 -> r.setBackspaceSwipePreview(v as Boolean)
-            38 -> r.setBackspaceSwipeSelects(v as Boolean)
-            39 -> r.setBackspaceWordStepDp(v as Int)
-            40 -> r.setBackspaceCharStepDp(v as Int)
-            41 -> r.setBackspaceSwipeUpClears(v as Boolean)
-            42 -> r.setDeleteLineSwipes(v as Boolean)
-            43 -> r.setDeleteLineSwipeUp(v as Boolean)
-            44 -> r.setDeleteLineSwipeDown(v as Boolean)
-            45 -> r.setForwardDeleteSwipe(v as Boolean)
-            46 -> r.setShiftBackspaceForwardDelete(v as Boolean)
-            47 -> r.setModifierDrag(v as Boolean)
-            48 -> r.setLayerDrag(v as Boolean)
-            49 -> r.setWebBackspaceKeyEvents(v as Boolean)
+            0 -> r.setEmojiFavouritesTab(v as Boolean)
+            1 -> r.setMediaPanelExtraHeightDp(v as Int)
+            2 -> r.setEmojiRecentsLimit(v as Int)
+            3 -> r.setEmojiCloseAfterInsert(v as Boolean)
+            4 -> r.setEmojiMediaSwitcher(com.wasimaster.wmkeyboard.core.settings.MediaSwitcher.valueOf(v as String))
+            5 -> r.setEmojiRememberMediaTab(v as Boolean)
+            6 -> r.setEmojiTabMode(com.wasimaster.wmkeyboard.core.settings.EmojiTabMode.valueOf(v as String))
+            7 -> r.setEmojiClearRecentsButton(v as Boolean)
+            8 -> r.setEmojiKaomojiTabs(v as Boolean)
+            9 -> r.setEmojiLongPressName(v as Boolean)
+            10 -> r.setAnimatedEmoji(v as Boolean)
+            11 -> r.setSendEmojiAsSticker(v as Boolean)
+            12 -> r.setMultiFingerSwipes(v as Boolean)
+            13 -> r.setFloatingButtonDocked(v as Boolean)
+            14 -> r.setFloatingButtonFlickDistance(v as Int)
+            15 -> r.setFloatingButtonMenuLabels(v as Boolean)
+            16 -> r.setFloatingButtonMenuItemSize(v as Int)
+            17 -> r.setFloatingButtonMenuHoldFloats(v as Boolean)
+            18 -> r.setFloatingButtonMenuGap(v as Int)
+            19 -> r.setFloatingButtonMenuAnimation(com.wasimaster.wmkeyboard.core.settings.FloatingMenuAnimation.valueOf(v as String))
+            20 -> r.setFloatingButtonStyle(com.wasimaster.wmkeyboard.core.settings.FloatingButtonStyle.valueOf(v as String))
+            21 -> r.setFloatingButtonShape(com.wasimaster.wmkeyboard.core.settings.FloatingButtonShape.valueOf(v as String))
+            22 -> r.setFloatingButtonCornerRoundness(v as Int)
+            23 -> r.setFloatingButtonPill(v as Boolean)
+            24 -> r.setFloatingButtonPillThickness(v as Int)
+            25 -> r.setFloatingButtonPillLength(v as Int)
+            26 -> r.setFloatingButtonSize(v as Int)
+            27 -> r.setFloatingButtonOpacity(v as Float)
+            28 -> r.setFloatingButtonIdleOpacity(v as Float)
+            29 -> r.setFloatingButtonTuck(v as Boolean)
+            30 -> r.setFloatingButtonWhileTyping(v as Boolean)
+            31 -> r.setFloatingButtonOverKeyboard(v as Boolean)
+            32 -> r.setFloatingButtonHideInLandscape(v as Boolean)
+            33 -> r.setFloatingButtonDropHide(com.wasimaster.wmkeyboard.core.settings.FloatingDropHide.valueOf(v as String))
+            34 -> r.setFloatingButtonHaptics(v as Boolean)
+            35 -> r.setGestureCheckupMeasure(v as Boolean)
+            36 -> r.setGestureAutoSpaceBefore(v as Boolean)
+            37 -> r.setKaomojiSplitEmoticons(v as Boolean)
+            38 -> r.setKaomojiTagTabs(v as Boolean)
+            39 -> r.setKaomojiStartView(com.wasimaster.wmkeyboard.core.settings.KaomojiStartView.valueOf(v as String))
+            40 -> r.setKaomojiRail(com.wasimaster.wmkeyboard.core.settings.KaomojiRailSide.valueOf(v as String))
+            41 -> r.setKaomojiSuggest(v as Boolean)
+            42 -> r.setKaomojiInSearch(v as Boolean)
+            43 -> r.setKeySoundOutput(com.wasimaster.wmkeyboard.core.settings.KeySoundOutput.valueOf(v as String))
+            44 -> r.setKeySoundVolume(v as Float)
+            45 -> r.setKeySoundHeadphoneVolumeOn(v as Boolean)
+            46 -> r.setKeySoundHeadphoneVolume(v as Float)
+            47 -> r.setKeySoundPitchVariation(v as Float)
+            48 -> r.setBackspaceSwipeDelete(v as Boolean)
+            49 -> r.setBackspaceSwipeUnit(com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit.valueOf(v as String))
         }
     }
 }
 
 private object AssistantRows6 : AssistantRows() {
     override fun settings() = listOf(
-        number(0, "alternates_gap_dp", R.string.keypress_alternates_gap_title, 0..48, "dp"),
-        decimal(1, "alternates_font_scale", R.string.keypress_alternates_size_title, 0.7f..3.2f, "×"),
-        number(2, "alternates_padding_dp", R.string.keypress_alternates_padding_title, 0..32, "dp"),
-        switch(3, "alternates_balanced", R.string.keypress_alternates_balanced_title),
-        switch(4, "alternates_nearest_first", R.string.keypress_alternates_nearest_title),
-        switch(5, "alternates_centred", R.string.keypress_alternates_centred_title),
-        switch(6, "remember_punctuation_pick", R.string.keypress_remember_punctuation_title),
-        switch(7, "alternates_by_use", R.string.keypress_alternates_by_use_title),
-        switch(8, "alternates_hold_to_select", R.string.keypress_alternates_hold_title),
-        switch(9, "long_press_follows_system", R.string.keypress_long_press_system_title),
-        number(10, "multitap_timeout_ms", R.string.keypress_multitap_timeout_title, 300..3000, "ms"),
-        number(11, "key_repeat_start_delay_ms", R.string.keypress_repeat_start_title, 150..3000, "ms"),
-        number(12, "delete_repeat_interval_ms", R.string.keypress_delete_repeat_title, 20..200, "ms"),
-        switch(13, "delete_hold_deletes_words", R.string.keypress_hold_words_title),
-        number(14, "delete_letters_first_ms", R.string.keypress_letters_first_title, 0..5000, "ms"),
-        switch(15, "delete_word_stops_at_punctuation", R.string.keypress_word_stops_punctuation_title),
-        switch(16, "delete_word_stops_at_capitals", R.string.keypress_word_stops_capitals_title),
-        switch(17, "delete_word_stops_at_digits", R.string.keypress_word_stops_digits_title),
-        switch(18, "delete_word_whole_addresses", R.string.keypress_word_whole_addresses_title),
-        number(19, "word_delete_repeat_interval_ms", R.string.keypress_word_delete_repeat_title, 60..500, "ms"),
-        number(20, "space_repeat_interval_ms", R.string.keypress_space_repeat_title, 20..200, "ms"),
-        number(21, "custom_key_repeat_interval_ms", R.string.keypress_custom_repeat_title, 20..200, "ms"),
-        switch(22, "flicks_repeat", R.string.keypress_flicks_repeat_title),
-        number(23, "haptic_strength_ms", R.string.keypress_haptic_strength_title, 5..60, "ms"),
-        switch(24, "haptic_on_long_press", R.string.keypress_long_press_haptics_title),
-        switch(25, "haptic_on_long_press_release", R.string.keypress_long_press_release_title),
-        switch(26, "haptic_on_cursor_move", R.string.keypress_cursor_haptics_title),
-        switch(27, "vibrate_on_space", R.string.keypress_vibrate_space_title),
-        switch(28, "vibrate_on_delete_swipe", R.string.keypress_vibrate_delete_swipe_title),
-        switch(29, "vibrate_on_repeat", R.string.keypress_vibrate_repeat_title),
-        switch(30, "respect_system_touch_feedback", R.string.keypress_system_touch_title),
-        switch(31, "haptics_as_hardware_feedback", R.string.keypress_haptics_hardware_title),
-        switch(32, "haptics_respect_dnd", R.string.keypress_dnd_mute_title),
-        switch(33, "sound_on_repeat", R.string.keypress_sound_repeat_title),
-        switch(34, "key_popup", R.string.keypress_popup_title),
-        switch(35, "key_popup_in_numeric_fields", R.string.keypress_popup_numeric_title),
-        switch(36, "key_popup_window_band", R.string.keypress_popup_window_band_title),
-        number(37, "key_popup_min_duration_ms", R.string.keypress_popup_min_duration_title, 0..300, "ms"),
-        switch(38, "key_popup_on_key", R.string.keypress_popup_on_key_title),
-        decimal(39, "popup_font_scale", R.string.keypress_popup_font_size_title, 0.7f..1.6f, "×"),
-        number(40, "key_popup_height_dp", R.string.keypress_popup_height_title, 32..160, "dp"),
-        number(41, "key_popup_floating_offset_y_dp", R.string.keypress_popup_offset_y_title, 0..96, "dp"),
-        number(42, "key_popup_floating_offset_x_dp", R.string.keypress_popup_offset_x_title, -64..64, "dp"),
-        number(43, "key_popup_corner_radius_dp", R.string.keypress_popup_radius_title, 0..40, "dp"),
-        switch(44, "alternates_tiles", R.string.keypress_alternates_tiles_title),
-        decimal(45, "key_preview_width_scale", R.string.keypress_preview_width_title, 0.6f..2f, "×"),
+        switch(0, "backspace_swipe_preview", R.string.typing_backspace_preview_title),
+        switch(1, "backspace_swipe_selects", R.string.typing_backspace_selects_title),
+        number(2, "backspace_word_step_dp", R.string.typing_backspace_step_title, 32..120, "dp"),
+        number(3, "backspace_char_step_dp", R.string.typing_backspace_char_step_title, 8..48, "dp"),
+        switch(4, "backspace_swipe_up_clears", R.string.typing_backspace_up_clears_title),
+        switch(5, "delete_line_swipes", R.string.typing_backspace_lines_title),
+        switch(6, "delete_line_swipe_up", R.string.typing_backspace_lines_up_title),
+        switch(7, "delete_line_swipe_down", R.string.typing_backspace_lines_down_title),
+        switch(8, "forward_delete_swipe", R.string.typing_forward_delete_swipe_title),
+        switch(9, "shift_backspace_forward_delete", R.string.typing_shift_backspace_forward_title),
+        switch(10, "modifier_drag", R.string.typing_modifier_drag_title),
+        switch(11, "layer_drag", R.string.typing_layer_drag_title),
+        switch(12, "web_backspace_key_events", R.string.typing_web_backspace_key_title),
+        number(13, "alternates_gap_dp", R.string.keypress_alternates_gap_title, 0..48, "dp"),
+        decimal(14, "alternates_font_scale", R.string.keypress_alternates_size_title, 0.7f..3.2f, "×"),
+        number(15, "alternates_padding_dp", R.string.keypress_alternates_padding_title, 0..32, "dp"),
+        switch(16, "alternates_balanced", R.string.keypress_alternates_balanced_title),
+        switch(17, "alternates_nearest_first", R.string.keypress_alternates_nearest_title),
+        switch(18, "alternates_centred", R.string.keypress_alternates_centred_title),
+        switch(19, "remember_punctuation_pick", R.string.keypress_remember_punctuation_title),
+        switch(20, "alternates_by_use", R.string.keypress_alternates_by_use_title),
+        switch(21, "alternates_hold_to_select", R.string.keypress_alternates_hold_title),
+        switch(22, "long_press_follows_system", R.string.keypress_long_press_system_title),
+        number(23, "multitap_timeout_ms", R.string.keypress_multitap_timeout_title, 300..3000, "ms"),
+        number(24, "key_repeat_start_delay_ms", R.string.keypress_repeat_start_title, 150..3000, "ms"),
+        number(25, "delete_repeat_interval_ms", R.string.keypress_delete_repeat_title, 20..200, "ms"),
+        switch(26, "delete_hold_deletes_words", R.string.keypress_hold_words_title),
+        number(27, "delete_letters_first_ms", R.string.keypress_letters_first_title, 0..5000, "ms"),
+        switch(28, "delete_word_stops_at_punctuation", R.string.keypress_word_stops_punctuation_title),
+        switch(29, "delete_word_stops_at_capitals", R.string.keypress_word_stops_capitals_title),
+        switch(30, "delete_word_stops_at_digits", R.string.keypress_word_stops_digits_title),
+        switch(31, "delete_word_whole_addresses", R.string.keypress_word_whole_addresses_title),
+        number(32, "word_delete_repeat_interval_ms", R.string.keypress_word_delete_repeat_title, 60..500, "ms"),
+        number(33, "space_repeat_interval_ms", R.string.keypress_space_repeat_title, 20..200, "ms"),
+        number(34, "custom_key_repeat_interval_ms", R.string.keypress_custom_repeat_title, 20..200, "ms"),
+        switch(35, "flicks_repeat", R.string.keypress_flicks_repeat_title),
+        number(36, "haptic_strength_ms", R.string.keypress_haptic_strength_title, 5..60, "ms"),
+        switch(37, "haptic_on_long_press", R.string.keypress_long_press_haptics_title),
+        switch(38, "haptic_on_long_press_release", R.string.keypress_long_press_release_title),
+        switch(39, "haptic_on_cursor_move", R.string.keypress_cursor_haptics_title),
+        switch(40, "vibrate_on_space", R.string.keypress_vibrate_space_title),
+        switch(41, "vibrate_on_delete_swipe", R.string.keypress_vibrate_delete_swipe_title),
+        switch(42, "vibrate_on_repeat", R.string.keypress_vibrate_repeat_title),
+        switch(43, "respect_system_touch_feedback", R.string.keypress_system_touch_title),
+        switch(44, "haptics_as_hardware_feedback", R.string.keypress_haptics_hardware_title),
+        switch(45, "haptics_respect_dnd", R.string.keypress_dnd_mute_title),
+        switch(46, "sound_on_repeat", R.string.keypress_sound_repeat_title),
+        switch(47, "key_popup", R.string.keypress_popup_title),
+        switch(48, "key_popup_in_numeric_fields", R.string.keypress_popup_numeric_title),
+        switch(49, "key_popup_window_band", R.string.keypress_popup_window_band_title),
+    )
+
+    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
+        0 -> s.textEditing.backspaceSwipePreview
+        1 -> s.textEditing.backspaceSwipeSelects
+        2 -> s.textEditing.backspaceWordStepDp
+        3 -> s.textEditing.backspaceCharStepDp
+        4 -> s.textEditing.backspaceSwipeUpClears
+        5 -> s.textEditing.deleteLineSwipes
+        6 -> s.textEditing.deleteLineSwipeUp
+        7 -> s.textEditing.deleteLineSwipeDown
+        8 -> s.textEditing.forwardDeleteSwipe
+        9 -> s.textEditing.shiftBackspaceForwardDelete
+        10 -> s.layoutBehavior.modifierDrag
+        11 -> s.layoutBehavior.layerDrag
+        12 -> s.textEditing.webBackspaceKeyEvents
+        13 -> s.popup.alternatesGapDp
+        14 -> s.popup.alternatesFontScale
+        15 -> s.popup.alternatesPaddingDp
+        16 -> s.popup.alternatesBalanced
+        17 -> s.popup.alternatesNearestFirst
+        18 -> s.popup.alternatesCentred
+        19 -> s.popup.rememberPunctuationPick
+        20 -> s.popup.alternatesByUse
+        21 -> s.popup.alternatesHoldToSelect
+        22 -> s.layoutBehavior.longPressFollowsSystem
+        23 -> s.layoutBehavior.multitapTimeoutMs
+        24 -> s.keyRepeat.startDelayMs
+        25 -> s.keyRepeat.deleteMs
+        26 -> s.textEditing.deleteHoldDeletesWords
+        27 -> s.keyRepeat.lettersFirstMs
+        28 -> s.textEditing.deleteWordStopsAtPunctuation
+        29 -> s.textEditing.deleteWordStopsAtCapitals
+        30 -> s.textEditing.deleteWordStopsAtDigits
+        31 -> s.textEditing.deleteWordWholeAddresses
+        32 -> s.keyRepeat.wordDeleteMs
+        33 -> s.keyRepeat.spaceMs
+        34 -> s.keyRepeat.customKeyMs
+        35 -> s.keyRepeat.flicksRepeat
+        36 -> s.haptics.strengthMs
+        37 -> s.haptics.onLongPress
+        38 -> s.haptics.onLongPressRelease
+        39 -> s.haptics.onCursorMove
+        40 -> s.feedback.vibrateOnSpace
+        41 -> s.feedback.vibrateOnDeleteSwipe
+        42 -> s.feedback.vibrateOnRepeat
+        43 -> s.feedback.respectSystemTouchFeedback
+        44 -> s.feedback.hapticsAsHardwareFeedback
+        45 -> s.feedback.hapticsRespectDnd
+        46 -> s.feedback.soundOnRepeat
+        47 -> s.popup.enabled
+        48 -> s.popup.inNumericFields
+        49 -> s.popup.windowBand
+        else -> Unit
+    }
+
+    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
+        when (row) {
+            0 -> r.setBackspaceSwipePreview(v as Boolean)
+            1 -> r.setBackspaceSwipeSelects(v as Boolean)
+            2 -> r.setBackspaceWordStepDp(v as Int)
+            3 -> r.setBackspaceCharStepDp(v as Int)
+            4 -> r.setBackspaceSwipeUpClears(v as Boolean)
+            5 -> r.setDeleteLineSwipes(v as Boolean)
+            6 -> r.setDeleteLineSwipeUp(v as Boolean)
+            7 -> r.setDeleteLineSwipeDown(v as Boolean)
+            8 -> r.setForwardDeleteSwipe(v as Boolean)
+            9 -> r.setShiftBackspaceForwardDelete(v as Boolean)
+            10 -> r.setModifierDrag(v as Boolean)
+            11 -> r.setLayerDrag(v as Boolean)
+            12 -> r.setWebBackspaceKeyEvents(v as Boolean)
+            13 -> r.setAlternatesGapDp(v as Int)
+            14 -> r.setAlternatesFontScale(v as Float)
+            15 -> r.setAlternatesPaddingDp(v as Int)
+            16 -> r.setAlternatesBalanced(v as Boolean)
+            17 -> r.setAlternatesNearestFirst(v as Boolean)
+            18 -> r.setAlternatesCentred(v as Boolean)
+            19 -> r.setRememberPunctuationPick(v as Boolean)
+            20 -> r.setAlternatesByUse(v as Boolean)
+            21 -> r.setAlternatesHoldToSelect(v as Boolean)
+            22 -> r.setLongPressFollowsSystem(v as Boolean)
+            23 -> r.setMultitapTimeoutMs(v as Int)
+            24 -> r.setKeyRepeatStartDelayMs(v as Int)
+            25 -> r.setDeleteRepeatIntervalMs(v as Int)
+            26 -> r.setDeleteHoldDeletesWords(v as Boolean)
+            27 -> r.setDeleteLettersFirstMs(v as Int)
+            28 -> r.setDeleteWordStopsAtPunctuation(v as Boolean)
+            29 -> r.setDeleteWordStopsAtCapitals(v as Boolean)
+            30 -> r.setDeleteWordStopsAtDigits(v as Boolean)
+            31 -> r.setDeleteWordWholeAddresses(v as Boolean)
+            32 -> r.setWordDeleteRepeatIntervalMs(v as Int)
+            33 -> r.setSpaceRepeatIntervalMs(v as Int)
+            34 -> r.setCustomKeyRepeatIntervalMs(v as Int)
+            35 -> r.setFlicksRepeat(v as Boolean)
+            36 -> r.setHapticStrengthMs(v as Int)
+            37 -> r.setHapticOnLongPress(v as Boolean)
+            38 -> r.setHapticOnLongPressRelease(v as Boolean)
+            39 -> r.setHapticOnCursorMove(v as Boolean)
+            40 -> r.setVibrateOnSpace(v as Boolean)
+            41 -> r.setVibrateOnDeleteSwipe(v as Boolean)
+            42 -> r.setVibrateOnRepeat(v as Boolean)
+            43 -> r.setRespectSystemTouchFeedback(v as Boolean)
+            44 -> r.setHapticsAsHardwareFeedback(v as Boolean)
+            45 -> r.setHapticsRespectDnd(v as Boolean)
+            46 -> r.setSoundOnRepeat(v as Boolean)
+            47 -> r.setKeyPopup(v as Boolean)
+            48 -> r.setKeyPopupInNumericFields(v as Boolean)
+            49 -> r.setKeyPopupWindowBand(v as Boolean)
+        }
+    }
+}
+
+private object AssistantRows7 : AssistantRows() {
+    override fun settings() = listOf(
+        number(0, "key_popup_min_duration_ms", R.string.keypress_popup_min_duration_title, 0..300, "ms"),
+        switch(1, "key_popup_on_key", R.string.keypress_popup_on_key_title),
+        decimal(2, "popup_font_scale", R.string.keypress_popup_font_size_title, 0.7f..1.6f, "×"),
+        number(3, "key_popup_height_dp", R.string.keypress_popup_height_title, 32..160, "dp"),
+        number(4, "key_popup_floating_offset_y_dp", R.string.keypress_popup_offset_y_title, 0..96, "dp"),
+        number(5, "key_popup_floating_offset_x_dp", R.string.keypress_popup_offset_x_title, -64..64, "dp"),
+        number(6, "key_popup_corner_radius_dp", R.string.keypress_popup_radius_title, 0..40, "dp"),
+        switch(7, "alternates_tiles", R.string.keypress_alternates_tiles_title),
+        decimal(8, "key_preview_width_scale", R.string.keypress_preview_width_title, 0.6f..2f, "×"),
         choice(
-            46, "pop_text", R.string.keypress_pop_text_title,
+            9, "pop_text", R.string.keypress_pop_text_title,
             listOf(
                 "NEVER" to R.string.keypress_pop_text_never,
                 "CORRECTIONS" to R.string.keypress_pop_text_corrections,
@@ -1397,141 +1566,27 @@ private object AssistantRows6 : AssistantRows() {
                 "EVERY_KEY" to R.string.keypress_pop_text_every_key,
             ),
         ),
-        number(47, "pop_text_copies", R.string.keypress_pop_text_copies_title, 1..6, ""),
-        switch(48, "long_press_hints", R.string.keypress_long_press_hints_title),
+        number(10, "pop_text_copies", R.string.keypress_pop_text_copies_title, 1..6, ""),
+        switch(11, "long_press_hints", R.string.keypress_long_press_hints_title),
         choice(
-            49, "corner_hint_source", R.string.keypress_hint_source_title,
+            12, "corner_hint_source", R.string.keypress_hint_source_title,
             listOf(
                 "LONG_PRESS" to R.string.keypress_hint_source_hold,
                 "SHIFT" to R.string.keypress_hint_source_shift,
             ),
         ),
-    )
-
-    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.popup.alternatesGapDp
-        1 -> s.popup.alternatesFontScale
-        2 -> s.popup.alternatesPaddingDp
-        3 -> s.popup.alternatesBalanced
-        4 -> s.popup.alternatesNearestFirst
-        5 -> s.popup.alternatesCentred
-        6 -> s.popup.rememberPunctuationPick
-        7 -> s.popup.alternatesByUse
-        8 -> s.popup.alternatesHoldToSelect
-        9 -> s.layoutBehavior.longPressFollowsSystem
-        10 -> s.layoutBehavior.multitapTimeoutMs
-        11 -> s.keyRepeat.startDelayMs
-        12 -> s.keyRepeat.deleteMs
-        13 -> s.textEditing.deleteHoldDeletesWords
-        14 -> s.keyRepeat.lettersFirstMs
-        15 -> s.textEditing.deleteWordStopsAtPunctuation
-        16 -> s.textEditing.deleteWordStopsAtCapitals
-        17 -> s.textEditing.deleteWordStopsAtDigits
-        18 -> s.textEditing.deleteWordWholeAddresses
-        19 -> s.keyRepeat.wordDeleteMs
-        20 -> s.keyRepeat.spaceMs
-        21 -> s.keyRepeat.customKeyMs
-        22 -> s.keyRepeat.flicksRepeat
-        23 -> s.haptics.strengthMs
-        24 -> s.haptics.onLongPress
-        25 -> s.haptics.onLongPressRelease
-        26 -> s.haptics.onCursorMove
-        27 -> s.feedback.vibrateOnSpace
-        28 -> s.feedback.vibrateOnDeleteSwipe
-        29 -> s.feedback.vibrateOnRepeat
-        30 -> s.feedback.respectSystemTouchFeedback
-        31 -> s.feedback.hapticsAsHardwareFeedback
-        32 -> s.feedback.hapticsRespectDnd
-        33 -> s.feedback.soundOnRepeat
-        34 -> s.popup.enabled
-        35 -> s.popup.inNumericFields
-        36 -> s.popup.windowBand
-        37 -> s.popup.minDurationMs
-        38 -> s.popup.onKey
-        39 -> s.popup.fontScale
-        40 -> s.popup.heightDp
-        41 -> s.popup.floatingOffsetYDp
-        42 -> s.popup.floatingOffsetXDp
-        43 -> s.popup.cornerRadiusDp
-        44 -> s.popup.alternatesTiles
-        45 -> s.popup.previewWidthScale
-        46 -> s.popup.popText.name
-        47 -> s.popup.popTextCopies
-        48 -> s.longPressHints
-        49 -> s.layoutBehavior.cornerHintSource.name
-        else -> Unit
-    }
-
-    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
-        when (row) {
-            0 -> r.setAlternatesGapDp(v as Int)
-            1 -> r.setAlternatesFontScale(v as Float)
-            2 -> r.setAlternatesPaddingDp(v as Int)
-            3 -> r.setAlternatesBalanced(v as Boolean)
-            4 -> r.setAlternatesNearestFirst(v as Boolean)
-            5 -> r.setAlternatesCentred(v as Boolean)
-            6 -> r.setRememberPunctuationPick(v as Boolean)
-            7 -> r.setAlternatesByUse(v as Boolean)
-            8 -> r.setAlternatesHoldToSelect(v as Boolean)
-            9 -> r.setLongPressFollowsSystem(v as Boolean)
-            10 -> r.setMultitapTimeoutMs(v as Int)
-            11 -> r.setKeyRepeatStartDelayMs(v as Int)
-            12 -> r.setDeleteRepeatIntervalMs(v as Int)
-            13 -> r.setDeleteHoldDeletesWords(v as Boolean)
-            14 -> r.setDeleteLettersFirstMs(v as Int)
-            15 -> r.setDeleteWordStopsAtPunctuation(v as Boolean)
-            16 -> r.setDeleteWordStopsAtCapitals(v as Boolean)
-            17 -> r.setDeleteWordStopsAtDigits(v as Boolean)
-            18 -> r.setDeleteWordWholeAddresses(v as Boolean)
-            19 -> r.setWordDeleteRepeatIntervalMs(v as Int)
-            20 -> r.setSpaceRepeatIntervalMs(v as Int)
-            21 -> r.setCustomKeyRepeatIntervalMs(v as Int)
-            22 -> r.setFlicksRepeat(v as Boolean)
-            23 -> r.setHapticStrengthMs(v as Int)
-            24 -> r.setHapticOnLongPress(v as Boolean)
-            25 -> r.setHapticOnLongPressRelease(v as Boolean)
-            26 -> r.setHapticOnCursorMove(v as Boolean)
-            27 -> r.setVibrateOnSpace(v as Boolean)
-            28 -> r.setVibrateOnDeleteSwipe(v as Boolean)
-            29 -> r.setVibrateOnRepeat(v as Boolean)
-            30 -> r.setRespectSystemTouchFeedback(v as Boolean)
-            31 -> r.setHapticsAsHardwareFeedback(v as Boolean)
-            32 -> r.setHapticsRespectDnd(v as Boolean)
-            33 -> r.setSoundOnRepeat(v as Boolean)
-            34 -> r.setKeyPopup(v as Boolean)
-            35 -> r.setKeyPopupInNumericFields(v as Boolean)
-            36 -> r.setKeyPopupWindowBand(v as Boolean)
-            37 -> r.setKeyPopupMinDurationMs(v as Int)
-            38 -> r.setKeyPopupOnKey(v as Boolean)
-            39 -> r.setPopupFontScale(v as Float)
-            40 -> r.setKeyPopupHeightDp(v as Int)
-            41 -> r.setKeyPopupFloatingOffsetYDp(v as Int)
-            42 -> r.setKeyPopupFloatingOffsetXDp(v as Int)
-            43 -> r.setKeyPopupCornerRadiusDp(v as Int)
-            44 -> r.setAlternatesTiles(v as Boolean)
-            45 -> r.setKeyPreviewWidthScale(v as Float)
-            46 -> r.setPopText(com.wasimaster.wmkeyboard.core.settings.PopTextMode.valueOf(v as String))
-            47 -> r.setPopTextCopies(v as Int)
-            48 -> r.setLongPressHints(v as Boolean)
-            49 -> r.setCornerHintSource(com.wasimaster.wmkeyboard.core.layout.CornerHintSource.valueOf(v as String))
-        }
-    }
-}
-
-private object AssistantRows7 : AssistantRows() {
-    override fun settings() = listOf(
         choice(
-            0, "shift_hints", R.string.keypress_shift_hints_title,
+            13, "shift_hints", R.string.keypress_shift_hints_title,
             listOf(
                 "KEEP" to R.string.keypress_shift_hints_keep,
                 "HIDE" to R.string.keypress_shift_hints_hide,
                 "NEXT_OR_HIDE" to R.string.keypress_shift_hints_next,
             ),
         ),
-        switch(1, "show_all_popup_keys", R.string.keypress_all_accents_title),
-        switch(2, "no_letter_accents", R.string.keypress_no_accents_title),
+        switch(14, "show_all_popup_keys", R.string.keypress_all_accents_title),
+        switch(15, "no_letter_accents", R.string.keypress_no_accents_title),
         choice(
-            3, "top_row_holds", R.string.keypress_top_row_holds_title,
+            16, "top_row_holds", R.string.keypress_top_row_holds_title,
             listOf(
                 "AUTO" to R.string.keypress_top_row_holds_auto,
                 "DIGITS" to R.string.keypress_top_row_holds_digits,
@@ -1539,58 +1594,59 @@ private object AssistantRows7 : AssistantRows() {
                 "NONE" to R.string.keypress_top_row_holds_none,
             ),
         ),
-        switch(4, "native_letters_first", R.string.keypress_native_letters_title),
-        switch(5, "other_languages_letters", R.string.keypress_other_languages_letters_title),
-        switch(6, "shifted_popup_keys", R.string.keypress_shifted_popup_title),
-        switch(7, "symbols_long_press_numpad", R.string.keypress_symbols_numpad_title),
-        switch(8, "raw_clipboard_shortcuts", R.string.keypress_ctrl_raw_title),
-        switch(9, "globe_drag_shortcuts", R.string.keypress_globe_drag_title),
-        switch(10, "key_swipes_on", R.string.typing_key_swipes_title),
-        switch(11, "auto_download_language_data", R.string.langemoji_lang_auto_download_title),
-        switch(12, "auto_pair_romanized", R.string.langemoji_lang_autopair_title),
-        switch(13, "carry_word_on_language_switch", R.string.langemoji_lang_carry_word_title),
+        switch(17, "native_letters_first", R.string.keypress_native_letters_title),
+        switch(18, "other_languages_letters", R.string.keypress_other_languages_letters_title),
+        switch(19, "shifted_popup_keys", R.string.keypress_shifted_popup_title),
+        switch(20, "symbols_long_press_numpad", R.string.keypress_symbols_numpad_title),
+        switch(21, "raw_clipboard_shortcuts", R.string.keypress_ctrl_raw_title),
+        switch(22, "globe_drag_shortcuts", R.string.keypress_globe_drag_title),
+        switch(23, "key_swipes_on", R.string.typing_key_swipes_title),
+        switch(24, "auto_download_language_data", R.string.langemoji_lang_auto_download_title),
+        switch(25, "auto_pair_romanized", R.string.langemoji_lang_autopair_title),
+        switch(26, "carry_word_on_language_switch", R.string.langemoji_lang_carry_word_title),
         choice(
-            14, "switcher_extra_stop", R.string.langemoji_lang_switcher_extra_title,
+            27, "switcher_extra_stop", R.string.langemoji_lang_switcher_extra_title,
             listOf(
                 "NONE" to R.string.langemoji_lang_switcher_extra_none_label,
                 "LANGUAGE_SETTINGS" to R.string.langemoji_lang_switcher_extra_settings_label,
                 "KEYBOARDS" to R.string.langemoji_lang_switcher_extra_keyboards_label,
             ),
         ),
-        switch(15, "switcher_steps_languages", R.string.langemoji_lang_steps_languages_title),
-        switch(16, "os_language_switcher", R.string.langemoji_lang_os_switcher_title),
-        switch(17, "subtype_app_name_first", R.string.langemoji_lang_app_name_first_title),
-        switch(18, "vietnamese_old_tone_style", R.string.languages_vietnamese_old_tones_title),
-        switch(19, "vietnamese_strict_tones", R.string.languages_vietnamese_strict_tones_title),
-        switch(20, "vietnamese_restore_marks", R.string.languages_vietnamese_restore_marks_title),
+        switch(28, "switcher_steps_languages", R.string.langemoji_lang_steps_languages_title),
+        switch(29, "os_language_switcher", R.string.langemoji_lang_os_switcher_title),
+        switch(30, "subtype_app_name_first", R.string.langemoji_lang_app_name_first_title),
+        switch(31, "vietnamese_old_tone_style", R.string.languages_vietnamese_old_tones_title),
+        switch(32, "vietnamese_strict_tones", R.string.languages_vietnamese_strict_tones_title),
+        switch(33, "vietnamese_restore_marks", R.string.languages_vietnamese_restore_marks_title),
         choice(
-            21, "vietnamese_bare_w", R.string.languages_vietnamese_bare_w_title,
+            34, "vietnamese_bare_w", R.string.languages_vietnamese_bare_w_title,
             listOf(
                 "HORN" to R.string.languages_vietnamese_bare_w_horn_title,
                 "LETTER_AT_START" to R.string.languages_vietnamese_bare_w_start_title,
                 "LETTER" to R.string.languages_vietnamese_bare_w_letter_title,
             ),
         ),
-        switch(22, "vietnamese_forms_first", R.string.languages_vietnamese_forms_first_title),
-        switch(23, "bengali_vowel_twice", R.string.languages_bengali_vowel_twice_title),
+        switch(35, "vietnamese_forms_first", R.string.languages_vietnamese_forms_first_title),
+        switch(36, "bengali_vowel_no_glide", R.string.languages_bengali_vowel_no_glide_title),
+        switch(37, "bengali_vowel_twice", R.string.languages_bengali_vowel_twice_title),
         choice(
-            24, "transliteration_hints", R.string.languages_translit_hints_row_title,
+            38, "transliteration_hints", R.string.languages_translit_hints_row_title,
             listOf(
                 "OFF" to R.string.languages_translit_hints_off_label,
                 "ADDED" to R.string.languages_translit_hints_added_label,
                 "CLUSTER" to R.string.languages_translit_hints_cluster_label,
             ),
         ),
-        switch(25, "khipro_english", R.string.languages_khipro_english_title),
-        switch(26, "phonetic_english_switch", R.string.languages_phonetic_english_switch_title),
-        switch(27, "bengali_ansi_allowed", R.string.languages_ansi_allowed_title),
-        switch(28, "burmese_zawgyi_allowed", R.string.languages_zawgyi_allowed_title),
-        switch(29, "burmese_unicode_key_font", R.string.languages_zawgyi_key_font_title),
-        switch(30, "cjk_traditional_output", R.string.languages_cjk_traditional_title),
-        switch(31, "cjk_traditional_button", R.string.languages_cjk_traditional_button_title),
-        switch(32, "cjk_reading_in_field", R.string.languages_cjk_reading_in_field_title),
+        switch(39, "khipro_english", R.string.languages_khipro_english_title),
+        switch(40, "phonetic_english_switch", R.string.languages_phonetic_english_switch_title),
+        switch(41, "bengali_ansi_allowed", R.string.languages_ansi_allowed_title),
+        switch(42, "burmese_zawgyi_allowed", R.string.languages_zawgyi_allowed_title),
+        switch(43, "burmese_unicode_key_font", R.string.languages_zawgyi_key_font_title),
+        switch(44, "cjk_traditional_output", R.string.languages_cjk_traditional_title),
+        switch(45, "cjk_traditional_button", R.string.languages_cjk_traditional_button_title),
+        switch(46, "cjk_reading_in_field", R.string.languages_cjk_reading_in_field_title),
         choice(
-            33, "cjk_reading_on_switch", R.string.languages_cjk_reading_on_switch_title,
+            47, "cjk_reading_on_switch", R.string.languages_cjk_reading_on_switch_title,
             listOf(
                 "CONVERT" to R.string.languages_cjk_reading_on_switch_convert,
                 "TYPED" to R.string.languages_cjk_reading_on_switch_typed,
@@ -1598,7 +1654,7 @@ private object AssistantRows7 : AssistantRows() {
             ),
         ),
         choice(
-            34, "cjk_han_region", R.string.languages_cjk_region_title,
+            48, "cjk_han_region", R.string.languages_cjk_region_title,
             listOf(
                 "GENERIC" to R.string.languages_cjk_region_generic_title,
                 "TAIWAN" to R.string.languages_cjk_region_taiwan_title,
@@ -1606,516 +1662,517 @@ private object AssistantRows7 : AssistantRows() {
                 "HONG_KONG" to R.string.languages_cjk_region_hong_kong_title,
             ),
         ),
-        switch(35, "jyutping_lazy", R.string.languages_cjk_lazy_title),
-        switch(36, "hanja_suggestions", R.string.languages_cjk_hanja_title),
-        switch(37, "kana_loose_marks", R.string.languages_cjk_loose_marks_title),
-        switch(38, "cjk_kyujitai_output", R.string.languages_cjk_kyujitai_title),
-        switch(39, "kana_backspace", R.string.languages_cjk_kana_backspace_title),
-        switch(40, "kana_flick_only", R.string.languages_cjk_flick_only_title),
-        switch(41, "pinyin_jianpin", R.string.languages_cjk_jianpin_title),
-        switch(42, "pinyin_prediction", R.string.languages_cjk_prediction_title),
-        switch(43, "pinyin_shortcuts", R.string.languages_cjk_shortcuts_title),
-        switch(44, "pinyin_fuzzy", R.string.languages_cjk_fuzzy_title),
-        switch(45, "pinyin_double_pinyin_backspace", R.string.languages_cjk_double_pinyin_backspace_title),
-        choice(
-            46, "khipro_semicolon", R.string.languages_khipro_semicolon_title,
-            listOf(
-                "RIGHT_OF_SPACE" to R.string.languages_khipro_semicolon_right_label,
-                "LEFT_OF_SPACE" to R.string.languages_khipro_semicolon_left_label,
-                "SWAPPED_WITH_DARI" to R.string.languages_khipro_semicolon_dari_label,
-            ),
-        ),
-        choice(47, "location_format", R.string.location_format_title, com.wasimaster.wmkeyboard.core.location.LocationFormat.entries.map { it.name to it.labelRes }),
-        choice(48, "location_precision", R.string.location_precision_title, com.wasimaster.wmkeyboard.core.location.LocationPrecision.entries.map { it.name to it.labelRes }),
-        switch(49, "location_lookup_address", R.string.location_lookup_address_title),
+        switch(49, "jyutping_lazy", R.string.languages_cjk_lazy_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.layoutBehavior.shiftHints.name
-        1 -> s.layoutBehavior.showAllPopupKeys
-        2 -> s.layoutBehavior.noLetterAccents
-        3 -> s.layoutBehavior.topRowHolds.name
-        4 -> s.layoutBehavior.nativeLettersFirst
-        5 -> s.layoutBehavior.otherLanguagesLetters
-        6 -> s.layoutBehavior.shiftedPopupKeys
-        7 -> s.layoutBehavior.symbolsLongPressNumpad
-        8 -> s.rawClipboardShortcuts
-        9 -> s.longPressLetterActions.globeDrag
-        10 -> s.gesture.keySwipesOn
-        11 -> s.autoDownloadLanguageData
-        12 -> s.autoPairRomanized
-        13 -> s.carryWordOnLanguageSwitch
-        14 -> s.layoutBehavior.switcherExtraStop.name
-        15 -> s.layoutBehavior.switcherStepsLanguages
-        16 -> s.osLanguageSwitcher
-        17 -> s.subtypeAppNameFirst
-        18 -> s.vietnamese.oldToneStyle
-        19 -> s.vietnamese.strictTones
-        20 -> s.vietnamese.restoreMarks
-        21 -> s.vietnamese.bareW.name
-        22 -> s.vietnamese.formsFirst
-        23 -> s.suggestionStrip.bengaliVowelTwice
-        24 -> s.layoutBehavior.transliterationHints.name
-        25 -> s.suggestionStrip.khiproEnglish
-        26 -> s.suggestionStrip.phoneticEnglishSwitch
-        27 -> s.suggestionStrip.bengaliAnsiAllowed
-        28 -> s.suggestionStrip.burmeseZawgyiAllowed
-        29 -> s.suggestionStrip.burmeseUnicodeKeyFont
-        30 -> s.cjk.traditionalOutput
-        31 -> s.cjk.traditionalButton
-        32 -> s.cjk.readingInField
-        33 -> s.cjk.readingOnSwitch.name
-        34 -> s.cjk.hanRegion.name
-        35 -> s.cjk.jyutpingLazy
-        36 -> s.cjk.hanjaSuggestions
-        37 -> s.cjk.kanaLooseMarks
-        38 -> s.cjk.kyujitaiOutput
-        39 -> s.cjk.kanaBackspace
-        40 -> s.cjk.kanaFlickOnly
-        41 -> s.cjk.pinyinJianpin
-        42 -> s.cjk.pinyinPrediction
-        43 -> s.cjk.pinyinShortcuts
-        44 -> s.cjk.pinyinFuzzy
-        45 -> s.cjk.pinyinDoublePinyinBackspace
-        46 -> s.layoutBehavior.khiproSemicolon.name
-        47 -> s.location.format.name
-        48 -> s.location.precision.name
-        49 -> s.location.lookupAddress
+        0 -> s.popup.minDurationMs
+        1 -> s.popup.onKey
+        2 -> s.popup.fontScale
+        3 -> s.popup.heightDp
+        4 -> s.popup.floatingOffsetYDp
+        5 -> s.popup.floatingOffsetXDp
+        6 -> s.popup.cornerRadiusDp
+        7 -> s.popup.alternatesTiles
+        8 -> s.popup.previewWidthScale
+        9 -> s.popup.popText.name
+        10 -> s.popup.popTextCopies
+        11 -> s.longPressHints
+        12 -> s.layoutBehavior.cornerHintSource.name
+        13 -> s.layoutBehavior.shiftHints.name
+        14 -> s.layoutBehavior.showAllPopupKeys
+        15 -> s.layoutBehavior.noLetterAccents
+        16 -> s.layoutBehavior.topRowHolds.name
+        17 -> s.layoutBehavior.nativeLettersFirst
+        18 -> s.layoutBehavior.otherLanguagesLetters
+        19 -> s.layoutBehavior.shiftedPopupKeys
+        20 -> s.layoutBehavior.symbolsLongPressNumpad
+        21 -> s.rawClipboardShortcuts
+        22 -> s.longPressLetterActions.globeDrag
+        23 -> s.gesture.keySwipesOn
+        24 -> s.autoDownloadLanguageData
+        25 -> s.autoPairRomanized
+        26 -> s.carryWordOnLanguageSwitch
+        27 -> s.layoutBehavior.switcherExtraStop.name
+        28 -> s.layoutBehavior.switcherStepsLanguages
+        29 -> s.osLanguageSwitcher
+        30 -> s.subtypeAppNameFirst
+        31 -> s.vietnamese.oldToneStyle
+        32 -> s.vietnamese.strictTones
+        33 -> s.vietnamese.restoreMarks
+        34 -> s.vietnamese.bareW.name
+        35 -> s.vietnamese.formsFirst
+        36 -> s.suggestionStrip.bengaliVowelNoGlide
+        37 -> s.suggestionStrip.bengaliVowelTwice
+        38 -> s.layoutBehavior.transliterationHints.name
+        39 -> s.suggestionStrip.khiproEnglish
+        40 -> s.suggestionStrip.phoneticEnglishSwitch
+        41 -> s.suggestionStrip.bengaliAnsiAllowed
+        42 -> s.suggestionStrip.burmeseZawgyiAllowed
+        43 -> s.suggestionStrip.burmeseUnicodeKeyFont
+        44 -> s.cjk.traditionalOutput
+        45 -> s.cjk.traditionalButton
+        46 -> s.cjk.readingInField
+        47 -> s.cjk.readingOnSwitch.name
+        48 -> s.cjk.hanRegion.name
+        49 -> s.cjk.jyutpingLazy
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setShiftHints(com.wasimaster.wmkeyboard.core.layout.ShiftHintMode.valueOf(v as String))
-            1 -> r.setShowAllPopupKeys(v as Boolean)
-            2 -> r.setNoLetterAccents(v as Boolean)
-            3 -> r.setTopRowHolds(com.wasimaster.wmkeyboard.core.settings.TopRowHolds.valueOf(v as String))
-            4 -> r.setNativeLettersFirst(v as Boolean)
-            5 -> r.setOtherLanguagesLetters(v as Boolean)
-            6 -> r.setShiftedPopupKeys(v as Boolean)
-            7 -> r.setSymbolsLongPressNumpad(v as Boolean)
-            8 -> r.setRawClipboardShortcuts(v as Boolean)
-            9 -> r.setGlobeDragShortcuts(v as Boolean)
-            10 -> r.setKeySwipesOn(v as Boolean)
-            11 -> r.setAutoDownloadLanguageData(v as Boolean)
-            12 -> r.setAutoPairRomanized(v as Boolean)
-            13 -> r.setCarryWordOnLanguageSwitch(v as Boolean)
-            14 -> r.setSwitcherExtraStop(com.wasimaster.wmkeyboard.core.settings.SwitcherExtraStop.valueOf(v as String))
-            15 -> r.setSwitcherStepsLanguages(v as Boolean)
-            16 -> r.setOsLanguageSwitcher(v as Boolean)
-            17 -> r.setSubtypeAppNameFirst(v as Boolean)
-            18 -> r.setVietnameseOldToneStyle(v as Boolean)
-            19 -> r.setVietnameseStrictTones(v as Boolean)
-            20 -> r.setVietnameseRestoreMarks(v as Boolean)
-            21 -> r.setVietnameseBareW(com.wasimaster.wmkeyboard.core.input.composer.VietnameseBareW.valueOf(v as String))
-            22 -> r.setVietnameseFormsFirst(v as Boolean)
-            23 -> r.setBengaliVowelTwice(v as Boolean)
-            24 -> r.setTransliterationHints(com.wasimaster.wmkeyboard.core.settings.TransliterationHintMode.valueOf(v as String))
-            25 -> r.setKhiproEnglish(v as Boolean)
-            26 -> r.setPhoneticEnglishSwitch(v as Boolean)
-            27 -> r.setBengaliAnsiAllowed(v as Boolean)
-            28 -> r.setBurmeseZawgyiAllowed(v as Boolean)
-            29 -> r.setBurmeseUnicodeKeyFont(v as Boolean)
-            30 -> r.setCjkTraditionalOutput(v as Boolean)
-            31 -> r.setCjkTraditionalButton(v as Boolean)
-            32 -> r.setCjkReadingInField(v as Boolean)
-            33 -> r.setCjkReadingOnSwitch(com.wasimaster.wmkeyboard.core.settings.ReadingOnSwitch.valueOf(v as String))
-            34 -> r.setCjkHanRegion(com.wasimaster.wmkeyboard.core.input.composer.HanVariant.HanRegion.valueOf(v as String))
-            35 -> r.setJyutpingLazy(v as Boolean)
-            36 -> r.setHanjaSuggestions(v as Boolean)
-            37 -> r.setKanaLooseMarks(v as Boolean)
-            38 -> r.setCjkKyujitaiOutput(v as Boolean)
-            39 -> r.setKanaBackspace(v as Boolean)
-            40 -> r.setKanaFlickOnly(v as Boolean)
-            41 -> r.setPinyinJianpin(v as Boolean)
-            42 -> r.setPinyinPrediction(v as Boolean)
-            43 -> r.setPinyinShortcuts(v as Boolean)
-            44 -> r.setPinyinFuzzy(v as Boolean)
-            45 -> r.setPinyinDoublePinyinBackspace(v as Boolean)
-            46 -> r.setKhiproSemicolon(com.wasimaster.wmkeyboard.core.layout.KhiproSemicolon.valueOf(v as String))
-            47 -> r.setLocationFormat(com.wasimaster.wmkeyboard.core.location.LocationFormat.valueOf(v as String))
-            48 -> r.setLocationPrecision(com.wasimaster.wmkeyboard.core.location.LocationPrecision.valueOf(v as String))
-            49 -> r.setLocationLookupAddress(v as Boolean)
+            0 -> r.setKeyPopupMinDurationMs(v as Int)
+            1 -> r.setKeyPopupOnKey(v as Boolean)
+            2 -> r.setPopupFontScale(v as Float)
+            3 -> r.setKeyPopupHeightDp(v as Int)
+            4 -> r.setKeyPopupFloatingOffsetYDp(v as Int)
+            5 -> r.setKeyPopupFloatingOffsetXDp(v as Int)
+            6 -> r.setKeyPopupCornerRadiusDp(v as Int)
+            7 -> r.setAlternatesTiles(v as Boolean)
+            8 -> r.setKeyPreviewWidthScale(v as Float)
+            9 -> r.setPopText(com.wasimaster.wmkeyboard.core.settings.PopTextMode.valueOf(v as String))
+            10 -> r.setPopTextCopies(v as Int)
+            11 -> r.setLongPressHints(v as Boolean)
+            12 -> r.setCornerHintSource(com.wasimaster.wmkeyboard.core.layout.CornerHintSource.valueOf(v as String))
+            13 -> r.setShiftHints(com.wasimaster.wmkeyboard.core.layout.ShiftHintMode.valueOf(v as String))
+            14 -> r.setShowAllPopupKeys(v as Boolean)
+            15 -> r.setNoLetterAccents(v as Boolean)
+            16 -> r.setTopRowHolds(com.wasimaster.wmkeyboard.core.settings.TopRowHolds.valueOf(v as String))
+            17 -> r.setNativeLettersFirst(v as Boolean)
+            18 -> r.setOtherLanguagesLetters(v as Boolean)
+            19 -> r.setShiftedPopupKeys(v as Boolean)
+            20 -> r.setSymbolsLongPressNumpad(v as Boolean)
+            21 -> r.setRawClipboardShortcuts(v as Boolean)
+            22 -> r.setGlobeDragShortcuts(v as Boolean)
+            23 -> r.setKeySwipesOn(v as Boolean)
+            24 -> r.setAutoDownloadLanguageData(v as Boolean)
+            25 -> r.setAutoPairRomanized(v as Boolean)
+            26 -> r.setCarryWordOnLanguageSwitch(v as Boolean)
+            27 -> r.setSwitcherExtraStop(com.wasimaster.wmkeyboard.core.settings.SwitcherExtraStop.valueOf(v as String))
+            28 -> r.setSwitcherStepsLanguages(v as Boolean)
+            29 -> r.setOsLanguageSwitcher(v as Boolean)
+            30 -> r.setSubtypeAppNameFirst(v as Boolean)
+            31 -> r.setVietnameseOldToneStyle(v as Boolean)
+            32 -> r.setVietnameseStrictTones(v as Boolean)
+            33 -> r.setVietnameseRestoreMarks(v as Boolean)
+            34 -> r.setVietnameseBareW(com.wasimaster.wmkeyboard.core.input.composer.VietnameseBareW.valueOf(v as String))
+            35 -> r.setVietnameseFormsFirst(v as Boolean)
+            36 -> r.setBengaliVowelNoGlide(v as Boolean)
+            37 -> r.setBengaliVowelTwice(v as Boolean)
+            38 -> r.setTransliterationHints(com.wasimaster.wmkeyboard.core.settings.TransliterationHintMode.valueOf(v as String))
+            39 -> r.setKhiproEnglish(v as Boolean)
+            40 -> r.setPhoneticEnglishSwitch(v as Boolean)
+            41 -> r.setBengaliAnsiAllowed(v as Boolean)
+            42 -> r.setBurmeseZawgyiAllowed(v as Boolean)
+            43 -> r.setBurmeseUnicodeKeyFont(v as Boolean)
+            44 -> r.setCjkTraditionalOutput(v as Boolean)
+            45 -> r.setCjkTraditionalButton(v as Boolean)
+            46 -> r.setCjkReadingInField(v as Boolean)
+            47 -> r.setCjkReadingOnSwitch(com.wasimaster.wmkeyboard.core.settings.ReadingOnSwitch.valueOf(v as String))
+            48 -> r.setCjkHanRegion(com.wasimaster.wmkeyboard.core.input.composer.HanVariant.HanRegion.valueOf(v as String))
+            49 -> r.setJyutpingLazy(v as Boolean)
         }
     }
 }
 
 private object AssistantRows8 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "location_locate_on_open", R.string.location_locate_on_open_title),
-        switch(1, "lookup_recordings", R.string.lookup_settings_recordings_title),
-        switch(2, "lookup_keep_recordings", R.string.lookup_settings_keep_recordings_title),
-        switch(3, "power_saving_low_memory", R.string.tooldetail_power_low_memory_title),
-        switch(4, "power_saving_drop_warm_models", R.string.tooldetail_power_drop_warm_models_title),
+        switch(0, "hanja_suggestions", R.string.languages_cjk_hanja_title),
+        switch(1, "kana_loose_marks", R.string.languages_cjk_loose_marks_title),
+        switch(2, "cjk_kyujitai_output", R.string.languages_cjk_kyujitai_title),
+        switch(3, "kana_backspace", R.string.languages_cjk_kana_backspace_title),
+        switch(4, "kana_flick_only", R.string.languages_cjk_flick_only_title),
+        switch(5, "pinyin_jianpin", R.string.languages_cjk_jianpin_title),
+        switch(6, "pinyin_prediction", R.string.languages_cjk_prediction_title),
+        switch(7, "pinyin_shortcuts", R.string.languages_cjk_shortcuts_title),
+        switch(8, "pinyin_fuzzy", R.string.languages_cjk_fuzzy_title),
+        switch(9, "pinyin_double_pinyin_backspace", R.string.languages_cjk_double_pinyin_backspace_title),
         choice(
-            5, "media_open_on", R.string.tooldetail_media_open_on_title,
+            10, "khipro_semicolon", R.string.languages_khipro_semicolon_title,
+            listOf(
+                "RIGHT_OF_SPACE" to R.string.languages_khipro_semicolon_right_label,
+                "LEFT_OF_SPACE" to R.string.languages_khipro_semicolon_left_label,
+                "SWAPPED_WITH_DARI" to R.string.languages_khipro_semicolon_dari_label,
+            ),
+        ),
+        choice(11, "location_format", R.string.location_format_title, com.wasimaster.wmkeyboard.core.location.LocationFormat.entries.map { it.name to it.labelRes }),
+        choice(12, "location_precision", R.string.location_precision_title, com.wasimaster.wmkeyboard.core.location.LocationPrecision.entries.map { it.name to it.labelRes }),
+        switch(13, "location_lookup_address", R.string.location_lookup_address_title),
+        switch(14, "location_locate_on_open", R.string.location_locate_on_open_title),
+        switch(15, "lookup_recordings", R.string.lookup_settings_recordings_title),
+        switch(16, "lookup_keep_recordings", R.string.lookup_settings_keep_recordings_title),
+        switch(17, "power_saving_low_memory", R.string.tooldetail_power_low_memory_title),
+        switch(18, "power_saving_drop_warm_models", R.string.tooldetail_power_drop_warm_models_title),
+        choice(
+            19, "media_open_on", R.string.tooldetail_media_open_on_title,
             listOf(
                 "TRENDING" to R.string.tooldetail_media_open_on_trending,
                 "RECENT_GIFS" to R.string.tooldetail_media_open_on_recent,
                 "NOTHING" to R.string.tooldetail_media_open_on_nothing,
             ),
         ),
-        switch(6, "media_remember_search", R.string.tooldetail_media_remember_search_title),
-        switch(7, "mozc_numbers", R.string.languages_mozc_numbers_title),
-        choice(8, "music_text_format", R.string.music_text_format_title, com.wasimaster.wmkeyboard.core.music.MusicTextFormat.entries.map { it.name to it.labelRes }),
-        choice(9, "music_card_style", R.string.music_card_style_title, com.wasimaster.wmkeyboard.core.music.MusicCardStyle.entries.map { it.name to it.labelRes }),
-        number(10, "music_clip_seconds", R.string.music_clip_seconds_title, 6..12, "s"),
-        switch(11, "music_now_playing_first", R.string.music_now_playing_first_title),
-        switch(12, "music_keep_history", R.string.music_keep_history_title),
-        switch(13, "smart_chip_note_line_clips_in_incognito", R.string.typing_smart_note_line_clips_incognito_title),
+        switch(20, "media_remember_search", R.string.tooldetail_media_remember_search_title),
+        switch(21, "mozc_numbers", R.string.languages_mozc_numbers_title),
+        choice(22, "music_text_format", R.string.music_text_format_title, com.wasimaster.wmkeyboard.core.music.MusicTextFormat.entries.map { it.name to it.labelRes }),
+        choice(23, "music_card_style", R.string.music_card_style_title, com.wasimaster.wmkeyboard.core.music.MusicCardStyle.entries.map { it.name to it.labelRes }),
+        number(24, "music_clip_seconds", R.string.music_clip_seconds_title, 6..12, "s"),
+        switch(25, "music_now_playing_first", R.string.music_now_playing_first_title),
+        switch(26, "music_keep_history", R.string.music_keep_history_title),
+        switch(27, "smart_chip_note_line_clips_in_incognito", R.string.typing_smart_note_line_clips_incognito_title),
         choice(
-            14, "notes_editor", R.string.tooldetail_notes_editor_title,
+            28, "notes_editor", R.string.tooldetail_notes_editor_title,
             listOf(
                 "RICH" to R.string.tooldetail_notes_editor_rich_label,
                 "MARKDOWN" to R.string.tooldetail_notes_editor_markdown_label,
             ),
         ),
-        switch(15, "notes_fold_headings", R.string.tooldetail_notes_fold_title),
+        switch(29, "notes_fold_headings", R.string.tooldetail_notes_fold_title),
         choice(
-            16, "notes_sticky_headings", R.string.tooldetail_notes_sticky_title,
+            30, "notes_sticky_headings", R.string.tooldetail_notes_sticky_title,
             listOf(
                 "OFF" to R.string.tooldetail_notes_sticky_off_label,
                 "LISTS" to R.string.tooldetail_notes_sticky_lists_label,
                 "ALL" to R.string.tooldetail_notes_sticky_all_label,
             ),
         ),
-        switch(17, "notes_render_markdown", R.string.tooldetail_notes_markdown_title),
-        switch(18, "notes_keep_toolbar", R.string.tooldetail_notes_keep_toolbar_title),
-        switch(19, "notes_tap_inserts", R.string.tooldetail_notes_tap_inserts_title),
-        switch(20, "notes_open_in_editor", R.string.tooldetail_notes_open_editor_title),
+        switch(31, "notes_render_markdown", R.string.tooldetail_notes_markdown_title),
+        switch(32, "notes_keep_toolbar", R.string.tooldetail_notes_keep_toolbar_title),
+        switch(33, "notes_tap_inserts", R.string.tooldetail_notes_tap_inserts_title),
+        switch(34, "notes_open_in_editor", R.string.tooldetail_notes_open_editor_title),
         choice(
-            21, "notes_panel_opens_on", R.string.tooldetail_notes_panel_start_title,
+            35, "notes_panel_opens_on", R.string.tooldetail_notes_panel_start_title,
             listOf(
                 "LIST" to R.string.tooldetail_notes_panel_start_list_label,
                 "LAST_NOTE" to R.string.tooldetail_notes_panel_start_last_label,
             ),
         ),
         choice(
-            22, "notes_panel_layout", R.string.tooldetail_notes_panel_layout_title,
+            36, "notes_panel_layout", R.string.tooldetail_notes_panel_layout_title,
             listOf(
                 "SHELF" to R.string.tooldetail_notes_panel_layout_shelf_label,
                 "TIMELINE" to R.string.tooldetail_notes_panel_layout_timeline_label,
             ),
         ),
         choice(
-            23, "one_finger_delete", R.string.typing_one_finger_delete_title,
+            37, "one_finger_delete", R.string.typing_one_finger_delete_title,
             listOf(
                 "OFF" to CommonR.string.common_off,
                 "LETTERS" to R.string.typing_backspace_unit_character,
                 "WORDS" to R.string.typing_backspace_unit_word,
             ),
         ),
-        number(24, "one_finger_distance_dp", R.string.typing_one_finger_distance_title, 24..96, "dp"),
-        switch(25, "remember_layout_per_app", R.string.langemoji_lang_per_app_toggle_title),
-        switch(26, "photo_rotate_enabled", R.string.photo_rotation_on_title),
-        switch(27, "photo_landscape_only", R.string.photo_rotation_wide_title),
-        switch(28, "photo_safe_search", R.string.photo_rotation_safe_title),
-        switch(29, "photo_fetch_on_metered", R.string.photo_rotation_metered_title),
-        switch(30, "photo_seed_palette", R.string.photo_rotation_seed_palette_title),
-        switch(31, "photo_readability_guard", R.string.photo_rotation_readability_title),
-        percent(32, "photo_key_opacity", R.string.photo_rotation_key_opacity_title, 20..100),
-        number(33, "photo_pool_target", R.string.photo_rotation_pool_title, 3..20, ""),
-        number(34, "photo_pool_budget_mb", R.string.photo_rotation_budget_title, 8..128, "MB"),
-        switch(35, "pinch_gestures", R.string.typing_pinch_gestures_title),
-        switch(36, "incognito", R.string.privacy_incognito_title),
-        switch(37, "auto_incognito", R.string.privacy_auto_incognito_title),
-        switch(38, "secure_window", R.string.privacy_secure_window_title),
-        switch(39, "learn_from_typing", R.string.privacy_learn_typing_title),
-        switch(40, "add_words_to_system_dictionary", R.string.privacy_system_dictionary_title),
-        switch(41, "use_system_dictionary", R.string.privacy_use_system_dictionary_title),
-        switch(42, "expand_user_dict_shortcuts", R.string.privacy_dict_shortcuts_title),
-        switch(43, "voice_enabled", R.string.voice_enabled_title),
-        switch(44, "voice_strip_language_chip", R.string.voice_strip_language_title),
-        switch(45, "voice_strip_mic_right", R.string.voice_strip_mic_right_title),
-        switch(46, "voice_strip_close_when_done", R.string.voice_strip_close_done_title),
-        switch(47, "voice_strip_slim", R.string.voice_strip_slim_title),
-        switch(48, "voice_keep_screen_on", R.string.voice_keep_screen_on_title),
-        switch(49, "voice_spoken_punctuation", R.string.voice_punctuation_title),
+        switch(38, "one_finger_on_symbols", R.string.typing_one_finger_symbols_title),
+        number(39, "one_finger_distance_dp", R.string.typing_one_finger_distance_title, 24..96, "dp"),
+        switch(40, "remember_layout_per_app", R.string.langemoji_lang_per_app_toggle_title),
+        switch(41, "photo_rotate_enabled", R.string.photo_rotation_on_title),
+        switch(42, "photo_landscape_only", R.string.photo_rotation_wide_title),
+        switch(43, "photo_safe_search", R.string.photo_rotation_safe_title),
+        switch(44, "photo_fetch_on_metered", R.string.photo_rotation_metered_title),
+        switch(45, "photo_seed_palette", R.string.photo_rotation_seed_palette_title),
+        switch(46, "photo_readability_guard", R.string.photo_rotation_readability_title),
+        percent(47, "photo_key_opacity", R.string.photo_rotation_key_opacity_title, 20..100),
+        number(48, "photo_pool_target", R.string.photo_rotation_pool_title, 3..20, ""),
+        number(49, "photo_pool_budget_mb", R.string.photo_rotation_budget_title, 8..128, "MB"),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.location.locateOnOpen
-        1 -> s.lookup.recordings
-        2 -> s.lookup.keepRecordings
-        3 -> s.powerSaving.lowMemory
-        4 -> s.powerSaving.dropWarmModels
-        5 -> s.gif.openOn.name
-        6 -> s.gif.rememberSearch
-        7 -> s.cjk.mozcNumbers
-        8 -> s.music.textFormat.name
-        9 -> s.music.cardStyle.name
-        10 -> s.music.clipSeconds
-        11 -> s.music.nowPlayingFirst
-        12 -> s.music.keepHistory
-        13 -> s.smartChips.noteLineClipsInIncognito
-        14 -> s.notes.editor.name
-        15 -> s.notes.foldHeadings
-        16 -> s.notes.stickyHeadings.name
-        17 -> s.notes.renderMarkdown
-        18 -> s.notes.keepToolbar
-        19 -> s.notes.tapInserts
-        20 -> s.notes.openInEditor
-        21 -> s.notes.panelOpensOn.name
-        22 -> s.notes.panelLayout.name
-        23 -> s.gesture.oneFingerDelete.name
-        24 -> s.gesture.oneFingerDistanceDp
-        25 -> s.perAppLanguage.enabled
-        26 -> s.photoBackground.rotateEnabled
-        27 -> s.photoBackground.landscapeOnly
-        28 -> s.photoBackground.safeSearch
-        29 -> s.photoBackground.fetchOnMetered
-        30 -> s.photoBackground.seedPalette
-        31 -> s.photoBackground.readabilityGuard
-        32 -> s.photoBackground.keyOpacity
-        33 -> s.photoBackground.poolTarget
-        34 -> s.photoBackground.poolBudgetMb
-        35 -> s.gesture.pinchGestures
-        36 -> s.incognito
-        37 -> s.autoIncognito
-        38 -> s.layoutBehavior.secureWindow
-        39 -> s.learnFromTyping
-        40 -> s.addWordsToSystemDictionary
-        41 -> s.suggestionStrip.useSystemDictionary
-        42 -> s.suggestionStrip.expandUserDictShortcuts
-        43 -> s.voiceBar.enabled
-        44 -> s.voiceBar.stripLanguageChip
-        45 -> s.voiceBar.stripMicRight
-        46 -> s.voiceBar.stripCloseWhenDone
-        47 -> s.voiceBar.stripSlim
-        48 -> s.voiceBar.keepScreenOn
-        49 -> s.voiceSpokenPunctuation
+        0 -> s.cjk.hanjaSuggestions
+        1 -> s.cjk.kanaLooseMarks
+        2 -> s.cjk.kyujitaiOutput
+        3 -> s.cjk.kanaBackspace
+        4 -> s.cjk.kanaFlickOnly
+        5 -> s.cjk.pinyinJianpin
+        6 -> s.cjk.pinyinPrediction
+        7 -> s.cjk.pinyinShortcuts
+        8 -> s.cjk.pinyinFuzzy
+        9 -> s.cjk.pinyinDoublePinyinBackspace
+        10 -> s.layoutBehavior.khiproSemicolon.name
+        11 -> s.location.format.name
+        12 -> s.location.precision.name
+        13 -> s.location.lookupAddress
+        14 -> s.location.locateOnOpen
+        15 -> s.lookup.recordings
+        16 -> s.lookup.keepRecordings
+        17 -> s.powerSaving.lowMemory
+        18 -> s.powerSaving.dropWarmModels
+        19 -> s.gif.openOn.name
+        20 -> s.gif.rememberSearch
+        21 -> s.cjk.mozcNumbers
+        22 -> s.music.textFormat.name
+        23 -> s.music.cardStyle.name
+        24 -> s.music.clipSeconds
+        25 -> s.music.nowPlayingFirst
+        26 -> s.music.keepHistory
+        27 -> s.smartChips.noteLineClipsInIncognito
+        28 -> s.notes.editor.name
+        29 -> s.notes.foldHeadings
+        30 -> s.notes.stickyHeadings.name
+        31 -> s.notes.renderMarkdown
+        32 -> s.notes.keepToolbar
+        33 -> s.notes.tapInserts
+        34 -> s.notes.openInEditor
+        35 -> s.notes.panelOpensOn.name
+        36 -> s.notes.panelLayout.name
+        37 -> s.gesture.oneFingerDelete.name
+        38 -> s.gesture.oneFingerOnSymbols
+        39 -> s.gesture.oneFingerDistanceDp
+        40 -> s.perAppLanguage.enabled
+        41 -> s.photoBackground.rotateEnabled
+        42 -> s.photoBackground.landscapeOnly
+        43 -> s.photoBackground.safeSearch
+        44 -> s.photoBackground.fetchOnMetered
+        45 -> s.photoBackground.seedPalette
+        46 -> s.photoBackground.readabilityGuard
+        47 -> s.photoBackground.keyOpacity
+        48 -> s.photoBackground.poolTarget
+        49 -> s.photoBackground.poolBudgetMb
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setLocationLocateOnOpen(v as Boolean)
-            1 -> r.updateLookup { it.copy(recordings = v as Boolean) }
-            2 -> r.updateLookup { it.copy(keepRecordings = v as Boolean) }
-            3 -> r.setPowerSavingLowMemory(v as Boolean)
-            4 -> r.setPowerSavingDropWarmModels(v as Boolean)
-            5 -> r.setMediaOpenOn(com.wasimaster.wmkeyboard.core.settings.MediaOpenOn.valueOf(v as String))
-            6 -> r.setMediaRememberSearch(v as Boolean)
-            7 -> r.setMozcNumbers(v as Boolean)
-            8 -> r.setMusicTextFormat(com.wasimaster.wmkeyboard.core.music.MusicTextFormat.valueOf(v as String))
-            9 -> r.setMusicCardStyle(com.wasimaster.wmkeyboard.core.music.MusicCardStyle.valueOf(v as String))
-            10 -> r.setMusicClipSeconds(v as Int)
-            11 -> r.setMusicNowPlayingFirst(v as Boolean)
-            12 -> r.setMusicKeepHistory(v as Boolean)
-            13 -> r.setSmartChipNoteLineClipsInIncognito(v as Boolean)
-            14 -> r.setNotesEditor(com.wasimaster.wmkeyboard.core.settings.NoteEditorKind.valueOf(v as String))
-            15 -> r.setNotesFoldHeadings(v as Boolean)
-            16 -> r.setNotesStickyHeadings(com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings.valueOf(v as String))
-            17 -> r.setNotesRenderMarkdown(v as Boolean)
-            18 -> r.setNotesKeepToolbar(v as Boolean)
-            19 -> r.setNotesTapInserts(v as Boolean)
-            20 -> r.setNotesOpenInEditor(v as Boolean)
-            21 -> r.setNotesPanelOpensOn(com.wasimaster.wmkeyboard.core.settings.NotesPanelStart.valueOf(v as String))
-            22 -> r.setNotesPanelLayout(com.wasimaster.wmkeyboard.core.settings.NotesPanelLayout.valueOf(v as String))
-            23 -> r.setOneFingerDelete(com.wasimaster.wmkeyboard.core.settings.OneFingerDelete.valueOf(v as String))
-            24 -> r.setOneFingerDistanceDp(v as Int)
-            25 -> r.setRememberLayoutPerApp(v as Boolean)
-            26 -> r.setPhotoRotateEnabled(v as Boolean)
-            27 -> r.setPhotoLandscapeOnly(v as Boolean)
-            28 -> r.setPhotoSafeSearch(v as Boolean)
-            29 -> r.setPhotoFetchOnMetered(v as Boolean)
-            30 -> r.setPhotoSeedPalette(v as Boolean)
-            31 -> r.setPhotoReadabilityGuard(v as Boolean)
-            32 -> r.setPhotoKeyOpacity(v as Float)
-            33 -> r.setPhotoPoolTarget(v as Int)
-            34 -> r.setPhotoPoolBudgetMb(v as Int)
-            35 -> r.setPinchGestures(v as Boolean)
-            36 -> r.setIncognito(v as Boolean)
-            37 -> r.setAutoIncognito(v as Boolean)
-            38 -> r.setSecureWindow(v as Boolean)
-            39 -> r.setLearnFromTyping(v as Boolean)
-            40 -> r.setAddWordsToSystemDictionary(v as Boolean)
-            41 -> r.setUseSystemDictionary(v as Boolean)
-            42 -> r.setExpandUserDictShortcuts(v as Boolean)
-            43 -> r.setVoiceEnabled(v as Boolean)
-            44 -> r.setVoiceStripLanguageChip(v as Boolean)
-            45 -> r.setVoiceStripMicRight(v as Boolean)
-            46 -> r.setVoiceStripCloseWhenDone(v as Boolean)
-            47 -> r.setVoiceStripSlim(v as Boolean)
-            48 -> r.setVoiceKeepScreenOn(v as Boolean)
-            49 -> r.setVoiceSpokenPunctuation(v as Boolean)
+            0 -> r.setHanjaSuggestions(v as Boolean)
+            1 -> r.setKanaLooseMarks(v as Boolean)
+            2 -> r.setCjkKyujitaiOutput(v as Boolean)
+            3 -> r.setKanaBackspace(v as Boolean)
+            4 -> r.setKanaFlickOnly(v as Boolean)
+            5 -> r.setPinyinJianpin(v as Boolean)
+            6 -> r.setPinyinPrediction(v as Boolean)
+            7 -> r.setPinyinShortcuts(v as Boolean)
+            8 -> r.setPinyinFuzzy(v as Boolean)
+            9 -> r.setPinyinDoublePinyinBackspace(v as Boolean)
+            10 -> r.setKhiproSemicolon(com.wasimaster.wmkeyboard.core.layout.KhiproSemicolon.valueOf(v as String))
+            11 -> r.setLocationFormat(com.wasimaster.wmkeyboard.core.location.LocationFormat.valueOf(v as String))
+            12 -> r.setLocationPrecision(com.wasimaster.wmkeyboard.core.location.LocationPrecision.valueOf(v as String))
+            13 -> r.setLocationLookupAddress(v as Boolean)
+            14 -> r.setLocationLocateOnOpen(v as Boolean)
+            15 -> r.updateLookup { it.copy(recordings = v as Boolean) }
+            16 -> r.updateLookup { it.copy(keepRecordings = v as Boolean) }
+            17 -> r.setPowerSavingLowMemory(v as Boolean)
+            18 -> r.setPowerSavingDropWarmModels(v as Boolean)
+            19 -> r.setMediaOpenOn(com.wasimaster.wmkeyboard.core.settings.MediaOpenOn.valueOf(v as String))
+            20 -> r.setMediaRememberSearch(v as Boolean)
+            21 -> r.setMozcNumbers(v as Boolean)
+            22 -> r.setMusicTextFormat(com.wasimaster.wmkeyboard.core.music.MusicTextFormat.valueOf(v as String))
+            23 -> r.setMusicCardStyle(com.wasimaster.wmkeyboard.core.music.MusicCardStyle.valueOf(v as String))
+            24 -> r.setMusicClipSeconds(v as Int)
+            25 -> r.setMusicNowPlayingFirst(v as Boolean)
+            26 -> r.setMusicKeepHistory(v as Boolean)
+            27 -> r.setSmartChipNoteLineClipsInIncognito(v as Boolean)
+            28 -> r.setNotesEditor(com.wasimaster.wmkeyboard.core.settings.NoteEditorKind.valueOf(v as String))
+            29 -> r.setNotesFoldHeadings(v as Boolean)
+            30 -> r.setNotesStickyHeadings(com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings.valueOf(v as String))
+            31 -> r.setNotesRenderMarkdown(v as Boolean)
+            32 -> r.setNotesKeepToolbar(v as Boolean)
+            33 -> r.setNotesTapInserts(v as Boolean)
+            34 -> r.setNotesOpenInEditor(v as Boolean)
+            35 -> r.setNotesPanelOpensOn(com.wasimaster.wmkeyboard.core.settings.NotesPanelStart.valueOf(v as String))
+            36 -> r.setNotesPanelLayout(com.wasimaster.wmkeyboard.core.settings.NotesPanelLayout.valueOf(v as String))
+            37 -> r.setOneFingerDelete(com.wasimaster.wmkeyboard.core.settings.OneFingerDelete.valueOf(v as String))
+            38 -> r.setOneFingerOnSymbols(v as Boolean)
+            39 -> r.setOneFingerDistanceDp(v as Int)
+            40 -> r.setRememberLayoutPerApp(v as Boolean)
+            41 -> r.setPhotoRotateEnabled(v as Boolean)
+            42 -> r.setPhotoLandscapeOnly(v as Boolean)
+            43 -> r.setPhotoSafeSearch(v as Boolean)
+            44 -> r.setPhotoFetchOnMetered(v as Boolean)
+            45 -> r.setPhotoSeedPalette(v as Boolean)
+            46 -> r.setPhotoReadabilityGuard(v as Boolean)
+            47 -> r.setPhotoKeyOpacity(v as Float)
+            48 -> r.setPhotoPoolTarget(v as Int)
+            49 -> r.setPhotoPoolBudgetMb(v as Int)
         }
     }
 }
 
 private object AssistantRows9 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "voice_ai_tidy", R.string.voice_ai_tidy_title),
-        switch(1, "voice_send_after", R.string.voice_send_after_title),
-        switch(2, "voice_mask_swearing", R.string.voice_mask_swearing_title),
-        switch(3, "voice_suppress_punctuation", R.string.voice_suppress_punctuation_title),
-        switch(4, "voice_suppress_symbols", R.string.voice_suppress_symbols_title),
-        switch(5, "voice_system_input", R.string.voice_system_input_title),
-        switch(6, "voice_hold_picks_typing_mode", R.string.voice_hold_picks_title),
-        switch(7, "voice_resume_on_show", R.string.voice_resume_title),
-        switch(8, "voice_pause_media", R.string.voice_pause_media_title),
-        switch(9, "voice_mic_switch", R.string.voice_mic_switch_title),
-        switch(10, "voice_engine_picker", R.string.voice_engine_picker_title),
-        switch(11, "voice_engine_pills", R.string.voice_engine_pills_title),
-        number(12, "voice_mic_gain_db", R.string.voice_mic_gain_title, -10..20, "%1$+d dB"),
-        switch(13, "voice_bias_personal_words", R.string.voice_bias_personal_title),
-        switch(14, "clipboard_full_bleed", R.string.clipboard_full_bleed_title),
-        number(15, "clipboard_panel_extra_height_dp", R.string.clipboard_panel_height_title, 0..600, "dp", zero = R.string.clipboard_panel_height_none to "same as keyboard"),
-        number(16, "panel_over_keys_extra_height_dp", R.string.clipboard_over_keys_height_title, 0..400, "dp", zero = R.string.clipboard_over_keys_height_none to "compact"),
-        switch(17, "clipboard_key_row", R.string.clipboard_key_row_title),
-        choice(18, "clipboard_view", R.string.clipboard_view_title, com.wasimaster.wmkeyboard.core.settings.ClipboardView.entries.map { it.name to it.labelRes }),
-        number(19, "clipboard_grid_columns", R.string.clipboard_columns_title, 1..4, ""),
-        switch(20, "clipboard_grid_rows", R.string.clipboard_grid_rows_title),
-        switch(21, "clipboard_keep_deleted_places", R.string.clipboard_keep_deleted_places_title),
-        number(22, "clipboard_preview_lines", R.string.clipboard_lines_title, 0..20, "", zero = R.string.clipboard_lines_auto to "auto"),
-        choice(23, "clipboard_time_label", R.string.clipboard_time_title, com.wasimaster.wmkeyboard.core.settings.ClipTimeLabel.entries.map { it.name to it.labelRes }),
-        switch(24, "clipboard_show_numbers", R.string.clipboard_numbers_title),
-        switch(25, "clipboard_pinned_tabs", R.string.clipboard_pinned_tabs_title),
-        switch(26, "clipboard_outline_pinned", R.string.clipboard_outline_pinned_title),
-        switch(27, "clipboard_card_buttons", R.string.clipboard_card_buttons_title),
-        choice(28, "clipboard_card_shortcut", R.string.clipboard_card_shortcut_title, com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut.entries.map { it.name to it.labelRes }),
-        switch(29, "clipboard_image_view_button", R.string.clipboard_image_view_button_title),
-        switch(30, "clipboard_hold_paste", R.string.clipboard_hold_paste_title),
-        switch(31, "clipboard_type_out_pastes", R.string.clipboard_type_out_title),
-        switch(32, "clipboard_bump_on_paste", R.string.clipboard_bump_on_paste_title),
-        switch(33, "clipboard_backspace_undoes_paste", R.string.clipboard_backspace_undoes_paste_title),
-        switch(34, "clipboard_type_tags", R.string.clipboard_type_tags_title),
-        switch(35, "clipboard_keep_rich_text", R.string.clipboard_keep_rich_text_title),
-        switch(36, "clipboard_swipe_to_delete", R.string.clipboard_swipe_delete_title),
-        choice(37, "clipboard_swipe_pin", R.string.clipboard_swipe_pin_title, com.wasimaster.wmkeyboard.core.settings.ClipSwipePin.entries.map { it.name to it.labelRes }),
-        switch(38, "clipboard_undo_delete", R.string.clipboard_undo_delete_title),
-        switch(39, "clipboard_confirm_pinned_delete", R.string.clipboard_confirm_pinned_delete_title),
-        switch(40, "clipboard_search", R.string.clipboard_search_title),
-        switch(41, "clipboard_search_regex", R.string.clipboard_search_regex_title),
-        switch(42, "clipboard_regex_whole", R.string.clipboard_regex_whole_title),
-        switch(43, "clipboard_search_notes", R.string.clipboard_search_notes_title),
-        switch(44, "clipboard_clear_button", R.string.clipboard_clear_button_title),
-        switch(45, "clipboard_add_button", R.string.clipboard_add_button_title),
-        switch(46, "clipboard_link_previews", R.string.clipboard_link_previews_title),
-        switch(47, "clipboard_open_links_in_app", R.string.clipboard_open_links_in_app_title),
-        switch(48, "toast_on_copy", R.string.clipboard_toast_title),
-        switch(49, "clipboard_pinned_last", R.string.clipboard_pinned_last_title),
+        switch(0, "pinch_gestures", R.string.typing_pinch_gestures_title),
+        switch(1, "incognito", R.string.privacy_incognito_title),
+        switch(2, "auto_incognito", R.string.privacy_auto_incognito_title),
+        switch(3, "secure_window", R.string.privacy_secure_window_title),
+        switch(4, "learn_from_typing", R.string.privacy_learn_typing_title),
+        switch(5, "add_words_to_system_dictionary", R.string.privacy_system_dictionary_title),
+        switch(6, "use_system_dictionary", R.string.privacy_use_system_dictionary_title),
+        switch(7, "expand_user_dict_shortcuts", R.string.privacy_dict_shortcuts_title),
+        switch(8, "voice_enabled", R.string.voice_enabled_title),
+        switch(9, "voice_strip_language_chip", R.string.voice_strip_language_title),
+        switch(10, "voice_strip_mic_right", R.string.voice_strip_mic_right_title),
+        switch(11, "voice_strip_close_when_done", R.string.voice_strip_close_done_title),
+        switch(12, "voice_strip_slim", R.string.voice_strip_slim_title),
+        switch(13, "voice_keep_screen_on", R.string.voice_keep_screen_on_title),
+        switch(14, "voice_spoken_punctuation", R.string.voice_punctuation_title),
+        switch(15, "voice_ai_tidy", R.string.voice_ai_tidy_title),
+        switch(16, "voice_send_after", R.string.voice_send_after_title),
+        switch(17, "voice_mask_swearing", R.string.voice_mask_swearing_title),
+        switch(18, "voice_suppress_punctuation", R.string.voice_suppress_punctuation_title),
+        switch(19, "voice_suppress_symbols", R.string.voice_suppress_symbols_title),
+        switch(20, "voice_system_input", R.string.voice_system_input_title),
+        switch(21, "voice_hold_picks_typing_mode", R.string.voice_hold_picks_title),
+        switch(22, "voice_resume_on_show", R.string.voice_resume_title),
+        switch(23, "voice_pause_media", R.string.voice_pause_media_title),
+        switch(24, "voice_mic_switch", R.string.voice_mic_switch_title),
+        switch(25, "voice_engine_picker", R.string.voice_engine_picker_title),
+        switch(26, "voice_engine_pills", R.string.voice_engine_pills_title),
+        number(27, "voice_mic_gain_db", R.string.voice_mic_gain_title, -10..20, "%1$+d dB"),
+        switch(28, "voice_bias_personal_words", R.string.voice_bias_personal_title),
+        switch(29, "clipboard_full_bleed", R.string.clipboard_full_bleed_title),
+        number(30, "clipboard_panel_extra_height_dp", R.string.clipboard_panel_height_title, 0..600, "dp", zero = R.string.clipboard_panel_height_none to "same as keyboard"),
+        number(31, "panel_over_keys_extra_height_dp", R.string.clipboard_over_keys_height_title, 0..400, "dp", zero = R.string.clipboard_over_keys_height_none to "compact"),
+        switch(32, "clipboard_key_row", R.string.clipboard_key_row_title),
+        choice(33, "clipboard_view", R.string.clipboard_view_title, com.wasimaster.wmkeyboard.core.settings.ClipboardView.entries.map { it.name to it.labelRes }),
+        number(34, "clipboard_grid_columns", R.string.clipboard_columns_title, 1..4, ""),
+        switch(35, "clipboard_grid_rows", R.string.clipboard_grid_rows_title),
+        switch(36, "clipboard_keep_deleted_places", R.string.clipboard_keep_deleted_places_title),
+        number(37, "clipboard_preview_lines", R.string.clipboard_lines_title, 0..20, "", zero = R.string.clipboard_lines_auto to "auto"),
+        choice(38, "clipboard_time_label", R.string.clipboard_time_title, com.wasimaster.wmkeyboard.core.settings.ClipTimeLabel.entries.map { it.name to it.labelRes }),
+        switch(39, "clipboard_show_numbers", R.string.clipboard_numbers_title),
+        switch(40, "clipboard_pinned_tabs", R.string.clipboard_pinned_tabs_title),
+        switch(41, "clipboard_outline_pinned", R.string.clipboard_outline_pinned_title),
+        switch(42, "clipboard_card_buttons", R.string.clipboard_card_buttons_title),
+        choice(43, "clipboard_card_shortcut", R.string.clipboard_card_shortcut_title, com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut.entries.map { it.name to it.labelRes }),
+        switch(44, "clipboard_image_view_button", R.string.clipboard_image_view_button_title),
+        switch(45, "clipboard_hold_paste", R.string.clipboard_hold_paste_title),
+        switch(46, "clipboard_type_out_pastes", R.string.clipboard_type_out_title),
+        switch(47, "clipboard_bump_on_paste", R.string.clipboard_bump_on_paste_title),
+        switch(48, "clipboard_backspace_undoes_paste", R.string.clipboard_backspace_undoes_paste_title),
+        switch(49, "clipboard_type_tags", R.string.clipboard_type_tags_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.voiceBar.aiTidy
-        1 -> s.voiceBar.sendAfter
-        2 -> s.voiceBar.maskSwearing
-        3 -> s.voiceBar.suppressPunctuation
-        4 -> s.voiceBar.suppressSymbols
-        5 -> s.voiceBar.systemInput
-        6 -> s.voiceBar.holdPicksTypingMode
-        7 -> s.voiceBar.resumeOnShow
-        8 -> s.voiceBar.pauseMedia
-        9 -> s.voiceBar.micSwitch
-        10 -> s.voiceBar.enginePicker
-        11 -> s.voiceBar.enginePills
-        12 -> s.voiceBar.micGainDb
-        13 -> s.whisper.biasPersonalWords
-        14 -> s.clipboard.fullBleed
-        15 -> s.clipboard.panelExtraHeightDp
-        16 -> s.layoutBehavior.panelOverKeysExtraHeightDp
-        17 -> s.clipboard.keyRow
-        18 -> s.clipboard.view.name
-        19 -> s.clipboard.gridColumns
-        20 -> s.clipboard.gridRows
-        21 -> s.clipboard.keepDeletedPlaces
-        22 -> s.clipboard.previewLines
-        23 -> s.clipboard.timeLabel.name
-        24 -> s.clipboard.showNumbers
-        25 -> s.clipboard.pinnedTabs
-        26 -> s.clipboard.outlinePinned
-        27 -> s.clipboard.cardButtons
-        28 -> s.clipboard.cardShortcut.name
-        29 -> s.clipboard.imageViewButton
-        30 -> s.clipboard.holdPaste
-        31 -> s.clipboard.typeOutPastes
-        32 -> s.clipboard.bumpOnPaste
-        33 -> s.clipboard.backspaceUndoesPaste
-        34 -> s.clipboard.typeTags
-        35 -> s.clipboard.keepRichText
-        36 -> s.clipboard.swipeToDelete
-        37 -> s.clipboard.swipePin.name
-        38 -> s.clipboard.undoDelete
-        39 -> s.clipboard.confirmPinnedDelete
-        40 -> s.clipboard.search
-        41 -> s.clipboard.searchRegex
-        42 -> s.clipboard.regexWhole
-        43 -> s.clipboard.searchNotes
-        44 -> s.clipboard.clearButton
-        45 -> s.clipboard.addButton
-        46 -> s.clipboard.linkPreviews
-        47 -> s.clipboard.openLinksInApp
-        48 -> s.feedback.toastOnCopy
-        49 -> s.clipboard.pinnedLast
+        0 -> s.gesture.pinchGestures
+        1 -> s.incognito
+        2 -> s.autoIncognito
+        3 -> s.layoutBehavior.secureWindow
+        4 -> s.learnFromTyping
+        5 -> s.addWordsToSystemDictionary
+        6 -> s.suggestionStrip.useSystemDictionary
+        7 -> s.suggestionStrip.expandUserDictShortcuts
+        8 -> s.voiceBar.enabled
+        9 -> s.voiceBar.stripLanguageChip
+        10 -> s.voiceBar.stripMicRight
+        11 -> s.voiceBar.stripCloseWhenDone
+        12 -> s.voiceBar.stripSlim
+        13 -> s.voiceBar.keepScreenOn
+        14 -> s.voiceSpokenPunctuation
+        15 -> s.voiceBar.aiTidy
+        16 -> s.voiceBar.sendAfter
+        17 -> s.voiceBar.maskSwearing
+        18 -> s.voiceBar.suppressPunctuation
+        19 -> s.voiceBar.suppressSymbols
+        20 -> s.voiceBar.systemInput
+        21 -> s.voiceBar.holdPicksTypingMode
+        22 -> s.voiceBar.resumeOnShow
+        23 -> s.voiceBar.pauseMedia
+        24 -> s.voiceBar.micSwitch
+        25 -> s.voiceBar.enginePicker
+        26 -> s.voiceBar.enginePills
+        27 -> s.voiceBar.micGainDb
+        28 -> s.whisper.biasPersonalWords
+        29 -> s.clipboard.fullBleed
+        30 -> s.clipboard.panelExtraHeightDp
+        31 -> s.layoutBehavior.panelOverKeysExtraHeightDp
+        32 -> s.clipboard.keyRow
+        33 -> s.clipboard.view.name
+        34 -> s.clipboard.gridColumns
+        35 -> s.clipboard.gridRows
+        36 -> s.clipboard.keepDeletedPlaces
+        37 -> s.clipboard.previewLines
+        38 -> s.clipboard.timeLabel.name
+        39 -> s.clipboard.showNumbers
+        40 -> s.clipboard.pinnedTabs
+        41 -> s.clipboard.outlinePinned
+        42 -> s.clipboard.cardButtons
+        43 -> s.clipboard.cardShortcut.name
+        44 -> s.clipboard.imageViewButton
+        45 -> s.clipboard.holdPaste
+        46 -> s.clipboard.typeOutPastes
+        47 -> s.clipboard.bumpOnPaste
+        48 -> s.clipboard.backspaceUndoesPaste
+        49 -> s.clipboard.typeTags
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setVoiceAiTidy(v as Boolean)
-            1 -> r.setVoiceSendAfter(v as Boolean)
-            2 -> r.setVoiceMaskSwearing(v as Boolean)
-            3 -> r.setVoiceSuppressPunctuation(v as Boolean)
-            4 -> r.setVoiceSuppressSymbols(v as Boolean)
-            5 -> r.setVoiceSystemInput(v as Boolean)
-            6 -> r.setVoiceHoldPicksTypingMode(v as Boolean)
-            7 -> r.setVoiceResumeOnShow(v as Boolean)
-            8 -> r.setVoicePauseMedia(v as Boolean)
-            9 -> r.setVoiceMicSwitch(v as Boolean)
-            10 -> r.setVoiceEnginePicker(v as Boolean)
-            11 -> r.setVoiceEnginePills(v as Boolean)
-            12 -> r.setVoiceMicGainDb(v as Int)
-            13 -> r.setVoiceBiasPersonalWords(v as Boolean)
-            14 -> r.setClipboardFullBleed(v as Boolean)
-            15 -> r.setClipboardPanelExtraHeightDp(v as Int)
-            16 -> r.setPanelOverKeysExtraHeightDp(v as Int)
-            17 -> r.setClipboardKeyRow(v as Boolean)
-            18 -> r.setClipboardView(com.wasimaster.wmkeyboard.core.settings.ClipboardView.valueOf(v as String))
-            19 -> r.setClipboardGridColumns(v as Int)
-            20 -> r.setClipboardGridRows(v as Boolean)
-            21 -> r.setClipboardKeepDeletedPlaces(v as Boolean)
-            22 -> r.setClipboardPreviewLines(v as Int)
-            23 -> r.setClipboardTimeLabel(com.wasimaster.wmkeyboard.core.settings.ClipTimeLabel.valueOf(v as String))
-            24 -> r.setClipboardShowNumbers(v as Boolean)
-            25 -> r.setClipboardPinnedTabs(v as Boolean)
-            26 -> r.setClipboardOutlinePinned(v as Boolean)
-            27 -> r.setClipboardCardButtons(v as Boolean)
-            28 -> r.setClipboardCardShortcut(com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut.valueOf(v as String))
-            29 -> r.setClipboardImageViewButton(v as Boolean)
-            30 -> r.setClipboardHoldPaste(v as Boolean)
-            31 -> r.setClipboardTypeOutPastes(v as Boolean)
-            32 -> r.setClipboardBumpOnPaste(v as Boolean)
-            33 -> r.setClipboardBackspaceUndoesPaste(v as Boolean)
-            34 -> r.setClipboardTypeTags(v as Boolean)
-            35 -> r.setClipboardKeepRichText(v as Boolean)
-            36 -> r.setClipboardSwipeToDelete(v as Boolean)
-            37 -> r.setClipboardSwipePin(com.wasimaster.wmkeyboard.core.settings.ClipSwipePin.valueOf(v as String))
-            38 -> r.setClipboardUndoDelete(v as Boolean)
-            39 -> r.setClipboardConfirmPinnedDelete(v as Boolean)
-            40 -> r.setClipboardSearch(v as Boolean)
-            41 -> r.setClipboardSearchRegex(v as Boolean)
-            42 -> r.setClipboardRegexWhole(v as Boolean)
-            43 -> r.setClipboardSearchNotes(v as Boolean)
-            44 -> r.setClipboardClearButton(v as Boolean)
-            45 -> r.setClipboardAddButton(v as Boolean)
-            46 -> r.setClipboardLinkPreviews(v as Boolean)
-            47 -> r.setClipboardOpenLinksInApp(v as Boolean)
-            48 -> r.setToastOnCopy(v as Boolean)
-            49 -> r.setClipboardPinnedLast(v as Boolean)
+            0 -> r.setPinchGestures(v as Boolean)
+            1 -> r.setIncognito(v as Boolean)
+            2 -> r.setAutoIncognito(v as Boolean)
+            3 -> r.setSecureWindow(v as Boolean)
+            4 -> r.setLearnFromTyping(v as Boolean)
+            5 -> r.setAddWordsToSystemDictionary(v as Boolean)
+            6 -> r.setUseSystemDictionary(v as Boolean)
+            7 -> r.setExpandUserDictShortcuts(v as Boolean)
+            8 -> r.setVoiceEnabled(v as Boolean)
+            9 -> r.setVoiceStripLanguageChip(v as Boolean)
+            10 -> r.setVoiceStripMicRight(v as Boolean)
+            11 -> r.setVoiceStripCloseWhenDone(v as Boolean)
+            12 -> r.setVoiceStripSlim(v as Boolean)
+            13 -> r.setVoiceKeepScreenOn(v as Boolean)
+            14 -> r.setVoiceSpokenPunctuation(v as Boolean)
+            15 -> r.setVoiceAiTidy(v as Boolean)
+            16 -> r.setVoiceSendAfter(v as Boolean)
+            17 -> r.setVoiceMaskSwearing(v as Boolean)
+            18 -> r.setVoiceSuppressPunctuation(v as Boolean)
+            19 -> r.setVoiceSuppressSymbols(v as Boolean)
+            20 -> r.setVoiceSystemInput(v as Boolean)
+            21 -> r.setVoiceHoldPicksTypingMode(v as Boolean)
+            22 -> r.setVoiceResumeOnShow(v as Boolean)
+            23 -> r.setVoicePauseMedia(v as Boolean)
+            24 -> r.setVoiceMicSwitch(v as Boolean)
+            25 -> r.setVoiceEnginePicker(v as Boolean)
+            26 -> r.setVoiceEnginePills(v as Boolean)
+            27 -> r.setVoiceMicGainDb(v as Int)
+            28 -> r.setVoiceBiasPersonalWords(v as Boolean)
+            29 -> r.setClipboardFullBleed(v as Boolean)
+            30 -> r.setClipboardPanelExtraHeightDp(v as Int)
+            31 -> r.setPanelOverKeysExtraHeightDp(v as Int)
+            32 -> r.setClipboardKeyRow(v as Boolean)
+            33 -> r.setClipboardView(com.wasimaster.wmkeyboard.core.settings.ClipboardView.valueOf(v as String))
+            34 -> r.setClipboardGridColumns(v as Int)
+            35 -> r.setClipboardGridRows(v as Boolean)
+            36 -> r.setClipboardKeepDeletedPlaces(v as Boolean)
+            37 -> r.setClipboardPreviewLines(v as Int)
+            38 -> r.setClipboardTimeLabel(com.wasimaster.wmkeyboard.core.settings.ClipTimeLabel.valueOf(v as String))
+            39 -> r.setClipboardShowNumbers(v as Boolean)
+            40 -> r.setClipboardPinnedTabs(v as Boolean)
+            41 -> r.setClipboardOutlinePinned(v as Boolean)
+            42 -> r.setClipboardCardButtons(v as Boolean)
+            43 -> r.setClipboardCardShortcut(com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut.valueOf(v as String))
+            44 -> r.setClipboardImageViewButton(v as Boolean)
+            45 -> r.setClipboardHoldPaste(v as Boolean)
+            46 -> r.setClipboardTypeOutPastes(v as Boolean)
+            47 -> r.setClipboardBumpOnPaste(v as Boolean)
+            48 -> r.setClipboardBackspaceUndoesPaste(v as Boolean)
+            49 -> r.setClipboardTypeTags(v as Boolean)
         }
     }
 }
 
 private object AssistantRows10 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "clipboard_pinned_in_place", R.string.clipboard_pinned_in_place_title),
-        switch(1, "clipboard_pinned_folders", R.string.clipboard_pinned_folders_title),
-        switch(2, "clipboard_text_only", R.string.clipboard_text_only_title),
-        switch(3, "clipboard_suggest_recent", R.string.clipboard_suggest_recent_title),
-        number(4, "clipboard_recent_chips", R.string.clipboard_recent_chips_title, 1..5, ""),
+        switch(0, "clipboard_keep_rich_text", R.string.clipboard_keep_rich_text_title),
+        switch(1, "clipboard_swipe_to_delete", R.string.clipboard_swipe_delete_title),
+        choice(2, "clipboard_swipe_pin", R.string.clipboard_swipe_pin_title, com.wasimaster.wmkeyboard.core.settings.ClipSwipePin.entries.map { it.name to it.labelRes }),
+        switch(3, "clipboard_undo_delete", R.string.clipboard_undo_delete_title),
+        switch(4, "clipboard_confirm_pinned_delete", R.string.clipboard_confirm_pinned_delete_title),
+        switch(5, "clipboard_search", R.string.clipboard_search_title),
+        switch(6, "clipboard_search_regex", R.string.clipboard_search_regex_title),
+        switch(7, "clipboard_regex_whole", R.string.clipboard_regex_whole_title),
+        switch(8, "clipboard_search_notes", R.string.clipboard_search_notes_title),
+        switch(9, "clipboard_clear_button", R.string.clipboard_clear_button_title),
+        switch(10, "clipboard_add_button", R.string.clipboard_add_button_title),
+        switch(11, "clipboard_link_previews", R.string.clipboard_link_previews_title),
+        switch(12, "clipboard_open_links_in_app", R.string.clipboard_open_links_in_app_title),
+        switch(13, "toast_on_copy", R.string.clipboard_toast_title),
+        switch(14, "clipboard_pinned_last", R.string.clipboard_pinned_last_title),
+        switch(15, "clipboard_pinned_in_place", R.string.clipboard_pinned_in_place_title),
+        switch(16, "clipboard_pinned_folders", R.string.clipboard_pinned_folders_title),
+        switch(17, "clipboard_text_only", R.string.clipboard_text_only_title),
+        switch(18, "clipboard_suggest_recent", R.string.clipboard_suggest_recent_title),
+        number(19, "clipboard_recent_chips", R.string.clipboard_recent_chips_title, 1..5, ""),
         choice(
-            5, "clipboard_chip_button", R.string.clipboard_chip_button_title,
+            20, "clipboard_chip_button", R.string.clipboard_chip_button_title,
             listOf(
                 "RECENT" to R.string.clipboard_chip_button_recent,
                 "COLLECT" to R.string.clipboard_chip_button_collect,
@@ -2124,33 +2181,33 @@ private object AssistantRows10 : AssistantRows() {
                 "NONE" to R.string.clipboard_chip_button_none,
             ),
         ),
-        switch(6, "clipboard_chip_hold_labels", R.string.clipboard_chip_hold_labels_title),
-        switch(7, "clipboard_compact_paste_chip", R.string.clipboard_compact_paste_chip_title),
-        switch(8, "clipboard_tuck_expired_chip", R.string.clipboard_tuck_expired_chip_title),
-        choice(9, "clipboard_copied_code_chip", R.string.clipboard_suggest_codes_title, com.wasimaster.wmkeyboard.core.settings.CopiedCodeChip.entries.map { it.name to it.labelRes }),
-        switch(10, "clipboard_detect_entities", R.string.clipboard_entities_title),
-        switch(11, "clipboard_entity_icons", R.string.clipboard_entity_icons_title),
-        switch(12, "clipboard_entity_icons_keep_chips", R.string.clipboard_entity_icons_keep_chips_title),
-        switch(13, "clipboard_entity_to_clipboard", R.string.clipboard_entity_to_clipboard_title),
-        switch(14, "clipboard_fragments_on_strip", R.string.clipboard_fragments_on_strip_title),
-        switch(15, "clipboard_file_ending_links", R.string.clipboard_file_ending_links_title),
-        switch(16, "clipboard_private_copies", R.string.clipboard_private_copies_title),
-        switch(17, "clipboard_strip_media_metadata", R.string.clipboard_strip_media_title),
+        switch(21, "clipboard_chip_hold_labels", R.string.clipboard_chip_hold_labels_title),
+        switch(22, "clipboard_compact_paste_chip", R.string.clipboard_compact_paste_chip_title),
+        switch(23, "clipboard_tuck_expired_chip", R.string.clipboard_tuck_expired_chip_title),
+        choice(24, "clipboard_copied_code_chip", R.string.clipboard_suggest_codes_title, com.wasimaster.wmkeyboard.core.settings.CopiedCodeChip.entries.map { it.name to it.labelRes }),
+        switch(25, "clipboard_detect_entities", R.string.clipboard_entities_title),
+        switch(26, "clipboard_entity_icons", R.string.clipboard_entity_icons_title),
+        switch(27, "clipboard_entity_icons_keep_chips", R.string.clipboard_entity_icons_keep_chips_title),
+        switch(28, "clipboard_entity_to_clipboard", R.string.clipboard_entity_to_clipboard_title),
+        switch(29, "clipboard_fragments_on_strip", R.string.clipboard_fragments_on_strip_title),
+        switch(30, "clipboard_file_ending_links", R.string.clipboard_file_ending_links_title),
+        switch(31, "clipboard_private_copies", R.string.clipboard_private_copies_title),
+        switch(32, "clipboard_strip_media_metadata", R.string.clipboard_strip_media_title),
         choice(
-            18, "clipboard_refused_image", R.string.clipboard_refused_image_title,
+            33, "clipboard_refused_image", R.string.clipboard_refused_image_title,
             listOf(
                 "PASTE" to R.string.clipboard_refused_image_paste,
                 "SHARE" to R.string.clipboard_refused_image_share,
                 "CLIPBOARD" to R.string.clipboard_refused_image_copy,
             ),
         ),
-        choice(19, "clipboard_sensitive_handling", R.string.clipboard_sensitive_title, com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling.entries.map { it.name to it.labelRes }),
-        switch(20, "clipboard_detect_sensitive", R.string.clipboard_detect_sensitive_title),
-        switch(21, "clipboard_trust_app_mark", R.string.clipboard_trust_app_mark_title),
-        number(22, "clipboard_sensitive_expiry_minutes", R.string.clipboard_sensitive_expiry_title, 1..120, "min"),
-        switch(23, "ai_brave_research", R.string.tooldetail_brave_research_title),
+        choice(34, "clipboard_sensitive_handling", R.string.clipboard_sensitive_title, com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling.entries.map { it.name to it.labelRes }),
+        switch(35, "clipboard_detect_sensitive", R.string.clipboard_detect_sensitive_title),
+        switch(36, "clipboard_trust_app_mark", R.string.clipboard_trust_app_mark_title),
+        number(37, "clipboard_sensitive_expiry_minutes", R.string.clipboard_sensitive_expiry_title, 1..120, "min"),
+        switch(38, "ai_brave_research", R.string.tooldetail_brave_research_title),
         choice(
-            24, "search_tavily_depth", R.string.tooldetail_tavily_advanced_title,
+            39, "search_tavily_depth", R.string.tooldetail_tavily_advanced_title,
             listOf(
                 "ULTRA_FAST" to R.string.tooldetail_tavily_depth_ultra_fast,
                 "FAST" to R.string.tooldetail_tavily_depth_fast,
@@ -2158,189 +2215,191 @@ private object AssistantRows10 : AssistantRows() {
                 "ADVANCED" to R.string.tooldetail_tavily_depth_advanced,
             ),
         ),
-        switch(25, "klipy_memes", R.string.tooldetail_klipy_memes_title),
-        switch(26, "voice_system_on_device", R.string.voice_system_on_device_title),
-        switch(27, "whisper_translate", R.string.voice_translate_title),
-        switch(28, "recent_word_bar", R.string.typing_recent_word_bar_title),
+        switch(40, "klipy_memes", R.string.tooldetail_klipy_memes_title),
+        switch(41, "voice_system_on_device", R.string.voice_system_on_device_title),
+        switch(42, "whisper_translate", R.string.voice_translate_title),
+        switch(43, "recent_word_bar", R.string.typing_recent_word_bar_title),
         choice(
-            29, "recent_word_placement", R.string.rows_recent_words_placement_title,
+            44, "recent_word_placement", R.string.rows_recent_words_placement_title,
             listOf(
                 "OWN_ROW" to R.string.rows_recent_words_placement_row,
                 "INLINE" to R.string.rows_recent_words_placement_inline,
                 "STACKED" to R.string.rows_recent_words_placement_stacked,
             ),
         ),
-        switch(30, "recent_word_steady", R.string.rows_recent_words_steady_title),
-        switch(31, "recent_stack_plain_first", R.string.rows_recent_stack_plain_first_title),
-        switch(32, "clip_write_own_row", R.string.rows_clip_write_row_title),
-        switch(33, "dictionary_bar_enabled", R.string.rows_dictionary_bar_title),
-        switch(34, "symbol_row_enabled", R.string.rows_symbol_row_title),
-        number(35, "symbol_row_height_dp", R.string.rows_symbol_row_height_title, 28..64, "dp"),
-        choice(
-            36, "symbol_row_scroll", R.string.rows_symbol_row_scroll_title,
-            listOf(
-                "TOGETHER" to R.string.rows_symbol_row_scroll_together_label,
-                "SEPARATE" to R.string.rows_symbol_row_scroll_separate_label,
-            ),
-        ),
-        switch(37, "modes_enabled", R.string.modes_enabled_title),
-        choice(
-            38, "manual_mode_duration", R.string.modes_manual_duration_title,
-            listOf(
-                "UNTIL_APP_CHANGES" to R.string.modes_manual_duration_app_label,
-                "UNTIL_CHANGED" to R.string.modes_manual_duration_changed_label,
-                "FOR_EACH_APP" to R.string.modes_manual_duration_each_app_label,
-            ),
-        ),
-        switch(39, "mode_tool_order_edits", R.string.modes_drag_edits_title),
-        switch(40, "search_triggers", R.string.search_shortcuts_title),
-        switch(41, "selection_macro_ai_icon_only", R.string.selection_macros_ai_icons_title),
-        switch(42, "selection_macro_sort_zones", R.string.selection_macros_zones_sort_title),
-        switch(43, "selection_macros_enabled", R.string.selection_macros_title),
-        choice(
-            44, "selection_macro_placement", R.string.selection_macros_placement_title,
-            listOf(
-                "OWN_ROW" to R.string.selection_macros_placement_row,
-                "STRIP" to R.string.selection_macros_placement_strip,
-            ),
-        ),
-        switch(45, "selection_macros_in_every_selection", R.string.selection_macros_every_title),
-        switch(46, "selection_macros_show_count", R.string.selection_macros_count_title),
-        switch(47, "selection_macros_without_selection", R.string.selection_macros_caret_title),
-        switch(48, "selection_macro_detect_entities", R.string.selection_macros_detect_title),
-        switch(49, "selection_menu_entry", R.string.text_actions_settings_actions_title),
+        switch(45, "recent_word_steady", R.string.rows_recent_words_steady_title),
+        switch(46, "recent_stack_plain_first", R.string.rows_recent_stack_plain_first_title),
+        switch(47, "clip_write_own_row", R.string.rows_clip_write_row_title),
+        switch(48, "dictionary_bar_enabled", R.string.rows_dictionary_bar_title),
+        switch(49, "symbol_row_enabled", R.string.rows_symbol_row_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.clipboard.pinnedInPlace
-        1 -> s.clipboard.pinnedFolders
-        2 -> s.clipboard.textOnly
-        3 -> s.clipboard.suggestRecent
-        4 -> s.clipboard.recentChips
-        5 -> s.clipboard.chipButton.name
-        6 -> s.clipboard.chipHoldLabels
-        7 -> s.clipboard.compactPasteChip
-        8 -> s.clipboard.tuckExpiredChip
-        9 -> s.clipboard.copiedCodeChip.name
-        10 -> s.clipboard.detectEntities
-        11 -> s.clipboard.entityIcons
-        12 -> s.clipboard.entityIconsKeepChips
-        13 -> s.clipboard.entityToClipboard
-        14 -> s.clipboard.fragmentsOnStrip
-        15 -> s.clipboard.fileEndingLinks
-        16 -> s.clipboard.privateCopies
-        17 -> s.clipboard.stripMediaMetadata
-        18 -> s.clipboard.refusedImage.name
-        19 -> s.clipboard.sensitiveHandling.name
-        20 -> s.clipboard.detectSensitive
-        21 -> s.clipboard.trustAppMark
-        22 -> s.clipboard.sensitiveExpiryMinutes
-        23 -> s.ai.braveResearch
-        24 -> s.webSearch.tavilyDepth.name
-        25 -> s.gif.klipyMemes
-        26 -> s.whisper.systemOnDevice
-        27 -> s.whisper.translate
-        28 -> s.suggestionStrip.recentWordBar
-        29 -> s.rows.recentWordPlacement.name
-        30 -> s.rows.recentWordSteady
-        31 -> s.rows.recentStackPlainFirst
-        32 -> s.rows.clipWriteOwnRow
-        33 -> s.rows.dictionaryBarEnabled
-        34 -> s.symbolRowEnabled
-        35 -> s.rows.symbolRowHeightDp
-        36 -> s.rows.symbolRowScroll.name
-        37 -> s.modesEnabled
-        38 -> s.rows.manualModeDuration.name
-        39 -> s.modeToolOrderEdits
-        40 -> s.smartChips.searchTriggers
-        41 -> s.selectionMacros.aiIconOnly
-        42 -> s.selectionMacros.sortZonesByTime
-        43 -> s.selectionMacros.enabled
-        44 -> s.selectionMacros.placement.name
-        45 -> s.selectionMacros.inEverySelection
-        46 -> s.selectionMacros.showCount
-        47 -> s.selectionMacros.withoutSelection
-        48 -> s.selectionMacros.detectEntities
-        49 -> s.selectionMacros.systemMenu
+        0 -> s.clipboard.keepRichText
+        1 -> s.clipboard.swipeToDelete
+        2 -> s.clipboard.swipePin.name
+        3 -> s.clipboard.undoDelete
+        4 -> s.clipboard.confirmPinnedDelete
+        5 -> s.clipboard.search
+        6 -> s.clipboard.searchRegex
+        7 -> s.clipboard.regexWhole
+        8 -> s.clipboard.searchNotes
+        9 -> s.clipboard.clearButton
+        10 -> s.clipboard.addButton
+        11 -> s.clipboard.linkPreviews
+        12 -> s.clipboard.openLinksInApp
+        13 -> s.feedback.toastOnCopy
+        14 -> s.clipboard.pinnedLast
+        15 -> s.clipboard.pinnedInPlace
+        16 -> s.clipboard.pinnedFolders
+        17 -> s.clipboard.textOnly
+        18 -> s.clipboard.suggestRecent
+        19 -> s.clipboard.recentChips
+        20 -> s.clipboard.chipButton.name
+        21 -> s.clipboard.chipHoldLabels
+        22 -> s.clipboard.compactPasteChip
+        23 -> s.clipboard.tuckExpiredChip
+        24 -> s.clipboard.copiedCodeChip.name
+        25 -> s.clipboard.detectEntities
+        26 -> s.clipboard.entityIcons
+        27 -> s.clipboard.entityIconsKeepChips
+        28 -> s.clipboard.entityToClipboard
+        29 -> s.clipboard.fragmentsOnStrip
+        30 -> s.clipboard.fileEndingLinks
+        31 -> s.clipboard.privateCopies
+        32 -> s.clipboard.stripMediaMetadata
+        33 -> s.clipboard.refusedImage.name
+        34 -> s.clipboard.sensitiveHandling.name
+        35 -> s.clipboard.detectSensitive
+        36 -> s.clipboard.trustAppMark
+        37 -> s.clipboard.sensitiveExpiryMinutes
+        38 -> s.ai.braveResearch
+        39 -> s.webSearch.tavilyDepth.name
+        40 -> s.gif.klipyMemes
+        41 -> s.whisper.systemOnDevice
+        42 -> s.whisper.translate
+        43 -> s.suggestionStrip.recentWordBar
+        44 -> s.rows.recentWordPlacement.name
+        45 -> s.rows.recentWordSteady
+        46 -> s.rows.recentStackPlainFirst
+        47 -> s.rows.clipWriteOwnRow
+        48 -> s.rows.dictionaryBarEnabled
+        49 -> s.symbolRowEnabled
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setClipboardPinnedInPlace(v as Boolean)
-            1 -> r.setClipboardPinnedFolders(v as Boolean)
-            2 -> r.setClipboardTextOnly(v as Boolean)
-            3 -> r.setClipboardSuggestRecent(v as Boolean)
-            4 -> r.setClipboardRecentChips(v as Int)
-            5 -> r.setClipboardChipButton(com.wasimaster.wmkeyboard.core.settings.ClipChipButton.valueOf(v as String))
-            6 -> r.setClipboardChipHoldLabels(v as Boolean)
-            7 -> r.setClipboardCompactPasteChip(v as Boolean)
-            8 -> r.setClipboardTuckExpiredChip(v as Boolean)
-            9 -> r.setClipboardCopiedCodeChip(com.wasimaster.wmkeyboard.core.settings.CopiedCodeChip.valueOf(v as String))
-            10 -> r.setClipboardDetectEntities(v as Boolean)
-            11 -> r.setClipboardEntityIcons(v as Boolean)
-            12 -> r.setClipboardEntityIconsKeepChips(v as Boolean)
-            13 -> r.setClipboardEntityToClipboard(v as Boolean)
-            14 -> r.setClipboardFragmentsOnStrip(v as Boolean)
-            15 -> r.setClipboardFileEndingLinks(v as Boolean)
-            16 -> r.setClipboardPrivateCopies(v as Boolean)
-            17 -> r.setClipboardStripMediaMetadata(v as Boolean)
-            18 -> r.setClipboardRefusedImage(com.wasimaster.wmkeyboard.core.settings.RefusedClipImage.valueOf(v as String))
-            19 -> r.setClipboardSensitiveHandling(com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling.valueOf(v as String))
-            20 -> r.setClipboardDetectSensitive(v as Boolean)
-            21 -> r.setClipboardTrustAppMark(v as Boolean)
-            22 -> r.setClipboardSensitiveExpiryMinutes(v as Int)
-            23 -> r.setAiBraveResearch(v as Boolean)
-            24 -> r.setSearchTavilyDepth(com.wasimaster.wmkeyboard.core.settings.TavilyDepth.valueOf(v as String))
-            25 -> r.setKlipyMemes(v as Boolean)
-            26 -> r.setVoiceSystemOnDevice(v as Boolean)
-            27 -> r.setWhisperTranslate(v as Boolean)
-            28 -> r.setRecentWordBar(v as Boolean)
-            29 -> r.setRecentWordPlacement(com.wasimaster.wmkeyboard.core.settings.RecentWordPlacement.valueOf(v as String))
-            30 -> r.setRecentWordSteady(v as Boolean)
-            31 -> r.setRecentStackPlainFirst(v as Boolean)
-            32 -> r.setClipWriteOwnRow(v as Boolean)
-            33 -> r.setDictionaryBarEnabled(v as Boolean)
-            34 -> r.setSymbolRowEnabled(v as Boolean)
-            35 -> r.setSymbolRowHeightDp(v as Int)
-            36 -> r.setSymbolRowScroll(com.wasimaster.wmkeyboard.core.settings.SymbolRowScroll.valueOf(v as String))
-            37 -> r.setModesEnabled(v as Boolean)
-            38 -> r.setManualModeDuration(com.wasimaster.wmkeyboard.core.settings.ManualModeDuration.valueOf(v as String))
-            39 -> r.setModeToolOrderEdits(v as Boolean)
-            40 -> r.setSearchTriggers(v as Boolean)
-            41 -> r.setSelectionMacroAiIconOnly(v as Boolean)
-            42 -> r.setSelectionMacroSortZones(v as Boolean)
-            43 -> r.setSelectionMacrosEnabled(v as Boolean)
-            44 -> r.setSelectionMacroPlacement(com.wasimaster.wmkeyboard.core.settings.SelectionMacroPlacement.valueOf(v as String))
-            45 -> r.setSelectionMacrosInEverySelection(v as Boolean)
-            46 -> r.setSelectionMacrosShowCount(v as Boolean)
-            47 -> r.setSelectionMacrosWithoutSelection(v as Boolean)
-            48 -> r.setSelectionMacroDetectEntities(v as Boolean)
-            49 -> r.setSelectionMenuEntry(v as Boolean)
+            0 -> r.setClipboardKeepRichText(v as Boolean)
+            1 -> r.setClipboardSwipeToDelete(v as Boolean)
+            2 -> r.setClipboardSwipePin(com.wasimaster.wmkeyboard.core.settings.ClipSwipePin.valueOf(v as String))
+            3 -> r.setClipboardUndoDelete(v as Boolean)
+            4 -> r.setClipboardConfirmPinnedDelete(v as Boolean)
+            5 -> r.setClipboardSearch(v as Boolean)
+            6 -> r.setClipboardSearchRegex(v as Boolean)
+            7 -> r.setClipboardRegexWhole(v as Boolean)
+            8 -> r.setClipboardSearchNotes(v as Boolean)
+            9 -> r.setClipboardClearButton(v as Boolean)
+            10 -> r.setClipboardAddButton(v as Boolean)
+            11 -> r.setClipboardLinkPreviews(v as Boolean)
+            12 -> r.setClipboardOpenLinksInApp(v as Boolean)
+            13 -> r.setToastOnCopy(v as Boolean)
+            14 -> r.setClipboardPinnedLast(v as Boolean)
+            15 -> r.setClipboardPinnedInPlace(v as Boolean)
+            16 -> r.setClipboardPinnedFolders(v as Boolean)
+            17 -> r.setClipboardTextOnly(v as Boolean)
+            18 -> r.setClipboardSuggestRecent(v as Boolean)
+            19 -> r.setClipboardRecentChips(v as Int)
+            20 -> r.setClipboardChipButton(com.wasimaster.wmkeyboard.core.settings.ClipChipButton.valueOf(v as String))
+            21 -> r.setClipboardChipHoldLabels(v as Boolean)
+            22 -> r.setClipboardCompactPasteChip(v as Boolean)
+            23 -> r.setClipboardTuckExpiredChip(v as Boolean)
+            24 -> r.setClipboardCopiedCodeChip(com.wasimaster.wmkeyboard.core.settings.CopiedCodeChip.valueOf(v as String))
+            25 -> r.setClipboardDetectEntities(v as Boolean)
+            26 -> r.setClipboardEntityIcons(v as Boolean)
+            27 -> r.setClipboardEntityIconsKeepChips(v as Boolean)
+            28 -> r.setClipboardEntityToClipboard(v as Boolean)
+            29 -> r.setClipboardFragmentsOnStrip(v as Boolean)
+            30 -> r.setClipboardFileEndingLinks(v as Boolean)
+            31 -> r.setClipboardPrivateCopies(v as Boolean)
+            32 -> r.setClipboardStripMediaMetadata(v as Boolean)
+            33 -> r.setClipboardRefusedImage(com.wasimaster.wmkeyboard.core.settings.RefusedClipImage.valueOf(v as String))
+            34 -> r.setClipboardSensitiveHandling(com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling.valueOf(v as String))
+            35 -> r.setClipboardDetectSensitive(v as Boolean)
+            36 -> r.setClipboardTrustAppMark(v as Boolean)
+            37 -> r.setClipboardSensitiveExpiryMinutes(v as Int)
+            38 -> r.setAiBraveResearch(v as Boolean)
+            39 -> r.setSearchTavilyDepth(com.wasimaster.wmkeyboard.core.settings.TavilyDepth.valueOf(v as String))
+            40 -> r.setKlipyMemes(v as Boolean)
+            41 -> r.setVoiceSystemOnDevice(v as Boolean)
+            42 -> r.setWhisperTranslate(v as Boolean)
+            43 -> r.setRecentWordBar(v as Boolean)
+            44 -> r.setRecentWordPlacement(com.wasimaster.wmkeyboard.core.settings.RecentWordPlacement.valueOf(v as String))
+            45 -> r.setRecentWordSteady(v as Boolean)
+            46 -> r.setRecentStackPlainFirst(v as Boolean)
+            47 -> r.setClipWriteOwnRow(v as Boolean)
+            48 -> r.setDictionaryBarEnabled(v as Boolean)
+            49 -> r.setSymbolRowEnabled(v as Boolean)
         }
     }
 }
 
 private object AssistantRows11 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "selection_menu_translate", R.string.text_actions_settings_translate_title),
-        switch(1, "semantic_search_tag_stickers", R.string.semantic_tag_stickers_title),
+        number(0, "symbol_row_height_dp", R.string.rows_symbol_row_height_title, 28..64, "dp"),
         choice(
-            2, "snippet_multi_expand", R.string.expander_multi_expand_title,
+            1, "symbol_row_scroll", R.string.rows_symbol_row_scroll_title,
+            listOf(
+                "TOGETHER" to R.string.rows_symbol_row_scroll_together_label,
+                "SEPARATE" to R.string.rows_symbol_row_scroll_separate_label,
+            ),
+        ),
+        switch(2, "modes_enabled", R.string.modes_enabled_title),
+        choice(
+            3, "manual_mode_duration", R.string.modes_manual_duration_title,
+            listOf(
+                "UNTIL_APP_CHANGES" to R.string.modes_manual_duration_app_label,
+                "UNTIL_CHANGED" to R.string.modes_manual_duration_changed_label,
+                "FOR_EACH_APP" to R.string.modes_manual_duration_each_app_label,
+            ),
+        ),
+        switch(4, "mode_tool_order_edits", R.string.modes_drag_edits_title),
+        switch(5, "search_triggers", R.string.search_shortcuts_title),
+        switch(6, "selection_macro_ai_icon_only", R.string.selection_macros_ai_icons_title),
+        switch(7, "selection_macro_sort_zones", R.string.selection_macros_zones_sort_title),
+        switch(8, "selection_macros_enabled", R.string.selection_macros_title),
+        choice(
+            9, "selection_macro_placement", R.string.selection_macros_placement_title,
+            listOf(
+                "OWN_ROW" to R.string.selection_macros_placement_row,
+                "STRIP" to R.string.selection_macros_placement_strip,
+            ),
+        ),
+        switch(10, "selection_macros_in_every_selection", R.string.selection_macros_every_title),
+        switch(11, "selection_macros_show_count", R.string.selection_macros_count_title),
+        switch(12, "selection_macros_without_selection", R.string.selection_macros_caret_title),
+        switch(13, "selection_macro_detect_entities", R.string.selection_macros_detect_title),
+        switch(14, "selection_menu_entry", R.string.text_actions_settings_actions_title),
+        switch(15, "selection_menu_translate", R.string.text_actions_settings_translate_title),
+        switch(16, "semantic_search_tag_stickers", R.string.semantic_tag_stickers_title),
+        choice(
+            17, "snippet_multi_expand", R.string.expander_multi_expand_title,
             listOf(
                 "CHIPS_ONLY" to R.string.expander_multi_expand_chips_label,
                 "INSERT_FIRST" to R.string.expander_multi_expand_insert_label,
             ),
         ),
-        number(3, "snippet_grid_columns", R.string.expander_grid_columns_title, 1..6, ""),
-        switch(4, "snippet_titles_only", R.string.expander_titles_only_title),
-        switch(5, "snippet_show_triggers", R.string.expander_show_triggers_title),
-        switch(6, "snippet_panel_stays", R.string.expander_panel_stays_title),
-        number(7, "speed_test_duration", R.string.tooldetail_speed_duration_title, 5..30, "s"),
-        number(8, "speed_test_connections", R.string.tooldetail_speed_connections_title, 1..8, ""),
-        switch(9, "speed_test_upload", R.string.tooldetail_speed_upload_title),
+        number(18, "snippet_grid_columns", R.string.expander_grid_columns_title, 1..6, ""),
+        switch(19, "snippet_titles_only", R.string.expander_titles_only_title),
+        switch(20, "snippet_show_triggers", R.string.expander_show_triggers_title),
+        switch(21, "snippet_panel_stays", R.string.expander_panel_stays_title),
+        switch(22, "snippets_in_number_fields", R.string.expander_number_fields_title),
+        switch(23, "backspace_undoes_snippet", R.string.expander_backspace_undo_title),
+        number(24, "speed_test_duration", R.string.tooldetail_speed_duration_title, 5..30, "s"),
+        number(25, "speed_test_connections", R.string.tooldetail_speed_connections_title, 1..8, ""),
+        switch(26, "speed_test_upload", R.string.tooldetail_speed_upload_title),
         choice(
-            10, "speed_test_card_style", R.string.tooldetail_speed_card_style_title,
+            27, "speed_test_card_style", R.string.tooldetail_speed_card_style_title,
             listOf(
                 "THEME" to R.string.tooldetail_speed_style_theme,
                 "DARK" to R.string.tooldetail_speed_style_dark,
@@ -2350,7 +2409,7 @@ private object AssistantRows11 : AssistantRows() {
             ),
         ),
         choice(
-            11, "speed_test_card_size", R.string.tooldetail_speed_card_size_title,
+            28, "speed_test_card_size", R.string.tooldetail_speed_card_size_title,
             listOf(
                 "SQUARE" to R.string.tooldetail_speed_size_square,
                 "PORTRAIT" to R.string.tooldetail_speed_size_portrait,
@@ -2360,7 +2419,7 @@ private object AssistantRows11 : AssistantRows() {
             ),
         ),
         choice(
-            12, "speed_test_card_layout", R.string.tooldetail_speed_card_layout_title,
+            29, "speed_test_card_layout", R.string.tooldetail_speed_card_layout_title,
             listOf(
                 "FULL" to R.string.tooldetail_speed_layout_full,
                 "GAUGE" to R.string.tooldetail_speed_layout_gauge,
@@ -2369,210 +2428,210 @@ private object AssistantRows11 : AssistantRows() {
             ),
         ),
         choice(
-            13, "speed_test_send_mode", R.string.tooldetail_speed_send_mode_title,
+            30, "speed_test_send_mode", R.string.tooldetail_speed_send_mode_title,
             listOf(
                 "IMAGE" to R.string.tooldetail_speed_send_mode_image,
                 "STICKER" to R.string.tooldetail_speed_send_mode_sticker,
             ),
         ),
-        switch(14, "speed_test_save_to_gallery", R.string.tooldetail_speed_save_gallery_title),
-        switch(15, "speed_test_show_ip", R.string.tooldetail_speed_show_ip_title),
-        switch(16, "sticker_suggest_steady", R.string.tooldetail_sticker_suggest_steady_title),
-        switch(17, "symbol_chords", R.string.typing_symbol_chords_title),
-        switch(18, "dynamic_color", R.string.theme_material_you_title),
-        switch(19, "auto_theme_enabled", R.string.theme_auto_title),
-        choice(20, "auto_theme_shuffle_interval", R.string.theme_shuffle_interval_title, com.wasimaster.wmkeyboard.core.settings.RotationInterval.entries.map { it.name to it.labelRes }),
-        switch(21, "app_colors_enabled", R.string.theme_app_colors_title),
+        switch(31, "speed_test_save_to_gallery", R.string.tooldetail_speed_save_gallery_title),
+        switch(32, "speed_test_show_ip", R.string.tooldetail_speed_show_ip_title),
+        switch(33, "sticker_suggest_steady", R.string.tooldetail_sticker_suggest_steady_title),
+        switch(34, "symbol_chords", R.string.typing_symbol_chords_title),
+        switch(35, "dynamic_color", R.string.theme_material_you_title),
+        switch(36, "auto_theme_enabled", R.string.theme_auto_title),
+        choice(37, "auto_theme_shuffle_interval", R.string.theme_shuffle_interval_title, com.wasimaster.wmkeyboard.core.settings.RotationInterval.entries.map { it.name to it.labelRes }),
+        switch(38, "app_colors_enabled", R.string.theme_app_colors_title),
         choice(
-            22, "app_colors_scope", R.string.theme_app_colors_scope_title,
+            39, "app_colors_scope", R.string.theme_app_colors_scope_title,
             listOf(
                 "FOLLOWING" to R.string.theme_app_colors_scope_following_label,
                 "ALL" to R.string.theme_app_colors_scope_all_label,
             ),
         ),
         choice(
-            23, "app_colors_source", R.string.theme_app_colors_source_title,
+            40, "app_colors_source", R.string.theme_app_colors_source_title,
             listOf(
                 "AUTO" to R.string.theme_app_colors_source_auto_label,
                 "ICON" to R.string.theme_app_colors_source_icon_label,
                 "APP_THEME" to R.string.theme_app_colors_source_app_label,
             ),
         ),
-        choice(24, "app_colors_style", R.string.theme_app_colors_style_title, com.wasimaster.wmkeyboard.core.theme.PaletteStyle.entries.map { it.name to it.labelRes }),
-        switch(25, "todo_hide_done", R.string.tooldetail_todo_hide_done_title),
-        switch(26, "todo_due_chip", R.string.tooldetail_todo_due_chip_title),
+        choice(41, "app_colors_style", R.string.theme_app_colors_style_title, com.wasimaster.wmkeyboard.core.theme.PaletteStyle.entries.map { it.name to it.labelRes }),
+        switch(42, "todo_hide_done", R.string.tooldetail_todo_hide_done_title),
+        switch(43, "todo_due_chip", R.string.tooldetail_todo_due_chip_title),
         choice(
-            27, "cursor_word_steps", R.string.tooldetail_word_steps_title,
+            44, "cursor_word_steps", R.string.tooldetail_word_steps_title,
             listOf(
                 "APP" to R.string.tooldetail_word_steps_app,
                 "SPACES" to R.string.tooldetail_word_steps_spaces,
                 "PUNCTUATION" to R.string.tooldetail_word_steps_punctuation,
             ),
         ),
-        switch(28, "cursor_word_stops_at_capitals", R.string.tooldetail_word_steps_capitals_title),
-        switch(29, "cursor_word_stops_at_digits", R.string.tooldetail_word_steps_digits_title),
-        switch(30, "media_pin_while_playing", R.string.tooldetail_mediactl_pin_title),
+        switch(45, "cursor_word_stops_at_capitals", R.string.tooldetail_word_steps_capitals_title),
+        switch(46, "cursor_word_stops_at_digits", R.string.tooldetail_word_steps_digits_title),
+        switch(47, "media_pin_while_playing", R.string.tooldetail_mediactl_pin_title),
         choice(
-            31, "launcher_sort_order", R.string.tooldetail_launcher_sort_title,
+            48, "launcher_sort_order", R.string.tooldetail_launcher_sort_title,
             listOf(
                 "ALPHABETICAL" to R.string.tooldetail_launcher_sort_alpha_label,
                 "RECENT_FIRST" to R.string.tooldetail_launcher_sort_recent_label,
             ),
         ),
-        switch(32, "launcher_show_labels", R.string.tooldetail_launcher_labels_title),
-        number(33, "launcher_icon_size", R.string.tooldetail_launcher_icon_size_title, 30..60, "dp"),
-        choice(
-            34, "launcher_icon_shape", R.string.tooldetail_launcher_icon_shape_title,
-            listOf(
-                "CIRCLE" to R.string.tooldetail_launcher_icon_shape_circle_label,
-                "ROUNDED" to R.string.tooldetail_launcher_icon_shape_rounded_label,
-                "SYSTEM" to R.string.tooldetail_launcher_icon_shape_system_label,
-            ),
-        ),
-        switch(35, "launcher_recents_enabled", R.string.tooldetail_launcher_recents_title),
-        number(36, "launcher_max_recents", R.string.tooldetail_launcher_recents_count_title, 4..20, ""),
-        switch(37, "launcher_activity_drilldown", R.string.tooldetail_launcher_drilldown_title),
-        switch(38, "launcher_show_non_exported", R.string.tooldetail_launcher_non_exported_title),
-        switch(39, "launcher_show_work_apps", R.string.tooldetail_launcher_work_title),
-        switch(40, "launcher_open_sole_match", R.string.tooldetail_launcher_sole_title),
-        switch(41, "flashlight_auto_off", R.string.tooldetail_flashlight_auto_off_title),
-        switch(42, "compass_show_degrees", R.string.tooldetail_compass_degrees_title),
-        switch(43, "compass_show_qibla", R.string.tooldetail_compass_qibla_title),
-        switch(44, "level_show_angles", R.string.tooldetail_level_angles_title),
-        switch(45, "redo_uses_ctrl_y", R.string.tooldetail_redo_ctrl_y_title),
-        switch(46, "moon_southern_hemisphere", R.string.tooldetail_moon_southern_title),
-        switch(47, "moon_arabic_names", R.string.tooldetail_moon_arabic_title),
-        switch(48, "weather_fahrenheit", R.string.tooldetail_weather_fahrenheit_title),
-        switch(49, "weather_auto_fetch", R.string.tooldetail_weather_auto_fetch_title),
+        switch(49, "launcher_show_labels", R.string.tooldetail_launcher_labels_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.selectionMacros.systemMenuTranslate
-        1 -> s.semanticSearch.tagStickers
-        2 -> s.suggestionStrip.snippetMultiExpand.name
-        3 -> s.suggestionStrip.snippetGridColumns
-        4 -> s.suggestionStrip.snippetTitlesOnly
-        5 -> s.suggestionStrip.snippetShowTriggers
-        6 -> s.suggestionStrip.snippetPanelStays
-        7 -> s.speedTest.duration
-        8 -> s.speedTest.connections
-        9 -> s.speedTest.upload
-        10 -> s.speedTest.cardStyle.name
-        11 -> s.speedTest.cardSize.name
-        12 -> s.speedTest.cardLayout.name
-        13 -> s.speedTest.sendMode.name
-        14 -> s.speedTest.saveToGallery
-        15 -> s.speedTest.showIp
-        16 -> s.gif.stickerSuggestSteady
-        17 -> s.gesture.symbolChords
-        18 -> s.dynamicColor
-        19 -> s.autoTheme.enabled
-        20 -> s.autoTheme.shuffleInterval.name
-        21 -> s.appColors.enabled
-        22 -> s.appColors.scope.name
-        23 -> s.appColors.source.name
-        24 -> s.appColors.style.name
-        25 -> s.todo.hideDone
-        26 -> s.todo.dueChip
-        27 -> s.textEditing.cursorWordSteps.name
-        28 -> s.textEditing.cursorWordStopsAtCapitals
-        29 -> s.textEditing.cursorWordStopsAtDigits
-        30 -> s.mediaControl.pinWhilePlaying
-        31 -> s.launcher.sortOrder.name
-        32 -> s.launcher.showLabels
-        33 -> s.launcher.iconSizeDp
-        34 -> s.launcher.iconShape.name
-        35 -> s.launcher.recentsEnabled
-        36 -> s.launcher.maxRecents
-        37 -> s.launcher.activityDrilldown
-        38 -> s.launcher.showNonExported
-        39 -> s.launcher.showWorkApps
-        40 -> s.launcher.openSoleMatch
-        41 -> s.sensorTools.flashlightAutoOff
-        42 -> s.sensorTools.compassDegrees
-        43 -> s.sensorTools.compassQibla
-        44 -> s.sensorTools.levelAngles
-        45 -> s.redoUsesCtrlY
-        46 -> s.sensorTools.moonSouthern
-        47 -> s.sensorTools.moonArabicNames
-        48 -> s.weather.fahrenheit
-        49 -> s.weather.autoFetch
+        0 -> s.rows.symbolRowHeightDp
+        1 -> s.rows.symbolRowScroll.name
+        2 -> s.modesEnabled
+        3 -> s.rows.manualModeDuration.name
+        4 -> s.modeToolOrderEdits
+        5 -> s.smartChips.searchTriggers
+        6 -> s.selectionMacros.aiIconOnly
+        7 -> s.selectionMacros.sortZonesByTime
+        8 -> s.selectionMacros.enabled
+        9 -> s.selectionMacros.placement.name
+        10 -> s.selectionMacros.inEverySelection
+        11 -> s.selectionMacros.showCount
+        12 -> s.selectionMacros.withoutSelection
+        13 -> s.selectionMacros.detectEntities
+        14 -> s.selectionMacros.systemMenu
+        15 -> s.selectionMacros.systemMenuTranslate
+        16 -> s.semanticSearch.tagStickers
+        17 -> s.suggestionStrip.snippetMultiExpand.name
+        18 -> s.suggestionStrip.snippetGridColumns
+        19 -> s.suggestionStrip.snippetTitlesOnly
+        20 -> s.suggestionStrip.snippetShowTriggers
+        21 -> s.suggestionStrip.snippetPanelStays
+        22 -> s.suggestionStrip.snippetsInNumberFields
+        23 -> s.suggestionStrip.backspaceUndoesSnippet
+        24 -> s.speedTest.duration
+        25 -> s.speedTest.connections
+        26 -> s.speedTest.upload
+        27 -> s.speedTest.cardStyle.name
+        28 -> s.speedTest.cardSize.name
+        29 -> s.speedTest.cardLayout.name
+        30 -> s.speedTest.sendMode.name
+        31 -> s.speedTest.saveToGallery
+        32 -> s.speedTest.showIp
+        33 -> s.gif.stickerSuggestSteady
+        34 -> s.gesture.symbolChords
+        35 -> s.dynamicColor
+        36 -> s.autoTheme.enabled
+        37 -> s.autoTheme.shuffleInterval.name
+        38 -> s.appColors.enabled
+        39 -> s.appColors.scope.name
+        40 -> s.appColors.source.name
+        41 -> s.appColors.style.name
+        42 -> s.todo.hideDone
+        43 -> s.todo.dueChip
+        44 -> s.textEditing.cursorWordSteps.name
+        45 -> s.textEditing.cursorWordStopsAtCapitals
+        46 -> s.textEditing.cursorWordStopsAtDigits
+        47 -> s.mediaControl.pinWhilePlaying
+        48 -> s.launcher.sortOrder.name
+        49 -> s.launcher.showLabels
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setSelectionMenuTranslate(v as Boolean)
-            1 -> r.updateSemanticSearch { it.copy(tagStickers = v as Boolean) }
-            2 -> r.setSnippetMultiExpand(com.wasimaster.wmkeyboard.core.snippets.MultiExpandMode.valueOf(v as String))
-            3 -> r.setSnippetGridColumns(v as Int)
-            4 -> r.setSnippetTitlesOnly(v as Boolean)
-            5 -> r.setSnippetShowTriggers(v as Boolean)
-            6 -> r.setSnippetPanelStays(v as Boolean)
-            7 -> r.setSpeedTestDuration(v as Int)
-            8 -> r.setSpeedTestConnections(v as Int)
-            9 -> r.setSpeedTestUpload(v as Boolean)
-            10 -> r.setSpeedTestCardStyle(com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedCardStyle.valueOf(v as String))
-            11 -> r.setSpeedTestCardSize(com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedCardSize.valueOf(v as String))
-            12 -> r.setSpeedTestCardLayout(com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedCardLayout.valueOf(v as String))
-            13 -> r.setSpeedTestSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
-            14 -> r.setSpeedTestSaveToGallery(v as Boolean)
-            15 -> r.setSpeedTestShowIp(v as Boolean)
-            16 -> r.setStickerSuggestSteady(v as Boolean)
-            17 -> r.setSymbolChords(v as Boolean)
-            18 -> r.setDynamicColor(v as Boolean)
-            19 -> r.setAutoThemeEnabled(v as Boolean)
-            20 -> r.setAutoThemeShuffleInterval(com.wasimaster.wmkeyboard.core.settings.RotationInterval.valueOf(v as String))
-            21 -> r.setAppColorsEnabled(v as Boolean)
-            22 -> r.setAppColorsScope(com.wasimaster.wmkeyboard.core.settings.AppColorScope.valueOf(v as String))
-            23 -> r.setAppColorsSource(com.wasimaster.wmkeyboard.core.theme.AppColorSource.valueOf(v as String))
-            24 -> r.setAppColorsStyle(com.wasimaster.wmkeyboard.core.theme.PaletteStyle.valueOf(v as String))
-            25 -> r.updateTodo { it.copy(hideDone = v as Boolean) }
-            26 -> r.updateTodo { it.copy(dueChip = v as Boolean) }
-            27 -> r.setCursorWordSteps(com.wasimaster.wmkeyboard.core.settings.CursorWordSteps.valueOf(v as String))
-            28 -> r.setCursorWordStopsAtCapitals(v as Boolean)
-            29 -> r.setCursorWordStopsAtDigits(v as Boolean)
-            30 -> r.setMediaPinWhilePlaying(v as Boolean)
-            31 -> r.setLauncherSortOrder(com.wasimaster.wmkeyboard.core.settings.AppSortOrder.valueOf(v as String))
-            32 -> r.setLauncherShowLabels(v as Boolean)
-            33 -> r.setLauncherIconSize(v as Int)
-            34 -> r.setLauncherIconShape(com.wasimaster.wmkeyboard.core.settings.LauncherIconShape.valueOf(v as String))
-            35 -> r.setLauncherRecentsEnabled(v as Boolean)
-            36 -> r.setLauncherMaxRecents(v as Int)
-            37 -> r.setLauncherActivityDrilldown(v as Boolean)
-            38 -> r.setLauncherShowNonExported(v as Boolean)
-            39 -> r.setLauncherShowWorkApps(v as Boolean)
-            40 -> r.setLauncherOpenSoleMatch(v as Boolean)
-            41 -> r.setFlashlightAutoOff(v as Boolean)
-            42 -> r.setCompassShowDegrees(v as Boolean)
-            43 -> r.setCompassShowQibla(v as Boolean)
-            44 -> r.setLevelShowAngles(v as Boolean)
-            45 -> r.setRedoUsesCtrlY(v as Boolean)
-            46 -> r.setMoonSouthernHemisphere(v as Boolean)
-            47 -> r.setMoonArabicNames(v as Boolean)
-            48 -> r.setWeatherFahrenheit(v as Boolean)
-            49 -> r.setWeatherAutoFetch(v as Boolean)
+            0 -> r.setSymbolRowHeightDp(v as Int)
+            1 -> r.setSymbolRowScroll(com.wasimaster.wmkeyboard.core.settings.SymbolRowScroll.valueOf(v as String))
+            2 -> r.setModesEnabled(v as Boolean)
+            3 -> r.setManualModeDuration(com.wasimaster.wmkeyboard.core.settings.ManualModeDuration.valueOf(v as String))
+            4 -> r.setModeToolOrderEdits(v as Boolean)
+            5 -> r.setSearchTriggers(v as Boolean)
+            6 -> r.setSelectionMacroAiIconOnly(v as Boolean)
+            7 -> r.setSelectionMacroSortZones(v as Boolean)
+            8 -> r.setSelectionMacrosEnabled(v as Boolean)
+            9 -> r.setSelectionMacroPlacement(com.wasimaster.wmkeyboard.core.settings.SelectionMacroPlacement.valueOf(v as String))
+            10 -> r.setSelectionMacrosInEverySelection(v as Boolean)
+            11 -> r.setSelectionMacrosShowCount(v as Boolean)
+            12 -> r.setSelectionMacrosWithoutSelection(v as Boolean)
+            13 -> r.setSelectionMacroDetectEntities(v as Boolean)
+            14 -> r.setSelectionMenuEntry(v as Boolean)
+            15 -> r.setSelectionMenuTranslate(v as Boolean)
+            16 -> r.updateSemanticSearch { it.copy(tagStickers = v as Boolean) }
+            17 -> r.setSnippetMultiExpand(com.wasimaster.wmkeyboard.core.snippets.MultiExpandMode.valueOf(v as String))
+            18 -> r.setSnippetGridColumns(v as Int)
+            19 -> r.setSnippetTitlesOnly(v as Boolean)
+            20 -> r.setSnippetShowTriggers(v as Boolean)
+            21 -> r.setSnippetPanelStays(v as Boolean)
+            22 -> r.setSnippetsInNumberFields(v as Boolean)
+            23 -> r.setBackspaceUndoesSnippet(v as Boolean)
+            24 -> r.setSpeedTestDuration(v as Int)
+            25 -> r.setSpeedTestConnections(v as Int)
+            26 -> r.setSpeedTestUpload(v as Boolean)
+            27 -> r.setSpeedTestCardStyle(com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedCardStyle.valueOf(v as String))
+            28 -> r.setSpeedTestCardSize(com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedCardSize.valueOf(v as String))
+            29 -> r.setSpeedTestCardLayout(com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedCardLayout.valueOf(v as String))
+            30 -> r.setSpeedTestSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
+            31 -> r.setSpeedTestSaveToGallery(v as Boolean)
+            32 -> r.setSpeedTestShowIp(v as Boolean)
+            33 -> r.setStickerSuggestSteady(v as Boolean)
+            34 -> r.setSymbolChords(v as Boolean)
+            35 -> r.setDynamicColor(v as Boolean)
+            36 -> r.setAutoThemeEnabled(v as Boolean)
+            37 -> r.setAutoThemeShuffleInterval(com.wasimaster.wmkeyboard.core.settings.RotationInterval.valueOf(v as String))
+            38 -> r.setAppColorsEnabled(v as Boolean)
+            39 -> r.setAppColorsScope(com.wasimaster.wmkeyboard.core.settings.AppColorScope.valueOf(v as String))
+            40 -> r.setAppColorsSource(com.wasimaster.wmkeyboard.core.theme.AppColorSource.valueOf(v as String))
+            41 -> r.setAppColorsStyle(com.wasimaster.wmkeyboard.core.theme.PaletteStyle.valueOf(v as String))
+            42 -> r.updateTodo { it.copy(hideDone = v as Boolean) }
+            43 -> r.updateTodo { it.copy(dueChip = v as Boolean) }
+            44 -> r.setCursorWordSteps(com.wasimaster.wmkeyboard.core.settings.CursorWordSteps.valueOf(v as String))
+            45 -> r.setCursorWordStopsAtCapitals(v as Boolean)
+            46 -> r.setCursorWordStopsAtDigits(v as Boolean)
+            47 -> r.setMediaPinWhilePlaying(v as Boolean)
+            48 -> r.setLauncherSortOrder(com.wasimaster.wmkeyboard.core.settings.AppSortOrder.valueOf(v as String))
+            49 -> r.setLauncherShowLabels(v as Boolean)
         }
     }
 }
 
 private object AssistantRows12 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "weather_show_moon", R.string.tooldetail_weather_moon_title),
-        number(1, "weather_refresh_minutes", R.string.tooldetail_weather_refresh_title, 1..180, "min"),
-        switch(2, "calendar_month_titles", R.string.tooldetail_calendar_month_titles_title),
-        switch(3, "calendar_swipe_changes_view", R.string.tooldetail_calendar_swipe_view_title),
-        switch(4, "calendar_agenda_in_middle", R.string.tooldetail_calendar_agenda_middle_title),
-        switch(5, "calendar_weather_on_events", R.string.tooldetail_calendar_weather_title),
-        switch(6, "camera_prefer_front", R.string.tooldetail_camera_front_title),
-        switch(7, "camera_mirror_front", R.string.tooldetail_camera_mirror_title),
-        switch(8, "camera_full_frame", R.string.tooldetail_camera_fullframe_title),
-        switch(9, "camera_save_to_gallery", R.string.tooldetail_camera_gallery_title),
-        switch(10, "camera_location_stamp", R.string.location_camera_stamp_title),
-        switch(11, "camera_location_caption", R.string.location_camera_caption_title),
-        switch(12, "camera_search_button", R.string.tooldetail_camera_search_button_title),
+        number(0, "launcher_icon_size", R.string.tooldetail_launcher_icon_size_title, 30..60, "dp"),
         choice(
-            13, "camera_search_engine", R.string.tooldetail_camera_search_engine_title,
+            1, "launcher_icon_shape", R.string.tooldetail_launcher_icon_shape_title,
+            listOf(
+                "CIRCLE" to R.string.tooldetail_launcher_icon_shape_circle_label,
+                "ROUNDED" to R.string.tooldetail_launcher_icon_shape_rounded_label,
+                "SYSTEM" to R.string.tooldetail_launcher_icon_shape_system_label,
+            ),
+        ),
+        switch(2, "launcher_recents_enabled", R.string.tooldetail_launcher_recents_title),
+        number(3, "launcher_max_recents", R.string.tooldetail_launcher_recents_count_title, 4..20, ""),
+        switch(4, "launcher_activity_drilldown", R.string.tooldetail_launcher_drilldown_title),
+        switch(5, "launcher_show_non_exported", R.string.tooldetail_launcher_non_exported_title),
+        switch(6, "launcher_show_work_apps", R.string.tooldetail_launcher_work_title),
+        switch(7, "launcher_open_sole_match", R.string.tooldetail_launcher_sole_title),
+        switch(8, "flashlight_auto_off", R.string.tooldetail_flashlight_auto_off_title),
+        switch(9, "compass_show_degrees", R.string.tooldetail_compass_degrees_title),
+        switch(10, "compass_show_qibla", R.string.tooldetail_compass_qibla_title),
+        switch(11, "level_show_angles", R.string.tooldetail_level_angles_title),
+        switch(12, "redo_uses_ctrl_y", R.string.tooldetail_redo_ctrl_y_title),
+        switch(13, "moon_southern_hemisphere", R.string.tooldetail_moon_southern_title),
+        switch(14, "moon_arabic_names", R.string.tooldetail_moon_arabic_title),
+        switch(15, "weather_fahrenheit", R.string.tooldetail_weather_fahrenheit_title),
+        switch(16, "weather_auto_fetch", R.string.tooldetail_weather_auto_fetch_title),
+        switch(17, "weather_show_moon", R.string.tooldetail_weather_moon_title),
+        number(18, "weather_refresh_minutes", R.string.tooldetail_weather_refresh_title, 1..180, "min"),
+        switch(19, "calendar_month_titles", R.string.tooldetail_calendar_month_titles_title),
+        switch(20, "calendar_swipe_changes_view", R.string.tooldetail_calendar_swipe_view_title),
+        switch(21, "calendar_agenda_in_middle", R.string.tooldetail_calendar_agenda_middle_title),
+        switch(22, "calendar_weather_on_events", R.string.tooldetail_calendar_weather_title),
+        switch(23, "camera_prefer_front", R.string.tooldetail_camera_front_title),
+        switch(24, "camera_mirror_front", R.string.tooldetail_camera_mirror_title),
+        switch(25, "camera_full_frame", R.string.tooldetail_camera_fullframe_title),
+        switch(26, "camera_save_to_gallery", R.string.tooldetail_camera_gallery_title),
+        switch(27, "camera_location_stamp", R.string.location_camera_stamp_title),
+        switch(28, "camera_location_caption", R.string.location_camera_caption_title),
+        switch(29, "camera_search_button", R.string.tooldetail_camera_search_button_title),
+        choice(
+            30, "camera_search_engine", R.string.tooldetail_camera_search_engine_title,
             listOf(
                 "GOOGLE_LENS" to R.string.tooldetail_camera_search_engine_lens,
                 "BING" to R.string.tooldetail_camera_search_engine_bing,
@@ -2581,39 +2640,153 @@ private object AssistantRows12 : AssistantRows() {
                 "CUSTOM" to R.string.tooldetail_camera_search_engine_custom,
             ),
         ),
-        switch(14, "camera_shutter_sound", R.string.tooldetail_camera_shutter_title),
-        switch(15, "camera_mode_rail", R.string.tooldetail_camera_mode_rail_title),
-        switch(16, "camera_spot_codes", R.string.tooldetail_camera_spot_codes_title),
-        switch(17, "dictionary_auto_lookup", R.string.tooldetail_dictionary_auto_title),
-        number(18, "text_edit_repeat_ms", R.string.tooldetail_text_edit_repeat_title, 30..200, "ms"),
-        switch(19, "copy_cut_whole_field", R.string.tooldetail_copy_cut_whole_title),
-        number(20, "trackpad_step_x_dp", R.string.tooldetail_trackpad_step_x_title, 4..48, "dp"),
-        number(21, "trackpad_step_y_dp", R.string.tooldetail_trackpad_step_y_title, 8..96, "dp"),
-        switch(22, "trackpad_hold_to_open", R.string.tooldetail_trackpad_hold_title),
-        switch(23, "trackpad_multi_tap", R.string.tooldetail_trackpad_taps_title),
-        switch(24, "trackpad_haptics", R.string.tooldetail_trackpad_haptics_title),
-        switch(25, "trackpad_trail", R.string.tooldetail_trackpad_trail_title),
-        switch(26, "trackpad_magnifier", R.string.tooldetail_trackpad_magnifier_title),
-        switch(27, "selection_mode_hold", R.string.tooldetail_select_mode_hold_title),
-        switch(28, "selection_mode_multi_tap", R.string.tooldetail_select_mode_taps_title),
-        switch(29, "cursor_tools_repeat_on_hold", R.string.tooldetail_cursor_repeat_title),
-        switch(30, "numpad_calculator_layout", R.string.tooldetail_numpad_calc_title),
+        switch(31, "camera_shutter_sound", R.string.tooldetail_camera_shutter_title),
+        switch(32, "camera_mode_rail", R.string.tooldetail_camera_mode_rail_title),
+        switch(33, "camera_spot_codes", R.string.tooldetail_camera_spot_codes_title),
+        switch(34, "dictionary_auto_lookup", R.string.tooldetail_dictionary_auto_title),
+        number(35, "text_edit_repeat_ms", R.string.tooldetail_text_edit_repeat_title, 30..200, "ms"),
+        switch(36, "copy_cut_whole_field", R.string.tooldetail_copy_cut_whole_title),
+        number(37, "trackpad_step_x_dp", R.string.tooldetail_trackpad_step_x_title, 4..48, "dp"),
+        number(38, "trackpad_step_y_dp", R.string.tooldetail_trackpad_step_y_title, 8..96, "dp"),
+        switch(39, "trackpad_hold_to_open", R.string.tooldetail_trackpad_hold_title),
+        switch(40, "trackpad_multi_tap", R.string.tooldetail_trackpad_taps_title),
+        switch(41, "trackpad_haptics", R.string.tooldetail_trackpad_haptics_title),
+        switch(42, "trackpad_trail", R.string.tooldetail_trackpad_trail_title),
+        switch(43, "trackpad_magnifier", R.string.tooldetail_trackpad_magnifier_title),
+        switch(44, "selection_mode_hold", R.string.tooldetail_select_mode_hold_title),
+        switch(45, "selection_mode_multi_tap", R.string.tooldetail_select_mode_taps_title),
+        switch(46, "cursor_tools_repeat_on_hold", R.string.tooldetail_cursor_repeat_title),
+        switch(47, "numpad_calculator_layout", R.string.tooldetail_numpad_calc_title),
         choice(
-            31, "numpad_digit_shuffle", R.string.tooldetail_numpad_shuffle_title,
+            48, "numpad_digit_shuffle", R.string.tooldetail_numpad_shuffle_title,
             listOf(
                 "OFF" to R.string.tooldetail_numpad_shuffle_off,
                 "EACH_OPEN" to R.string.tooldetail_numpad_shuffle_open,
                 "EACH_DIGIT" to R.string.tooldetail_numpad_shuffle_digit,
             ),
         ),
-        switch(32, "incognito_pauses_learning", R.string.tooldetail_incognito_learning_title),
-        switch(33, "incognito_pauses_clipboard", R.string.tooldetail_incognito_clipboard_title),
-        switch(34, "incognito_private_clipboard", R.string.tooldetail_incognito_private_clipboard_title),
-        switch(35, "incognito_watermark", R.string.tooldetail_incognito_watermark_title),
-        switch(36, "incognito_badge", R.string.tooldetail_incognito_badge_title),
-        switch(37, "privacy_shade_on", R.string.tooldetail_privacy_shade_on_title),
+        switch(49, "incognito_pauses_learning", R.string.tooldetail_incognito_learning_title),
+    )
+
+    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
+        0 -> s.launcher.iconSizeDp
+        1 -> s.launcher.iconShape.name
+        2 -> s.launcher.recentsEnabled
+        3 -> s.launcher.maxRecents
+        4 -> s.launcher.activityDrilldown
+        5 -> s.launcher.showNonExported
+        6 -> s.launcher.showWorkApps
+        7 -> s.launcher.openSoleMatch
+        8 -> s.sensorTools.flashlightAutoOff
+        9 -> s.sensorTools.compassDegrees
+        10 -> s.sensorTools.compassQibla
+        11 -> s.sensorTools.levelAngles
+        12 -> s.redoUsesCtrlY
+        13 -> s.sensorTools.moonSouthern
+        14 -> s.sensorTools.moonArabicNames
+        15 -> s.weather.fahrenheit
+        16 -> s.weather.autoFetch
+        17 -> s.weather.showMoon
+        18 -> s.toolLimits.weatherRefreshMinutes
+        19 -> s.calendarTool.monthTitles
+        20 -> s.calendarTool.swipeChangesView
+        21 -> s.calendarTool.agendaInMiddle
+        22 -> s.calendarTool.weatherOnEvents
+        23 -> s.camera.preferFront
+        24 -> s.camera.mirrorFront
+        25 -> s.camera.fullFrame
+        26 -> s.camera.saveToGallery
+        27 -> s.camera.locationStamp
+        28 -> s.camera.locationCaption
+        29 -> s.camera.searchButton
+        30 -> s.camera.searchEngine.name
+        31 -> s.camera.shutterSound
+        32 -> s.camera.modeRail
+        33 -> s.camera.spotCodes
+        34 -> s.dictionaryAutoLookup
+        35 -> s.textEditing.repeatMs
+        36 -> s.textEditing.copyCutWholeField
+        37 -> s.trackpad.stepXDp
+        38 -> s.trackpad.stepYDp
+        39 -> s.trackpad.holdToOpen
+        40 -> s.trackpad.multiTap
+        41 -> s.trackpad.haptics
+        42 -> s.trackpad.trail
+        43 -> s.trackpad.magnifier
+        44 -> s.textEditing.selectionModeHold
+        45 -> s.textEditing.selectionModeMultiTap
+        46 -> s.textEditing.cursorToolsRepeatOnHold
+        47 -> s.numpadCalculatorLayout
+        48 -> s.numpadDigitShuffle.name
+        49 -> s.incognitoPausesLearning
+        else -> Unit
+    }
+
+    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
+        when (row) {
+            0 -> r.setLauncherIconSize(v as Int)
+            1 -> r.setLauncherIconShape(com.wasimaster.wmkeyboard.core.settings.LauncherIconShape.valueOf(v as String))
+            2 -> r.setLauncherRecentsEnabled(v as Boolean)
+            3 -> r.setLauncherMaxRecents(v as Int)
+            4 -> r.setLauncherActivityDrilldown(v as Boolean)
+            5 -> r.setLauncherShowNonExported(v as Boolean)
+            6 -> r.setLauncherShowWorkApps(v as Boolean)
+            7 -> r.setLauncherOpenSoleMatch(v as Boolean)
+            8 -> r.setFlashlightAutoOff(v as Boolean)
+            9 -> r.setCompassShowDegrees(v as Boolean)
+            10 -> r.setCompassShowQibla(v as Boolean)
+            11 -> r.setLevelShowAngles(v as Boolean)
+            12 -> r.setRedoUsesCtrlY(v as Boolean)
+            13 -> r.setMoonSouthernHemisphere(v as Boolean)
+            14 -> r.setMoonArabicNames(v as Boolean)
+            15 -> r.setWeatherFahrenheit(v as Boolean)
+            16 -> r.setWeatherAutoFetch(v as Boolean)
+            17 -> r.setWeatherShowMoon(v as Boolean)
+            18 -> r.setWeatherRefreshMinutes(v as Int)
+            19 -> r.setCalendarMonthTitles(v as Boolean)
+            20 -> r.setCalendarSwipeChangesView(v as Boolean)
+            21 -> r.setCalendarAgendaInMiddle(v as Boolean)
+            22 -> r.setCalendarWeatherOnEvents(v as Boolean)
+            23 -> r.setCameraPreferFront(v as Boolean)
+            24 -> r.setCameraMirrorFront(v as Boolean)
+            25 -> r.setCameraFullFrame(v as Boolean)
+            26 -> r.setCameraSaveToGallery(v as Boolean)
+            27 -> r.setCameraLocationStamp(v as Boolean)
+            28 -> r.setCameraLocationCaption(v as Boolean)
+            29 -> r.setCameraSearchButton(v as Boolean)
+            30 -> r.setCameraSearchEngine(com.wasimaster.wmkeyboard.core.settings.PhotoSearchEngine.valueOf(v as String))
+            31 -> r.setCameraShutterSound(v as Boolean)
+            32 -> r.setCameraModeRail(v as Boolean)
+            33 -> r.setCameraSpotCodes(v as Boolean)
+            34 -> r.setDictionaryAutoLookup(v as Boolean)
+            35 -> r.setTextEditRepeatMs(v as Int)
+            36 -> r.setCopyCutWholeField(v as Boolean)
+            37 -> r.setTrackpadStepXDp(v as Int)
+            38 -> r.setTrackpadStepYDp(v as Int)
+            39 -> r.setTrackpadHoldToOpen(v as Boolean)
+            40 -> r.setTrackpadMultiTap(v as Boolean)
+            41 -> r.setTrackpadHaptics(v as Boolean)
+            42 -> r.setTrackpadTrail(v as Boolean)
+            43 -> r.setTrackpadMagnifier(v as Boolean)
+            44 -> r.setSelectionModeHold(v as Boolean)
+            45 -> r.setSelectionModeMultiTap(v as Boolean)
+            46 -> r.setCursorToolsRepeatOnHold(v as Boolean)
+            47 -> r.setNumpadCalculatorLayout(v as Boolean)
+            48 -> r.setNumpadDigitShuffle(com.wasimaster.wmkeyboard.core.settings.DigitShuffle.valueOf(v as String))
+            49 -> r.setIncognitoPausesLearning(v as Boolean)
+        }
+    }
+}
+
+private object AssistantRows13 : AssistantRows() {
+    override fun settings() = listOf(
+        switch(0, "incognito_pauses_clipboard", R.string.tooldetail_incognito_clipboard_title),
+        switch(1, "incognito_private_clipboard", R.string.tooldetail_incognito_private_clipboard_title),
+        switch(2, "incognito_watermark", R.string.tooldetail_incognito_watermark_title),
+        switch(3, "incognito_badge", R.string.tooldetail_incognito_badge_title),
+        switch(4, "privacy_shade_on", R.string.tooldetail_privacy_shade_on_title),
         choice(
-            38, "privacy_shade_style", R.string.tooldetail_privacy_shade_style_title,
+            5, "privacy_shade_style", R.string.tooldetail_privacy_shade_style_title,
             listOf(
                 "DARK" to R.string.tooldetail_privacy_shade_style_dark,
                 "BLACK" to R.string.tooldetail_privacy_shade_style_black,
@@ -2622,154 +2795,40 @@ private object AssistantRows12 : AssistantRows() {
                 "WARM" to R.string.tooldetail_privacy_shade_style_warm,
             ),
         ),
-        switch(39, "privacy_shade_opacity_slider", R.string.tooldetail_privacy_shade_opacity_slider_title),
-        switch(40, "privacy_shade_touch_through", R.string.tooldetail_privacy_shade_touch_title),
-        switch(41, "privacy_shade_keep_screen_on", R.string.tooldetail_privacy_shade_keep_on_title),
-        switch(42, "privacy_shade_dim_screen", R.string.tooldetail_privacy_shade_dim_title),
-        switch(43, "power_saving_manual", R.string.tooldetail_power_now_title),
-        choice(44, "power_saving_trigger", R.string.tooldetail_power_trigger_title, com.wasimaster.wmkeyboard.core.settings.PowerSavingTrigger.entries.map { it.name to it.labelRes }),
-        number(45, "power_saving_battery_percent", R.string.tooldetail_power_battery_title, 5..50, "%"),
-        switch(46, "power_saving_off_while_charging", R.string.tooldetail_power_charging_title),
-        switch(47, "power_saving_adapt_to_load", R.string.tooldetail_power_adapt_title),
-        switch(48, "power_saving_drop_haptics", R.string.tooldetail_power_drop_haptics_title),
-        switch(49, "power_saving_drop_key_sound", R.string.tooldetail_power_drop_sound_title),
-    )
-
-    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.weather.showMoon
-        1 -> s.toolLimits.weatherRefreshMinutes
-        2 -> s.calendarTool.monthTitles
-        3 -> s.calendarTool.swipeChangesView
-        4 -> s.calendarTool.agendaInMiddle
-        5 -> s.calendarTool.weatherOnEvents
-        6 -> s.camera.preferFront
-        7 -> s.camera.mirrorFront
-        8 -> s.camera.fullFrame
-        9 -> s.camera.saveToGallery
-        10 -> s.camera.locationStamp
-        11 -> s.camera.locationCaption
-        12 -> s.camera.searchButton
-        13 -> s.camera.searchEngine.name
-        14 -> s.camera.shutterSound
-        15 -> s.camera.modeRail
-        16 -> s.camera.spotCodes
-        17 -> s.dictionaryAutoLookup
-        18 -> s.textEditing.repeatMs
-        19 -> s.textEditing.copyCutWholeField
-        20 -> s.trackpad.stepXDp
-        21 -> s.trackpad.stepYDp
-        22 -> s.trackpad.holdToOpen
-        23 -> s.trackpad.multiTap
-        24 -> s.trackpad.haptics
-        25 -> s.trackpad.trail
-        26 -> s.trackpad.magnifier
-        27 -> s.textEditing.selectionModeHold
-        28 -> s.textEditing.selectionModeMultiTap
-        29 -> s.textEditing.cursorToolsRepeatOnHold
-        30 -> s.numpadCalculatorLayout
-        31 -> s.numpadDigitShuffle.name
-        32 -> s.incognitoPausesLearning
-        33 -> s.incognitoPausesClipboard
-        34 -> s.incognitoPrivateClipboard
-        35 -> s.incognitoWatermark
-        36 -> s.incognitoBadge
-        37 -> s.privacyShade.on
-        38 -> s.privacyShade.style.name
-        39 -> s.privacyShade.opacitySlider
-        40 -> s.privacyShade.touchThrough
-        41 -> s.privacyShade.keepScreenOn
-        42 -> s.privacyShade.dimScreen
-        43 -> s.powerSaving.manual
-        44 -> s.powerSaving.trigger.name
-        45 -> s.powerSaving.batteryPercent
-        46 -> s.powerSaving.offWhileCharging
-        47 -> s.powerSaving.adaptToLoad
-        48 -> s.powerSaving.dropHaptics
-        49 -> s.powerSaving.dropKeySound
-        else -> Unit
-    }
-
-    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
-        when (row) {
-            0 -> r.setWeatherShowMoon(v as Boolean)
-            1 -> r.setWeatherRefreshMinutes(v as Int)
-            2 -> r.setCalendarMonthTitles(v as Boolean)
-            3 -> r.setCalendarSwipeChangesView(v as Boolean)
-            4 -> r.setCalendarAgendaInMiddle(v as Boolean)
-            5 -> r.setCalendarWeatherOnEvents(v as Boolean)
-            6 -> r.setCameraPreferFront(v as Boolean)
-            7 -> r.setCameraMirrorFront(v as Boolean)
-            8 -> r.setCameraFullFrame(v as Boolean)
-            9 -> r.setCameraSaveToGallery(v as Boolean)
-            10 -> r.setCameraLocationStamp(v as Boolean)
-            11 -> r.setCameraLocationCaption(v as Boolean)
-            12 -> r.setCameraSearchButton(v as Boolean)
-            13 -> r.setCameraSearchEngine(com.wasimaster.wmkeyboard.core.settings.PhotoSearchEngine.valueOf(v as String))
-            14 -> r.setCameraShutterSound(v as Boolean)
-            15 -> r.setCameraModeRail(v as Boolean)
-            16 -> r.setCameraSpotCodes(v as Boolean)
-            17 -> r.setDictionaryAutoLookup(v as Boolean)
-            18 -> r.setTextEditRepeatMs(v as Int)
-            19 -> r.setCopyCutWholeField(v as Boolean)
-            20 -> r.setTrackpadStepXDp(v as Int)
-            21 -> r.setTrackpadStepYDp(v as Int)
-            22 -> r.setTrackpadHoldToOpen(v as Boolean)
-            23 -> r.setTrackpadMultiTap(v as Boolean)
-            24 -> r.setTrackpadHaptics(v as Boolean)
-            25 -> r.setTrackpadTrail(v as Boolean)
-            26 -> r.setTrackpadMagnifier(v as Boolean)
-            27 -> r.setSelectionModeHold(v as Boolean)
-            28 -> r.setSelectionModeMultiTap(v as Boolean)
-            29 -> r.setCursorToolsRepeatOnHold(v as Boolean)
-            30 -> r.setNumpadCalculatorLayout(v as Boolean)
-            31 -> r.setNumpadDigitShuffle(com.wasimaster.wmkeyboard.core.settings.DigitShuffle.valueOf(v as String))
-            32 -> r.setIncognitoPausesLearning(v as Boolean)
-            33 -> r.setIncognitoPausesClipboard(v as Boolean)
-            34 -> r.setIncognitoPrivateClipboard(v as Boolean)
-            35 -> r.setIncognitoWatermark(v as Boolean)
-            36 -> r.setIncognitoBadge(v as Boolean)
-            37 -> r.setPrivacyShadeOn(v as Boolean)
-            38 -> r.setPrivacyShadeStyle(com.wasimaster.wmkeyboard.core.settings.PrivacyShadeStyle.valueOf(v as String))
-            39 -> r.setPrivacyShadeOpacitySlider(v as Boolean)
-            40 -> r.setPrivacyShadeTouchThrough(v as Boolean)
-            41 -> r.setPrivacyShadeKeepScreenOn(v as Boolean)
-            42 -> r.setPrivacyShadeDimScreen(v as Boolean)
-            43 -> r.setPowerSavingManual(v as Boolean)
-            44 -> r.setPowerSavingTrigger(com.wasimaster.wmkeyboard.core.settings.PowerSavingTrigger.valueOf(v as String))
-            45 -> r.setPowerSavingBatteryPercent(v as Int)
-            46 -> r.setPowerSavingOffWhileCharging(v as Boolean)
-            47 -> r.setPowerSavingAdaptToLoad(v as Boolean)
-            48 -> r.setPowerSavingDropHaptics(v as Boolean)
-            49 -> r.setPowerSavingDropKeySound(v as Boolean)
-        }
-    }
-}
-
-private object AssistantRows13 : AssistantRows() {
-    override fun settings() = listOf(
-        switch(0, "power_saving_drop_animations", R.string.tooldetail_power_drop_anim_title),
-        switch(1, "power_saving_drop_glide_trail", R.string.tooldetail_power_drop_trail_title),
-        switch(2, "power_saving_drop_glass_blur", R.string.tooldetail_power_drop_glass_blur_title),
-        switch(3, "power_saving_drop_moving_themes", R.string.tooldetail_power_drop_moving_themes_title),
-        switch(4, "power_saving_dark_theme", R.string.tooldetail_power_dark_theme_title),
-        switch(5, "power_saving_drop_gesture_typing", R.string.tooldetail_power_drop_glide_title),
-        switch(6, "power_saving_drop_emoji_prediction", R.string.tooldetail_power_drop_emoji_title),
-        switch(7, "power_saving_drop_smart_chips", R.string.tooldetail_power_drop_chips_title),
-        switch(8, "power_saving_drop_suggestions", R.string.tooldetail_power_drop_suggestions_title),
-        switch(9, "power_saving_drop_background_network", R.string.tooldetail_power_drop_network_title),
-        switch(10, "power_saving_drop_screenshot_watch", R.string.tooldetail_power_drop_screenshot_title),
-        switch(11, "power_saving_drop_on_device_models", R.string.tooldetail_power_drop_models_title),
-        switch(12, "power_saving_drop_media_pin", R.string.tooldetail_power_drop_media_pin_title),
-        switch(13, "power_saving_drop_floating_button", R.string.tooldetail_power_drop_floating_button_title),
-        switch(14, "fancy_tool_keeps_language", R.string.tooldetail_fancy_keep_title),
-        switch(15, "fancy_tool_auto_off", R.string.tooldetail_fancy_auto_off_title),
-        switch(16, "handwriting_stylus_only", R.string.tooldetail_handwriting_stylus_title),
-        switch(17, "handwriting_auto_space", R.string.tooldetail_handwriting_auto_space_title),
-        switch(18, "handwriting_zinnia", R.string.tooldetail_handwriting_zinnia_title),
-        number(19, "handwriting_commit_delay_ms", R.string.tooldetail_handwriting_pause_title, 300..2000, "ms"),
-        decimal(20, "handwriting_pen_width", R.string.tooldetail_handwriting_pen_width_title, 1f..12f, "dp"),
+        switch(6, "privacy_shade_opacity_slider", R.string.tooldetail_privacy_shade_opacity_slider_title),
+        switch(7, "privacy_shade_touch_through", R.string.tooldetail_privacy_shade_touch_title),
+        switch(8, "privacy_shade_keep_screen_on", R.string.tooldetail_privacy_shade_keep_on_title),
+        switch(9, "privacy_shade_dim_screen", R.string.tooldetail_privacy_shade_dim_title),
+        switch(10, "power_saving_manual", R.string.tooldetail_power_now_title),
+        choice(11, "power_saving_trigger", R.string.tooldetail_power_trigger_title, com.wasimaster.wmkeyboard.core.settings.PowerSavingTrigger.entries.map { it.name to it.labelRes }),
+        number(12, "power_saving_battery_percent", R.string.tooldetail_power_battery_title, 5..50, "%"),
+        switch(13, "power_saving_off_while_charging", R.string.tooldetail_power_charging_title),
+        switch(14, "power_saving_adapt_to_load", R.string.tooldetail_power_adapt_title),
+        switch(15, "power_saving_drop_haptics", R.string.tooldetail_power_drop_haptics_title),
+        switch(16, "power_saving_drop_key_sound", R.string.tooldetail_power_drop_sound_title),
+        switch(17, "power_saving_drop_animations", R.string.tooldetail_power_drop_anim_title),
+        switch(18, "power_saving_drop_glide_trail", R.string.tooldetail_power_drop_trail_title),
+        switch(19, "power_saving_drop_glass_blur", R.string.tooldetail_power_drop_glass_blur_title),
+        switch(20, "power_saving_drop_moving_themes", R.string.tooldetail_power_drop_moving_themes_title),
+        switch(21, "power_saving_dark_theme", R.string.tooldetail_power_dark_theme_title),
+        switch(22, "power_saving_drop_gesture_typing", R.string.tooldetail_power_drop_glide_title),
+        switch(23, "power_saving_drop_emoji_prediction", R.string.tooldetail_power_drop_emoji_title),
+        switch(24, "power_saving_drop_smart_chips", R.string.tooldetail_power_drop_chips_title),
+        switch(25, "power_saving_drop_suggestions", R.string.tooldetail_power_drop_suggestions_title),
+        switch(26, "power_saving_drop_background_network", R.string.tooldetail_power_drop_network_title),
+        switch(27, "power_saving_drop_screenshot_watch", R.string.tooldetail_power_drop_screenshot_title),
+        switch(28, "power_saving_drop_on_device_models", R.string.tooldetail_power_drop_models_title),
+        switch(29, "power_saving_drop_media_pin", R.string.tooldetail_power_drop_media_pin_title),
+        switch(30, "power_saving_drop_floating_button", R.string.tooldetail_power_drop_floating_button_title),
+        switch(31, "fancy_tool_keeps_language", R.string.tooldetail_fancy_keep_title),
+        switch(32, "fancy_tool_auto_off", R.string.tooldetail_fancy_auto_off_title),
+        switch(33, "handwriting_stylus_only", R.string.tooldetail_handwriting_stylus_title),
+        switch(34, "handwriting_auto_space", R.string.tooldetail_handwriting_auto_space_title),
+        switch(35, "handwriting_zinnia", R.string.tooldetail_handwriting_zinnia_title),
+        number(36, "handwriting_commit_delay_ms", R.string.tooldetail_handwriting_pause_title, 300..2000, "ms"),
+        decimal(37, "handwriting_pen_width", R.string.tooldetail_handwriting_pen_width_title, 1f..12f, "dp"),
         choice(
-            21, "handwriting_ink_fade", R.string.tooldetail_handwriting_ink_fade_title,
+            38, "handwriting_ink_fade", R.string.tooldetail_handwriting_ink_fade_title,
             listOf(
                 "DISSOLVE" to R.string.tooldetail_handwriting_ink_fade_dissolve,
                 "FADE" to R.string.tooldetail_handwriting_ink_fade_fade,
@@ -2778,27 +2837,141 @@ private object AssistantRows13 : AssistantRows() {
                 "NONE" to R.string.tooldetail_handwriting_ink_fade_none,
             ),
         ),
-        number(22, "handwriting_panel_extra_height", R.string.tooldetail_handwriting_height_title, 0..400, "dp", zero = R.string.langemoji_panel_height_none to "same as keyboard"),
+        number(39, "handwriting_panel_extra_height", R.string.tooldetail_handwriting_height_title, 0..400, "dp", zero = R.string.langemoji_panel_height_none to "same as keyboard"),
         choice(
-            23, "handwriting_full_screen_mode", R.string.tooldetail_handwriting_full_screen_title,
+            40, "handwriting_full_screen_mode", R.string.tooldetail_handwriting_full_screen_title,
             listOf(
                 "MANUAL" to R.string.tooldetail_handwriting_full_screen_manual_label,
                 "AUTOMATIC" to R.string.tooldetail_handwriting_full_screen_automatic_label,
             ),
         ),
-        switch(24, "translate_type_into_field", R.string.tooldetail_translate_type_into_field_title),
-        switch(25, "translate_small_panel", R.string.tooldetail_translate_small_panel_title),
-        switch(26, "translate_two_rows_sideways", R.string.tooldetail_translate_two_rows_title),
-        switch(27, "translate_clear_on_insert", R.string.tooldetail_translate_clear_on_insert_title),
-        switch(28, "translate_manual", R.string.tooldetail_translate_manual_title),
-        number(29, "translate_live_delay", R.string.tooldetail_translate_live_delay_title, 400..5000, "ms"),
-        switch(30, "translate_hint_replaces", R.string.tooldetail_translate_hint_replaces_title),
-        switch(31, "translate_word_at_caret", R.string.tooldetail_translate_word_at_caret_title),
-        switch(32, "translate_downloaded_first", R.string.tooldetail_translate_downloaded_first_title),
-        switch(33, "translate_only_downloaded", R.string.tooldetail_translate_only_downloaded_title),
-        switch(34, "sticker_suggest", R.string.tooldetail_sticker_suggest_title),
+        switch(41, "translate_type_into_field", R.string.tooldetail_translate_type_into_field_title),
+        switch(42, "translate_small_panel", R.string.tooldetail_translate_small_panel_title),
+        switch(43, "translate_two_rows_sideways", R.string.tooldetail_translate_two_rows_title),
+        switch(44, "translate_clear_on_insert", R.string.tooldetail_translate_clear_on_insert_title),
+        switch(45, "translate_manual", R.string.tooldetail_translate_manual_title),
+        number(46, "translate_live_delay", R.string.tooldetail_translate_live_delay_title, 400..5000, "ms"),
+        switch(47, "translate_hint_replaces", R.string.tooldetail_translate_hint_replaces_title),
+        switch(48, "translate_word_at_caret", R.string.tooldetail_translate_word_at_caret_title),
+        switch(49, "translate_downloaded_first", R.string.tooldetail_translate_downloaded_first_title),
+    )
+
+    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
+        0 -> s.incognitoPausesClipboard
+        1 -> s.incognitoPrivateClipboard
+        2 -> s.incognitoWatermark
+        3 -> s.incognitoBadge
+        4 -> s.privacyShade.on
+        5 -> s.privacyShade.style.name
+        6 -> s.privacyShade.opacitySlider
+        7 -> s.privacyShade.touchThrough
+        8 -> s.privacyShade.keepScreenOn
+        9 -> s.privacyShade.dimScreen
+        10 -> s.powerSaving.manual
+        11 -> s.powerSaving.trigger.name
+        12 -> s.powerSaving.batteryPercent
+        13 -> s.powerSaving.offWhileCharging
+        14 -> s.powerSaving.adaptToLoad
+        15 -> s.powerSaving.dropHaptics
+        16 -> s.powerSaving.dropKeySound
+        17 -> s.powerSaving.dropAnimations
+        18 -> s.powerSaving.dropGlideTrail
+        19 -> s.powerSaving.dropGlassBlur
+        20 -> s.powerSaving.dropMovingThemes
+        21 -> s.powerSaving.darkTheme
+        22 -> s.powerSaving.dropGestureTyping
+        23 -> s.powerSaving.dropEmojiPrediction
+        24 -> s.powerSaving.dropSmartChips
+        25 -> s.powerSaving.dropSuggestions
+        26 -> s.powerSaving.dropBackgroundNetwork
+        27 -> s.powerSaving.dropScreenshotWatch
+        28 -> s.powerSaving.dropOnDeviceModels
+        29 -> s.powerSaving.dropMediaPin
+        30 -> s.powerSaving.dropFloatingButton
+        31 -> s.layoutBehavior.fancyToolKeepsLanguage
+        32 -> s.layoutBehavior.fancyToolAutoOff
+        33 -> s.handwritingStylusOnly
+        34 -> s.handwritingAutoSpace
+        35 -> s.handwritingZinnia
+        36 -> s.handwritingCommitDelayMs
+        37 -> s.handwritingInk.penWidthDp
+        38 -> s.handwritingInk.fade.name
+        39 -> s.handwritingInk.panelExtraHeightDp
+        40 -> s.handwritingFullScreenMode.name
+        41 -> s.translate.typeIntoField
+        42 -> s.translate.smallPanel
+        43 -> s.translate.twoRowsSideways
+        44 -> s.translate.clearOnInsert
+        45 -> s.translate.manual
+        46 -> s.translate.liveDelayMs
+        47 -> s.translate.hintReplaces
+        48 -> s.translate.wordAtCaret
+        49 -> s.translate.downloadedFirst
+        else -> Unit
+    }
+
+    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
+        when (row) {
+            0 -> r.setIncognitoPausesClipboard(v as Boolean)
+            1 -> r.setIncognitoPrivateClipboard(v as Boolean)
+            2 -> r.setIncognitoWatermark(v as Boolean)
+            3 -> r.setIncognitoBadge(v as Boolean)
+            4 -> r.setPrivacyShadeOn(v as Boolean)
+            5 -> r.setPrivacyShadeStyle(com.wasimaster.wmkeyboard.core.settings.PrivacyShadeStyle.valueOf(v as String))
+            6 -> r.setPrivacyShadeOpacitySlider(v as Boolean)
+            7 -> r.setPrivacyShadeTouchThrough(v as Boolean)
+            8 -> r.setPrivacyShadeKeepScreenOn(v as Boolean)
+            9 -> r.setPrivacyShadeDimScreen(v as Boolean)
+            10 -> r.setPowerSavingManual(v as Boolean)
+            11 -> r.setPowerSavingTrigger(com.wasimaster.wmkeyboard.core.settings.PowerSavingTrigger.valueOf(v as String))
+            12 -> r.setPowerSavingBatteryPercent(v as Int)
+            13 -> r.setPowerSavingOffWhileCharging(v as Boolean)
+            14 -> r.setPowerSavingAdaptToLoad(v as Boolean)
+            15 -> r.setPowerSavingDropHaptics(v as Boolean)
+            16 -> r.setPowerSavingDropKeySound(v as Boolean)
+            17 -> r.setPowerSavingDropAnimations(v as Boolean)
+            18 -> r.setPowerSavingDropGlideTrail(v as Boolean)
+            19 -> r.setPowerSavingDropGlassBlur(v as Boolean)
+            20 -> r.setPowerSavingDropMovingThemes(v as Boolean)
+            21 -> r.setPowerSavingDarkTheme(v as Boolean)
+            22 -> r.setPowerSavingDropGestureTyping(v as Boolean)
+            23 -> r.setPowerSavingDropEmojiPrediction(v as Boolean)
+            24 -> r.setPowerSavingDropSmartChips(v as Boolean)
+            25 -> r.setPowerSavingDropSuggestions(v as Boolean)
+            26 -> r.setPowerSavingDropBackgroundNetwork(v as Boolean)
+            27 -> r.setPowerSavingDropScreenshotWatch(v as Boolean)
+            28 -> r.setPowerSavingDropOnDeviceModels(v as Boolean)
+            29 -> r.setPowerSavingDropMediaPin(v as Boolean)
+            30 -> r.setPowerSavingDropFloatingButton(v as Boolean)
+            31 -> r.setFancyToolKeepsLanguage(v as Boolean)
+            32 -> r.setFancyToolAutoOff(v as Boolean)
+            33 -> r.setHandwritingStylusOnly(v as Boolean)
+            34 -> r.setHandwritingAutoSpace(v as Boolean)
+            35 -> r.setHandwritingZinnia(v as Boolean)
+            36 -> r.setHandwritingCommitDelayMs(v as Int)
+            37 -> r.setHandwritingPenWidth(v as Float)
+            38 -> r.setHandwritingInkFade(com.wasimaster.wmkeyboard.core.settings.InkFade.valueOf(v as String))
+            39 -> r.setHandwritingPanelExtraHeight(v as Int)
+            40 -> r.setHandwritingFullScreenMode(com.wasimaster.wmkeyboard.core.settings.HandwritingFullScreenMode.valueOf(v as String))
+            41 -> r.setTranslateTypeIntoField(v as Boolean)
+            42 -> r.setTranslateSmallPanel(v as Boolean)
+            43 -> r.setTranslateTwoRowsSideways(v as Boolean)
+            44 -> r.setTranslateClearOnInsert(v as Boolean)
+            45 -> r.setTranslateManual(v as Boolean)
+            46 -> r.setTranslateLiveDelay(v as Int)
+            47 -> r.setTranslateHintReplaces(v as Boolean)
+            48 -> r.setTranslateWordAtCaret(v as Boolean)
+            49 -> r.setTranslateDownloadedFirst(v as Boolean)
+        }
+    }
+}
+
+private object AssistantRows14 : AssistantRows() {
+    override fun settings() = listOf(
+        switch(0, "translate_only_downloaded", R.string.tooldetail_translate_only_downloaded_title),
+        switch(1, "sticker_suggest", R.string.tooldetail_sticker_suggest_title),
         choice(
-            35, "sticker_suggest_style", R.string.tooldetail_sticker_suggest_style_title,
+            2, "sticker_suggest_style", R.string.tooldetail_sticker_suggest_style_title,
             listOf(
                 "TRAY" to R.string.tooldetail_sticker_suggest_style_tray,
                 "STRIP" to R.string.tooldetail_sticker_suggest_style_strip,
@@ -2806,32 +2979,32 @@ private object AssistantRows13 : AssistantRows() {
             ),
         ),
         choice(
-            36, "sticker_suggest_trigger", R.string.tooldetail_sticker_suggest_trigger_title,
+            3, "sticker_suggest_trigger", R.string.tooldetail_sticker_suggest_trigger_title,
             listOf(
                 "DELETE" to R.string.tooldetail_sticker_suggest_trigger_delete,
                 "KEEP" to R.string.tooldetail_sticker_suggest_trigger_keep,
             ),
         ),
-        switch(37, "sticker_suggest_magnify", R.string.tooldetail_sticker_suggest_magnify_title),
-        switch(38, "media_full_bleed", R.string.tooldetail_media_full_bleed_title),
-        number(39, "media_grid_spacing", R.string.tooldetail_media_spacing_title, 0..12, "dp"),
-        switch(40, "media_hide_header_on_scroll", R.string.tooldetail_media_hide_header_title),
+        switch(4, "sticker_suggest_magnify", R.string.tooldetail_sticker_suggest_magnify_title),
+        switch(5, "media_full_bleed", R.string.tooldetail_media_full_bleed_title),
+        number(6, "media_grid_spacing", R.string.tooldetail_media_spacing_title, 0..12, "dp"),
+        switch(7, "media_hide_header_on_scroll", R.string.tooldetail_media_hide_header_title),
         choice(
-            41, "sticker_send_mode", R.string.tooldetail_media_sticker_send_title,
+            8, "sticker_send_mode", R.string.tooldetail_media_sticker_send_title,
             listOf(
                 "STICKER" to R.string.tooldetail_media_send_sticker_option,
                 "IMAGE" to R.string.tooldetail_media_send_image_option,
             ),
         ),
         choice(
-            42, "gif_send_mode", R.string.tooldetail_media_gif_send_title,
+            9, "gif_send_mode", R.string.tooldetail_media_gif_send_title,
             listOf(
                 "IMAGE" to R.string.tooldetail_media_send_image_option,
                 "STICKER" to R.string.tooldetail_media_send_sticker_option,
             ),
         ),
         choice(
-            43, "gif_content_filter", R.string.tooldetail_media_filter_header,
+            10, "gif_content_filter", R.string.tooldetail_media_filter_header,
             listOf(
                 "OFF" to CommonR.string.common_off,
                 "LOW" to R.string.tooldetail_media_filter_low,
@@ -2839,150 +3012,36 @@ private object AssistantRows13 : AssistantRows() {
                 "HIGH" to R.string.tooldetail_media_filter_high,
             ),
         ),
-        number(44, "gif_result_limit", R.string.tooldetail_media_limit_title, 6..48, ""),
-        switch(45, "search_safe", R.string.tooldetail_search_safe_title),
-        number(46, "search_result_count", R.string.tooldetail_search_count_title, 1..20, ""),
-        switch(47, "search_show_answer", R.string.tooldetail_search_answer_title),
+        number(11, "gif_result_limit", R.string.tooldetail_media_limit_title, 6..48, ""),
+        switch(12, "search_safe", R.string.tooldetail_search_safe_title),
+        number(13, "search_result_count", R.string.tooldetail_search_count_title, 1..20, ""),
+        switch(14, "search_show_answer", R.string.tooldetail_search_answer_title),
         choice(
-            48, "search_result_tap", R.string.tooldetail_search_open_browser_title,
+            15, "search_result_tap", R.string.tooldetail_search_open_browser_title,
             listOf(
                 "MENU" to R.string.tooldetail_search_tap_menu,
                 "INSERT" to R.string.tooldetail_search_tap_insert,
                 "OPEN" to R.string.tooldetail_search_tap_open,
             ),
         ),
-        number(49, "media_grid_columns", R.string.tooldetail_image_columns_title, 2..5, ""),
-    )
-
-    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.powerSaving.dropAnimations
-        1 -> s.powerSaving.dropGlideTrail
-        2 -> s.powerSaving.dropGlassBlur
-        3 -> s.powerSaving.dropMovingThemes
-        4 -> s.powerSaving.darkTheme
-        5 -> s.powerSaving.dropGestureTyping
-        6 -> s.powerSaving.dropEmojiPrediction
-        7 -> s.powerSaving.dropSmartChips
-        8 -> s.powerSaving.dropSuggestions
-        9 -> s.powerSaving.dropBackgroundNetwork
-        10 -> s.powerSaving.dropScreenshotWatch
-        11 -> s.powerSaving.dropOnDeviceModels
-        12 -> s.powerSaving.dropMediaPin
-        13 -> s.powerSaving.dropFloatingButton
-        14 -> s.layoutBehavior.fancyToolKeepsLanguage
-        15 -> s.layoutBehavior.fancyToolAutoOff
-        16 -> s.handwritingStylusOnly
-        17 -> s.handwritingAutoSpace
-        18 -> s.handwritingZinnia
-        19 -> s.handwritingCommitDelayMs
-        20 -> s.handwritingInk.penWidthDp
-        21 -> s.handwritingInk.fade.name
-        22 -> s.handwritingInk.panelExtraHeightDp
-        23 -> s.handwritingFullScreenMode.name
-        24 -> s.translate.typeIntoField
-        25 -> s.translate.smallPanel
-        26 -> s.translate.twoRowsSideways
-        27 -> s.translate.clearOnInsert
-        28 -> s.translate.manual
-        29 -> s.translate.liveDelayMs
-        30 -> s.translate.hintReplaces
-        31 -> s.translate.wordAtCaret
-        32 -> s.translate.downloadedFirst
-        33 -> s.translate.onlyDownloaded
-        34 -> s.gif.stickerSuggest
-        35 -> s.gif.stickerSuggestStyle.name
-        36 -> s.gif.stickerSuggestTrigger.name
-        37 -> s.gif.stickerSuggestMagnify
-        38 -> s.mediaFullBleed
-        39 -> s.gif.gridSpacing
-        40 -> s.gif.hideHeaderOnScroll
-        41 -> s.stickerSendMode.name
-        42 -> s.gif.sendMode.name
-        43 -> s.gif.contentFilter.name
-        44 -> s.gif.resultLimit
-        45 -> s.webSearch.safe
-        46 -> s.webSearch.resultCount
-        47 -> s.webSearch.showAnswer
-        48 -> s.webSearch.resultTap.name
-        49 -> s.emoji.mediaGridColumns
-        else -> Unit
-    }
-
-    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
-        when (row) {
-            0 -> r.setPowerSavingDropAnimations(v as Boolean)
-            1 -> r.setPowerSavingDropGlideTrail(v as Boolean)
-            2 -> r.setPowerSavingDropGlassBlur(v as Boolean)
-            3 -> r.setPowerSavingDropMovingThemes(v as Boolean)
-            4 -> r.setPowerSavingDarkTheme(v as Boolean)
-            5 -> r.setPowerSavingDropGestureTyping(v as Boolean)
-            6 -> r.setPowerSavingDropEmojiPrediction(v as Boolean)
-            7 -> r.setPowerSavingDropSmartChips(v as Boolean)
-            8 -> r.setPowerSavingDropSuggestions(v as Boolean)
-            9 -> r.setPowerSavingDropBackgroundNetwork(v as Boolean)
-            10 -> r.setPowerSavingDropScreenshotWatch(v as Boolean)
-            11 -> r.setPowerSavingDropOnDeviceModels(v as Boolean)
-            12 -> r.setPowerSavingDropMediaPin(v as Boolean)
-            13 -> r.setPowerSavingDropFloatingButton(v as Boolean)
-            14 -> r.setFancyToolKeepsLanguage(v as Boolean)
-            15 -> r.setFancyToolAutoOff(v as Boolean)
-            16 -> r.setHandwritingStylusOnly(v as Boolean)
-            17 -> r.setHandwritingAutoSpace(v as Boolean)
-            18 -> r.setHandwritingZinnia(v as Boolean)
-            19 -> r.setHandwritingCommitDelayMs(v as Int)
-            20 -> r.setHandwritingPenWidth(v as Float)
-            21 -> r.setHandwritingInkFade(com.wasimaster.wmkeyboard.core.settings.InkFade.valueOf(v as String))
-            22 -> r.setHandwritingPanelExtraHeight(v as Int)
-            23 -> r.setHandwritingFullScreenMode(com.wasimaster.wmkeyboard.core.settings.HandwritingFullScreenMode.valueOf(v as String))
-            24 -> r.setTranslateTypeIntoField(v as Boolean)
-            25 -> r.setTranslateSmallPanel(v as Boolean)
-            26 -> r.setTranslateTwoRowsSideways(v as Boolean)
-            27 -> r.setTranslateClearOnInsert(v as Boolean)
-            28 -> r.setTranslateManual(v as Boolean)
-            29 -> r.setTranslateLiveDelay(v as Int)
-            30 -> r.setTranslateHintReplaces(v as Boolean)
-            31 -> r.setTranslateWordAtCaret(v as Boolean)
-            32 -> r.setTranslateDownloadedFirst(v as Boolean)
-            33 -> r.setTranslateOnlyDownloaded(v as Boolean)
-            34 -> r.setStickerSuggest(v as Boolean)
-            35 -> r.setStickerSuggestStyle(com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle.valueOf(v as String))
-            36 -> r.setStickerSuggestTrigger(com.wasimaster.wmkeyboard.core.settings.StickerTriggerAction.valueOf(v as String))
-            37 -> r.setStickerSuggestMagnify(v as Boolean)
-            38 -> r.setMediaFullBleed(v as Boolean)
-            39 -> r.setMediaGridSpacing(v as Int)
-            40 -> r.setMediaHideHeaderOnScroll(v as Boolean)
-            41 -> r.setStickerSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
-            42 -> r.setGifSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
-            43 -> r.setGifContentFilter(com.wasimaster.wmkeyboard.core.settings.GifContentFilter.valueOf(v as String))
-            44 -> r.setGifResultLimit(v as Int)
-            45 -> r.setSearchSafe(v as Boolean)
-            46 -> r.setSearchResultCount(v as Int)
-            47 -> r.setSearchShowAnswer(v as Boolean)
-            48 -> r.setSearchResultTap(com.wasimaster.wmkeyboard.core.settings.SearchResultTap.valueOf(v as String))
-            49 -> r.setMediaGridColumns(v as Int)
-        }
-    }
-}
-
-private object AssistantRows14 : AssistantRows() {
-    override fun settings() = listOf(
-        switch(0, "ocr_auto_select_words", R.string.tooldetail_ocr_select_all_title),
-        switch(1, "qr_scan_zxing", R.string.tooldetail_qr_scan_zxing_title),
-        switch(2, "qr_scan_auto_insert", R.string.tooldetail_qr_scan_auto_title),
-        switch(3, "qr_scan_keep", R.string.tooldetail_qr_scan_keep_title),
-        switch(4, "qr_scan_haptics", R.string.tooldetail_qr_scan_haptics_title),
-        switch(5, "qr_scan_link_previews", R.string.tooldetail_qr_scan_preview_title),
-        switch(6, "doc_scan_built_in", R.string.tooldetail_doc_scan_builtin_title),
-        switch(7, "doc_scan_in_keyboard", R.string.tooldetail_doc_scan_in_keyboard_title),
-        switch(8, "doc_scan_save_to_gallery", R.string.tooldetail_doc_scan_gallery_title),
-        choice(9, "grammar_dialect", R.string.tooldetail_grammar_dialect_title, com.wasimaster.wmkeyboard.core.settings.GrammarDialect.entries.map { it.name to it.labelRes }),
-        number(10, "grammar_debounce_ms", R.string.tooldetail_grammar_debounce_title, 100..1500, "ms"),
-        switch(11, "spell_checker_all_languages", R.string.tooldetail_spell_all_languages_title),
-        switch(12, "spell_checker_engines_first", R.string.tooldetail_spell_engines_first_title),
-        number(13, "spell_checker_min_word_length", R.string.tooldetail_spell_min_length_title, 1..8, ""),
-        switch(14, "spell_checker_no_suggestions", R.string.tooldetail_grammar_no_suggestions_title),
+        number(16, "media_grid_columns", R.string.tooldetail_image_columns_title, 2..5, ""),
+        switch(17, "ocr_auto_select_words", R.string.tooldetail_ocr_select_all_title),
+        switch(18, "qr_scan_zxing", R.string.tooldetail_qr_scan_zxing_title),
+        switch(19, "qr_scan_auto_insert", R.string.tooldetail_qr_scan_auto_title),
+        switch(20, "qr_scan_keep", R.string.tooldetail_qr_scan_keep_title),
+        switch(21, "qr_scan_haptics", R.string.tooldetail_qr_scan_haptics_title),
+        switch(22, "qr_scan_link_previews", R.string.tooldetail_qr_scan_preview_title),
+        switch(23, "doc_scan_built_in", R.string.tooldetail_doc_scan_builtin_title),
+        switch(24, "doc_scan_in_keyboard", R.string.tooldetail_doc_scan_in_keyboard_title),
+        switch(25, "doc_scan_save_to_gallery", R.string.tooldetail_doc_scan_gallery_title),
+        choice(26, "grammar_dialect", R.string.tooldetail_grammar_dialect_title, com.wasimaster.wmkeyboard.core.settings.GrammarDialect.entries.map { it.name to it.labelRes }),
+        number(27, "grammar_debounce_ms", R.string.tooldetail_grammar_debounce_title, 100..1500, "ms"),
+        switch(28, "spell_checker_all_languages", R.string.tooldetail_spell_all_languages_title),
+        switch(29, "spell_checker_engines_first", R.string.tooldetail_spell_engines_first_title),
+        number(30, "spell_checker_min_word_length", R.string.tooldetail_spell_min_length_title, 1..8, ""),
+        switch(31, "spell_checker_no_suggestions", R.string.tooldetail_grammar_no_suggestions_title),
         choice(
-            15, "wiki_source", R.string.tooldetail_wiki_source_title,
+            32, "wiki_source", R.string.tooldetail_wiki_source_title,
             listOf(
                 "ONLINE" to R.string.tooldetail_wiki_source_online,
                 "ONLINE_THEN_FILES" to R.string.tooldetail_wiki_source_online_files,
@@ -2990,169 +3049,179 @@ private object AssistantRows14 : AssistantRows() {
                 "FILES" to R.string.tooldetail_wiki_source_files,
             ),
         ),
-        switch(16, "wiki_links_markdown", R.string.tooldetail_wiki_markdown_title),
-        switch(17, "calc_degrees", R.string.tooldetail_calc_degrees_title),
-        switch(18, "calc_phone_layout", R.string.tooldetail_calc_phone_layout_title),
-        switch(19, "calc_paper", R.string.tooldetail_calc_paper_title),
-        number(20, "calc_precision", R.string.tooldetail_calc_precision_title, 0..12, ""),
-        switch(21, "compound_units", R.string.tooldetail_units_compound_title),
-        switch(22, "toolbox_converter_tabs", R.string.tooldetail_converter_tabs_title),
-        switch(23, "currency_auto_fetch", R.string.tooldetail_currency_auto_fetch_title),
-        number(24, "currency_decimals", R.string.tooldetail_currency_decimals_title, 0..6, ""),
+        switch(33, "wiki_links_markdown", R.string.tooldetail_wiki_markdown_title),
+        switch(34, "calc_degrees", R.string.tooldetail_calc_degrees_title),
+        switch(35, "calc_phone_layout", R.string.tooldetail_calc_phone_layout_title),
+        switch(36, "calc_paper", R.string.tooldetail_calc_paper_title),
+        number(37, "calc_precision", R.string.tooldetail_calc_precision_title, 0..12, ""),
+        switch(38, "compound_units", R.string.tooldetail_units_compound_title),
+        switch(39, "toolbox_converter_tabs", R.string.tooldetail_converter_tabs_title),
+        switch(40, "currency_auto_fetch", R.string.tooldetail_currency_auto_fetch_title),
+        number(41, "currency_decimals", R.string.tooldetail_currency_decimals_title, 0..6, ""),
         choice(
-            25, "currency_label", R.string.tooldetail_currency_label_title,
+            42, "currency_label", R.string.tooldetail_currency_label_title,
             listOf(
                 "NAME" to R.string.tooldetail_currency_label_name,
                 "SYMBOL" to R.string.tooldetail_currency_label_symbol,
                 "CODE" to R.string.tooldetail_currency_label_code,
             ),
         ),
-        number(26, "currency_cache_hours", R.string.tooldetail_currency_refresh_title, 1..48, "h"),
-        switch(27, "crypto_enabled", R.string.tooldetail_crypto_enable_title),
-        number(28, "crypto_decimals", R.string.tooldetail_crypto_decimals_title, 0..12, "", zero = R.string.tooldetail_crypto_decimals_auto to "auto"),
-        number(29, "crypto_cache_minutes", R.string.tooldetail_crypto_refresh_title, 1..60, "min"),
-        number(30, "qr_size_px", R.string.tooldetail_qr_gen_size_title, 256..2048, "px"),
+        number(43, "currency_cache_hours", R.string.tooldetail_currency_refresh_title, 1..48, "h"),
+        switch(44, "crypto_enabled", R.string.tooldetail_crypto_enable_title),
+        number(45, "crypto_decimals", R.string.tooldetail_crypto_decimals_title, 0..12, "", zero = R.string.tooldetail_crypto_decimals_auto to "auto"),
+        number(46, "crypto_cache_minutes", R.string.tooldetail_crypto_refresh_title, 1..60, "min"),
+        number(47, "qr_size_px", R.string.tooldetail_qr_gen_size_title, 256..2048, "px"),
         choice(
-            31, "qr_send_mode", R.string.tooldetail_qr_gen_send_title,
+            48, "qr_send_mode", R.string.tooldetail_qr_gen_send_title,
             listOf(
                 "IMAGE" to R.string.tooldetail_media_send_image_option,
                 "STICKER" to R.string.tooldetail_media_send_sticker_option,
             ),
         ),
-        switch(32, "qr_save_to_gallery", R.string.tooldetail_qr_gen_gallery_title),
-        number(33, "pw_length", R.string.tooldetail_password_length_title, 4..64, ""),
-        switch(34, "pw_uppercase", R.string.tooldetail_password_uppercase_title),
-        switch(35, "pw_digits", R.string.tooldetail_password_digits_title),
-        switch(36, "pw_symbols", R.string.tooldetail_password_symbols_title),
-        switch(37, "pw_exclude_ambiguous", R.string.tooldetail_password_ambiguous_title),
-        number(38, "pp_word_count", R.string.tooldetail_passphrase_words_title, 2..10, ""),
-        switch(39, "pp_capitalize", R.string.tooldetail_passphrase_capitalize_title),
-        switch(40, "pp_include_digit", R.string.tooldetail_passphrase_digit_title),
-        number(41, "pin_length", R.string.tooldetail_pin_length_title, 4..12, ""),
-        switch(42, "pin_avoid_weak", R.string.tooldetail_pin_avoid_weak_title),
-        switch(43, "files_two_panes", R.string.files_tool_two_panes_title),
-        switch(44, "files_grid", R.string.files_tool_grid_title),
-        switch(45, "files_tap_previews", R.string.files_tool_tap_previews_title),
-        switch(46, "files_thumbnails", R.string.files_tool_thumbnails_title),
-        switch(47, "files_folders_first", R.string.files_tool_folders_first_title),
-        switch(48, "files_show_hidden", R.string.files_tool_show_hidden_title),
-        number(49, "text_repeat_count", R.string.tooldetail_repeat_count_title, 1..1000, ""),
+        switch(49, "qr_save_to_gallery", R.string.tooldetail_qr_gen_gallery_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.scanner.ocrAutoSelectWords
-        1 -> s.scanner.qrZxing
-        2 -> s.scanner.qrScanAutoInsert
-        3 -> s.scanner.qrScanKeep
-        4 -> s.scanner.qrScanHaptics
-        5 -> s.scanner.qrScanLinkPreviews
-        6 -> s.scanner.docBuiltIn
-        7 -> s.scanner.docInKeyboard
-        8 -> s.scanner.docSaveToGallery
-        9 -> s.grammarDialect.name
-        10 -> s.grammarDebounceMs
-        11 -> s.spellChecker.allLanguages
-        12 -> s.spellChecker.enginesFirst
-        13 -> s.spellChecker.minWordLength
-        14 -> s.spellCheckerNoSuggestions
-        15 -> s.webSearch.wikiSource.name
-        16 -> s.webSearch.wikiLinksMarkdown
-        17 -> s.calcDegrees
-        18 -> s.calcPhoneLayout
-        19 -> s.toolbox.calcPaper
-        20 -> s.calcPrecision
-        21 -> s.compoundUnits
-        22 -> s.toolbox.converterTabs
-        23 -> s.rateSources.autoFetch
-        24 -> s.currencyDecimals
-        25 -> s.currencyLabel.name
-        26 -> s.currencyCacheHours
-        27 -> s.rateSources.cryptoEnabled
-        28 -> s.rateSources.cryptoDecimals
-        29 -> s.rateSources.cryptoCacheMinutes
-        30 -> s.scanner.qrSizePx
-        31 -> s.scanner.qrSendMode.name
-        32 -> s.scanner.qrSaveToGallery
-        33 -> s.passwordGenerator.pwLength
-        34 -> s.passwordGenerator.pwUppercase
-        35 -> s.passwordGenerator.pwDigits
-        36 -> s.passwordGenerator.pwSymbols
-        37 -> s.passwordGenerator.pwExcludeAmbiguous
-        38 -> s.passwordGenerator.ppWordCount
-        39 -> s.passwordGenerator.ppCapitalize
-        40 -> s.passwordGenerator.ppIncludeDigit
-        41 -> s.passwordGenerator.pinLength
-        42 -> s.passwordGenerator.pinAvoidWeak
-        43 -> s.filesTool.twoPanes
-        44 -> s.filesTool.grid
-        45 -> s.filesTool.tapPreviews
-        46 -> s.filesTool.thumbnails
-        47 -> s.filesTool.foldersFirst
-        48 -> s.filesTool.showHidden
-        49 -> s.textRepeat.count
+        0 -> s.translate.onlyDownloaded
+        1 -> s.gif.stickerSuggest
+        2 -> s.gif.stickerSuggestStyle.name
+        3 -> s.gif.stickerSuggestTrigger.name
+        4 -> s.gif.stickerSuggestMagnify
+        5 -> s.mediaFullBleed
+        6 -> s.gif.gridSpacing
+        7 -> s.gif.hideHeaderOnScroll
+        8 -> s.stickerSendMode.name
+        9 -> s.gif.sendMode.name
+        10 -> s.gif.contentFilter.name
+        11 -> s.gif.resultLimit
+        12 -> s.webSearch.safe
+        13 -> s.webSearch.resultCount
+        14 -> s.webSearch.showAnswer
+        15 -> s.webSearch.resultTap.name
+        16 -> s.emoji.mediaGridColumns
+        17 -> s.scanner.ocrAutoSelectWords
+        18 -> s.scanner.qrZxing
+        19 -> s.scanner.qrScanAutoInsert
+        20 -> s.scanner.qrScanKeep
+        21 -> s.scanner.qrScanHaptics
+        22 -> s.scanner.qrScanLinkPreviews
+        23 -> s.scanner.docBuiltIn
+        24 -> s.scanner.docInKeyboard
+        25 -> s.scanner.docSaveToGallery
+        26 -> s.grammarDialect.name
+        27 -> s.grammarDebounceMs
+        28 -> s.spellChecker.allLanguages
+        29 -> s.spellChecker.enginesFirst
+        30 -> s.spellChecker.minWordLength
+        31 -> s.spellCheckerNoSuggestions
+        32 -> s.webSearch.wikiSource.name
+        33 -> s.webSearch.wikiLinksMarkdown
+        34 -> s.calcDegrees
+        35 -> s.calcPhoneLayout
+        36 -> s.toolbox.calcPaper
+        37 -> s.calcPrecision
+        38 -> s.compoundUnits
+        39 -> s.toolbox.converterTabs
+        40 -> s.rateSources.autoFetch
+        41 -> s.currencyDecimals
+        42 -> s.currencyLabel.name
+        43 -> s.currencyCacheHours
+        44 -> s.rateSources.cryptoEnabled
+        45 -> s.rateSources.cryptoDecimals
+        46 -> s.rateSources.cryptoCacheMinutes
+        47 -> s.scanner.qrSizePx
+        48 -> s.scanner.qrSendMode.name
+        49 -> s.scanner.qrSaveToGallery
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setOcrAutoSelectWords(v as Boolean)
-            1 -> r.setQrScanZxing(v as Boolean)
-            2 -> r.setQrScanAutoInsert(v as Boolean)
-            3 -> r.setQrScanKeep(v as Boolean)
-            4 -> r.setQrScanHaptics(v as Boolean)
-            5 -> r.setQrScanLinkPreviews(v as Boolean)
-            6 -> r.setDocScanBuiltIn(v as Boolean)
-            7 -> r.setDocScanInKeyboard(v as Boolean)
-            8 -> r.setDocScanSaveToGallery(v as Boolean)
-            9 -> r.setGrammarDialect(com.wasimaster.wmkeyboard.core.settings.GrammarDialect.valueOf(v as String))
-            10 -> r.setGrammarDebounceMs(v as Int)
-            11 -> r.setSpellCheckerAllLanguages(v as Boolean)
-            12 -> r.setSpellCheckerEnginesFirst(v as Boolean)
-            13 -> r.setSpellCheckerMinWordLength(v as Int)
-            14 -> r.setSpellCheckerNoSuggestions(v as Boolean)
-            15 -> r.setWikiSource(com.wasimaster.wmkeyboard.core.settings.WikiSource.valueOf(v as String))
-            16 -> r.setWikiLinksMarkdown(v as Boolean)
-            17 -> r.setCalcDegrees(v as Boolean)
-            18 -> r.setCalcPhoneLayout(v as Boolean)
-            19 -> r.setCalcPaper(v as Boolean)
-            20 -> r.setCalcPrecision(v as Int)
-            21 -> r.setCompoundUnits(v as Boolean)
-            22 -> r.setToolboxConverterTabs(v as Boolean)
-            23 -> r.setCurrencyAutoFetch(v as Boolean)
-            24 -> r.setCurrencyDecimals(v as Int)
-            25 -> r.setCurrencyLabel(com.wasimaster.wmkeyboard.core.tools.CurrencyLabel.valueOf(v as String))
-            26 -> r.setCurrencyCacheHours(v as Int)
-            27 -> r.setCryptoEnabled(v as Boolean)
-            28 -> r.setCryptoDecimals(v as Int)
-            29 -> r.setCryptoCacheMinutes(v as Int)
-            30 -> r.setQrSizePx(v as Int)
-            31 -> r.setQrSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
-            32 -> r.setQrSaveToGallery(v as Boolean)
-            33 -> r.setPwLength(v as Int)
-            34 -> r.setPwUppercase(v as Boolean)
-            35 -> r.setPwDigits(v as Boolean)
-            36 -> r.setPwSymbols(v as Boolean)
-            37 -> r.setPwExcludeAmbiguous(v as Boolean)
-            38 -> r.setPpWordCount(v as Int)
-            39 -> r.setPpCapitalize(v as Boolean)
-            40 -> r.setPpIncludeDigit(v as Boolean)
-            41 -> r.setPinLength(v as Int)
-            42 -> r.setPinAvoidWeak(v as Boolean)
-            43 -> r.setFilesTwoPanes(v as Boolean)
-            44 -> r.setFilesGrid(v as Boolean)
-            45 -> r.setFilesTapPreviews(v as Boolean)
-            46 -> r.setFilesThumbnails(v as Boolean)
-            47 -> r.setFilesFoldersFirst(v as Boolean)
-            48 -> r.setFilesShowHidden(v as Boolean)
-            49 -> r.setTextRepeatCount(v as Int)
+            0 -> r.setTranslateOnlyDownloaded(v as Boolean)
+            1 -> r.setStickerSuggest(v as Boolean)
+            2 -> r.setStickerSuggestStyle(com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle.valueOf(v as String))
+            3 -> r.setStickerSuggestTrigger(com.wasimaster.wmkeyboard.core.settings.StickerTriggerAction.valueOf(v as String))
+            4 -> r.setStickerSuggestMagnify(v as Boolean)
+            5 -> r.setMediaFullBleed(v as Boolean)
+            6 -> r.setMediaGridSpacing(v as Int)
+            7 -> r.setMediaHideHeaderOnScroll(v as Boolean)
+            8 -> r.setStickerSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
+            9 -> r.setGifSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
+            10 -> r.setGifContentFilter(com.wasimaster.wmkeyboard.core.settings.GifContentFilter.valueOf(v as String))
+            11 -> r.setGifResultLimit(v as Int)
+            12 -> r.setSearchSafe(v as Boolean)
+            13 -> r.setSearchResultCount(v as Int)
+            14 -> r.setSearchShowAnswer(v as Boolean)
+            15 -> r.setSearchResultTap(com.wasimaster.wmkeyboard.core.settings.SearchResultTap.valueOf(v as String))
+            16 -> r.setMediaGridColumns(v as Int)
+            17 -> r.setOcrAutoSelectWords(v as Boolean)
+            18 -> r.setQrScanZxing(v as Boolean)
+            19 -> r.setQrScanAutoInsert(v as Boolean)
+            20 -> r.setQrScanKeep(v as Boolean)
+            21 -> r.setQrScanHaptics(v as Boolean)
+            22 -> r.setQrScanLinkPreviews(v as Boolean)
+            23 -> r.setDocScanBuiltIn(v as Boolean)
+            24 -> r.setDocScanInKeyboard(v as Boolean)
+            25 -> r.setDocScanSaveToGallery(v as Boolean)
+            26 -> r.setGrammarDialect(com.wasimaster.wmkeyboard.core.settings.GrammarDialect.valueOf(v as String))
+            27 -> r.setGrammarDebounceMs(v as Int)
+            28 -> r.setSpellCheckerAllLanguages(v as Boolean)
+            29 -> r.setSpellCheckerEnginesFirst(v as Boolean)
+            30 -> r.setSpellCheckerMinWordLength(v as Int)
+            31 -> r.setSpellCheckerNoSuggestions(v as Boolean)
+            32 -> r.setWikiSource(com.wasimaster.wmkeyboard.core.settings.WikiSource.valueOf(v as String))
+            33 -> r.setWikiLinksMarkdown(v as Boolean)
+            34 -> r.setCalcDegrees(v as Boolean)
+            35 -> r.setCalcPhoneLayout(v as Boolean)
+            36 -> r.setCalcPaper(v as Boolean)
+            37 -> r.setCalcPrecision(v as Int)
+            38 -> r.setCompoundUnits(v as Boolean)
+            39 -> r.setToolboxConverterTabs(v as Boolean)
+            40 -> r.setCurrencyAutoFetch(v as Boolean)
+            41 -> r.setCurrencyDecimals(v as Int)
+            42 -> r.setCurrencyLabel(com.wasimaster.wmkeyboard.core.tools.CurrencyLabel.valueOf(v as String))
+            43 -> r.setCurrencyCacheHours(v as Int)
+            44 -> r.setCryptoEnabled(v as Boolean)
+            45 -> r.setCryptoDecimals(v as Int)
+            46 -> r.setCryptoCacheMinutes(v as Int)
+            47 -> r.setQrSizePx(v as Int)
+            48 -> r.setQrSendMode(com.wasimaster.wmkeyboard.core.settings.MediaSendMode.valueOf(v as String))
+            49 -> r.setQrSaveToGallery(v as Boolean)
         }
     }
 }
 
 private object AssistantRows15 : AssistantRows() {
     override fun settings() = listOf(
+        number(0, "pw_length", R.string.tooldetail_password_length_title, 4..64, ""),
+        switch(1, "pw_uppercase", R.string.tooldetail_password_uppercase_title),
+        switch(2, "pw_digits", R.string.tooldetail_password_digits_title),
+        switch(3, "pw_symbols", R.string.tooldetail_password_symbols_title),
+        switch(4, "pw_exclude_ambiguous", R.string.tooldetail_password_ambiguous_title),
+        number(5, "pp_word_count", R.string.tooldetail_passphrase_words_title, 2..10, ""),
+        switch(6, "pp_capitalize", R.string.tooldetail_passphrase_capitalize_title),
+        switch(7, "pp_include_digit", R.string.tooldetail_passphrase_digit_title),
+        number(8, "pin_length", R.string.tooldetail_pin_length_title, 4..12, ""),
+        switch(9, "pin_avoid_weak", R.string.tooldetail_pin_avoid_weak_title),
+        switch(10, "files_two_panes", R.string.files_tool_two_panes_title),
+        switch(11, "files_grid", R.string.files_tool_grid_title),
+        switch(12, "files_tap_previews", R.string.files_tool_tap_previews_title),
+        switch(13, "files_thumbnails", R.string.files_tool_thumbnails_title),
+        switch(14, "files_folders_first", R.string.files_tool_folders_first_title),
+        switch(15, "files_show_hidden", R.string.files_tool_show_hidden_title),
         choice(
-            0, "text_repeat_separator", R.string.tooldetail_repeat_separator_title,
+            16, "files_recycle_bin", R.string.files_tool_recycle_bin_title,
+            listOf(
+                "OFF" to R.string.files_tool_recycle_bin_off,
+                "WEEK" to R.string.files_tool_recycle_bin_week,
+                "MONTH" to R.string.files_tool_recycle_bin_month,
+                "QUARTER" to R.string.files_tool_recycle_bin_quarter,
+                "FOREVER" to R.string.files_tool_recycle_bin_forever,
+            ),
+        ),
+        number(17, "text_repeat_count", R.string.tooldetail_repeat_count_title, 1..1000, ""),
+        choice(
+            18, "text_repeat_separator", R.string.tooldetail_repeat_separator_title,
             listOf(
                 "NONE" to R.string.tooldetail_repeat_sep_none,
                 "SPACE" to R.string.tooldetail_repeat_sep_space,
@@ -3161,35 +3230,35 @@ private object AssistantRows15 : AssistantRows() {
                 "CUSTOM" to R.string.tooldetail_repeat_sep_custom,
             ),
         ),
-        switch(1, "text_repeat_numbered", R.string.tooldetail_repeat_numbered_title),
-        switch(2, "text_repeat_alternate_case", R.string.tooldetail_repeat_alternate_title),
-        number(3, "text_repeat_max_chars", R.string.tooldetail_repeat_max_chars_title, 500..20000, ""),
+        switch(19, "text_repeat_numbered", R.string.tooldetail_repeat_numbered_title),
+        switch(20, "text_repeat_alternate_case", R.string.tooldetail_repeat_alternate_title),
+        number(21, "text_repeat_max_chars", R.string.tooldetail_repeat_max_chars_title, 500..20000, ""),
         choice(
-            4, "text_repeat_chip_insert", R.string.tooldetail_repeat_chip_insert_title,
+            22, "text_repeat_chip_insert", R.string.tooldetail_repeat_chip_insert_title,
             listOf(
                 "REPLACE_RUN" to R.string.tooldetail_repeat_chip_insert_replace,
                 "APPEND" to R.string.tooldetail_repeat_chip_insert_append,
             ),
         ),
         choice(
-            5, "typing_test_mode", R.string.toolai_typing_default_test_title,
+            23, "typing_test_mode", R.string.toolai_typing_default_test_title,
             listOf(
                 "TIME" to R.string.toolai_typing_mode_time_label,
                 "WORDS" to R.string.toolai_typing_mode_words_label,
                 "QUOTE" to R.string.toolai_typing_mode_quote_label,
             ),
         ),
-        number(6, "typing_test_duration", R.string.toolai_typing_seconds_label, 15..120, "s"),
-        number(7, "typing_test_word_count", R.string.toolai_typing_words_label, 10..100, ""),
-        switch(8, "typing_test_punctuation", R.string.toolai_typing_punctuation_title),
-        switch(9, "typing_test_numbers", R.string.toolai_typing_numbers_title),
-        switch(10, "typing_test_glide", R.string.toolai_typing_glide_title),
-        switch(11, "typing_test_suggestions", R.string.toolai_typing_suggestions_title),
-        switch(12, "deep_l_write", R.string.tooldetail_deepl_write_title),
-        choice(13, "deep_l_write_style", R.string.tooldetail_deepl_style_title, com.wasimaster.wmkeyboard.core.settings.DeepLWriteStyle.entries.map { it.name to it.labelRes }),
-        number(14, "ai_reply_count", R.string.toolai_reply_count_title, 1..5, ""),
+        number(24, "typing_test_duration", R.string.toolai_typing_seconds_label, 15..120, "s"),
+        number(25, "typing_test_word_count", R.string.toolai_typing_words_label, 10..100, ""),
+        switch(26, "typing_test_punctuation", R.string.toolai_typing_punctuation_title),
+        switch(27, "typing_test_numbers", R.string.toolai_typing_numbers_title),
+        switch(28, "typing_test_glide", R.string.toolai_typing_glide_title),
+        switch(29, "typing_test_suggestions", R.string.toolai_typing_suggestions_title),
+        switch(30, "deep_l_write", R.string.tooldetail_deepl_write_title),
+        choice(31, "deep_l_write_style", R.string.tooldetail_deepl_style_title, com.wasimaster.wmkeyboard.core.settings.DeepLWriteStyle.entries.map { it.name to it.labelRes }),
+        number(32, "ai_reply_count", R.string.toolai_reply_count_title, 1..5, ""),
         choice(
-            15, "ai_reply_length", R.string.toolai_reply_length_title,
+            33, "ai_reply_length", R.string.toolai_reply_length_title,
             listOf(
                 "SHORT" to R.string.toolai_reply_length_short,
                 "MEDIUM" to R.string.toolai_reply_length_medium,
@@ -3197,16 +3266,16 @@ private object AssistantRows15 : AssistantRows() {
             ),
         ),
         choice(
-            16, "ai_reply_emoji", R.string.toolai_reply_emoji_title,
+            34, "ai_reply_emoji", R.string.toolai_reply_emoji_title,
             listOf(
                 "MATCH" to R.string.toolai_reply_emoji_match,
                 "ALLOW" to R.string.toolai_reply_emoji_allow,
                 "AVOID" to R.string.toolai_reply_emoji_avoid,
             ),
         ),
-        number(17, "ai_reply_context_chars", R.string.toolai_reply_context_title, 300..8000, "chars"),
+        number(35, "ai_reply_context_chars", R.string.toolai_reply_context_title, 300..8000, "chars"),
         choice(
-            18, "ai_reply_image_mode", R.string.toolai_reply_image_mode_title,
+            36, "ai_reply_image_mode", R.string.toolai_reply_image_mode_title,
             listOf(
                 "AUTO" to R.string.toolai_reply_image_mode_auto,
                 "IMAGE" to R.string.toolai_reply_image_mode_image,
@@ -3214,163 +3283,164 @@ private object AssistantRows15 : AssistantRows() {
                 "DESCRIBE" to R.string.toolai_reply_image_mode_describe,
             ),
         ),
-        switch(19, "ai_reply_strip_chip", R.string.toolai_reply_strip_chip_title),
-        switch(20, "ai_reply_tidy_up", R.string.toolai_reply_tidy_title),
-        switch(21, "ai_reply_keep_history", R.string.toolai_reply_history_title),
+        switch(37, "ai_reply_strip_chip", R.string.toolai_reply_strip_chip_title),
+        switch(38, "ai_reply_tidy_up", R.string.toolai_reply_tidy_title),
+        switch(39, "ai_reply_keep_history", R.string.toolai_reply_history_title),
         choice(
-            22, "calendar_save_mode", R.string.tooldetail_calendar_save_mode_title,
+            40, "calendar_save_mode", R.string.tooldetail_calendar_save_mode_title,
             listOf(
                 "KEYBOARD" to R.string.tooldetail_calendar_save_keyboard_label,
                 "CALENDAR_APP" to R.string.tooldetail_calendar_save_app_label,
             ),
         ),
-        number(23, "trackpad_pointer_speed", R.string.tooldetail_trackpad_pointer_speed_title, 25..400, "%"),
-        switch(24, "trackpad_pointer_acceleration", R.string.tooldetail_trackpad_pointer_accel_title),
-        number(25, "trackpad_scroll_speed", R.string.tooldetail_trackpad_scroll_speed_title, 25..400, "%"),
-        switch(26, "trackpad_natural_scroll", R.string.tooldetail_trackpad_natural_scroll_title),
-        switch(27, "toolbar_tools_at_end", R.string.appearance_toolbar_tools_right_title),
-        switch(28, "colored_tool_icons", R.string.tools_colored_icons_title),
-        switch(29, "tool_icon_gradients", R.string.tools_gradient_icons_title),
-        switch(30, "built_in_file_manager", R.string.tools_file_manager_title),
-        switch(31, "floating_box_closes_outside", R.string.tools_box_close_outside_title),
-        switch(32, "floating_box_gestures", R.string.tools_box_gestures_title),
-        switch(33, "floating_box_hide_title", R.string.tools_box_hide_title_title),
-        switch(34, "floating_box_hide_frame", R.string.tools_box_hide_frame_title),
-        switch(35, "floating_box_hold_to_move", R.string.tools_box_hold_to_move_title),
-        switch(36, "toolbar_swipe_up_floats", R.string.tools_swipe_up_float_title),
-        switch(37, "panel_height_per_tool", R.string.tools_height_per_tool_title),
-        switch(38, "split_tool_panels", R.string.tools_split_panels_title),
-        switch(39, "page_undo_button", R.string.top_bar_page_undo_title),
-        switch(40, "gesture_two_thumb_pause_pinyin", R.string.typing_two_thumb_pinyin_pause_title),
-        switch(41, "gesture_two_thumb_words_only", R.string.typing_two_thumb_words_only_title),
-        switch(42, "shift_enter_newline", R.string.typing_shift_enter_title),
-        switch(43, "enter_hold_newline", R.string.typing_enter_hold_newline_title),
-        switch(44, "volume_cursor", R.string.typing_volume_cursor_title),
-        switch(45, "volume_cursor_media_aware", R.string.typing_volume_cursor_media_title),
-        decimal(46, "autocorrect_confidence", R.string.typing_autocorrect_confidence_title, 1f..10f, "×"),
-        switch(47, "autocorrect_space_takes_top", R.string.typing_space_takes_top_title),
-        switch(48, "spacebar_preview", R.string.typing_spacebar_preview_title),
-        switch(49, "autocorrect_adaptive", R.string.typing_autocorrect_adaptive_title),
+        number(41, "trackpad_pointer_speed", R.string.tooldetail_trackpad_pointer_speed_title, 25..400, "%"),
+        switch(42, "trackpad_pointer_acceleration", R.string.tooldetail_trackpad_pointer_accel_title),
+        number(43, "trackpad_scroll_speed", R.string.tooldetail_trackpad_scroll_speed_title, 25..400, "%"),
+        switch(44, "trackpad_natural_scroll", R.string.tooldetail_trackpad_natural_scroll_title),
+        switch(45, "toolbar_tools_at_end", R.string.appearance_toolbar_tools_right_title),
+        switch(46, "colored_tool_icons", R.string.tools_colored_icons_title),
+        switch(47, "tool_icon_gradients", R.string.tools_gradient_icons_title),
+        switch(48, "built_in_file_manager", R.string.tools_file_manager_title),
+        switch(49, "floating_box_closes_outside", R.string.tools_box_close_outside_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.textRepeat.separator.name
-        1 -> s.textRepeat.numbered
-        2 -> s.textRepeat.alternateCase
-        3 -> s.toolLimits.textRepeatMaxChars
-        4 -> s.textRepeat.chipInsert.name
-        5 -> s.typingTest.mode.name
-        6 -> s.typingTest.duration
-        7 -> s.typingTest.wordCount
-        8 -> s.typingTest.punctuation
-        9 -> s.typingTest.numbers
-        10 -> s.typingTest.glide
-        11 -> s.typingTest.suggestions
-        12 -> s.translate.deepl.write
-        13 -> s.translate.deepl.writeStyle.name
-        14 -> s.ai.reply.count
-        15 -> s.ai.reply.length.name
-        16 -> s.ai.reply.emoji.name
-        17 -> s.ai.reply.contextChars
-        18 -> s.ai.reply.imageMode.name
-        19 -> s.ai.reply.stripChip
-        20 -> s.ai.reply.tidyUp
-        21 -> s.ai.reply.keepHistory
-        22 -> s.calendarTool.saveMode.name
-        23 -> s.trackpad.pointerSpeed
-        24 -> s.trackpad.pointerAcceleration
-        25 -> s.trackpad.scrollSpeed
-        26 -> s.trackpad.naturalScroll
-        27 -> s.toolbarBehavior.toolsAtEnd
-        28 -> s.coloredToolIcons
-        29 -> s.toolIconGradients
-        30 -> s.builtInFileManager
-        31 -> s.summonButton.boxClosesOutside
-        32 -> s.summonButton.boxGestures
-        33 -> s.summonButton.boxHideTitle
-        34 -> s.summonButton.boxHideFrame
-        35 -> s.summonButton.boxHoldToMove
-        36 -> s.toolbarBehavior.swipeUpFloats
-        37 -> s.layoutBehavior.heightPerTool
-        38 -> s.appUi.splitToolPanels
-        39 -> s.appUi.pageUndoButton
-        40 -> s.gesture.twoThumbPausePinyin
-        41 -> s.gesture.twoThumbWordsOnly
-        42 -> s.layoutBehavior.shiftEnterNewline
-        43 -> s.layoutBehavior.enterHoldNewline
-        44 -> s.volumeCursor
-        45 -> s.volumeCursorMediaAware
-        46 -> s.correction.confidence
-        47 -> s.correction.spaceTakesTop
-        48 -> s.correction.spacebarPreview
-        49 -> s.correction.adaptive
+        0 -> s.passwordGenerator.pwLength
+        1 -> s.passwordGenerator.pwUppercase
+        2 -> s.passwordGenerator.pwDigits
+        3 -> s.passwordGenerator.pwSymbols
+        4 -> s.passwordGenerator.pwExcludeAmbiguous
+        5 -> s.passwordGenerator.ppWordCount
+        6 -> s.passwordGenerator.ppCapitalize
+        7 -> s.passwordGenerator.ppIncludeDigit
+        8 -> s.passwordGenerator.pinLength
+        9 -> s.passwordGenerator.pinAvoidWeak
+        10 -> s.filesTool.twoPanes
+        11 -> s.filesTool.grid
+        12 -> s.filesTool.tapPreviews
+        13 -> s.filesTool.thumbnails
+        14 -> s.filesTool.foldersFirst
+        15 -> s.filesTool.showHidden
+        16 -> s.filesTool.recycleBin.name
+        17 -> s.textRepeat.count
+        18 -> s.textRepeat.separator.name
+        19 -> s.textRepeat.numbered
+        20 -> s.textRepeat.alternateCase
+        21 -> s.toolLimits.textRepeatMaxChars
+        22 -> s.textRepeat.chipInsert.name
+        23 -> s.typingTest.mode.name
+        24 -> s.typingTest.duration
+        25 -> s.typingTest.wordCount
+        26 -> s.typingTest.punctuation
+        27 -> s.typingTest.numbers
+        28 -> s.typingTest.glide
+        29 -> s.typingTest.suggestions
+        30 -> s.translate.deepl.write
+        31 -> s.translate.deepl.writeStyle.name
+        32 -> s.ai.reply.count
+        33 -> s.ai.reply.length.name
+        34 -> s.ai.reply.emoji.name
+        35 -> s.ai.reply.contextChars
+        36 -> s.ai.reply.imageMode.name
+        37 -> s.ai.reply.stripChip
+        38 -> s.ai.reply.tidyUp
+        39 -> s.ai.reply.keepHistory
+        40 -> s.calendarTool.saveMode.name
+        41 -> s.trackpad.pointerSpeed
+        42 -> s.trackpad.pointerAcceleration
+        43 -> s.trackpad.scrollSpeed
+        44 -> s.trackpad.naturalScroll
+        45 -> s.toolbarBehavior.toolsAtEnd
+        46 -> s.coloredToolIcons
+        47 -> s.toolIconGradients
+        48 -> s.builtInFileManager
+        49 -> s.summonButton.boxClosesOutside
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setTextRepeatSeparator(com.wasimaster.wmkeyboard.core.tools.TextRepeat.Separator.valueOf(v as String))
-            1 -> r.setTextRepeatNumbered(v as Boolean)
-            2 -> r.setTextRepeatAlternateCase(v as Boolean)
-            3 -> r.setTextRepeatMaxChars(v as Int)
-            4 -> r.setTextRepeatChipInsert(com.wasimaster.wmkeyboard.core.tools.TextRepeat.ChipInsert.valueOf(v as String))
-            5 -> r.setTypingTestMode(com.wasimaster.wmkeyboard.core.tools.TypingTestMode.valueOf(v as String))
-            6 -> r.setTypingTestDuration(v as Int)
-            7 -> r.setTypingTestWordCount(v as Int)
-            8 -> r.setTypingTestPunctuation(v as Boolean)
-            9 -> r.setTypingTestNumbers(v as Boolean)
-            10 -> r.setTypingTestGlide(v as Boolean)
-            11 -> r.setTypingTestSuggestions(v as Boolean)
-            12 -> r.setDeepLWrite(v as Boolean)
-            13 -> r.setDeepLWriteStyle(com.wasimaster.wmkeyboard.core.settings.DeepLWriteStyle.valueOf(v as String))
-            14 -> r.setAiReplyCount(v as Int)
-            15 -> r.setAiReplyLength(com.wasimaster.wmkeyboard.core.tools.ReplyLength.valueOf(v as String))
-            16 -> r.setAiReplyEmoji(com.wasimaster.wmkeyboard.core.tools.ReplyEmoji.valueOf(v as String))
-            17 -> r.setAiReplyContextChars(v as Int)
-            18 -> r.setAiReplyImageMode(com.wasimaster.wmkeyboard.core.tools.ReplyImageMode.valueOf(v as String))
-            19 -> r.setAiReplyStripChip(v as Boolean)
-            20 -> r.setAiReplyTidyUp(v as Boolean)
-            21 -> r.setAiReplyKeepHistory(v as Boolean)
-            22 -> r.setCalendarSaveMode(com.wasimaster.wmkeyboard.core.settings.CalendarSaveMode.valueOf(v as String))
-            23 -> r.setTrackpadPointerSpeed(v as Int)
-            24 -> r.setTrackpadPointerAcceleration(v as Boolean)
-            25 -> r.setTrackpadScrollSpeed(v as Int)
-            26 -> r.setTrackpadNaturalScroll(v as Boolean)
-            27 -> r.setToolbarToolsAtEnd(v as Boolean)
-            28 -> r.setColoredToolIcons(v as Boolean)
-            29 -> r.setToolIconGradients(v as Boolean)
-            30 -> r.setBuiltInFileManager(v as Boolean)
-            31 -> r.setFloatingBoxClosesOutside(v as Boolean)
-            32 -> r.setFloatingBoxGestures(v as Boolean)
-            33 -> r.setFloatingBoxHideTitle(v as Boolean)
-            34 -> r.setFloatingBoxHideFrame(v as Boolean)
-            35 -> r.setFloatingBoxHoldToMove(v as Boolean)
-            36 -> r.setToolbarSwipeUpFloats(v as Boolean)
-            37 -> r.setPanelHeightPerTool(v as Boolean)
-            38 -> r.setSplitToolPanels(v as Boolean)
-            39 -> r.setPageUndoButton(v as Boolean)
-            40 -> r.setGestureTwoThumbPausePinyin(v as Boolean)
-            41 -> r.setGestureTwoThumbWordsOnly(v as Boolean)
-            42 -> r.setShiftEnterNewline(v as Boolean)
-            43 -> r.setEnterHoldNewline(v as Boolean)
-            44 -> r.setVolumeCursor(v as Boolean)
-            45 -> r.setVolumeCursorMediaAware(v as Boolean)
-            46 -> r.setAutocorrectConfidence(v as Float)
-            47 -> r.setAutocorrectSpaceTakesTop(v as Boolean)
-            48 -> r.setSpacebarPreview(v as Boolean)
-            49 -> r.setAutocorrectAdaptive(v as Boolean)
+            0 -> r.setPwLength(v as Int)
+            1 -> r.setPwUppercase(v as Boolean)
+            2 -> r.setPwDigits(v as Boolean)
+            3 -> r.setPwSymbols(v as Boolean)
+            4 -> r.setPwExcludeAmbiguous(v as Boolean)
+            5 -> r.setPpWordCount(v as Int)
+            6 -> r.setPpCapitalize(v as Boolean)
+            7 -> r.setPpIncludeDigit(v as Boolean)
+            8 -> r.setPinLength(v as Int)
+            9 -> r.setPinAvoidWeak(v as Boolean)
+            10 -> r.setFilesTwoPanes(v as Boolean)
+            11 -> r.setFilesGrid(v as Boolean)
+            12 -> r.setFilesTapPreviews(v as Boolean)
+            13 -> r.setFilesThumbnails(v as Boolean)
+            14 -> r.setFilesFoldersFirst(v as Boolean)
+            15 -> r.setFilesShowHidden(v as Boolean)
+            16 -> r.setFilesRecycleBin(com.wasimaster.wmkeyboard.core.settings.FilesRecycleBin.valueOf(v as String))
+            17 -> r.setTextRepeatCount(v as Int)
+            18 -> r.setTextRepeatSeparator(com.wasimaster.wmkeyboard.core.tools.TextRepeat.Separator.valueOf(v as String))
+            19 -> r.setTextRepeatNumbered(v as Boolean)
+            20 -> r.setTextRepeatAlternateCase(v as Boolean)
+            21 -> r.setTextRepeatMaxChars(v as Int)
+            22 -> r.setTextRepeatChipInsert(com.wasimaster.wmkeyboard.core.tools.TextRepeat.ChipInsert.valueOf(v as String))
+            23 -> r.setTypingTestMode(com.wasimaster.wmkeyboard.core.tools.TypingTestMode.valueOf(v as String))
+            24 -> r.setTypingTestDuration(v as Int)
+            25 -> r.setTypingTestWordCount(v as Int)
+            26 -> r.setTypingTestPunctuation(v as Boolean)
+            27 -> r.setTypingTestNumbers(v as Boolean)
+            28 -> r.setTypingTestGlide(v as Boolean)
+            29 -> r.setTypingTestSuggestions(v as Boolean)
+            30 -> r.setDeepLWrite(v as Boolean)
+            31 -> r.setDeepLWriteStyle(com.wasimaster.wmkeyboard.core.settings.DeepLWriteStyle.valueOf(v as String))
+            32 -> r.setAiReplyCount(v as Int)
+            33 -> r.setAiReplyLength(com.wasimaster.wmkeyboard.core.tools.ReplyLength.valueOf(v as String))
+            34 -> r.setAiReplyEmoji(com.wasimaster.wmkeyboard.core.tools.ReplyEmoji.valueOf(v as String))
+            35 -> r.setAiReplyContextChars(v as Int)
+            36 -> r.setAiReplyImageMode(com.wasimaster.wmkeyboard.core.tools.ReplyImageMode.valueOf(v as String))
+            37 -> r.setAiReplyStripChip(v as Boolean)
+            38 -> r.setAiReplyTidyUp(v as Boolean)
+            39 -> r.setAiReplyKeepHistory(v as Boolean)
+            40 -> r.setCalendarSaveMode(com.wasimaster.wmkeyboard.core.settings.CalendarSaveMode.valueOf(v as String))
+            41 -> r.setTrackpadPointerSpeed(v as Int)
+            42 -> r.setTrackpadPointerAcceleration(v as Boolean)
+            43 -> r.setTrackpadScrollSpeed(v as Int)
+            44 -> r.setTrackpadNaturalScroll(v as Boolean)
+            45 -> r.setToolbarToolsAtEnd(v as Boolean)
+            46 -> r.setColoredToolIcons(v as Boolean)
+            47 -> r.setToolIconGradients(v as Boolean)
+            48 -> r.setBuiltInFileManager(v as Boolean)
+            49 -> r.setFloatingBoxClosesOutside(v as Boolean)
         }
     }
 }
 
 private object AssistantRows16 : AssistantRows() {
     override fun settings() = listOf(
-        percent(0, "timing_signal_strength", R.string.typing_timing_signal_title, 0..100),
-        switch(1, "revert_autocorrect_on_backspace", R.string.typing_undo_autocorrect_title),
-        switch(2, "undo_correction_chip", R.string.typing_undo_chip_title),
-        percent(3, "undo_chip_obviousness", R.string.typing_undo_chip_obviousness_title, 0..100),
+        switch(0, "floating_box_gestures", R.string.tools_box_gestures_title),
+        switch(1, "floating_box_hide_title", R.string.tools_box_hide_title_title),
+        switch(2, "floating_box_hide_frame", R.string.tools_box_hide_frame_title),
+        switch(3, "floating_box_hold_to_move", R.string.tools_box_hold_to_move_title),
+        switch(4, "toolbar_swipe_up_floats", R.string.tools_swipe_up_float_title),
+        switch(5, "panel_height_per_tool", R.string.tools_height_per_tool_title),
+        switch(6, "split_tool_panels", R.string.tools_split_panels_title),
+        switch(7, "page_undo_button", R.string.top_bar_page_undo_title),
+        switch(8, "gesture_two_thumb_pause_pinyin", R.string.typing_two_thumb_pinyin_pause_title),
+        switch(9, "gesture_two_thumb_words_only", R.string.typing_two_thumb_words_only_title),
+        switch(10, "shift_enter_newline", R.string.typing_shift_enter_title),
+        switch(11, "enter_hold_newline", R.string.typing_enter_hold_newline_title),
+        switch(12, "volume_cursor", R.string.typing_volume_cursor_title),
+        switch(13, "volume_cursor_media_aware", R.string.typing_volume_cursor_media_title),
+        decimal(14, "autocorrect_confidence", R.string.typing_autocorrect_confidence_title, 1f..10f, "×"),
+        switch(15, "autocorrect_space_takes_top", R.string.typing_space_takes_top_title),
+        switch(16, "space_takes_top_known", R.string.typing_space_takes_top_known_title),
+        switch(17, "spacebar_preview", R.string.typing_spacebar_preview_title),
+        switch(18, "autocorrect_adaptive", R.string.typing_autocorrect_adaptive_title),
+        percent(19, "timing_signal_strength", R.string.typing_timing_signal_title, 0..100),
+        switch(20, "revert_autocorrect_on_backspace", R.string.typing_undo_autocorrect_title),
+        switch(21, "undo_correction_chip", R.string.typing_undo_chip_title),
+        percent(22, "undo_chip_obviousness", R.string.typing_undo_chip_obviousness_title, 0..100),
         choice(
-            4, "autocorrect_undo_memory", R.string.typing_undo_memory_title,
+            23, "autocorrect_undo_memory", R.string.typing_undo_memory_title,
             listOf(
                 "OFF" to R.string.typing_undo_memory_off,
                 "LIGHT" to R.string.typing_undo_memory_light,
@@ -3378,186 +3448,188 @@ private object AssistantRows16 : AssistantRows() {
                 "STRICT" to R.string.typing_undo_memory_strict,
             ),
         ),
-        switch(5, "autocorrect_whole_phrases", R.string.typing_whole_phrases_title),
-        switch(6, "autocorrect_two_letter_words", R.string.typing_two_letter_words_title),
-        switch(7, "autocorrect_learned_gate", R.string.typing_learned_gate_title),
-        switch(8, "autocorrect_skip_all_caps", R.string.typing_skip_all_caps_title),
-        switch(9, "autocorrect_on_enter", R.string.typing_autocorrect_on_enter_title),
-        switch(10, "autocorrect_mark_in_field", R.string.typing_autocorrect_mark_title),
-        switch(11, "autocorrect_on_punctuation", R.string.typing_autocorrect_on_punctuation_title),
-        switch(12, "autocorrect_on_emoji", R.string.typing_autocorrect_on_emoji_title),
-        switch(13, "autocorrect_in_address_fields", R.string.typing_autocorrect_in_address_fields_title),
-        switch(14, "autocorrect_splits", R.string.typing_autocorrect_splits_title),
-        switch(15, "strip_splits", R.string.typing_strip_splits_title),
-        switch(16, "undo_delete_chip", R.string.typing_undo_delete_chip_title),
-        switch(17, "learn_from_corrections", R.string.typing_learn_corrections_title),
-        switch(18, "dictionary_capitals", R.string.typing_dictionary_capitals_title),
-        switch(19, "block_offensive_words", R.string.typing_block_offensive_title),
-        switch(20, "context_rerank", R.string.typing_context_rerank_title),
-        switch(21, "neural_context", R.string.typing_neural_context_title),
-        switch(22, "context_revision", R.string.typing_context_revision_title),
-        switch(23, "shortcuts_while_converting", R.string.typing_shortcuts_converting_title),
-        switch(24, "strip_chips_at_end", R.string.typing_chips_at_end_title),
-        switch(25, "phrase_completion", R.string.typing_phrase_completion_title),
-        switch(26, "language_detection", R.string.typing_language_detection_title),
+        switch(24, "autocorrect_whole_phrases", R.string.typing_whole_phrases_title),
+        switch(25, "autocorrect_two_letter_words", R.string.typing_two_letter_words_title),
+        switch(26, "autocorrect_learned_gate", R.string.typing_learned_gate_title),
+        switch(27, "autocorrect_skip_all_caps", R.string.typing_skip_all_caps_title),
+        switch(28, "autocorrect_on_enter", R.string.typing_autocorrect_on_enter_title),
+        switch(29, "autocorrect_mark_in_field", R.string.typing_autocorrect_mark_title),
+        switch(30, "autocorrect_on_punctuation", R.string.typing_autocorrect_on_punctuation_title),
+        switch(31, "autocorrect_on_emoji", R.string.typing_autocorrect_on_emoji_title),
+        switch(32, "autocorrect_in_address_fields", R.string.typing_autocorrect_in_address_fields_title),
+        switch(33, "autocorrect_splits", R.string.typing_autocorrect_splits_title),
+        switch(34, "strip_splits", R.string.typing_strip_splits_title),
+        switch(35, "undo_delete_chip", R.string.typing_undo_delete_chip_title),
+        switch(36, "learn_from_corrections", R.string.typing_learn_corrections_title),
+        switch(37, "dictionary_capitals", R.string.typing_dictionary_capitals_title),
+        switch(38, "block_offensive_words", R.string.typing_block_offensive_title),
+        switch(39, "context_rerank", R.string.typing_context_rerank_title),
+        switch(40, "neural_context", R.string.typing_neural_context_title),
+        switch(41, "context_revision", R.string.typing_context_revision_title),
+        switch(42, "shortcuts_while_converting", R.string.typing_shortcuts_converting_title),
+        switch(43, "strip_chips_at_end", R.string.typing_chips_at_end_title),
+        switch(44, "phrase_completion", R.string.typing_phrase_completion_title),
+        switch(45, "language_detection", R.string.typing_language_detection_title),
         choice(
-            27, "language_detection_strength", R.string.typing_language_detection_strength_title,
+            46, "language_detection_strength", R.string.typing_language_detection_strength_title,
             listOf(
                 "GENTLE" to R.string.typing_language_detection_gentle,
                 "BALANCED" to R.string.typing_language_detection_balanced,
                 "AGGRESSIVE" to R.string.typing_language_detection_aggressive,
             ),
         ),
-        switch(28, "language_detection_by_app", R.string.typing_language_detection_by_app_title),
-        switch(29, "number_row_corrections", R.string.typing_number_row_corrections_title),
-        switch(30, "adapt_to_taps", R.string.typing_adapt_taps_title),
-        choice(
-            31, "slip_fixes", R.string.typing_fix_several_slips_title,
-            listOf(
-                "OFF" to R.string.typing_fix_several_slips_off,
-                "CAREFUL" to R.string.typing_fix_several_slips_careful,
-                "EAGER" to R.string.typing_fix_several_slips_eager,
-            ),
-        ),
-        switch(32, "register_priors", R.string.typing_register_priors_title),
-        switch(33, "auto_apostrophe", R.string.typing_auto_apostrophe_title),
-        switch(34, "curly_apostrophe", R.string.typing_curly_apostrophe_title),
-        switch(35, "auto_capitalize_words", R.string.typing_auto_capitalize_words_title),
-        switch(36, "auto_capitalize_word_parts", R.string.typing_auto_capitalize_word_parts_title),
-        switch(37, "auto_capitalize_any_field", R.string.typing_auto_capitalize_any_field_title),
-        switch(38, "recapitalize_selection_with_shift", R.string.typing_shift_recase_title),
-        switch(39, "shift_recases_word_at_caret", R.string.typing_shift_recase_caret_title),
-        switch(40, "shift_recases_word_around_caret", R.string.typing_shift_recase_inside_title),
-        switch(41, "shift_recases_word_before_space", R.string.typing_shift_recase_space_title),
-        switch(42, "recase_title_first", R.string.typing_shift_recase_title_first_title),
-        number(43, "double_space_window_ms", R.string.typing_double_space_window_title, 50..800, "ms"),
-        switch(44, "join_dot_endings", R.string.typing_dot_endings_title),
-        switch(45, "hug_punctuation", R.string.typing_hug_punctuation_title),
-        switch(46, "language_punctuation_spacing", R.string.typing_language_punctuation_spacing_title),
-        switch(47, "space_mixed_scripts", R.string.typing_space_mixed_scripts_title),
-        switch(48, "smart_punctuation_comma", R.string.typing_smart_punctuation_comma_title),
-        switch(49, "wrap_selection_with_pair", R.string.typing_wrap_selection_title),
+        switch(47, "language_detection_by_app", R.string.typing_language_detection_by_app_title),
+        switch(48, "number_row_corrections", R.string.typing_number_row_corrections_title),
+        switch(49, "adapt_to_taps", R.string.typing_adapt_taps_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.suggestionStrip.timingSignalStrength
-        1 -> s.correction.revertOnBackspace
-        2 -> s.suggestionStrip.undoCorrectionChip
-        3 -> s.suggestionStrip.undoChipObviousness
-        4 -> s.correction.undoMemory.name
-        5 -> s.correction.readWholePhrases
-        6 -> s.correction.twoLetterWords
-        7 -> s.correction.learnedGate
-        8 -> s.correction.skipAllCaps
-        9 -> s.correction.onEnter
-        10 -> s.correction.markInField
-        11 -> s.correction.onPunctuation
-        12 -> s.correction.onEmoji
-        13 -> s.correction.inAddressFields
-        14 -> s.suggestionStrip.autocorrectSplits
-        15 -> s.suggestionStrip.stripSplits
-        16 -> s.suggestionStrip.undoDeleteChip
-        17 -> s.suggestionStrip.learnFromCorrections
-        18 -> s.correction.dictionaryCapitals
-        19 -> s.suggestionStrip.blockOffensiveWords
-        20 -> s.suggestionStrip.contextRerank
-        21 -> s.suggestionStrip.neuralContext
-        22 -> s.suggestionStrip.contextRevision
-        23 -> s.suggestionStrip.shortcutsWhileConverting
-        24 -> s.suggestionStrip.chipsAtEnd
-        25 -> s.suggestionStrip.phraseCompletion
-        26 -> s.suggestionStrip.languageDetection
-        27 -> s.suggestionStrip.languageDetectionStrength.name
-        28 -> s.suggestionStrip.languageDetectionByApp
-        29 -> s.suggestionStrip.numberRowCorrections
-        30 -> s.suggestionStrip.adaptToTaps
-        31 -> s.suggestionStrip.slipFixes.name
-        32 -> s.suggestionStrip.registerPriors
-        33 -> s.autoText.apostrophe
-        34 -> s.autoText.curlyApostrophe
-        35 -> s.autoText.capitalizeWords
-        36 -> s.autoText.capitalizeWordParts
-        37 -> s.autoText.capitalizeAnyField
-        38 -> s.textEditing.recapitalizeSelectionWithShift
-        39 -> s.textEditing.shiftRecasesWordAtCaret
-        40 -> s.textEditing.shiftRecasesWordAroundCaret
-        41 -> s.textEditing.shiftRecasesWordBeforeSpace
-        42 -> s.textEditing.recaseTitleFirst
-        43 -> s.textEditing.doubleSpaceWindowMs
-        44 -> s.autoText.joinDotEndings
-        45 -> s.autoText.hugPunctuation
-        46 -> s.autoText.languagePunctuationSpacing
-        47 -> s.autoText.spaceMixedScripts
-        48 -> s.autoText.smartPunctuationComma
-        49 -> s.textEditing.wrapSelectionWithPair
+        0 -> s.summonButton.boxGestures
+        1 -> s.summonButton.boxHideTitle
+        2 -> s.summonButton.boxHideFrame
+        3 -> s.summonButton.boxHoldToMove
+        4 -> s.toolbarBehavior.swipeUpFloats
+        5 -> s.layoutBehavior.heightPerTool
+        6 -> s.appUi.splitToolPanels
+        7 -> s.appUi.pageUndoButton
+        8 -> s.gesture.twoThumbPausePinyin
+        9 -> s.gesture.twoThumbWordsOnly
+        10 -> s.layoutBehavior.shiftEnterNewline
+        11 -> s.layoutBehavior.enterHoldNewline
+        12 -> s.volumeCursor
+        13 -> s.volumeCursorMediaAware
+        14 -> s.correction.confidence
+        15 -> s.correction.spaceTakesTop
+        16 -> s.correction.spaceTakesTopKnown
+        17 -> s.correction.spacebarPreview
+        18 -> s.correction.adaptive
+        19 -> s.suggestionStrip.timingSignalStrength
+        20 -> s.correction.revertOnBackspace
+        21 -> s.suggestionStrip.undoCorrectionChip
+        22 -> s.suggestionStrip.undoChipObviousness
+        23 -> s.correction.undoMemory.name
+        24 -> s.correction.readWholePhrases
+        25 -> s.correction.twoLetterWords
+        26 -> s.correction.learnedGate
+        27 -> s.correction.skipAllCaps
+        28 -> s.correction.onEnter
+        29 -> s.correction.markInField
+        30 -> s.correction.onPunctuation
+        31 -> s.correction.onEmoji
+        32 -> s.correction.inAddressFields
+        33 -> s.suggestionStrip.autocorrectSplits
+        34 -> s.suggestionStrip.stripSplits
+        35 -> s.suggestionStrip.undoDeleteChip
+        36 -> s.suggestionStrip.learnFromCorrections
+        37 -> s.correction.dictionaryCapitals
+        38 -> s.suggestionStrip.blockOffensiveWords
+        39 -> s.suggestionStrip.contextRerank
+        40 -> s.suggestionStrip.neuralContext
+        41 -> s.suggestionStrip.contextRevision
+        42 -> s.suggestionStrip.shortcutsWhileConverting
+        43 -> s.suggestionStrip.chipsAtEnd
+        44 -> s.suggestionStrip.phraseCompletion
+        45 -> s.suggestionStrip.languageDetection
+        46 -> s.suggestionStrip.languageDetectionStrength.name
+        47 -> s.suggestionStrip.languageDetectionByApp
+        48 -> s.suggestionStrip.numberRowCorrections
+        49 -> s.suggestionStrip.adaptToTaps
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setTimingSignalStrength(v as Float)
-            1 -> r.setRevertAutocorrectOnBackspace(v as Boolean)
-            2 -> r.setUndoCorrectionChip(v as Boolean)
-            3 -> r.setUndoChipObviousness(v as Float)
-            4 -> r.setAutocorrectUndoMemory(com.wasimaster.wmkeyboard.core.prediction.UndoMemory.valueOf(v as String))
-            5 -> r.setAutocorrectWholePhrases(v as Boolean)
-            6 -> r.setAutocorrectTwoLetterWords(v as Boolean)
-            7 -> r.setAutocorrectLearnedGate(v as Boolean)
-            8 -> r.setAutocorrectSkipAllCaps(v as Boolean)
-            9 -> r.setAutocorrectOnEnter(v as Boolean)
-            10 -> r.setAutocorrectMarkInField(v as Boolean)
-            11 -> r.setAutocorrectOnPunctuation(v as Boolean)
-            12 -> r.setAutocorrectOnEmoji(v as Boolean)
-            13 -> r.setAutocorrectInAddressFields(v as Boolean)
-            14 -> r.setAutocorrectSplits(v as Boolean)
-            15 -> r.setStripSplits(v as Boolean)
-            16 -> r.setUndoDeleteChip(v as Boolean)
-            17 -> r.setLearnFromCorrections(v as Boolean)
-            18 -> r.setDictionaryCapitals(v as Boolean)
-            19 -> r.setBlockOffensiveWords(v as Boolean)
-            20 -> r.setContextRerank(v as Boolean)
-            21 -> r.setNeuralContext(v as Boolean)
-            22 -> r.setContextRevision(v as Boolean)
-            23 -> r.setShortcutsWhileConverting(v as Boolean)
-            24 -> r.setStripChipsAtEnd(v as Boolean)
-            25 -> r.setPhraseCompletion(v as Boolean)
-            26 -> r.setLanguageDetection(v as Boolean)
-            27 -> r.setLanguageDetectionStrength(com.wasimaster.wmkeyboard.core.settings.LanguageDetectionStrength.valueOf(v as String))
-            28 -> r.setLanguageDetectionByApp(v as Boolean)
-            29 -> r.setNumberRowCorrections(v as Boolean)
-            30 -> r.setAdaptToTaps(v as Boolean)
-            31 -> r.setSlipFixes(com.wasimaster.wmkeyboard.core.prediction.SlipFixes.valueOf(v as String))
-            32 -> r.setRegisterPriors(v as Boolean)
-            33 -> r.setAutoApostrophe(v as Boolean)
-            34 -> r.setCurlyApostrophe(v as Boolean)
-            35 -> r.setAutoCapitalizeWords(v as Boolean)
-            36 -> r.setAutoCapitalizeWordParts(v as Boolean)
-            37 -> r.setAutoCapitalizeAnyField(v as Boolean)
-            38 -> r.setRecapitalizeSelectionWithShift(v as Boolean)
-            39 -> r.setShiftRecasesWordAtCaret(v as Boolean)
-            40 -> r.setShiftRecasesWordAroundCaret(v as Boolean)
-            41 -> r.setShiftRecasesWordBeforeSpace(v as Boolean)
-            42 -> r.setRecaseTitleFirst(v as Boolean)
-            43 -> r.setDoubleSpaceWindowMs(v as Int)
-            44 -> r.setJoinDotEndings(v as Boolean)
-            45 -> r.setHugPunctuation(v as Boolean)
-            46 -> r.setLanguagePunctuationSpacing(v as Boolean)
-            47 -> r.setSpaceMixedScripts(v as Boolean)
-            48 -> r.setSmartPunctuationComma(v as Boolean)
-            49 -> r.setWrapSelectionWithPair(v as Boolean)
+            0 -> r.setFloatingBoxGestures(v as Boolean)
+            1 -> r.setFloatingBoxHideTitle(v as Boolean)
+            2 -> r.setFloatingBoxHideFrame(v as Boolean)
+            3 -> r.setFloatingBoxHoldToMove(v as Boolean)
+            4 -> r.setToolbarSwipeUpFloats(v as Boolean)
+            5 -> r.setPanelHeightPerTool(v as Boolean)
+            6 -> r.setSplitToolPanels(v as Boolean)
+            7 -> r.setPageUndoButton(v as Boolean)
+            8 -> r.setGestureTwoThumbPausePinyin(v as Boolean)
+            9 -> r.setGestureTwoThumbWordsOnly(v as Boolean)
+            10 -> r.setShiftEnterNewline(v as Boolean)
+            11 -> r.setEnterHoldNewline(v as Boolean)
+            12 -> r.setVolumeCursor(v as Boolean)
+            13 -> r.setVolumeCursorMediaAware(v as Boolean)
+            14 -> r.setAutocorrectConfidence(v as Float)
+            15 -> r.setAutocorrectSpaceTakesTop(v as Boolean)
+            16 -> r.setSpaceTakesTopKnown(v as Boolean)
+            17 -> r.setSpacebarPreview(v as Boolean)
+            18 -> r.setAutocorrectAdaptive(v as Boolean)
+            19 -> r.setTimingSignalStrength(v as Float)
+            20 -> r.setRevertAutocorrectOnBackspace(v as Boolean)
+            21 -> r.setUndoCorrectionChip(v as Boolean)
+            22 -> r.setUndoChipObviousness(v as Float)
+            23 -> r.setAutocorrectUndoMemory(com.wasimaster.wmkeyboard.core.prediction.UndoMemory.valueOf(v as String))
+            24 -> r.setAutocorrectWholePhrases(v as Boolean)
+            25 -> r.setAutocorrectTwoLetterWords(v as Boolean)
+            26 -> r.setAutocorrectLearnedGate(v as Boolean)
+            27 -> r.setAutocorrectSkipAllCaps(v as Boolean)
+            28 -> r.setAutocorrectOnEnter(v as Boolean)
+            29 -> r.setAutocorrectMarkInField(v as Boolean)
+            30 -> r.setAutocorrectOnPunctuation(v as Boolean)
+            31 -> r.setAutocorrectOnEmoji(v as Boolean)
+            32 -> r.setAutocorrectInAddressFields(v as Boolean)
+            33 -> r.setAutocorrectSplits(v as Boolean)
+            34 -> r.setStripSplits(v as Boolean)
+            35 -> r.setUndoDeleteChip(v as Boolean)
+            36 -> r.setLearnFromCorrections(v as Boolean)
+            37 -> r.setDictionaryCapitals(v as Boolean)
+            38 -> r.setBlockOffensiveWords(v as Boolean)
+            39 -> r.setContextRerank(v as Boolean)
+            40 -> r.setNeuralContext(v as Boolean)
+            41 -> r.setContextRevision(v as Boolean)
+            42 -> r.setShortcutsWhileConverting(v as Boolean)
+            43 -> r.setStripChipsAtEnd(v as Boolean)
+            44 -> r.setPhraseCompletion(v as Boolean)
+            45 -> r.setLanguageDetection(v as Boolean)
+            46 -> r.setLanguageDetectionStrength(com.wasimaster.wmkeyboard.core.settings.LanguageDetectionStrength.valueOf(v as String))
+            47 -> r.setLanguageDetectionByApp(v as Boolean)
+            48 -> r.setNumberRowCorrections(v as Boolean)
+            49 -> r.setAdaptToTaps(v as Boolean)
         }
     }
 }
 
 private object AssistantRows17 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "auto_close_brackets", R.string.typing_auto_close_brackets_title),
-        switch(1, "auto_close_quotes", R.string.typing_auto_close_quotes_title),
-        switch(2, "continue_lists", R.string.typing_continue_lists_title),
-        switch(3, "hide_composing_underline", R.string.typing_hide_composing_underline_title),
-        switch(4, "punctuation_suggestions", R.string.typing_punctuation_suggestions_title),
         choice(
-            5, "next_word_suggestions", R.string.typing_next_words_title,
+            0, "slip_fixes", R.string.typing_fix_several_slips_title,
+            listOf(
+                "OFF" to R.string.typing_fix_several_slips_off,
+                "CAREFUL" to R.string.typing_fix_several_slips_careful,
+                "EAGER" to R.string.typing_fix_several_slips_eager,
+            ),
+        ),
+        switch(1, "register_priors", R.string.typing_register_priors_title),
+        switch(2, "auto_apostrophe", R.string.typing_auto_apostrophe_title),
+        switch(3, "curly_apostrophe", R.string.typing_curly_apostrophe_title),
+        switch(4, "auto_capitalize_words", R.string.typing_auto_capitalize_words_title),
+        switch(5, "auto_capitalize_word_parts", R.string.typing_auto_capitalize_word_parts_title),
+        switch(6, "auto_capitalize_any_field", R.string.typing_auto_capitalize_any_field_title),
+        switch(7, "recapitalize_selection_with_shift", R.string.typing_shift_recase_title),
+        switch(8, "shift_recases_word_at_caret", R.string.typing_shift_recase_caret_title),
+        switch(9, "shift_recases_word_around_caret", R.string.typing_shift_recase_inside_title),
+        switch(10, "shift_recases_word_before_space", R.string.typing_shift_recase_space_title),
+        switch(11, "recase_title_first", R.string.typing_shift_recase_title_first_title),
+        number(12, "double_space_window_ms", R.string.typing_double_space_window_title, 50..800, "ms"),
+        switch(13, "join_dot_endings", R.string.typing_dot_endings_title),
+        switch(14, "hug_punctuation", R.string.typing_hug_punctuation_title),
+        switch(15, "language_punctuation_spacing", R.string.typing_language_punctuation_spacing_title),
+        switch(16, "space_mixed_scripts", R.string.typing_space_mixed_scripts_title),
+        switch(17, "smart_punctuation_comma", R.string.typing_smart_punctuation_comma_title),
+        switch(18, "wrap_selection_with_pair", R.string.typing_wrap_selection_title),
+        switch(19, "auto_close_brackets", R.string.typing_auto_close_brackets_title),
+        switch(20, "auto_close_before_text", R.string.typing_auto_close_before_text_title),
+        switch(21, "auto_close_quotes", R.string.typing_auto_close_quotes_title),
+        switch(22, "backspace_deletes_empty_pair", R.string.typing_backspace_empty_pair_title),
+        switch(23, "continue_lists", R.string.typing_continue_lists_title),
+        switch(24, "hide_composing_underline", R.string.typing_hide_composing_underline_title),
+        switch(25, "punctuation_suggestions", R.string.typing_punctuation_suggestions_title),
+        choice(
+            26, "next_word_suggestions", R.string.typing_next_words_title,
             listOf(
                 "OFF" to R.string.typing_next_words_off,
                 "WORDS" to R.string.typing_next_words_words,
@@ -3565,206 +3637,210 @@ private object AssistantRows17 : AssistantRows() {
             ),
         ),
         choice(
-            6, "next_word_amount", R.string.typing_next_word_amount_title,
+            27, "next_word_amount", R.string.typing_next_word_amount_title,
             listOf(
                 "FEWER" to R.string.typing_next_word_amount_fewer,
                 "NORMAL" to R.string.typing_next_word_amount_normal,
                 "MORE" to R.string.typing_next_word_amount_more,
             ),
         ),
-        number(7, "suggestion_slot_count", R.string.typing_suggestion_slots_title, 2..6, ""),
-        switch(8, "fit_more_words", R.string.typing_fit_more_words_title),
-        switch(9, "rtl_words_from_right", R.string.typing_rtl_words_from_right_title),
-        switch(10, "suggestions_swipe_for_more", R.string.typing_suggestion_pages_title),
-        switch(11, "suggestion_pages_emoji", R.string.typing_suggestion_pages_emoji_title),
-        switch(12, "suggestion_pages_fancy", R.string.typing_suggestion_pages_fancy_title),
-        switch(13, "suggestions_swipe_up_for_more", R.string.typing_suggestion_swipe_up_title),
-        switch(14, "suggestions_expanded_grid", R.string.typing_suggestion_expanded_grid_title),
-        switch(15, "suggestion_emoji_takes_slot", R.string.typing_suggestion_emoji_slot_title),
-        number(16, "suggestion_emoji_count", R.string.typing_suggestion_emoji_count_title, 1..4, ""),
-        switch(17, "suggestion_fixed_slots", R.string.typing_suggestion_fixed_slots_title),
-        switch(18, "suggestion_tinted_slots", R.string.typing_suggestion_tinted_title),
-        switch(19, "suggestion_scrollable", R.string.typing_suggestion_scroll_title),
-        switch(20, "suggestion_more_arrow", R.string.typing_suggestion_more_arrow_title),
-        switch(21, "offer_near_miss_corrections", R.string.typing_offer_near_miss_title),
-        switch(22, "ask_before_learning", R.string.typing_ask_before_learning_title),
-        switch(23, "show_suggestions_in_all_fields", R.string.typing_suggestions_all_fields_title),
-        switch(24, "suggestions_first", R.string.typing_suggestions_first_title),
-        switch(25, "suggestion_primary_center", R.string.typing_primary_center_title),
+        switch(28, "next_words_by_app", R.string.typing_app_next_words_title),
+        number(29, "suggestion_slot_count", R.string.typing_suggestion_slots_title, 2..6, ""),
+        switch(30, "fit_more_words", R.string.typing_fit_more_words_title),
+        switch(31, "rtl_words_from_right", R.string.typing_rtl_words_from_right_title),
+        switch(32, "suggestions_swipe_for_more", R.string.typing_suggestion_pages_title),
+        switch(33, "suggestion_pages_emoji", R.string.typing_suggestion_pages_emoji_title),
+        switch(34, "suggestion_pages_fancy", R.string.typing_suggestion_pages_fancy_title),
+        switch(35, "suggestions_swipe_up_for_more", R.string.typing_suggestion_swipe_up_title),
+        switch(36, "suggestions_expanded_grid", R.string.typing_suggestion_expanded_grid_title),
+        switch(37, "suggestion_emoji_takes_slot", R.string.typing_suggestion_emoji_slot_title),
+        number(38, "suggestion_emoji_count", R.string.typing_suggestion_emoji_count_title, 1..4, ""),
+        switch(39, "suggestion_fixed_slots", R.string.typing_suggestion_fixed_slots_title),
+        switch(40, "suggestion_tinted_slots", R.string.typing_suggestion_tinted_title),
+        switch(41, "suggestion_scrollable", R.string.typing_suggestion_scroll_title),
+        switch(42, "suggestion_more_arrow", R.string.typing_suggestion_more_arrow_title),
+        switch(43, "offer_near_miss_corrections", R.string.typing_offer_near_miss_title),
+        switch(44, "ask_before_learning", R.string.typing_ask_before_learning_title),
+        switch(45, "show_suggestions_in_all_fields", R.string.typing_suggestions_all_fields_title),
+        switch(46, "suggestions_first", R.string.typing_suggestions_first_title),
+        switch(47, "suggestion_primary_center", R.string.typing_primary_center_title),
         choice(
-            26, "suggestion_overflow", R.string.typing_suggestion_overflow_title,
+            48, "suggestion_overflow", R.string.typing_suggestion_overflow_title,
             listOf(
                 "MIDDLE" to R.string.typing_suggestion_overflow_middle,
                 "END" to R.string.typing_suggestion_overflow_end,
             ),
         ),
-        switch(27, "typed_email_suggestions", R.string.typing_typed_emails_title),
-        switch(28, "typed_number_suggestions", R.string.typing_typed_numbers_title),
-        switch(29, "app_name_suggestions", R.string.typing_app_names_title),
-        switch(30, "clipboard_word_suggestions", R.string.typing_clipboard_words_title),
-        switch(31, "notes_word_suggestions", R.string.typing_notes_words_title),
-        switch(32, "inline_emoji_search", R.string.typing_inline_emoji_search_title),
-        switch(33, "inline_autofill", R.string.typing_inline_autofill_title),
-        switch(34, "system_smart_replies", R.string.typing_smart_replies_title),
-        switch(35, "skip_typed_word", R.string.typing_skip_typed_word_title),
-        switch(36, "compound_parts", R.string.typing_compound_parts_title),
-        switch(37, "suggest_in_addresses", R.string.typing_in_addresses_title),
-        switch(38, "typed_word_first", R.string.typing_typed_word_first_title),
-        switch(39, "suggestion_rank_marks", R.string.typing_rank_marks_title),
-        choice(
-            40, "retype_button", R.string.typing_retype_button_title,
-            listOf(
-                "OFF" to R.string.typing_retype_button_off,
-                "SUGGESTION_BAR" to R.string.typing_retype_button_strip,
-                "RECENT_WORDS_BAR" to R.string.typing_retype_button_recent,
-            ),
-        ),
-        switch(41, "number_prediction", R.string.typing_number_prediction_title),
-        switch(42, "smart_hit_detection", R.string.typing_smart_hit_detection_title),
-        number(43, "autopilot_strength", R.string.typing_autopilot_strength_title, 1..20, ""),
-        switch(44, "autopilot_show_effect", R.string.typing_autopilot_show_title),
-        decimal(45, "autopilot_visual_scale", R.string.typing_autopilot_size_title, 1f..3f, "×"),
-        switch(46, "autopilot_outline", R.string.typing_autopilot_outline_title),
-        switch(47, "autopilot_animate", R.string.typing_autopilot_animate_title),
-        switch(48, "octopus_enabled", R.string.typing_octopus_enabled_title),
-        choice(49, "octopus_placement", R.string.typing_octopus_placement_title, com.wasimaster.wmkeyboard.core.settings.OctopusPlacement.entries.map { it.name to it.labelRes }),
+        switch(49, "typed_email_suggestions", R.string.typing_typed_emails_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.textEditing.autoCloseBrackets
-        1 -> s.textEditing.autoCloseQuotes
-        2 -> s.autoText.continueLists
-        3 -> s.textEditing.hideComposingUnderline
-        4 -> s.suggestionStrip.punctuation
-        5 -> s.suggestionStrip.nextWords.name
-        6 -> s.suggestionStrip.nextWordAmount.name
-        7 -> s.suggestionStrip.slotCount
-        8 -> s.suggestionStrip.fitMoreWords
-        9 -> s.suggestionStrip.rtlWordsFromRight
-        10 -> s.suggestionStrip.swipeForMore
-        11 -> s.suggestionStrip.pagesEmoji
-        12 -> s.suggestionStrip.pagesFancy
-        13 -> s.suggestionStrip.swipeUpForMore
-        14 -> s.suggestionStrip.expandedGrid
-        15 -> s.suggestionStrip.emojiTakesSlot
-        16 -> s.suggestionStrip.emojiCount
-        17 -> s.suggestionStrip.fixedSlots
-        18 -> s.suggestionStrip.tintedSlots
-        19 -> s.suggestionStrip.scrollable
-        20 -> s.suggestionStrip.moreArrow
-        21 -> s.suggestionStrip.offerNearMissCorrections
-        22 -> s.suggestionStrip.askBeforeLearning
-        23 -> s.suggestionSources.inAllFields
-        24 -> s.suggestionStrip.suggestionsFirst
-        25 -> s.suggestionStrip.suggestionPrimaryCenter
-        26 -> s.suggestionStrip.overflow.name
-        27 -> s.suggestionSources.typedEmails
-        28 -> s.suggestionSources.typedNumbers
-        29 -> s.suggestionSources.appNames
-        30 -> s.suggestionSources.clipboardWords
-        31 -> s.suggestionSources.notesWords
-        32 -> s.suggestionSources.inlineEmojiSearch
-        33 -> s.suggestionSources.inlineAutofill
-        34 -> s.suggestionStrip.systemSmartReplies
-        35 -> s.suggestionStrip.skipTypedWord
-        36 -> s.suggestionSources.compoundParts
-        37 -> s.suggestionSources.inAddresses
-        38 -> s.suggestionStrip.typedWordFirst
-        39 -> s.suggestionStrip.rankMarks
-        40 -> s.suggestionStrip.retypeButton.name
-        41 -> s.suggestionStrip.numberPrediction
-        42 -> s.layoutBehavior.smartHitDetection
-        43 -> s.layoutBehavior.autopilotStrength
-        44 -> s.layoutBehavior.autopilotShowEffect
-        45 -> s.layoutBehavior.autopilotVisualScale
-        46 -> s.layoutBehavior.autopilotOutline
-        47 -> s.layoutBehavior.autopilotAnimate
-        48 -> s.octopus.enabled
-        49 -> s.octopus.placement.name
+        0 -> s.suggestionStrip.slipFixes.name
+        1 -> s.suggestionStrip.registerPriors
+        2 -> s.autoText.apostrophe
+        3 -> s.autoText.curlyApostrophe
+        4 -> s.autoText.capitalizeWords
+        5 -> s.autoText.capitalizeWordParts
+        6 -> s.autoText.capitalizeAnyField
+        7 -> s.textEditing.recapitalizeSelectionWithShift
+        8 -> s.textEditing.shiftRecasesWordAtCaret
+        9 -> s.textEditing.shiftRecasesWordAroundCaret
+        10 -> s.textEditing.shiftRecasesWordBeforeSpace
+        11 -> s.textEditing.recaseTitleFirst
+        12 -> s.textEditing.doubleSpaceWindowMs
+        13 -> s.autoText.joinDotEndings
+        14 -> s.autoText.hugPunctuation
+        15 -> s.autoText.languagePunctuationSpacing
+        16 -> s.autoText.spaceMixedScripts
+        17 -> s.autoText.smartPunctuationComma
+        18 -> s.textEditing.wrapSelectionWithPair
+        19 -> s.textEditing.autoCloseBrackets
+        20 -> s.textEditing.autoCloseBeforeText
+        21 -> s.textEditing.autoCloseQuotes
+        22 -> s.textEditing.backspaceDeletesEmptyPair
+        23 -> s.autoText.continueLists
+        24 -> s.textEditing.hideComposingUnderline
+        25 -> s.suggestionStrip.punctuation
+        26 -> s.suggestionStrip.nextWords.name
+        27 -> s.suggestionStrip.nextWordAmount.name
+        28 -> s.suggestionStrip.nextWordsByApp
+        29 -> s.suggestionStrip.slotCount
+        30 -> s.suggestionStrip.fitMoreWords
+        31 -> s.suggestionStrip.rtlWordsFromRight
+        32 -> s.suggestionStrip.swipeForMore
+        33 -> s.suggestionStrip.pagesEmoji
+        34 -> s.suggestionStrip.pagesFancy
+        35 -> s.suggestionStrip.swipeUpForMore
+        36 -> s.suggestionStrip.expandedGrid
+        37 -> s.suggestionStrip.emojiTakesSlot
+        38 -> s.suggestionStrip.emojiCount
+        39 -> s.suggestionStrip.fixedSlots
+        40 -> s.suggestionStrip.tintedSlots
+        41 -> s.suggestionStrip.scrollable
+        42 -> s.suggestionStrip.moreArrow
+        43 -> s.suggestionStrip.offerNearMissCorrections
+        44 -> s.suggestionStrip.askBeforeLearning
+        45 -> s.suggestionSources.inAllFields
+        46 -> s.suggestionStrip.suggestionsFirst
+        47 -> s.suggestionStrip.suggestionPrimaryCenter
+        48 -> s.suggestionStrip.overflow.name
+        49 -> s.suggestionSources.typedEmails
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setAutoCloseBrackets(v as Boolean)
-            1 -> r.setAutoCloseQuotes(v as Boolean)
-            2 -> r.setContinueLists(v as Boolean)
-            3 -> r.setHideComposingUnderline(v as Boolean)
-            4 -> r.setPunctuationSuggestions(v as Boolean)
-            5 -> r.setNextWordSuggestions(com.wasimaster.wmkeyboard.core.settings.NextWordSuggestions.valueOf(v as String))
-            6 -> r.setNextWordAmount(com.wasimaster.wmkeyboard.core.settings.NextWordAmount.valueOf(v as String))
-            7 -> r.setSuggestionSlotCount(v as Int)
-            8 -> r.setFitMoreWords(v as Boolean)
-            9 -> r.setRtlWordsFromRight(v as Boolean)
-            10 -> r.setSuggestionsSwipeForMore(v as Boolean)
-            11 -> r.setSuggestionPagesEmoji(v as Boolean)
-            12 -> r.setSuggestionPagesFancy(v as Boolean)
-            13 -> r.setSuggestionsSwipeUpForMore(v as Boolean)
-            14 -> r.setSuggestionsExpandedGrid(v as Boolean)
-            15 -> r.setSuggestionEmojiTakesSlot(v as Boolean)
-            16 -> r.setSuggestionEmojiCount(v as Int)
-            17 -> r.setSuggestionFixedSlots(v as Boolean)
-            18 -> r.setSuggestionTintedSlots(v as Boolean)
-            19 -> r.setSuggestionScrollable(v as Boolean)
-            20 -> r.setSuggestionMoreArrow(v as Boolean)
-            21 -> r.setOfferNearMissCorrections(v as Boolean)
-            22 -> r.setAskBeforeLearning(v as Boolean)
-            23 -> r.setShowSuggestionsInAllFields(v as Boolean)
-            24 -> r.setSuggestionsFirst(v as Boolean)
-            25 -> r.setSuggestionPrimaryCenter(v as Boolean)
-            26 -> r.setSuggestionOverflow(com.wasimaster.wmkeyboard.core.settings.SuggestionOverflow.valueOf(v as String))
-            27 -> r.setTypedEmailSuggestions(v as Boolean)
-            28 -> r.setTypedNumberSuggestions(v as Boolean)
-            29 -> r.setAppNameSuggestions(v as Boolean)
-            30 -> r.setClipboardWordSuggestions(v as Boolean)
-            31 -> r.setNotesWordSuggestions(v as Boolean)
-            32 -> r.setInlineEmojiSearch(v as Boolean)
-            33 -> r.setInlineAutofill(v as Boolean)
-            34 -> r.setSystemSmartReplies(v as Boolean)
-            35 -> r.setSkipTypedWord(v as Boolean)
-            36 -> r.setCompoundParts(v as Boolean)
-            37 -> r.setSuggestInAddresses(v as Boolean)
-            38 -> r.setTypedWordFirst(v as Boolean)
-            39 -> r.setSuggestionRankMarks(v as Boolean)
-            40 -> r.setRetypeButton(com.wasimaster.wmkeyboard.core.settings.RetypeButtonPlace.valueOf(v as String))
-            41 -> r.setNumberPrediction(v as Boolean)
-            42 -> r.setSmartHitDetection(v as Boolean)
-            43 -> r.setAutopilotStrength(v as Int)
-            44 -> r.setAutopilotShowEffect(v as Boolean)
-            45 -> r.setAutopilotVisualScale(v as Float)
-            46 -> r.setAutopilotOutline(v as Boolean)
-            47 -> r.setAutopilotAnimate(v as Boolean)
-            48 -> r.setOctopusEnabled(v as Boolean)
-            49 -> r.setOctopusPlacement(com.wasimaster.wmkeyboard.core.settings.OctopusPlacement.valueOf(v as String))
+            0 -> r.setSlipFixes(com.wasimaster.wmkeyboard.core.prediction.SlipFixes.valueOf(v as String))
+            1 -> r.setRegisterPriors(v as Boolean)
+            2 -> r.setAutoApostrophe(v as Boolean)
+            3 -> r.setCurlyApostrophe(v as Boolean)
+            4 -> r.setAutoCapitalizeWords(v as Boolean)
+            5 -> r.setAutoCapitalizeWordParts(v as Boolean)
+            6 -> r.setAutoCapitalizeAnyField(v as Boolean)
+            7 -> r.setRecapitalizeSelectionWithShift(v as Boolean)
+            8 -> r.setShiftRecasesWordAtCaret(v as Boolean)
+            9 -> r.setShiftRecasesWordAroundCaret(v as Boolean)
+            10 -> r.setShiftRecasesWordBeforeSpace(v as Boolean)
+            11 -> r.setRecaseTitleFirst(v as Boolean)
+            12 -> r.setDoubleSpaceWindowMs(v as Int)
+            13 -> r.setJoinDotEndings(v as Boolean)
+            14 -> r.setHugPunctuation(v as Boolean)
+            15 -> r.setLanguagePunctuationSpacing(v as Boolean)
+            16 -> r.setSpaceMixedScripts(v as Boolean)
+            17 -> r.setSmartPunctuationComma(v as Boolean)
+            18 -> r.setWrapSelectionWithPair(v as Boolean)
+            19 -> r.setAutoCloseBrackets(v as Boolean)
+            20 -> r.setAutoCloseBeforeText(v as Boolean)
+            21 -> r.setAutoCloseQuotes(v as Boolean)
+            22 -> r.setBackspaceDeletesEmptyPair(v as Boolean)
+            23 -> r.setContinueLists(v as Boolean)
+            24 -> r.setHideComposingUnderline(v as Boolean)
+            25 -> r.setPunctuationSuggestions(v as Boolean)
+            26 -> r.setNextWordSuggestions(com.wasimaster.wmkeyboard.core.settings.NextWordSuggestions.valueOf(v as String))
+            27 -> r.setNextWordAmount(com.wasimaster.wmkeyboard.core.settings.NextWordAmount.valueOf(v as String))
+            28 -> r.setNextWordsByApp(v as Boolean)
+            29 -> r.setSuggestionSlotCount(v as Int)
+            30 -> r.setFitMoreWords(v as Boolean)
+            31 -> r.setRtlWordsFromRight(v as Boolean)
+            32 -> r.setSuggestionsSwipeForMore(v as Boolean)
+            33 -> r.setSuggestionPagesEmoji(v as Boolean)
+            34 -> r.setSuggestionPagesFancy(v as Boolean)
+            35 -> r.setSuggestionsSwipeUpForMore(v as Boolean)
+            36 -> r.setSuggestionsExpandedGrid(v as Boolean)
+            37 -> r.setSuggestionEmojiTakesSlot(v as Boolean)
+            38 -> r.setSuggestionEmojiCount(v as Int)
+            39 -> r.setSuggestionFixedSlots(v as Boolean)
+            40 -> r.setSuggestionTintedSlots(v as Boolean)
+            41 -> r.setSuggestionScrollable(v as Boolean)
+            42 -> r.setSuggestionMoreArrow(v as Boolean)
+            43 -> r.setOfferNearMissCorrections(v as Boolean)
+            44 -> r.setAskBeforeLearning(v as Boolean)
+            45 -> r.setShowSuggestionsInAllFields(v as Boolean)
+            46 -> r.setSuggestionsFirst(v as Boolean)
+            47 -> r.setSuggestionPrimaryCenter(v as Boolean)
+            48 -> r.setSuggestionOverflow(com.wasimaster.wmkeyboard.core.settings.SuggestionOverflow.valueOf(v as String))
+            49 -> r.setTypedEmailSuggestions(v as Boolean)
         }
     }
 }
 
 private object AssistantRows18 : AssistantRows() {
     override fun settings() = listOf(
-        number(0, "octopus_density", R.string.typing_octopus_density_title, 3..26, ""),
-        choice(1, "octopus_during_glide", R.string.typing_octopus_glide_title, com.wasimaster.wmkeyboard.core.settings.OctopusDuringGlide.entries.map { it.name to it.labelRes }),
-        switch(2, "octopus_flick_commits", R.string.typing_octopus_flick_title),
-        choice(3, "octopus_flick_sensitivity", R.string.typing_octopus_sensitivity_title, com.wasimaster.wmkeyboard.core.settings.OctopusFlickSensitivity.entries.map { it.name to it.labelRes }),
-        switch(4, "octopus_tap_commits", R.string.typing_octopus_tap_title),
-        decimal(5, "octopus_font_scale", R.string.typing_octopus_size_title, 0.6f..1.6f, "×"),
-        switch(6, "octopus_suppress_hints", R.string.typing_octopus_hints_title),
-        switch(7, "octopus_long_press_keys", R.string.typing_octopus_long_press_title),
-        switch(8, "smart_suggestions", R.string.typing_smart_chips_title),
-        switch(9, "smart_calc", R.string.typing_smart_calc_title),
-        switch(10, "smart_chip_two_for_sums", R.string.typing_smart_two_for_sums_title),
-        switch(11, "smart_currency", R.string.typing_smart_currency_title),
-        switch(12, "smart_units", R.string.typing_smart_units_title),
-        switch(13, "smart_tool_keywords", R.string.typing_smart_tool_keywords_title),
-        switch(14, "smart_chip_dates", R.string.typing_smart_dates_title),
-        switch(15, "smart_chip_weather", R.string.typing_smart_weather_title),
-        switch(16, "smart_chip_lookups", R.string.typing_smart_lookups_title),
-        switch(17, "smart_chip_intents", R.string.typing_smart_intents_title),
-        switch(18, "smart_chip_gifs", R.string.typing_smart_gifs_title),
-        switch(19, "smart_chip_numbers", R.string.typing_smart_numbers_title),
-        switch(20, "smart_chip_colours", R.string.typing_smart_colours_title),
+        switch(0, "email_domain_suggestions", R.string.typing_email_domains_title),
+        switch(1, "typed_number_suggestions", R.string.typing_typed_numbers_title),
+        switch(2, "app_name_suggestions", R.string.typing_app_names_title),
+        switch(3, "clipboard_word_suggestions", R.string.typing_clipboard_words_title),
+        switch(4, "notes_word_suggestions", R.string.typing_notes_words_title),
+        switch(5, "inline_emoji_search", R.string.typing_inline_emoji_search_title),
+        switch(6, "inline_autofill", R.string.typing_inline_autofill_title),
+        switch(7, "autofill_beside_words", R.string.typing_autofill_beside_words_title),
+        switch(8, "system_smart_replies", R.string.typing_smart_replies_title),
+        switch(9, "skip_typed_word", R.string.typing_skip_typed_word_title),
+        switch(10, "compound_parts", R.string.typing_compound_parts_title),
+        switch(11, "suggest_in_addresses", R.string.typing_in_addresses_title),
+        switch(12, "typed_word_first", R.string.typing_typed_word_first_title),
+        switch(13, "suggestion_rank_marks", R.string.typing_rank_marks_title),
         choice(
-            21, "smart_chip_number_grouping", R.string.typing_smart_number_grouping_title,
+            14, "retype_button", R.string.typing_retype_button_title,
+            listOf(
+                "OFF" to R.string.typing_retype_button_off,
+                "SUGGESTION_BAR" to R.string.typing_retype_button_strip,
+                "RECENT_WORDS_BAR" to R.string.typing_retype_button_recent,
+            ),
+        ),
+        switch(15, "number_prediction", R.string.typing_number_prediction_title),
+        switch(16, "smart_hit_detection", R.string.typing_smart_hit_detection_title),
+        number(17, "autopilot_strength", R.string.typing_autopilot_strength_title, 1..20, ""),
+        switch(18, "autopilot_show_effect", R.string.typing_autopilot_show_title),
+        decimal(19, "autopilot_visual_scale", R.string.typing_autopilot_size_title, 1f..3f, "×"),
+        switch(20, "autopilot_outline", R.string.typing_autopilot_outline_title),
+        switch(21, "autopilot_animate", R.string.typing_autopilot_animate_title),
+        switch(22, "octopus_enabled", R.string.typing_octopus_enabled_title),
+        choice(23, "octopus_placement", R.string.typing_octopus_placement_title, com.wasimaster.wmkeyboard.core.settings.OctopusPlacement.entries.map { it.name to it.labelRes }),
+        number(24, "octopus_density", R.string.typing_octopus_density_title, 3..26, ""),
+        choice(25, "octopus_during_glide", R.string.typing_octopus_glide_title, com.wasimaster.wmkeyboard.core.settings.OctopusDuringGlide.entries.map { it.name to it.labelRes }),
+        switch(26, "octopus_flick_commits", R.string.typing_octopus_flick_title),
+        choice(27, "octopus_flick_sensitivity", R.string.typing_octopus_sensitivity_title, com.wasimaster.wmkeyboard.core.settings.OctopusFlickSensitivity.entries.map { it.name to it.labelRes }),
+        switch(28, "octopus_tap_commits", R.string.typing_octopus_tap_title),
+        decimal(29, "octopus_font_scale", R.string.typing_octopus_size_title, 0.6f..1.6f, "×"),
+        switch(30, "octopus_suppress_hints", R.string.typing_octopus_hints_title),
+        switch(31, "octopus_long_press_keys", R.string.typing_octopus_long_press_title),
+        switch(32, "smart_suggestions", R.string.typing_smart_chips_title),
+        switch(33, "smart_calc", R.string.typing_smart_calc_title),
+        switch(34, "smart_chip_two_for_sums", R.string.typing_smart_two_for_sums_title),
+        switch(35, "smart_currency", R.string.typing_smart_currency_title),
+        switch(36, "smart_units", R.string.typing_smart_units_title),
+        switch(37, "smart_tool_keywords", R.string.typing_smart_tool_keywords_title),
+        switch(38, "smart_chip_dates", R.string.typing_smart_dates_title),
+        switch(39, "smart_chip_date_words", R.string.typing_smart_date_words_title),
+        switch(40, "smart_chip_weather", R.string.typing_smart_weather_title),
+        switch(41, "smart_chip_lookups", R.string.typing_smart_lookups_title),
+        switch(42, "smart_chip_intents", R.string.typing_smart_intents_title),
+        switch(43, "smart_chip_gifs", R.string.typing_smart_gifs_title),
+        switch(44, "smart_chip_numbers", R.string.typing_smart_numbers_title),
+        switch(45, "smart_chip_colours", R.string.typing_smart_colours_title),
+        choice(
+            46, "smart_chip_number_grouping", R.string.typing_smart_number_grouping_title,
             listOf(
                 "AUTO" to R.string.typing_smart_number_grouping_auto,
                 "WESTERN" to R.string.typing_smart_number_grouping_western,
@@ -3772,7 +3848,7 @@ private object AssistantRows18 : AssistantRows() {
             ),
         ),
         choice(
-            22, "smart_chip_contact_message_app", R.string.typing_smart_contact_message_title,
+            47, "smart_chip_contact_message_app", R.string.typing_smart_contact_message_title,
             listOf(
                 "SMS" to R.string.typing_smart_contact_message_sms,
                 "WHATSAPP" to 0,
@@ -3781,182 +3857,182 @@ private object AssistantRows18 : AssistantRows() {
                 "ASK" to R.string.typing_smart_contact_message_ask,
             ),
         ),
-        switch(23, "smart_chip_apps", R.string.typing_smart_apps_title),
-        switch(24, "smart_chip_note_lines", R.string.typing_smart_note_lines_title),
-        choice(
-            25, "smart_chip_note_line_join", R.string.typing_smart_note_line_join_title,
-            listOf(
-                "OWN_LINE" to R.string.typing_smart_note_line_join_own,
-                "SAME_LINE" to R.string.typing_smart_note_line_join_same,
-                "AS_IN_NOTE" to R.string.typing_smart_note_line_join_note,
-            ),
-        ),
-        switch(26, "smart_chip_repeats", R.string.typing_smart_repeats_title),
-        switch(27, "smart_chip_keep_text", R.string.typing_smart_keep_text_title),
-        switch(28, "otp_code_fields_only", R.string.typing_otp_code_fields_title),
-        number(29, "otp_expiry_minutes", R.string.typing_otp_expiry_title, 1..10, "min"),
-        switch(30, "otp_dismiss_notification", R.string.typing_otp_dismiss_title),
-        switch(31, "otp_per_digit_entry", R.string.typing_otp_per_digit_title),
-        choice(
-            32, "letter_swipe_action", R.string.typing_letter_swipe_action_title,
-            listOf(
-                "TYPE_WORDS" to R.string.typing_letter_swipe_type_words_label,
-                "HANDWRITE" to R.string.typing_letter_swipe_handwrite_label,
-                "SELECT_KEY" to R.string.typing_letter_swipe_select_key_label,
-            ),
-        ),
-        switch(33, "gesture_space_multi_word", R.string.typing_space_glide_multiword_title),
-        choice(
-            34, "gesture_two_thumb_word_end", R.string.typing_two_thumb_word_end_title,
-            listOf(
-                "SPACE" to R.string.typing_two_thumb_word_end_space_label,
-                "ALL_UP" to R.string.typing_two_thumb_word_end_all_up_label,
-                "LIFT" to R.string.typing_two_thumb_word_end_lift_label,
-            ),
-        ),
-        number(35, "gesture_two_thumb_pause_ms", R.string.typing_two_thumb_pause_title, 100..1500, "ms"),
-        number(36, "gesture_two_thumb_tap_pause_ms", R.string.typing_two_thumb_tap_pause_title, 100..1500, "ms"),
-        number(37, "gesture_two_thumb_one_letter_pause_ms", R.string.typing_two_thumb_one_letter_pause_title, 100..1500, "ms"),
-        number(38, "gesture_two_thumb_retract_window_ms", R.string.typing_two_thumb_retract_title, 0..3000, "ms", zero = R.string.typing_two_thumb_retract_off to "off"),
-        switch(39, "gesture_two_thumb_pause_band", R.string.typing_two_thumb_pause_band_title),
-        switch(40, "gesture_swipe_continues_typed", R.string.typing_swipe_continues_typed_title),
-        switch(41, "gesture_shift_capitals", R.string.typing_shift_glide_capitals_title),
-        switch(42, "gesture_edit_targets", R.string.typing_glide_edit_targets_title),
-        choice(
-            43, "gesture_shift_glide_mode", R.string.typing_shift_glide_mode_title,
-            listOf(
-                "WORD" to R.string.typing_shift_glide_mode_word_label,
-                "LETTER" to R.string.typing_shift_glide_mode_letter_label,
-            ),
-        ),
-        switch(44, "gesture_ambiguity_picker", R.string.typing_glide_picker_title),
-        choice(45, "gesture_picker_sensitivity", R.string.typing_glide_picker_sensitivity_title, com.wasimaster.wmkeyboard.core.settings.GlidePickerSensitivity.entries.map { it.name to it.labelRes }),
-        number(46, "gesture_picker_dwell_ms", R.string.typing_glide_picker_dwell_title, 150..5000, "ms"),
-        switch(47, "gesture_picker_hold_to_ask", R.string.typing_glide_picker_hold_title),
-        number(48, "gesture_picker_choices", R.string.typing_glide_picker_choices_title, 2..5, ""),
-        switch(49, "gesture_picker_carry_on", R.string.typing_glide_picker_carry_title),
+        switch(48, "smart_chip_apps", R.string.typing_smart_apps_title),
+        switch(49, "smart_chip_note_lines", R.string.typing_smart_note_lines_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.octopus.density
-        1 -> s.octopus.duringGlide.name
-        2 -> s.octopus.flickCommits
-        3 -> s.octopus.flickSensitivity.name
-        4 -> s.octopus.tapCommits
-        5 -> s.octopus.fontScale
-        6 -> s.octopus.suppressHints
-        7 -> s.octopus.longPressKeys
-        8 -> s.smartSuggestions
-        9 -> s.smartCalc
-        10 -> s.smartChips.twoForSums
-        11 -> s.smartCurrency
-        12 -> s.smartUnits
-        13 -> s.smartToolKeywords
-        14 -> s.smartChips.dates
-        15 -> s.smartChips.weather
-        16 -> s.smartChips.lookups
-        17 -> s.smartChips.intents
-        18 -> s.smartChips.gifs
-        19 -> s.smartChips.numbers
-        20 -> s.smartChips.colours
-        21 -> s.smartChips.numberGrouping.name
-        22 -> s.smartChips.contactMessageApp.name
-        23 -> s.smartChips.apps
-        24 -> s.smartChips.noteLines
-        25 -> s.smartChips.noteLineJoin.name
-        26 -> s.smartChips.repeats
-        27 -> s.smartChips.keepTextOnOpen
-        28 -> s.otp.codeFieldsOnly
-        29 -> s.otp.expiryMinutes
-        30 -> s.otp.dismissNotification
-        31 -> s.otp.perDigitEntry
-        32 -> s.letterSwipeAction.name
-        33 -> s.gesture.spaceGlideMultiWord
-        34 -> s.gesture.twoThumbWordEnd.name
-        35 -> s.gesture.twoThumbPauseMs
-        36 -> s.gesture.twoThumbTapPauseMs
-        37 -> s.gesture.twoThumbOneLetterPauseMs
-        38 -> s.gesture.twoThumbRetractWindowMs
-        39 -> s.gesture.twoThumbPauseBand
-        40 -> s.gesture.swipeContinuesTyped
-        41 -> s.gesture.shiftGlideCapitals
-        42 -> s.gesture.glideEditTargets
-        43 -> s.gesture.shiftGlideMode.name
-        44 -> s.gesture.ambiguityPicker
-        45 -> s.gesture.pickerSensitivity.name
-        46 -> s.gesture.pickerDwellMs
-        47 -> s.gesture.pickerHoldToAsk
-        48 -> s.gesture.pickerChoices
-        49 -> s.gesture.pickerCarryOn
+        0 -> s.suggestionSources.emailDomains
+        1 -> s.suggestionSources.typedNumbers
+        2 -> s.suggestionSources.appNames
+        3 -> s.suggestionSources.clipboardWords
+        4 -> s.suggestionSources.notesWords
+        5 -> s.suggestionSources.inlineEmojiSearch
+        6 -> s.suggestionSources.inlineAutofill
+        7 -> s.suggestionSources.autofillBesideWords
+        8 -> s.suggestionStrip.systemSmartReplies
+        9 -> s.suggestionStrip.skipTypedWord
+        10 -> s.suggestionSources.compoundParts
+        11 -> s.suggestionSources.inAddresses
+        12 -> s.suggestionStrip.typedWordFirst
+        13 -> s.suggestionStrip.rankMarks
+        14 -> s.suggestionStrip.retypeButton.name
+        15 -> s.suggestionStrip.numberPrediction
+        16 -> s.layoutBehavior.smartHitDetection
+        17 -> s.layoutBehavior.autopilotStrength
+        18 -> s.layoutBehavior.autopilotShowEffect
+        19 -> s.layoutBehavior.autopilotVisualScale
+        20 -> s.layoutBehavior.autopilotOutline
+        21 -> s.layoutBehavior.autopilotAnimate
+        22 -> s.octopus.enabled
+        23 -> s.octopus.placement.name
+        24 -> s.octopus.density
+        25 -> s.octopus.duringGlide.name
+        26 -> s.octopus.flickCommits
+        27 -> s.octopus.flickSensitivity.name
+        28 -> s.octopus.tapCommits
+        29 -> s.octopus.fontScale
+        30 -> s.octopus.suppressHints
+        31 -> s.octopus.longPressKeys
+        32 -> s.smartSuggestions
+        33 -> s.smartCalc
+        34 -> s.smartChips.twoForSums
+        35 -> s.smartCurrency
+        36 -> s.smartUnits
+        37 -> s.smartToolKeywords
+        38 -> s.smartChips.dates
+        39 -> s.smartChips.dateWords
+        40 -> s.smartChips.weather
+        41 -> s.smartChips.lookups
+        42 -> s.smartChips.intents
+        43 -> s.smartChips.gifs
+        44 -> s.smartChips.numbers
+        45 -> s.smartChips.colours
+        46 -> s.smartChips.numberGrouping.name
+        47 -> s.smartChips.contactMessageApp.name
+        48 -> s.smartChips.apps
+        49 -> s.smartChips.noteLines
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setOctopusDensity(v as Int)
-            1 -> r.setOctopusDuringGlide(com.wasimaster.wmkeyboard.core.settings.OctopusDuringGlide.valueOf(v as String))
-            2 -> r.setOctopusFlickCommits(v as Boolean)
-            3 -> r.setOctopusFlickSensitivity(com.wasimaster.wmkeyboard.core.settings.OctopusFlickSensitivity.valueOf(v as String))
-            4 -> r.setOctopusTapCommits(v as Boolean)
-            5 -> r.setOctopusFontScale(v as Float)
-            6 -> r.setOctopusSuppressHints(v as Boolean)
-            7 -> r.setOctopusLongPressKeys(v as Boolean)
-            8 -> r.setSmartSuggestions(v as Boolean)
-            9 -> r.setSmartCalc(v as Boolean)
-            10 -> r.setSmartChipTwoForSums(v as Boolean)
-            11 -> r.setSmartCurrency(v as Boolean)
-            12 -> r.setSmartUnits(v as Boolean)
-            13 -> r.setSmartToolKeywords(v as Boolean)
-            14 -> r.setSmartChipDates(v as Boolean)
-            15 -> r.setSmartChipWeather(v as Boolean)
-            16 -> r.setSmartChipLookups(v as Boolean)
-            17 -> r.setSmartChipIntents(v as Boolean)
-            18 -> r.setSmartChipGifs(v as Boolean)
-            19 -> r.setSmartChipNumbers(v as Boolean)
-            20 -> r.setSmartChipColours(v as Boolean)
-            21 -> r.setSmartChipNumberGrouping(com.wasimaster.wmkeyboard.core.settings.NumberGrouping.valueOf(v as String))
-            22 -> r.setSmartChipContactMessageApp(com.wasimaster.wmkeyboard.core.settings.ContactMessageApp.valueOf(v as String))
-            23 -> r.setSmartChipApps(v as Boolean)
-            24 -> r.setSmartChipNoteLines(v as Boolean)
-            25 -> r.setSmartChipNoteLineJoin(com.wasimaster.wmkeyboard.core.tools.NoteLineJoin.valueOf(v as String))
-            26 -> r.setSmartChipRepeats(v as Boolean)
-            27 -> r.setSmartChipKeepText(v as Boolean)
-            28 -> r.setOtpCodeFieldsOnly(v as Boolean)
-            29 -> r.setOtpExpiryMinutes(v as Int)
-            30 -> r.setOtpDismissNotification(v as Boolean)
-            31 -> r.setOtpPerDigitEntry(v as Boolean)
-            32 -> r.setLetterSwipeAction(com.wasimaster.wmkeyboard.core.settings.LetterSwipeAction.valueOf(v as String))
-            33 -> r.setGestureSpaceMultiWord(v as Boolean)
-            34 -> r.setGestureTwoThumbWordEnd(com.wasimaster.wmkeyboard.core.settings.TwoThumbWordEnd.valueOf(v as String))
-            35 -> r.setGestureTwoThumbPauseMs(v as Int)
-            36 -> r.setGestureTwoThumbTapPauseMs(v as Int)
-            37 -> r.setGestureTwoThumbOneLetterPauseMs(v as Int)
-            38 -> r.setGestureTwoThumbRetractWindowMs(v as Int)
-            39 -> r.setGestureTwoThumbPauseBand(v as Boolean)
-            40 -> r.setGestureSwipeContinuesTyped(v as Boolean)
-            41 -> r.setGestureShiftCapitals(v as Boolean)
-            42 -> r.setGestureEditTargets(v as Boolean)
-            43 -> r.setGestureShiftGlideMode(com.wasimaster.wmkeyboard.core.settings.ShiftGlideMode.valueOf(v as String))
-            44 -> r.setGestureAmbiguityPicker(v as Boolean)
-            45 -> r.setGesturePickerSensitivity(com.wasimaster.wmkeyboard.core.settings.GlidePickerSensitivity.valueOf(v as String))
-            46 -> r.setGesturePickerDwellMs(v as Int)
-            47 -> r.setGesturePickerHoldToAsk(v as Boolean)
-            48 -> r.setGesturePickerChoices(v as Int)
-            49 -> r.setGesturePickerCarryOn(v as Boolean)
+            0 -> r.setEmailDomainSuggestions(v as Boolean)
+            1 -> r.setTypedNumberSuggestions(v as Boolean)
+            2 -> r.setAppNameSuggestions(v as Boolean)
+            3 -> r.setClipboardWordSuggestions(v as Boolean)
+            4 -> r.setNotesWordSuggestions(v as Boolean)
+            5 -> r.setInlineEmojiSearch(v as Boolean)
+            6 -> r.setInlineAutofill(v as Boolean)
+            7 -> r.setAutofillBesideWords(v as Boolean)
+            8 -> r.setSystemSmartReplies(v as Boolean)
+            9 -> r.setSkipTypedWord(v as Boolean)
+            10 -> r.setCompoundParts(v as Boolean)
+            11 -> r.setSuggestInAddresses(v as Boolean)
+            12 -> r.setTypedWordFirst(v as Boolean)
+            13 -> r.setSuggestionRankMarks(v as Boolean)
+            14 -> r.setRetypeButton(com.wasimaster.wmkeyboard.core.settings.RetypeButtonPlace.valueOf(v as String))
+            15 -> r.setNumberPrediction(v as Boolean)
+            16 -> r.setSmartHitDetection(v as Boolean)
+            17 -> r.setAutopilotStrength(v as Int)
+            18 -> r.setAutopilotShowEffect(v as Boolean)
+            19 -> r.setAutopilotVisualScale(v as Float)
+            20 -> r.setAutopilotOutline(v as Boolean)
+            21 -> r.setAutopilotAnimate(v as Boolean)
+            22 -> r.setOctopusEnabled(v as Boolean)
+            23 -> r.setOctopusPlacement(com.wasimaster.wmkeyboard.core.settings.OctopusPlacement.valueOf(v as String))
+            24 -> r.setOctopusDensity(v as Int)
+            25 -> r.setOctopusDuringGlide(com.wasimaster.wmkeyboard.core.settings.OctopusDuringGlide.valueOf(v as String))
+            26 -> r.setOctopusFlickCommits(v as Boolean)
+            27 -> r.setOctopusFlickSensitivity(com.wasimaster.wmkeyboard.core.settings.OctopusFlickSensitivity.valueOf(v as String))
+            28 -> r.setOctopusTapCommits(v as Boolean)
+            29 -> r.setOctopusFontScale(v as Float)
+            30 -> r.setOctopusSuppressHints(v as Boolean)
+            31 -> r.setOctopusLongPressKeys(v as Boolean)
+            32 -> r.setSmartSuggestions(v as Boolean)
+            33 -> r.setSmartCalc(v as Boolean)
+            34 -> r.setSmartChipTwoForSums(v as Boolean)
+            35 -> r.setSmartCurrency(v as Boolean)
+            36 -> r.setSmartUnits(v as Boolean)
+            37 -> r.setSmartToolKeywords(v as Boolean)
+            38 -> r.setSmartChipDates(v as Boolean)
+            39 -> r.setSmartChipDateWords(v as Boolean)
+            40 -> r.setSmartChipWeather(v as Boolean)
+            41 -> r.setSmartChipLookups(v as Boolean)
+            42 -> r.setSmartChipIntents(v as Boolean)
+            43 -> r.setSmartChipGifs(v as Boolean)
+            44 -> r.setSmartChipNumbers(v as Boolean)
+            45 -> r.setSmartChipColours(v as Boolean)
+            46 -> r.setSmartChipNumberGrouping(com.wasimaster.wmkeyboard.core.settings.NumberGrouping.valueOf(v as String))
+            47 -> r.setSmartChipContactMessageApp(com.wasimaster.wmkeyboard.core.settings.ContactMessageApp.valueOf(v as String))
+            48 -> r.setSmartChipApps(v as Boolean)
+            49 -> r.setSmartChipNoteLines(v as Boolean)
         }
     }
 }
 
 private object AssistantRows19 : AssistantRows() {
     override fun settings() = listOf(
-        switch(0, "gesture_pause_letters", R.string.typing_glide_pause_letters_title),
-        choice(1, "gesture_pause_letter_source", R.string.typing_glide_pause_letter_source_title, com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters.entries.map { it.name to it.labelRes }),
-        switch(2, "gesture_hold_first_letter", R.string.typing_glide_hold_first_letter_title),
-        switch(3, "gesture_learn_swipe_style", R.string.typing_glide_swipe_style_title),
-        switch(4, "gesture_auto_space", R.string.typing_space_after_glide_title),
-        switch(5, "gesture_backspace_undoes_glide", R.string.typing_glide_backspace_undo_title),
         choice(
-            6, "gesture_apostrophe_key", R.string.typing_glide_apostrophe_title,
+            0, "smart_chip_note_line_join", R.string.typing_smart_note_line_join_title,
+            listOf(
+                "OWN_LINE" to R.string.typing_smart_note_line_join_own,
+                "SAME_LINE" to R.string.typing_smart_note_line_join_same,
+                "AS_IN_NOTE" to R.string.typing_smart_note_line_join_note,
+            ),
+        ),
+        switch(1, "smart_chip_repeats", R.string.typing_smart_repeats_title),
+        switch(2, "smart_chip_keep_text", R.string.typing_smart_keep_text_title),
+        switch(3, "otp_code_fields_only", R.string.typing_otp_code_fields_title),
+        number(4, "otp_expiry_minutes", R.string.typing_otp_expiry_title, 1..10, "min"),
+        switch(5, "otp_dismiss_notification", R.string.typing_otp_dismiss_title),
+        switch(6, "otp_per_digit_entry", R.string.typing_otp_per_digit_title),
+        choice(
+            7, "letter_swipe_action", R.string.typing_letter_swipe_action_title,
+            listOf(
+                "TYPE_WORDS" to R.string.typing_letter_swipe_type_words_label,
+                "HANDWRITE" to R.string.typing_letter_swipe_handwrite_label,
+                "SELECT_KEY" to R.string.typing_letter_swipe_select_key_label,
+            ),
+        ),
+        switch(8, "gesture_space_multi_word", R.string.typing_space_glide_multiword_title),
+        choice(
+            9, "gesture_two_thumb_word_end", R.string.typing_two_thumb_word_end_title,
+            listOf(
+                "SPACE" to R.string.typing_two_thumb_word_end_space_label,
+                "ALL_UP" to R.string.typing_two_thumb_word_end_all_up_label,
+                "LIFT" to R.string.typing_two_thumb_word_end_lift_label,
+            ),
+        ),
+        number(10, "gesture_two_thumb_pause_ms", R.string.typing_two_thumb_pause_title, 100..1500, "ms"),
+        number(11, "gesture_two_thumb_tap_pause_ms", R.string.typing_two_thumb_tap_pause_title, 100..1500, "ms"),
+        number(12, "gesture_two_thumb_one_letter_pause_ms", R.string.typing_two_thumb_one_letter_pause_title, 100..1500, "ms"),
+        number(13, "gesture_two_thumb_retract_window_ms", R.string.typing_two_thumb_retract_title, 0..3000, "ms", zero = R.string.typing_two_thumb_retract_off to "off"),
+        switch(14, "gesture_two_thumb_pause_band", R.string.typing_two_thumb_pause_band_title),
+        switch(15, "gesture_swipe_continues_typed", R.string.typing_swipe_continues_typed_title),
+        switch(16, "gesture_shift_capitals", R.string.typing_shift_glide_capitals_title),
+        switch(17, "gesture_edit_targets", R.string.typing_glide_edit_targets_title),
+        choice(
+            18, "gesture_shift_glide_mode", R.string.typing_shift_glide_mode_title,
+            listOf(
+                "WORD" to R.string.typing_shift_glide_mode_word_label,
+                "LETTER" to R.string.typing_shift_glide_mode_letter_label,
+            ),
+        ),
+        switch(19, "gesture_ambiguity_picker", R.string.typing_glide_picker_title),
+        choice(20, "gesture_picker_sensitivity", R.string.typing_glide_picker_sensitivity_title, com.wasimaster.wmkeyboard.core.settings.GlidePickerSensitivity.entries.map { it.name to it.labelRes }),
+        number(21, "gesture_picker_dwell_ms", R.string.typing_glide_picker_dwell_title, 150..5000, "ms"),
+        switch(22, "gesture_picker_hold_to_ask", R.string.typing_glide_picker_hold_title),
+        number(23, "gesture_picker_choices", R.string.typing_glide_picker_choices_title, 2..5, ""),
+        switch(24, "gesture_picker_carry_on", R.string.typing_glide_picker_carry_title),
+        switch(25, "gesture_pause_letters", R.string.typing_glide_pause_letters_title),
+        choice(26, "gesture_pause_letter_source", R.string.typing_glide_pause_letter_source_title, com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters.entries.map { it.name to it.labelRes }),
+        switch(27, "gesture_hold_first_letter", R.string.typing_glide_hold_first_letter_title),
+        switch(28, "gesture_learn_swipe_style", R.string.typing_glide_swipe_style_title),
+        switch(29, "gesture_auto_space", R.string.typing_space_after_glide_title),
+        switch(30, "gesture_backspace_undoes_glide", R.string.typing_glide_backspace_undo_title),
+        choice(
+            31, "gesture_apostrophe_key", R.string.typing_glide_apostrophe_title,
             listOf(
                 "OFF" to R.string.typing_glide_apostrophe_off_label,
                 "COMMA" to R.string.typing_glide_apostrophe_comma_label,
@@ -3965,50 +4041,179 @@ private object AssistantRows19 : AssistantRows() {
                 "APOSTROPHE" to R.string.typing_glide_apostrophe_key_label,
             ),
         ),
-        decimal(7, "gesture_start_threshold_slop", R.string.typing_swipe_start_distance_title, 0.5f..4f, "×"),
-        number(8, "gesture_post_type_cooldown_ms", R.string.typing_gesture_cooldown_title, 0..500, "ms", zero = CommonR.string.common_off to "off"),
-        number(9, "gesture_handwrite_dot_cooldown_ms", R.string.typing_handwrite_dot_title, 0..1500, "ms", zero = CommonR.string.common_off to "off"),
-        number(10, "gesture_shapes_per_word", R.string.typing_glide_shapes_per_word_title, 1..20, ""),
-        switch(11, "gesture_shape_seeding", R.string.typing_glide_shape_seeding_title),
+        decimal(32, "gesture_start_threshold_slop", R.string.typing_swipe_start_distance_title, 0.5f..4f, "×"),
+        number(33, "gesture_post_type_cooldown_ms", R.string.typing_gesture_cooldown_title, 0..500, "ms", zero = CommonR.string.common_off to "off"),
+        number(34, "gesture_handwrite_dot_cooldown_ms", R.string.typing_handwrite_dot_title, 0..1500, "ms", zero = CommonR.string.common_off to "off"),
+        number(35, "gesture_shapes_per_word", R.string.typing_glide_shapes_per_word_title, 1..20, ""),
+        switch(36, "gesture_shape_seeding", R.string.typing_glide_shape_seeding_title),
         choice(
-            12, "gesture_trail_color", R.string.typing_trail_color_title,
+            37, "gesture_trail_color", R.string.typing_trail_color_title,
             listOf(
                 "THEME" to R.string.typing_trail_color_theme_label,
                 "RAINBOW" to R.string.typing_trail_color_rainbow_label,
             ),
         ),
-        decimal(13, "gesture_trail_width_dp", R.string.typing_trail_width_title, 2f..24f, "dp"),
-        number(14, "gesture_trail_duration_ms", R.string.typing_trail_length_title, 100..1200, "ms"),
-        percent(15, "gesture_trail_opacity", R.string.typing_trail_opacity_title, 0..100),
-        switch(16, "gesture_word_preview", R.string.typing_glide_preview_title),
-        number(17, "gesture_word_preview_offset_y_dp", R.string.typing_glide_preview_height_title, 0..160, "dp"),
-        number(18, "gesture_word_preview_offset_x_dp", R.string.typing_glide_preview_shift_title, -80..80, "dp"),
-        number(19, "gesture_word_preview_font_sp", R.string.typing_glide_preview_size_title, 12..32, "sp"),
-        switch(20, "gesture_strip_preview_only", R.string.typing_glide_strip_preview_title),
-        switch(21, "gesture_next_words_after_glide", R.string.typing_glide_next_words_title),
-        number(22, "space_swipe_distance_dp", R.string.typing_space_swipe_distance_title, 6..60, "dp"),
-        switch(23, "space_cursor2d", R.string.typing_space_cursor_2d_title),
-        number(24, "space_cursor_step_dp", R.string.typing_space_cursor_step_title, 4..32, "dp"),
-        switch(25, "space_cursor_accelerate", R.string.typing_space_cursor_accelerate_title),
-        switch(26, "space_cursor_direct", R.string.typing_space_cursor_direct_title),
-        switch(27, "space_cursor_shift_selects", R.string.typing_space_cursor_shift_selects_title),
-        switch(28, "space_cursor_edge_repeat", R.string.typing_space_cursor_edge_repeat_title),
-        switch(29, "space_cursor_whole_keyboard", R.string.typing_space_cursor_whole_keyboard_title),
-        switch(30, "space_cursor_magnifier", R.string.typing_space_cursor_magnifier_title),
-        switch(31, "magnifier_follows_text", R.string.typing_magnifier_follows_title),
-        switch(32, "space_swipe_down_hide", R.string.typing_space_swipe_down_hide_title),
-        switch(33, "spacebar_language_arrows", R.string.typing_spacebar_language_arrows_title),
-        switch(34, "language_swipe_loops", R.string.typing_language_swipe_loops_title),
+        decimal(38, "gesture_trail_width_dp", R.string.typing_trail_width_title, 2f..24f, "dp"),
+        number(39, "gesture_trail_duration_ms", R.string.typing_trail_length_title, 100..1200, "ms"),
+        percent(40, "gesture_trail_opacity", R.string.typing_trail_opacity_title, 0..100),
+        switch(41, "gesture_word_preview", R.string.typing_glide_preview_title),
+        number(42, "gesture_word_preview_offset_y_dp", R.string.typing_glide_preview_height_title, 0..160, "dp"),
+        number(43, "gesture_word_preview_offset_x_dp", R.string.typing_glide_preview_shift_title, -80..80, "dp"),
+        number(44, "gesture_word_preview_font_sp", R.string.typing_glide_preview_size_title, 12..32, "sp"),
+        switch(45, "gesture_strip_preview_only", R.string.typing_glide_strip_preview_title),
+        switch(46, "gesture_next_words_after_glide", R.string.typing_glide_next_words_title),
+        number(47, "space_swipe_distance_dp", R.string.typing_space_swipe_distance_title, 6..60, "dp"),
+        switch(48, "space_cursor2d", R.string.typing_space_cursor_2d_title),
         choice(
-            35, "language_picker_style", R.string.typing_language_picker_style_title,
+            49, "space_cursor_motion", R.string.typing_space_cursor_motion_title,
+            listOf(
+                "STEPS" to R.string.typing_space_cursor_motion_steps,
+                "FINGER" to R.string.typing_space_cursor_motion_finger,
+            ),
+        ),
+    )
+
+    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
+        0 -> s.smartChips.noteLineJoin.name
+        1 -> s.smartChips.repeats
+        2 -> s.smartChips.keepTextOnOpen
+        3 -> s.otp.codeFieldsOnly
+        4 -> s.otp.expiryMinutes
+        5 -> s.otp.dismissNotification
+        6 -> s.otp.perDigitEntry
+        7 -> s.letterSwipeAction.name
+        8 -> s.gesture.spaceGlideMultiWord
+        9 -> s.gesture.twoThumbWordEnd.name
+        10 -> s.gesture.twoThumbPauseMs
+        11 -> s.gesture.twoThumbTapPauseMs
+        12 -> s.gesture.twoThumbOneLetterPauseMs
+        13 -> s.gesture.twoThumbRetractWindowMs
+        14 -> s.gesture.twoThumbPauseBand
+        15 -> s.gesture.swipeContinuesTyped
+        16 -> s.gesture.shiftGlideCapitals
+        17 -> s.gesture.glideEditTargets
+        18 -> s.gesture.shiftGlideMode.name
+        19 -> s.gesture.ambiguityPicker
+        20 -> s.gesture.pickerSensitivity.name
+        21 -> s.gesture.pickerDwellMs
+        22 -> s.gesture.pickerHoldToAsk
+        23 -> s.gesture.pickerChoices
+        24 -> s.gesture.pickerCarryOn
+        25 -> s.gesture.pauseLetters
+        26 -> s.gesture.pauseLetterSource.name
+        27 -> s.gesture.holdFirstLetter
+        28 -> s.gesture.learnSwipeStyle
+        29 -> s.gesture.autoSpaceAfterGlide
+        30 -> s.gesture.backspaceUndoesGlide
+        31 -> s.gesture.apostropheKey.name
+        32 -> s.gesture.startThresholdSlop
+        33 -> s.gesture.postTypeCooldownMs
+        34 -> s.gesture.handwriteDotCooldownMs
+        35 -> s.gesture.shapesPerWord
+        36 -> s.gesture.shapeSeeding
+        37 -> s.gesture.trailColor.name
+        38 -> s.gesture.trailWidthDp
+        39 -> s.gesture.trailDurationMs
+        40 -> s.gesture.trailOpacity
+        41 -> s.gesture.wordPreview
+        42 -> s.gesture.wordPreviewOffsetYDp
+        43 -> s.gesture.wordPreviewOffsetXDp
+        44 -> s.gesture.wordPreviewFontSp
+        45 -> s.gesture.stripPreviewOnly
+        46 -> s.gesture.nextWordsAfterGlide
+        47 -> s.textEditing.spaceSwipeDistanceDp
+        48 -> s.layoutBehavior.spaceCursor2d
+        49 -> s.textEditing.spaceCursorMotion.name
+        else -> Unit
+    }
+
+    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
+        when (row) {
+            0 -> r.setSmartChipNoteLineJoin(com.wasimaster.wmkeyboard.core.tools.NoteLineJoin.valueOf(v as String))
+            1 -> r.setSmartChipRepeats(v as Boolean)
+            2 -> r.setSmartChipKeepText(v as Boolean)
+            3 -> r.setOtpCodeFieldsOnly(v as Boolean)
+            4 -> r.setOtpExpiryMinutes(v as Int)
+            5 -> r.setOtpDismissNotification(v as Boolean)
+            6 -> r.setOtpPerDigitEntry(v as Boolean)
+            7 -> r.setLetterSwipeAction(com.wasimaster.wmkeyboard.core.settings.LetterSwipeAction.valueOf(v as String))
+            8 -> r.setGestureSpaceMultiWord(v as Boolean)
+            9 -> r.setGestureTwoThumbWordEnd(com.wasimaster.wmkeyboard.core.settings.TwoThumbWordEnd.valueOf(v as String))
+            10 -> r.setGestureTwoThumbPauseMs(v as Int)
+            11 -> r.setGestureTwoThumbTapPauseMs(v as Int)
+            12 -> r.setGestureTwoThumbOneLetterPauseMs(v as Int)
+            13 -> r.setGestureTwoThumbRetractWindowMs(v as Int)
+            14 -> r.setGestureTwoThumbPauseBand(v as Boolean)
+            15 -> r.setGestureSwipeContinuesTyped(v as Boolean)
+            16 -> r.setGestureShiftCapitals(v as Boolean)
+            17 -> r.setGestureEditTargets(v as Boolean)
+            18 -> r.setGestureShiftGlideMode(com.wasimaster.wmkeyboard.core.settings.ShiftGlideMode.valueOf(v as String))
+            19 -> r.setGestureAmbiguityPicker(v as Boolean)
+            20 -> r.setGesturePickerSensitivity(com.wasimaster.wmkeyboard.core.settings.GlidePickerSensitivity.valueOf(v as String))
+            21 -> r.setGesturePickerDwellMs(v as Int)
+            22 -> r.setGesturePickerHoldToAsk(v as Boolean)
+            23 -> r.setGesturePickerChoices(v as Int)
+            24 -> r.setGesturePickerCarryOn(v as Boolean)
+            25 -> r.setGesturePauseLetters(v as Boolean)
+            26 -> r.setGesturePauseLetterSource(com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters.valueOf(v as String))
+            27 -> r.setGestureHoldFirstLetter(v as Boolean)
+            28 -> r.setGestureLearnSwipeStyle(v as Boolean)
+            29 -> r.setGestureAutoSpace(v as Boolean)
+            30 -> r.setGestureBackspaceUndoesGlide(v as Boolean)
+            31 -> r.setGestureApostropheKey(com.wasimaster.wmkeyboard.core.settings.GlideApostropheKey.valueOf(v as String))
+            32 -> r.setGestureStartThresholdSlop(v as Float)
+            33 -> r.setGesturePostTypeCooldownMs(v as Int)
+            34 -> r.setGestureHandwriteDotCooldownMs(v as Int)
+            35 -> r.setGestureShapesPerWord(v as Int)
+            36 -> r.setGestureShapeSeeding(v as Boolean)
+            37 -> r.setGestureTrailColor(com.wasimaster.wmkeyboard.core.settings.GlideTrailColor.valueOf(v as String))
+            38 -> r.setGestureTrailWidthDp(v as Float)
+            39 -> r.setGestureTrailDurationMs(v as Int)
+            40 -> r.setGestureTrailOpacity(v as Float)
+            41 -> r.setGestureWordPreview(v as Boolean)
+            42 -> r.setGestureWordPreviewOffsetYDp(v as Int)
+            43 -> r.setGestureWordPreviewOffsetXDp(v as Int)
+            44 -> r.setGestureWordPreviewFontSp(v as Int)
+            45 -> r.setGestureStripPreviewOnly(v as Boolean)
+            46 -> r.setGestureNextWordsAfterGlide(v as Boolean)
+            47 -> r.setSpaceSwipeDistanceDp(v as Int)
+            48 -> r.setSpaceCursor2d(v as Boolean)
+            49 -> r.setSpaceCursorMotion(com.wasimaster.wmkeyboard.core.settings.SpaceCursorMotion.valueOf(v as String))
+        }
+    }
+
+    override fun pin(row: Int, theme: ThemeSpec): Any? = when (row) {
+        38 -> theme.gestureTrailWidthDp
+        40 -> theme.gestureTrailOpacity
+        else -> null
+    }
+}
+
+private object AssistantRows20 : AssistantRows() {
+    override fun settings() = listOf(
+        number(0, "space_cursor_step_dp", R.string.typing_space_cursor_step_title, 4..32, "dp"),
+        switch(1, "space_cursor_accelerate", R.string.typing_space_cursor_accelerate_title),
+        switch(2, "space_cursor_direct", R.string.typing_space_cursor_direct_title),
+        switch(3, "space_cursor_shift_selects", R.string.typing_space_cursor_shift_selects_title),
+        switch(4, "space_cursor_edge_repeat", R.string.typing_space_cursor_edge_repeat_title),
+        switch(5, "space_cursor_whole_keyboard", R.string.typing_space_cursor_whole_keyboard_title),
+        switch(6, "space_cursor_five_zone", R.string.typing_space_cursor_five_zone_title),
+        switch(7, "space_cursor_magnifier", R.string.typing_space_cursor_magnifier_title),
+        switch(8, "magnifier_follows_text", R.string.typing_magnifier_follows_title),
+        switch(9, "space_swipe_down_hide", R.string.typing_space_swipe_down_hide_title),
+        switch(10, "spacebar_language_arrows", R.string.typing_spacebar_language_arrows_title),
+        switch(11, "language_swipe_loops", R.string.typing_language_swipe_loops_title),
+        switch(12, "one_language_per_swipe", R.string.typing_one_language_per_swipe_title),
+        choice(
+            13, "language_picker_style", R.string.typing_language_picker_style_title,
             listOf(
                 "LIST" to R.string.typing_language_picker_style_list_label,
                 "CAROUSEL" to R.string.typing_language_picker_style_carousel_label,
             ),
         ),
-        switch(36, "space_hold_picker_for_long_ring", R.string.typing_space_hold_picker_long_ring_title),
+        switch(14, "space_hold_picker_for_long_ring", R.string.typing_space_hold_picker_long_ring_title),
         choice(
-            37, "spacebar_display", R.string.typing_spacebar_display_title,
+            15, "spacebar_display", R.string.typing_spacebar_display_title,
             listOf(
                 "LANGUAGE" to R.string.typing_spacebar_display_language_label,
                 "LAYOUT" to R.string.typing_spacebar_display_layout_label,
@@ -4016,17 +4221,17 @@ private object AssistantRows19 : AssistantRows() {
                 "NONE" to R.string.typing_spacebar_display_none_label,
             ),
         ),
-        switch(38, "hint_flick", R.string.typing_hint_flick_title),
-        switch(39, "capital_flick", R.string.typing_capital_flick_title),
-        switch(40, "flick_hints", R.string.typing_flick_hints_title),
-        switch(41, "divided_flick_keys", R.string.typing_divided_flick_title),
-        switch(42, "flick_popup", R.string.typing_flick_popup_title),
-        switch(43, "swipe_only_tap_shows_arms", R.string.typing_swipe_only_tap_title),
-        number(44, "flick_distance_dp", R.string.typing_flick_distance_title, 8..48, "dp"),
-        number(45, "flick_reach_pct", R.string.typing_flick_reach_title, 80..200, "%"),
-        switch(46, "flick_onto_letter_glides", R.string.typing_flick_onto_letter_title),
+        switch(16, "hint_flick", R.string.typing_hint_flick_title),
+        switch(17, "capital_flick", R.string.typing_capital_flick_title),
+        switch(18, "flick_hints", R.string.typing_flick_hints_title),
+        switch(19, "divided_flick_keys", R.string.typing_divided_flick_title),
+        switch(20, "flick_popup", R.string.typing_flick_popup_title),
+        switch(21, "swipe_only_tap_shows_arms", R.string.typing_swipe_only_tap_title),
+        number(22, "flick_distance_dp", R.string.typing_flick_distance_title, 8..48, "dp"),
+        number(23, "flick_reach_pct", R.string.typing_flick_reach_title, 80..200, "%"),
+        switch(24, "flick_onto_letter_glides", R.string.typing_flick_onto_letter_title),
         choice(
-            47, "gesture_possessive_key", R.string.typing_possessive_swipe_title,
+            25, "gesture_possessive_key", R.string.typing_possessive_swipe_title,
             listOf(
                 "OFF" to R.string.typing_glide_apostrophe_off_label,
                 "COMMA" to R.string.typing_glide_apostrophe_comma_label,
@@ -4034,147 +4239,27 @@ private object AssistantRows19 : AssistantRows() {
                 "APOSTROPHE" to R.string.typing_glide_apostrophe_key_label,
             ),
         ),
-        switch(48, "edge_swipe_back", R.string.typing_edge_swipe_back_title),
-        switch(49, "back_hides_first", R.string.typing_back_hides_first_title),
-    )
-
-    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.gesture.pauseLetters
-        1 -> s.gesture.pauseLetterSource.name
-        2 -> s.gesture.holdFirstLetter
-        3 -> s.gesture.learnSwipeStyle
-        4 -> s.gesture.autoSpaceAfterGlide
-        5 -> s.gesture.backspaceUndoesGlide
-        6 -> s.gesture.apostropheKey.name
-        7 -> s.gesture.startThresholdSlop
-        8 -> s.gesture.postTypeCooldownMs
-        9 -> s.gesture.handwriteDotCooldownMs
-        10 -> s.gesture.shapesPerWord
-        11 -> s.gesture.shapeSeeding
-        12 -> s.gesture.trailColor.name
-        13 -> s.gesture.trailWidthDp
-        14 -> s.gesture.trailDurationMs
-        15 -> s.gesture.trailOpacity
-        16 -> s.gesture.wordPreview
-        17 -> s.gesture.wordPreviewOffsetYDp
-        18 -> s.gesture.wordPreviewOffsetXDp
-        19 -> s.gesture.wordPreviewFontSp
-        20 -> s.gesture.stripPreviewOnly
-        21 -> s.gesture.nextWordsAfterGlide
-        22 -> s.textEditing.spaceSwipeDistanceDp
-        23 -> s.layoutBehavior.spaceCursor2d
-        24 -> s.textEditing.spaceCursorStepDp
-        25 -> s.textEditing.spaceCursorAccelerate
-        26 -> s.textEditing.spaceCursorDirect
-        27 -> s.textEditing.spaceCursorShiftSelects
-        28 -> s.textEditing.spaceCursorEdgeRepeat
-        29 -> s.textEditing.spaceCursorWholeKeyboard
-        30 -> s.textEditing.spaceCursorMagnifier
-        31 -> s.textEditing.magnifierFollowsText
-        32 -> s.layoutBehavior.spaceSwipeDownHide
-        33 -> s.spacebarLanguageArrows
-        34 -> s.layoutBehavior.languageSwipeLoops
-        35 -> s.layoutBehavior.languagePickerStyle.name
-        36 -> s.layoutBehavior.spaceHoldPickerForLongRing
-        37 -> s.layoutBehavior.spacebarDisplay.name
-        38 -> s.layoutBehavior.hintFlick
-        39 -> s.layoutBehavior.capitalFlick
-        40 -> s.layoutBehavior.flickHints
-        41 -> s.layoutBehavior.dividedFlickKeys
-        42 -> s.layoutBehavior.flickPopup
-        43 -> s.layoutBehavior.swipeOnlyTapShowsArms
-        44 -> s.layoutBehavior.flickDistanceDp
-        45 -> s.layoutBehavior.flickReachPct
-        46 -> s.layoutBehavior.flickOntoLetterGlides
-        47 -> s.gesture.possessiveKey.name
-        48 -> s.layoutBehavior.edgeSwipeBack
-        49 -> s.layoutBehavior.backHidesFirst
-        else -> Unit
-    }
-
-    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
-        when (row) {
-            0 -> r.setGesturePauseLetters(v as Boolean)
-            1 -> r.setGesturePauseLetterSource(com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters.valueOf(v as String))
-            2 -> r.setGestureHoldFirstLetter(v as Boolean)
-            3 -> r.setGestureLearnSwipeStyle(v as Boolean)
-            4 -> r.setGestureAutoSpace(v as Boolean)
-            5 -> r.setGestureBackspaceUndoesGlide(v as Boolean)
-            6 -> r.setGestureApostropheKey(com.wasimaster.wmkeyboard.core.settings.GlideApostropheKey.valueOf(v as String))
-            7 -> r.setGestureStartThresholdSlop(v as Float)
-            8 -> r.setGesturePostTypeCooldownMs(v as Int)
-            9 -> r.setGestureHandwriteDotCooldownMs(v as Int)
-            10 -> r.setGestureShapesPerWord(v as Int)
-            11 -> r.setGestureShapeSeeding(v as Boolean)
-            12 -> r.setGestureTrailColor(com.wasimaster.wmkeyboard.core.settings.GlideTrailColor.valueOf(v as String))
-            13 -> r.setGestureTrailWidthDp(v as Float)
-            14 -> r.setGestureTrailDurationMs(v as Int)
-            15 -> r.setGestureTrailOpacity(v as Float)
-            16 -> r.setGestureWordPreview(v as Boolean)
-            17 -> r.setGestureWordPreviewOffsetYDp(v as Int)
-            18 -> r.setGestureWordPreviewOffsetXDp(v as Int)
-            19 -> r.setGestureWordPreviewFontSp(v as Int)
-            20 -> r.setGestureStripPreviewOnly(v as Boolean)
-            21 -> r.setGestureNextWordsAfterGlide(v as Boolean)
-            22 -> r.setSpaceSwipeDistanceDp(v as Int)
-            23 -> r.setSpaceCursor2d(v as Boolean)
-            24 -> r.setSpaceCursorStepDp(v as Int)
-            25 -> r.setSpaceCursorAccelerate(v as Boolean)
-            26 -> r.setSpaceCursorDirect(v as Boolean)
-            27 -> r.setSpaceCursorShiftSelects(v as Boolean)
-            28 -> r.setSpaceCursorEdgeRepeat(v as Boolean)
-            29 -> r.setSpaceCursorWholeKeyboard(v as Boolean)
-            30 -> r.setSpaceCursorMagnifier(v as Boolean)
-            31 -> r.setMagnifierFollowsText(v as Boolean)
-            32 -> r.setSpaceSwipeDownHide(v as Boolean)
-            33 -> r.setSpacebarLanguageArrows(v as Boolean)
-            34 -> r.setLanguageSwipeLoops(v as Boolean)
-            35 -> r.setLanguagePickerStyle(com.wasimaster.wmkeyboard.core.settings.LanguagePickerStyle.valueOf(v as String))
-            36 -> r.setSpaceHoldPickerForLongRing(v as Boolean)
-            37 -> r.setSpacebarDisplay(com.wasimaster.wmkeyboard.core.settings.SpacebarDisplay.valueOf(v as String))
-            38 -> r.setHintFlick(v as Boolean)
-            39 -> r.setCapitalFlick(v as Boolean)
-            40 -> r.setFlickHints(v as Boolean)
-            41 -> r.setDividedFlickKeys(v as Boolean)
-            42 -> r.setFlickPopup(v as Boolean)
-            43 -> r.setSwipeOnlyTapShowsArms(v as Boolean)
-            44 -> r.setFlickDistanceDp(v as Int)
-            45 -> r.setFlickReachPct(v as Int)
-            46 -> r.setFlickOntoLetterGlides(v as Boolean)
-            47 -> r.setGesturePossessiveKey(com.wasimaster.wmkeyboard.core.settings.GlideApostropheKey.valueOf(v as String))
-            48 -> r.setEdgeSwipeBack(v as Boolean)
-            49 -> r.setBackHidesFirst(v as Boolean)
-        }
-    }
-
-    override fun pin(row: Int, theme: ThemeSpec): Any? = when (row) {
-        13 -> theme.gestureTrailWidthDp
-        15 -> theme.gestureTrailOpacity
-        else -> null
-    }
-}
-
-private object AssistantRows20 : AssistantRows() {
-    override fun settings() = listOf(
-        switch(0, "hardware_keyboard_input", R.string.typing_hardware_input_title),
-        switch(1, "hw_shortcuts_enabled", R.string.typing_hw_shortcuts_title),
-        switch(2, "hw_toolbar_digit_chord", R.string.typing_hw_digit_chord_title),
-        switch(3, "hw_hint_modifier_words", R.string.typing_hw_modifier_words_title),
-        switch(4, "hw_panel_navigation", R.string.typing_hw_panel_nav_title),
-        switch(5, "hw_dpad_key_navigation", R.string.typing_hw_dpad_keys_title),
-        switch(6, "hw_esc_closes_panel", R.string.typing_hw_esc_title),
-        choice(7, "hw_suggestion_hotkeys", R.string.typing_hw_suggestion_hotkeys_title, com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode.entries.map { it.name to it.labelRes }),
-        switch(8, "hw_suggestion_hints_always", R.string.typing_hw_suggestion_hints_title),
-        choice(9, "hw_function_key_toolbar", R.string.typing_hw_function_keys_title, com.wasimaster.wmkeyboard.core.settings.FunctionKeyToolbarMode.entries.map { it.name to it.labelRes }),
-        switch(10, "hw_mac_shortcuts", R.string.typing_hw_mac_title),
-        switch(11, "hw_language_switch_chord", R.string.typing_hw_lang_chord_title),
-        switch(12, "hw_language_switch_ctrl_shift", R.string.typing_hw_lang_ctrl_shift_title),
-        switch(13, "hw_language_switch_alt_space", R.string.typing_hw_lang_alt_space_title),
-        switch(14, "hw_language_switch_shift_space", R.string.typing_hw_lang_shift_space_title),
-        switch(15, "hw_follow_on_screen_layout", R.string.typing_hw_follow_layout_title),
-        switch(16, "hw_auto_show_ui", R.string.typing_hw_auto_show_title),
+        switch(26, "edge_swipe_back", R.string.typing_edge_swipe_back_title),
+        switch(27, "back_hides_first", R.string.typing_back_hides_first_title),
+        switch(28, "hardware_keyboard_input", R.string.typing_hardware_input_title),
+        switch(29, "hw_shortcuts_enabled", R.string.typing_hw_shortcuts_title),
+        switch(30, "hw_toolbar_digit_chord", R.string.typing_hw_digit_chord_title),
+        switch(31, "hw_hint_modifier_words", R.string.typing_hw_modifier_words_title),
+        switch(32, "hw_panel_navigation", R.string.typing_hw_panel_nav_title),
+        switch(33, "hw_dpad_key_navigation", R.string.typing_hw_dpad_keys_title),
+        switch(34, "hw_esc_closes_panel", R.string.typing_hw_esc_title),
+        choice(35, "hw_suggestion_hotkeys", R.string.typing_hw_suggestion_hotkeys_title, com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode.entries.map { it.name to it.labelRes }),
+        switch(36, "hw_suggestion_hints_always", R.string.typing_hw_suggestion_hints_title),
+        choice(37, "hw_function_key_toolbar", R.string.typing_hw_function_keys_title, com.wasimaster.wmkeyboard.core.settings.FunctionKeyToolbarMode.entries.map { it.name to it.labelRes }),
+        switch(38, "hw_mac_shortcuts", R.string.typing_hw_mac_title),
+        switch(39, "hw_language_switch_chord", R.string.typing_hw_lang_chord_title),
+        switch(40, "hw_language_switch_ctrl_shift", R.string.typing_hw_lang_ctrl_shift_title),
+        switch(41, "hw_language_switch_alt_space", R.string.typing_hw_lang_alt_space_title),
+        switch(42, "hw_language_switch_shift_space", R.string.typing_hw_lang_shift_space_title),
+        switch(43, "hw_follow_on_screen_layout", R.string.typing_hw_follow_layout_title),
+        switch(44, "hw_auto_show_ui", R.string.typing_hw_auto_show_title),
         choice(
-            17, "gesture_two_thumb_backspace", R.string.typing_two_thumb_backspace_title,
+            45, "gesture_two_thumb_backspace", R.string.typing_two_thumb_backspace_title,
             listOf(
                 "CURRENT" to R.string.typing_two_thumb_backspace_current_label,
                 "UNDO_STEP" to R.string.typing_two_thumb_backspace_undo_label,
@@ -4183,46 +4268,160 @@ private object AssistantRows20 : AssistantRows() {
                 "DELETE_CHARACTER" to R.string.typing_two_thumb_backspace_character_label,
             ),
         ),
-        switch(18, "gesture_two_thumb_backspace_space_first", R.string.typing_two_thumb_backspace_space_first_title),
-        switch(19, "gesture_two_thumb_backspace_join_first", R.string.typing_two_thumb_backspace_join_first_title),
+        switch(46, "gesture_two_thumb_backspace_space_first", R.string.typing_two_thumb_backspace_space_first_title),
+        switch(47, "gesture_two_thumb_backspace_join_first", R.string.typing_two_thumb_backspace_join_first_title),
         choice(
-            20, "gesture_retype_target", R.string.typing_retype_target_title,
+            48, "gesture_retype_target", R.string.typing_retype_target_title,
             listOf(
                 "WORD_AT_CARET" to R.string.typing_retype_target_caret_label,
                 "LAST_FINISHED" to R.string.typing_retype_target_finished_label,
             ),
         ),
-        choice(21, "gesture_sandbox", R.string.typing_glide_sandbox_title, com.wasimaster.wmkeyboard.core.settings.GlideSandbox.entries.map { it.name to it.labelRes }),
-        switch(22, "gesture_search_all_chip", R.string.typing_glide_search_all_chip_title),
-        number(23, "gesture_kept_strokes", R.string.typing_glide_kept_strokes_title, 0..500, ""),
-        choice(24, "gesture_preview_steadiness", R.string.typing_glide_steadiness_title, com.wasimaster.wmkeyboard.core.settings.GlidePreviewSteadiness.entries.map { it.name to it.labelRes }),
-        choice(25, "gesture_look_ahead", R.string.typing_glide_lookahead_title, com.wasimaster.wmkeyboard.core.settings.GlideLookAhead.entries.map { it.name to it.labelRes }),
-        choice(26, "gesture_drawn_letters", R.string.typing_glide_drawn_letters_title, com.wasimaster.wmkeyboard.core.settings.GlideDrawnLetters.entries.map { it.name to it.labelRes }),
-        choice(27, "gesture_commit_color", R.string.typing_glide_commit_color_title, com.wasimaster.wmkeyboard.core.settings.GlideCommitColor.entries.map { it.name to it.labelRes }),
-        choice(28, "gesture_commit_color_scope", R.string.typing_glide_commit_scope_title, com.wasimaster.wmkeyboard.core.settings.GlideCommitColorScope.entries.map { it.name to it.labelRes }),
-        decimal(29, "gesture_start_radius", R.string.typing_glide_start_radius_title, 0.5f..4f, "×"),
-        decimal(30, "gesture_end_radius", R.string.typing_glide_end_radius_title, 0.5f..4f, "×"),
-        decimal(31, "gesture_near_radius", R.string.typing_glide_near_radius_title, 0.5f..4f, "×"),
-        decimal(32, "gesture_dwell_full", R.string.typing_glide_dwell_title, 1f..8f, "×"),
-        decimal(33, "gesture_pause_strength", R.string.typing_glide_pause_strength_title, 0.5f..10f, "×"),
-        decimal(34, "gesture_sentence_weight", R.string.typing_glide_sentence_weight_title, 0f..2f, "×"),
-        decimal(35, "gesture_loop_min_arc", R.string.typing_glide_loop_arc_title, 0.5f..2f, "×"),
-        decimal(36, "gesture_loop_extent", R.string.typing_glide_loop_extent_title, 0.4f..1.2f, "×"),
-        decimal(37, "gesture_loop_radius", R.string.typing_glide_loop_radius_title, 0.35f..1f, "×"),
-        decimal(38, "gesture_loop_strength", R.string.typing_glide_loop_strength_title, 1f..10f, "×"),
-        percent(39, "gesture_wiggle_weight", R.string.typing_glide_wiggle_strength_title, 10..100),
-        decimal(40, "gesture_wiggle_extent", R.string.typing_glide_wiggle_extent_title, 0.2f..0.9f, "×"),
-        switch(41, "vocab_nudges", R.string.tooldetail_vocab_nudges_title),
-        switch(42, "vocab_nudge_on_vocab_word", R.string.tooldetail_vocab_nudge_self_title),
+        choice(49, "gesture_sandbox", R.string.typing_glide_sandbox_title, com.wasimaster.wmkeyboard.core.settings.GlideSandbox.entries.map { it.name to it.labelRes }),
+    )
+
+    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
+        0 -> s.textEditing.spaceCursorStepDp
+        1 -> s.textEditing.spaceCursorAccelerate
+        2 -> s.textEditing.spaceCursorDirect
+        3 -> s.textEditing.spaceCursorShiftSelects
+        4 -> s.textEditing.spaceCursorEdgeRepeat
+        5 -> s.textEditing.spaceCursorWholeKeyboard
+        6 -> s.textEditing.spaceCursorFiveZone
+        7 -> s.textEditing.spaceCursorMagnifier
+        8 -> s.textEditing.magnifierFollowsText
+        9 -> s.layoutBehavior.spaceSwipeDownHide
+        10 -> s.spacebarLanguageArrows
+        11 -> s.layoutBehavior.languageSwipeLoops
+        12 -> s.layoutBehavior.oneLanguagePerSwipe
+        13 -> s.layoutBehavior.languagePickerStyle.name
+        14 -> s.layoutBehavior.spaceHoldPickerForLongRing
+        15 -> s.layoutBehavior.spacebarDisplay.name
+        16 -> s.layoutBehavior.hintFlick
+        17 -> s.layoutBehavior.capitalFlick
+        18 -> s.layoutBehavior.flickHints
+        19 -> s.layoutBehavior.dividedFlickKeys
+        20 -> s.layoutBehavior.flickPopup
+        21 -> s.layoutBehavior.swipeOnlyTapShowsArms
+        22 -> s.layoutBehavior.flickDistanceDp
+        23 -> s.layoutBehavior.flickReachPct
+        24 -> s.layoutBehavior.flickOntoLetterGlides
+        25 -> s.gesture.possessiveKey.name
+        26 -> s.layoutBehavior.edgeSwipeBack
+        27 -> s.layoutBehavior.backHidesFirst
+        28 -> s.hardwareKeyboardInput
+        29 -> s.hardwareKeyboard.shortcutsEnabled
+        30 -> s.hardwareKeyboard.toolbarDigitChord
+        31 -> s.hardwareKeyboard.hintModifierWords
+        32 -> s.hardwareKeyboard.panelNavigation
+        33 -> s.hardwareKeyboard.dpadKeyNavigation
+        34 -> s.hardwareKeyboard.escClosesPanel
+        35 -> s.hardwareKeyboard.suggestionHotkeys.name
+        36 -> s.hardwareKeyboard.suggestionHintsAlways
+        37 -> s.hardwareKeyboard.functionKeyToolbar.name
+        38 -> s.hardwareKeyboard.macShortcuts
+        39 -> s.hardwareKeyboard.languageSwitchChord
+        40 -> s.hardwareKeyboard.languageSwitchCtrlShift
+        41 -> s.hardwareKeyboard.languageSwitchAltSpace
+        42 -> s.hardwareKeyboard.languageSwitchShiftSpace
+        43 -> s.hardwareKeyboard.followOnScreenLayout
+        44 -> s.hardwareKeyboard.autoShowUi
+        45 -> s.gesture.twoThumbBackspace.name
+        46 -> s.gesture.twoThumbBackspaceSpaceFirst
+        47 -> s.gesture.twoThumbBackspaceJoinFirst
+        48 -> s.gesture.retypeTarget.name
+        49 -> s.gesture.sandbox.name
+        else -> Unit
+    }
+
+    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
+        when (row) {
+            0 -> r.setSpaceCursorStepDp(v as Int)
+            1 -> r.setSpaceCursorAccelerate(v as Boolean)
+            2 -> r.setSpaceCursorDirect(v as Boolean)
+            3 -> r.setSpaceCursorShiftSelects(v as Boolean)
+            4 -> r.setSpaceCursorEdgeRepeat(v as Boolean)
+            5 -> r.setSpaceCursorWholeKeyboard(v as Boolean)
+            6 -> r.setSpaceCursorFiveZone(v as Boolean)
+            7 -> r.setSpaceCursorMagnifier(v as Boolean)
+            8 -> r.setMagnifierFollowsText(v as Boolean)
+            9 -> r.setSpaceSwipeDownHide(v as Boolean)
+            10 -> r.setSpacebarLanguageArrows(v as Boolean)
+            11 -> r.setLanguageSwipeLoops(v as Boolean)
+            12 -> r.setOneLanguagePerSwipe(v as Boolean)
+            13 -> r.setLanguagePickerStyle(com.wasimaster.wmkeyboard.core.settings.LanguagePickerStyle.valueOf(v as String))
+            14 -> r.setSpaceHoldPickerForLongRing(v as Boolean)
+            15 -> r.setSpacebarDisplay(com.wasimaster.wmkeyboard.core.settings.SpacebarDisplay.valueOf(v as String))
+            16 -> r.setHintFlick(v as Boolean)
+            17 -> r.setCapitalFlick(v as Boolean)
+            18 -> r.setFlickHints(v as Boolean)
+            19 -> r.setDividedFlickKeys(v as Boolean)
+            20 -> r.setFlickPopup(v as Boolean)
+            21 -> r.setSwipeOnlyTapShowsArms(v as Boolean)
+            22 -> r.setFlickDistanceDp(v as Int)
+            23 -> r.setFlickReachPct(v as Int)
+            24 -> r.setFlickOntoLetterGlides(v as Boolean)
+            25 -> r.setGesturePossessiveKey(com.wasimaster.wmkeyboard.core.settings.GlideApostropheKey.valueOf(v as String))
+            26 -> r.setEdgeSwipeBack(v as Boolean)
+            27 -> r.setBackHidesFirst(v as Boolean)
+            28 -> r.setHardwareKeyboardInput(v as Boolean)
+            29 -> r.setHwShortcutsEnabled(v as Boolean)
+            30 -> r.setHwToolbarDigitChord(v as Boolean)
+            31 -> r.setHwHintModifierWords(v as Boolean)
+            32 -> r.setHwPanelNavigation(v as Boolean)
+            33 -> r.setHwDpadKeyNavigation(v as Boolean)
+            34 -> r.setHwEscClosesPanel(v as Boolean)
+            35 -> r.setHwSuggestionHotkeys(com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode.valueOf(v as String))
+            36 -> r.setHwSuggestionHintsAlways(v as Boolean)
+            37 -> r.setHwFunctionKeyToolbar(com.wasimaster.wmkeyboard.core.settings.FunctionKeyToolbarMode.valueOf(v as String))
+            38 -> r.setHwMacShortcuts(v as Boolean)
+            39 -> r.setHwLanguageSwitchChord(v as Boolean)
+            40 -> r.setHwLanguageSwitchCtrlShift(v as Boolean)
+            41 -> r.setHwLanguageSwitchAltSpace(v as Boolean)
+            42 -> r.setHwLanguageSwitchShiftSpace(v as Boolean)
+            43 -> r.setHwFollowOnScreenLayout(v as Boolean)
+            44 -> r.setHwAutoShowUi(v as Boolean)
+            45 -> r.setGestureTwoThumbBackspace(com.wasimaster.wmkeyboard.core.settings.TwoThumbBackspace.valueOf(v as String))
+            46 -> r.setGestureTwoThumbBackspaceSpaceFirst(v as Boolean)
+            47 -> r.setGestureTwoThumbBackspaceJoinFirst(v as Boolean)
+            48 -> r.setGestureRetypeTarget(com.wasimaster.wmkeyboard.core.settings.RetypeTarget.valueOf(v as String))
+            49 -> r.setGestureSandbox(com.wasimaster.wmkeyboard.core.settings.GlideSandbox.valueOf(v as String))
+        }
+    }
+}
+
+private object AssistantRows21 : AssistantRows() {
+    override fun settings() = listOf(
+        switch(0, "gesture_search_all_chip", R.string.typing_glide_search_all_chip_title),
+        number(1, "gesture_kept_strokes", R.string.typing_glide_kept_strokes_title, 0..500, ""),
+        choice(2, "gesture_preview_steadiness", R.string.typing_glide_steadiness_title, com.wasimaster.wmkeyboard.core.settings.GlidePreviewSteadiness.entries.map { it.name to it.labelRes }),
+        choice(3, "gesture_look_ahead", R.string.typing_glide_lookahead_title, com.wasimaster.wmkeyboard.core.settings.GlideLookAhead.entries.map { it.name to it.labelRes }),
+        choice(4, "gesture_drawn_letters", R.string.typing_glide_drawn_letters_title, com.wasimaster.wmkeyboard.core.settings.GlideDrawnLetters.entries.map { it.name to it.labelRes }),
+        choice(5, "gesture_commit_color", R.string.typing_glide_commit_color_title, com.wasimaster.wmkeyboard.core.settings.GlideCommitColor.entries.map { it.name to it.labelRes }),
+        choice(6, "gesture_commit_color_scope", R.string.typing_glide_commit_scope_title, com.wasimaster.wmkeyboard.core.settings.GlideCommitColorScope.entries.map { it.name to it.labelRes }),
+        decimal(7, "gesture_start_radius", R.string.typing_glide_start_radius_title, 0.5f..4f, "×"),
+        decimal(8, "gesture_end_radius", R.string.typing_glide_end_radius_title, 0.5f..4f, "×"),
+        decimal(9, "gesture_near_radius", R.string.typing_glide_near_radius_title, 0.5f..4f, "×"),
+        decimal(10, "gesture_dwell_full", R.string.typing_glide_dwell_title, 1f..8f, "×"),
+        decimal(11, "gesture_pause_strength", R.string.typing_glide_pause_strength_title, 0.5f..10f, "×"),
+        decimal(12, "gesture_sentence_weight", R.string.typing_glide_sentence_weight_title, 0f..2f, "×"),
+        decimal(13, "gesture_loop_min_arc", R.string.typing_glide_loop_arc_title, 0.5f..2f, "×"),
+        decimal(14, "gesture_loop_extent", R.string.typing_glide_loop_extent_title, 0.4f..1.2f, "×"),
+        decimal(15, "gesture_loop_radius", R.string.typing_glide_loop_radius_title, 0.35f..1f, "×"),
+        decimal(16, "gesture_loop_strength", R.string.typing_glide_loop_strength_title, 1f..10f, "×"),
+        percent(17, "gesture_wiggle_weight", R.string.typing_glide_wiggle_strength_title, 10..100),
+        decimal(18, "gesture_wiggle_extent", R.string.typing_glide_wiggle_extent_title, 0.2f..0.9f, "×"),
+        switch(19, "vocab_nudges", R.string.tooldetail_vocab_nudges_title),
+        switch(20, "vocab_nudge_on_vocab_word", R.string.tooldetail_vocab_nudge_self_title),
         choice(
-            43, "vocab_chip_tap_action", R.string.tooldetail_vocab_tap_title,
+            21, "vocab_chip_tap_action", R.string.tooldetail_vocab_tap_title,
             listOf(
                 "OPEN" to R.string.tooldetail_vocab_tap_open_label,
                 "REPLACE" to R.string.tooldetail_vocab_tap_replace_label,
             ),
         ),
         choice(
-            44, "vocab_nudge_scope", R.string.tooldetail_vocab_scope_title,
+            22, "vocab_nudge_scope", R.string.tooldetail_vocab_scope_title,
             listOf(
                 "UNLEARNT" to R.string.tooldetail_vocab_scope_unlearnt_label,
                 "ALL" to R.string.tooldetail_vocab_scope_all_label,
@@ -4230,7 +4429,7 @@ private object AssistantRows20 : AssistantRows() {
             ),
         ),
         choice(
-            45, "vocab_nudge_level", R.string.tooldetail_vocab_level_title,
+            23, "vocab_nudge_level", R.string.tooldetail_vocab_level_title,
             listOf(
                 "LOW" to R.string.tooldetail_vocab_level_low_label,
                 "MEDIUM" to R.string.tooldetail_vocab_level_medium_label,
@@ -4238,7 +4437,7 @@ private object AssistantRows20 : AssistantRows() {
             ),
         ),
         choice(
-            46, "vocab_cooldown", R.string.tooldetail_vocab_cooldown_title,
+            24, "vocab_cooldown", R.string.tooldetail_vocab_cooldown_title,
             listOf(
                 "EVERY_TIME" to R.string.tooldetail_vocab_cooldown_every_label,
                 "ONCE_PER_FIELD" to R.string.tooldetail_vocab_cooldown_field_label,
@@ -4246,7 +4445,7 @@ private object AssistantRows20 : AssistantRows() {
             ),
         ),
         choice(
-            47, "vocab_related_tap", R.string.tooldetail_vocab_related_title,
+            25, "vocab_related_tap", R.string.tooldetail_vocab_related_title,
             listOf(
                 "OPEN_CARD_ELSE_INSERT" to R.string.tooldetail_vocab_related_open_label,
                 "INSERT" to R.string.tooldetail_vocab_related_insert_label,
@@ -4254,7 +4453,7 @@ private object AssistantRows20 : AssistantRows() {
             ),
         ),
         choice(
-            48, "vocab_audio_source", R.string.tooldetail_vocab_audio_source_title,
+            26, "vocab_audio_source", R.string.tooldetail_vocab_audio_source_title,
             listOf(
                 "AUTO" to R.string.tooldetail_vocab_audio_auto_label,
                 "WIKTIONARY" to R.string.tooldetail_vocab_audio_wiktionary_label,
@@ -4262,140 +4461,26 @@ private object AssistantRows20 : AssistantRows() {
             ),
         ),
         choice(
-            49, "vocab_accent", R.string.tooldetail_vocab_accent_title,
+            27, "vocab_accent", R.string.tooldetail_vocab_accent_title,
             listOf(
                 "US" to R.string.tooldetail_vocab_accent_us_label,
                 "UK" to R.string.tooldetail_vocab_accent_uk_label,
             ),
         ),
-    )
-
-    override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.hardwareKeyboardInput
-        1 -> s.hardwareKeyboard.shortcutsEnabled
-        2 -> s.hardwareKeyboard.toolbarDigitChord
-        3 -> s.hardwareKeyboard.hintModifierWords
-        4 -> s.hardwareKeyboard.panelNavigation
-        5 -> s.hardwareKeyboard.dpadKeyNavigation
-        6 -> s.hardwareKeyboard.escClosesPanel
-        7 -> s.hardwareKeyboard.suggestionHotkeys.name
-        8 -> s.hardwareKeyboard.suggestionHintsAlways
-        9 -> s.hardwareKeyboard.functionKeyToolbar.name
-        10 -> s.hardwareKeyboard.macShortcuts
-        11 -> s.hardwareKeyboard.languageSwitchChord
-        12 -> s.hardwareKeyboard.languageSwitchCtrlShift
-        13 -> s.hardwareKeyboard.languageSwitchAltSpace
-        14 -> s.hardwareKeyboard.languageSwitchShiftSpace
-        15 -> s.hardwareKeyboard.followOnScreenLayout
-        16 -> s.hardwareKeyboard.autoShowUi
-        17 -> s.gesture.twoThumbBackspace.name
-        18 -> s.gesture.twoThumbBackspaceSpaceFirst
-        19 -> s.gesture.twoThumbBackspaceJoinFirst
-        20 -> s.gesture.retypeTarget.name
-        21 -> s.gesture.sandbox.name
-        22 -> s.gesture.searchAllChip
-        23 -> s.gesture.keptStrokes
-        24 -> s.gesture.previewSteadiness.name
-        25 -> s.gesture.lookAhead.name
-        26 -> s.gesture.drawnLetters.name
-        27 -> s.gesture.commitColor.name
-        28 -> s.gesture.commitColorScope.name
-        29 -> s.gesture.startRadius
-        30 -> s.gesture.endRadius
-        31 -> s.gesture.nearRadius
-        32 -> s.gesture.dwellFull
-        33 -> s.gesture.pauseStrength
-        34 -> s.gesture.sentenceWeight
-        35 -> s.gesture.loopMinArc
-        36 -> s.gesture.loopExtent
-        37 -> s.gesture.loopRadius
-        38 -> s.gesture.loopStrength
-        39 -> s.gesture.wiggleWeight
-        40 -> s.gesture.wiggleExtent
-        41 -> s.vocabulary.nudges
-        42 -> s.vocabulary.nudgeOnVocabWord
-        43 -> s.vocabulary.chipTapAction.name
-        44 -> s.vocabulary.nudgeScope.name
-        45 -> s.vocabulary.nudgeLevel.name
-        46 -> s.vocabulary.cooldown.name
-        47 -> s.vocabulary.relatedTap.name
-        48 -> s.vocabulary.audioSource.name
-        49 -> s.vocabulary.accent.name
-        else -> Unit
-    }
-
-    override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
-        when (row) {
-            0 -> r.setHardwareKeyboardInput(v as Boolean)
-            1 -> r.setHwShortcutsEnabled(v as Boolean)
-            2 -> r.setHwToolbarDigitChord(v as Boolean)
-            3 -> r.setHwHintModifierWords(v as Boolean)
-            4 -> r.setHwPanelNavigation(v as Boolean)
-            5 -> r.setHwDpadKeyNavigation(v as Boolean)
-            6 -> r.setHwEscClosesPanel(v as Boolean)
-            7 -> r.setHwSuggestionHotkeys(com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode.valueOf(v as String))
-            8 -> r.setHwSuggestionHintsAlways(v as Boolean)
-            9 -> r.setHwFunctionKeyToolbar(com.wasimaster.wmkeyboard.core.settings.FunctionKeyToolbarMode.valueOf(v as String))
-            10 -> r.setHwMacShortcuts(v as Boolean)
-            11 -> r.setHwLanguageSwitchChord(v as Boolean)
-            12 -> r.setHwLanguageSwitchCtrlShift(v as Boolean)
-            13 -> r.setHwLanguageSwitchAltSpace(v as Boolean)
-            14 -> r.setHwLanguageSwitchShiftSpace(v as Boolean)
-            15 -> r.setHwFollowOnScreenLayout(v as Boolean)
-            16 -> r.setHwAutoShowUi(v as Boolean)
-            17 -> r.setGestureTwoThumbBackspace(com.wasimaster.wmkeyboard.core.settings.TwoThumbBackspace.valueOf(v as String))
-            18 -> r.setGestureTwoThumbBackspaceSpaceFirst(v as Boolean)
-            19 -> r.setGestureTwoThumbBackspaceJoinFirst(v as Boolean)
-            20 -> r.setGestureRetypeTarget(com.wasimaster.wmkeyboard.core.settings.RetypeTarget.valueOf(v as String))
-            21 -> r.setGestureSandbox(com.wasimaster.wmkeyboard.core.settings.GlideSandbox.valueOf(v as String))
-            22 -> r.setGestureSearchAllChip(v as Boolean)
-            23 -> r.setGestureKeptStrokes(v as Int)
-            24 -> r.setGesturePreviewSteadiness(com.wasimaster.wmkeyboard.core.settings.GlidePreviewSteadiness.valueOf(v as String))
-            25 -> r.setGestureLookAhead(com.wasimaster.wmkeyboard.core.settings.GlideLookAhead.valueOf(v as String))
-            26 -> r.setGestureDrawnLetters(com.wasimaster.wmkeyboard.core.settings.GlideDrawnLetters.valueOf(v as String))
-            27 -> r.setGestureCommitColor(com.wasimaster.wmkeyboard.core.settings.GlideCommitColor.valueOf(v as String))
-            28 -> r.setGestureCommitColorScope(com.wasimaster.wmkeyboard.core.settings.GlideCommitColorScope.valueOf(v as String))
-            29 -> r.setGestureStartRadius(v as Float)
-            30 -> r.setGestureEndRadius(v as Float)
-            31 -> r.setGestureNearRadius(v as Float)
-            32 -> r.setGestureDwellFull(v as Float)
-            33 -> r.setGesturePauseStrength(v as Float)
-            34 -> r.setGestureSentenceWeight(v as Float)
-            35 -> r.setGestureLoopMinArc(v as Float)
-            36 -> r.setGestureLoopExtent(v as Float)
-            37 -> r.setGestureLoopRadius(v as Float)
-            38 -> r.setGestureLoopStrength(v as Float)
-            39 -> r.setGestureWiggleWeight(v as Float)
-            40 -> r.setGestureWiggleExtent(v as Float)
-            41 -> r.setVocabNudges(v as Boolean)
-            42 -> r.setVocabNudgeOnVocabWord(v as Boolean)
-            43 -> r.setVocabChipTapAction(com.wasimaster.wmkeyboard.core.vocab.VocabChipTap.valueOf(v as String))
-            44 -> r.setVocabNudgeScope(com.wasimaster.wmkeyboard.core.vocab.VocabNudgeScope.valueOf(v as String))
-            45 -> r.setVocabNudgeLevel(com.wasimaster.wmkeyboard.core.vocab.VocabNudgeLevel.valueOf(v as String))
-            46 -> r.setVocabCooldown(com.wasimaster.wmkeyboard.core.vocab.VocabCooldown.valueOf(v as String))
-            47 -> r.setVocabRelatedTap(com.wasimaster.wmkeyboard.core.vocab.VocabRelatedTap.valueOf(v as String))
-            48 -> r.setVocabAudioSource(com.wasimaster.wmkeyboard.core.vocab.VocabAudioSource.valueOf(v as String))
-            49 -> r.setVocabAccent(com.wasimaster.wmkeyboard.core.vocab.VocabAccent.valueOf(v as String))
-        }
-    }
-}
-
-private object AssistantRows21 : AssistantRows() {
-    override fun settings() = listOf(
-        decimal(0, "vocab_tts_rate", R.string.tooldetail_vocab_tts_rate_title, 0.5f..2f, "×"),
-        decimal(1, "vocab_tts_pitch", R.string.tooldetail_vocab_tts_pitch_title, 0.5f..2f, "×"),
+        decimal(28, "vocab_tts_rate", R.string.tooldetail_vocab_tts_rate_title, 0.5f..2f, "×"),
+        decimal(29, "vocab_tts_pitch", R.string.tooldetail_vocab_tts_pitch_title, 0.5f..2f, "×"),
         choice(
-            2, "vocab_scheduler", R.string.tooldetail_vocab_scheduler_title,
+            30, "vocab_scheduler", R.string.tooldetail_vocab_scheduler_title,
             listOf(
                 "LEITNER" to R.string.tooldetail_vocab_scheduler_leitner_label,
                 "SM2" to R.string.tooldetail_vocab_scheduler_sm2_label,
             ),
         ),
-        number(3, "vocab_daily_goal", R.string.tooldetail_vocab_goal_title, 5..100, ""),
-        switch(4, "vocab_word_of_the_day_card", R.string.tooldetail_vocab_wotd_card_title),
-        switch(5, "vocab_word_of_the_day_chip", R.string.tooldetail_vocab_wotd_chip_title),
+        number(31, "vocab_daily_goal", R.string.tooldetail_vocab_goal_title, 5..100, ""),
+        switch(32, "vocab_word_of_the_day_card", R.string.tooldetail_vocab_wotd_card_title),
+        switch(33, "vocab_word_of_the_day_chip", R.string.tooldetail_vocab_wotd_chip_title),
         choice(
-            6, "vocab_word_interval", R.string.tooldetail_vocab_wotd_interval_title,
+            34, "vocab_word_interval", R.string.tooldetail_vocab_wotd_interval_title,
             listOf(
                 "DAILY" to R.string.tooldetail_vocab_wotd_interval_day_label,
                 "EVERY_12_HOURS" to R.string.tooldetail_vocab_wotd_interval_12h_label,
@@ -4404,55 +4489,111 @@ private object AssistantRows21 : AssistantRows() {
                 "HOURLY" to R.string.tooldetail_vocab_wotd_interval_hour_label,
             ),
         ),
-        number(7, "vocab_chip_times_per_word", R.string.tooldetail_vocab_wotd_chip_times_title, 1..6, ""),
-        switch(8, "voice_incognito_on_device", R.string.voice_incognito_device_title),
-        switch(9, "voice_smart_turn", R.string.voice_smart_turn_title),
-        switch(10, "voice_smart_turn_conservative", R.string.voice_smart_turn_conservative_title),
-        switch(11, "voice_punctuate", R.string.voice_auto_punctuation_title),
-        switch(12, "emoji_auto_download_keywords", R.string.customdict_emoji_auto_download_title),
-        switch(13, "share_sheet_enabled", R.string.share_sheet_enabled_title),
-        switch(14, "share_sheet_recents_enabled", R.string.share_sheet_recents_title),
-        switch(15, "typing_stats_enabled", R.string.statistics_toggle_title),
+        number(35, "vocab_chip_times_per_word", R.string.tooldetail_vocab_wotd_chip_times_title, 1..6, ""),
+        switch(36, "voice_incognito_on_device", R.string.voice_incognito_device_title),
+        switch(37, "voice_smart_turn", R.string.voice_smart_turn_title),
+        switch(38, "voice_smart_turn_conservative", R.string.voice_smart_turn_conservative_title),
+        switch(39, "voice_punctuate", R.string.voice_auto_punctuation_title),
+        switch(40, "emoji_auto_download_keywords", R.string.customdict_emoji_auto_download_title),
+        switch(41, "share_sheet_enabled", R.string.share_sheet_enabled_title),
+        switch(42, "share_sheet_recents_enabled", R.string.share_sheet_recents_title),
+        switch(43, "typing_stats_enabled", R.string.statistics_toggle_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
-        0 -> s.vocabulary.ttsRate
-        1 -> s.vocabulary.ttsPitch
-        2 -> s.vocabulary.scheduler.name
-        3 -> s.vocabulary.dailyGoal
-        4 -> s.vocabulary.wordOfTheDayCard
-        5 -> s.vocabulary.wordOfTheDayChip
-        6 -> s.vocabulary.wordInterval.name
-        7 -> s.vocabulary.chipTimesPerWord
-        8 -> s.voiceBar.incognitoOnDevice
-        9 -> s.whisper.smartTurn
-        10 -> s.whisper.smartTurnConservative
-        11 -> s.whisper.punctuate
-        12 -> s.emoji.autoDownloadKeywords
-        13 -> s.share.enabled
-        14 -> s.share.recentsEnabled
-        15 -> s.typingStatsEnabled
+        0 -> s.gesture.searchAllChip
+        1 -> s.gesture.keptStrokes
+        2 -> s.gesture.previewSteadiness.name
+        3 -> s.gesture.lookAhead.name
+        4 -> s.gesture.drawnLetters.name
+        5 -> s.gesture.commitColor.name
+        6 -> s.gesture.commitColorScope.name
+        7 -> s.gesture.startRadius
+        8 -> s.gesture.endRadius
+        9 -> s.gesture.nearRadius
+        10 -> s.gesture.dwellFull
+        11 -> s.gesture.pauseStrength
+        12 -> s.gesture.sentenceWeight
+        13 -> s.gesture.loopMinArc
+        14 -> s.gesture.loopExtent
+        15 -> s.gesture.loopRadius
+        16 -> s.gesture.loopStrength
+        17 -> s.gesture.wiggleWeight
+        18 -> s.gesture.wiggleExtent
+        19 -> s.vocabulary.nudges
+        20 -> s.vocabulary.nudgeOnVocabWord
+        21 -> s.vocabulary.chipTapAction.name
+        22 -> s.vocabulary.nudgeScope.name
+        23 -> s.vocabulary.nudgeLevel.name
+        24 -> s.vocabulary.cooldown.name
+        25 -> s.vocabulary.relatedTap.name
+        26 -> s.vocabulary.audioSource.name
+        27 -> s.vocabulary.accent.name
+        28 -> s.vocabulary.ttsRate
+        29 -> s.vocabulary.ttsPitch
+        30 -> s.vocabulary.scheduler.name
+        31 -> s.vocabulary.dailyGoal
+        32 -> s.vocabulary.wordOfTheDayCard
+        33 -> s.vocabulary.wordOfTheDayChip
+        34 -> s.vocabulary.wordInterval.name
+        35 -> s.vocabulary.chipTimesPerWord
+        36 -> s.voiceBar.incognitoOnDevice
+        37 -> s.whisper.smartTurn
+        38 -> s.whisper.smartTurnConservative
+        39 -> s.whisper.punctuate
+        40 -> s.emoji.autoDownloadKeywords
+        41 -> s.share.enabled
+        42 -> s.share.recentsEnabled
+        43 -> s.typingStatsEnabled
         else -> Unit
     }
 
     override suspend fun write(row: Int, r: SettingsRepository, v: Any) {
         when (row) {
-            0 -> r.setVocabTtsRate(v as Float)
-            1 -> r.setVocabTtsPitch(v as Float)
-            2 -> r.setVocabScheduler(com.wasimaster.wmkeyboard.core.vocab.VocabScheduler.valueOf(v as String))
-            3 -> r.setVocabDailyGoal(v as Int)
-            4 -> r.setVocabWordOfTheDayCard(v as Boolean)
-            5 -> r.setVocabWordOfTheDayChip(v as Boolean)
-            6 -> r.setVocabWordInterval(com.wasimaster.wmkeyboard.core.vocab.VocabWordInterval.valueOf(v as String))
-            7 -> r.setVocabChipTimesPerWord(v as Int)
-            8 -> r.setVoiceIncognitoOnDevice(v as Boolean)
-            9 -> r.setVoiceSmartTurn(v as Boolean)
-            10 -> r.setVoiceSmartTurnConservative(v as Boolean)
-            11 -> r.setVoicePunctuate(v as Boolean)
-            12 -> r.setEmojiAutoDownloadKeywords(v as Boolean)
-            13 -> r.setShareSheetEnabled(v as Boolean)
-            14 -> r.setShareSheetRecentsEnabled(v as Boolean)
-            15 -> r.setTypingStatsEnabled(v as Boolean)
+            0 -> r.setGestureSearchAllChip(v as Boolean)
+            1 -> r.setGestureKeptStrokes(v as Int)
+            2 -> r.setGesturePreviewSteadiness(com.wasimaster.wmkeyboard.core.settings.GlidePreviewSteadiness.valueOf(v as String))
+            3 -> r.setGestureLookAhead(com.wasimaster.wmkeyboard.core.settings.GlideLookAhead.valueOf(v as String))
+            4 -> r.setGestureDrawnLetters(com.wasimaster.wmkeyboard.core.settings.GlideDrawnLetters.valueOf(v as String))
+            5 -> r.setGestureCommitColor(com.wasimaster.wmkeyboard.core.settings.GlideCommitColor.valueOf(v as String))
+            6 -> r.setGestureCommitColorScope(com.wasimaster.wmkeyboard.core.settings.GlideCommitColorScope.valueOf(v as String))
+            7 -> r.setGestureStartRadius(v as Float)
+            8 -> r.setGestureEndRadius(v as Float)
+            9 -> r.setGestureNearRadius(v as Float)
+            10 -> r.setGestureDwellFull(v as Float)
+            11 -> r.setGesturePauseStrength(v as Float)
+            12 -> r.setGestureSentenceWeight(v as Float)
+            13 -> r.setGestureLoopMinArc(v as Float)
+            14 -> r.setGestureLoopExtent(v as Float)
+            15 -> r.setGestureLoopRadius(v as Float)
+            16 -> r.setGestureLoopStrength(v as Float)
+            17 -> r.setGestureWiggleWeight(v as Float)
+            18 -> r.setGestureWiggleExtent(v as Float)
+            19 -> r.setVocabNudges(v as Boolean)
+            20 -> r.setVocabNudgeOnVocabWord(v as Boolean)
+            21 -> r.setVocabChipTapAction(com.wasimaster.wmkeyboard.core.vocab.VocabChipTap.valueOf(v as String))
+            22 -> r.setVocabNudgeScope(com.wasimaster.wmkeyboard.core.vocab.VocabNudgeScope.valueOf(v as String))
+            23 -> r.setVocabNudgeLevel(com.wasimaster.wmkeyboard.core.vocab.VocabNudgeLevel.valueOf(v as String))
+            24 -> r.setVocabCooldown(com.wasimaster.wmkeyboard.core.vocab.VocabCooldown.valueOf(v as String))
+            25 -> r.setVocabRelatedTap(com.wasimaster.wmkeyboard.core.vocab.VocabRelatedTap.valueOf(v as String))
+            26 -> r.setVocabAudioSource(com.wasimaster.wmkeyboard.core.vocab.VocabAudioSource.valueOf(v as String))
+            27 -> r.setVocabAccent(com.wasimaster.wmkeyboard.core.vocab.VocabAccent.valueOf(v as String))
+            28 -> r.setVocabTtsRate(v as Float)
+            29 -> r.setVocabTtsPitch(v as Float)
+            30 -> r.setVocabScheduler(com.wasimaster.wmkeyboard.core.vocab.VocabScheduler.valueOf(v as String))
+            31 -> r.setVocabDailyGoal(v as Int)
+            32 -> r.setVocabWordOfTheDayCard(v as Boolean)
+            33 -> r.setVocabWordOfTheDayChip(v as Boolean)
+            34 -> r.setVocabWordInterval(com.wasimaster.wmkeyboard.core.vocab.VocabWordInterval.valueOf(v as String))
+            35 -> r.setVocabChipTimesPerWord(v as Int)
+            36 -> r.setVoiceIncognitoOnDevice(v as Boolean)
+            37 -> r.setVoiceSmartTurn(v as Boolean)
+            38 -> r.setVoiceSmartTurnConservative(v as Boolean)
+            39 -> r.setVoicePunctuate(v as Boolean)
+            40 -> r.setEmojiAutoDownloadKeywords(v as Boolean)
+            41 -> r.setShareSheetEnabled(v as Boolean)
+            42 -> r.setShareSheetRecentsEnabled(v as Boolean)
+            43 -> r.setTypingStatsEnabled(v as Boolean)
         }
     }
 }

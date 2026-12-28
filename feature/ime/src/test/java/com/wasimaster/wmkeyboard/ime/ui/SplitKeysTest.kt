@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.ime.ui
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.Layouts
+import com.wasimaster.wmkeyboard.core.settings.SplitCut
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
 import com.wasimaster.wmkeyboard.core.settings.SplitHalvesSettings
 import org.junit.Assert.assertEquals
@@ -33,6 +34,49 @@ class SplitKeysTest {
         val (left, right) = splitKeys(Layouts.QWERTY.rows[2])
         assertEquals("⇧ z x c v", labels(left))
         assertEquals("b n m ⌫", labels(right))
+    }
+
+    private fun row(labels: String) = labels.split(" ").map { Key(it) }
+
+    /** Eleven letters have their middle past y and h, which the right hand types. */
+    @Test
+    fun `a nordic row is cut at the middle unless told otherwise`() {
+        val (left, right) = splitKeys(row("q w e r t y u i o p å"))
+        assertEquals("q w e r t y", labels(left))
+        assertEquals("u i o p å", labels(right))
+    }
+
+    @Test
+    fun `a long row can be cut where the hands part`() {
+        fun cut(labels: String) = splitKeys(row(labels), SplitCut.HANDS).let { (l, r) -> labels(l) to labels(r) }
+        assertEquals("q w e r t" to "y u i o p å", cut("q w e r t y u i o p å"))
+        assertEquals("a s d f g" to "h j k l ø æ", cut("a s d f g h j k l ø æ"))
+        assertEquals("q w e r t" to "y u ı o p ğ ü", cut("q w e r t y u ı o p ğ ü"))
+        assertEquals("й ц у к е" to "н г ш щ з х", cut("й ц у к е н г ш щ з х"))
+        assertEquals("1 2 3 4 5" to "6 7 8 9 0", cut("1 2 3 4 5 6 7 8 9 0"))
+    }
+
+    @Test
+    fun `the hands rule leaves qwerty as it is`() {
+        for (row in Layouts.QWERTY.rows) assertEquals(splitKeys(row), splitKeys(row, SplitCut.HANDS))
+    }
+
+    /** A tablet board puts Tab, caps lock and a backtick before the letters; they are not letters. */
+    @Test
+    fun `the hands rule counts letters and not keys`() {
+        val tab = Key("⇥", action = KeyAction.SendKey(61))
+        val (left, right) = splitKeys(listOf(tab) + row("q w e r t y u i o p å \\"), SplitCut.HANDS)
+        assertEquals("⇥ q w e r t", labels(left))
+        assertEquals("y u i o p å \\", labels(right))
+        assertEquals("` 1 2 3 4 5", labels(splitKeys(row("` 1 2 3 4 5 6 7 8 9 0"), SplitCut.HANDS).first))
+    }
+
+    /** z to m says nothing about the hands, and neither does a row of symbols. */
+    @Test
+    fun `the hands rule leaves short rows and symbols to the middle`() {
+        for (labels in listOf("z x c v b n m", "@ # £ _ & - + ( ) / *")) {
+            assertEquals(splitKeys(row(labels)), splitKeys(row(labels), SplitCut.HANDS))
+        }
     }
 
     @Test
