@@ -1059,6 +1059,24 @@ class SuggestionEngineTest {
         assertEquals(listOf("morning", "night"), suggestions.take(2))
     }
 
+    @Test fun `two letters a list barely counts are not half of a split`() {
+        // "Frye" was offered as "Fr ye": the big English list has `fr` 1,386
+        // times and `ye` 10,344, behind thousands of words.
+        val dictionary = Trie().apply {
+            for (i in 0 until 3_000) {
+                insert("w" + String(charArrayOf('a' + i / 676 % 26, 'a' + i / 26 % 26, 'a' + i % 26)), 50_000 + i)
+            }
+            insert("fr", 1_386)
+            insert("ye", 10_344)
+            insert("of", 8_000_000)
+            insert("the", 9_000_000)
+        }
+        val e = SuggestionEngine(dictionary, BengaliPhoneticIndex(emptyList()), UserLexicon(null))
+            .apply { stripSplits = true }
+        assertFalse("fr ye" in e.suggest("frye", previousWord = null).map { it.lowercase() })
+        assertTrue("of the" in e.suggest("ofthe", previousWord = null))
+    }
+
     @Test fun splitWordSuggestion() {
         val dictionary = Trie().apply {
             insert("of", 9000)

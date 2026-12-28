@@ -4306,6 +4306,9 @@ class SuggestionEngine(
          * vouch for a split autocorrect; see [knownPhrase]. */
         private const val SPLIT_PAIR_MIN_USES = 2
 
+        /** How common a two-letter word has to be to be half of a split nobody has typed; see [scrapSplit]. */
+        private const val SPLIT_SHORT_HALF_RANK = 2_000
+
         /**
          * Autocorrect fires only when the best candidate outscores the
          * runner-up by this factor; anything closer is ambiguous and only
@@ -5310,6 +5313,7 @@ class SuggestionEngine(
                     // A letter tapped only half low reaches the strip on a
                     // pair the keyboard knows, the one it could be asked about.
                     if (split.dropped && !split.leaned && !knownPhrase(split.left, split.right)) continue
+                    if (scrapSplit(split)) continue
                     merged.merge(split.text, split.score, ::maxOf)
                 }
             }
@@ -6478,6 +6482,21 @@ class SuggestionEngine(
             }
         }
         return results
+    }
+
+    /**
+     * Whether [split] only works because a list counts a pair of letters as a
+     * word: "Frye" as *fr* + *ye*, where the big English list has `fr` from
+     * abbreviations. A two-letter half has to be one of the everyday ones
+     * ("of the", "to go"), or the two a pair the keyboard has seen.
+     */
+    private fun scrapSplit(split: SplitReading): Boolean {
+        fun scrap(half: String): Boolean = half.length == 2 &&
+            !userLexicon.isEstablished(half, learnedWordMinCount) &&
+            walkSources().none {
+                it.tier == FuzzyBeamSearch.Tier.DICTIONARY && ranksWithin(it.walker, half, SPLIT_SHORT_HALF_RANK)
+            }
+        return (scrap(split.left) || scrap(split.right)) && !knownPhrase(split.left, split.right)
     }
 
     /**
@@ -9805,7 +9824,7 @@ class SuggestionEngine(
         return best
     }
 
-    /** Whether [walker] holds [word] among its [rank] commonest. */
+    /** Whether [walker] holds [word] among its [rank] commonest; true too for a word of a list that ranks none. */
     private fun ranksWithin(walker: TrieWalker, word: String, rank: Int): Boolean {
         var node = walker.root
         for (ch in word) {
