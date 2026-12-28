@@ -69289,7 +69289,10 @@ open class WMKeyboardService : InputMethodService() {
             SelectionMacro.ADD_TASHKEEL -> addArabicTashkeel(offer, text)
             SelectionMacro.ADD_FURIGANA -> addJapaneseFurigana(offer, text)
             SelectionMacro.SWITCH_SCRIPT -> rewriteIfChanged(text, ScriptSwitch.convert(suggestionEngine?.primaryLanguageId.orEmpty(), text))
-            SelectionMacro.PERSIAN_SPACING -> rewriteIfChanged(text, PersianCleanup.clean(text))
+            SelectionMacro.PERSIAN_SPACING -> rewriteIfChanged(
+                text,
+                PersianCleanup.clean(text, persian = _uiState.value.language.id == "fa"),
+            )
             SelectionMacro.RESTORE_YO -> restoreRussianYo(offer, text)
             SelectionMacro.JSON_FORMAT -> JsonReformat.toggle(text)?.let(::rewriteSelection)
             SelectionMacro.BASE64_DECODE -> TextCodecs.base64Decode(text)?.let(::rewriteSelection)
