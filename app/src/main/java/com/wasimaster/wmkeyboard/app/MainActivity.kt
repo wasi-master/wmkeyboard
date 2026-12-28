@@ -1027,6 +1027,7 @@ private fun SettingsNavHost(
                             CompositionLocalProvider(
                                 LocalKeyboardPreview provides
                                     LocalKeyboardPreview.current?.takeIf { topRoute == HomeRoute },
+                                LocalBarBeside provides (topRoute != null && topRoute != HomeRoute),
                             ) {
                                 HomeScreen(
                                     settings = settings,

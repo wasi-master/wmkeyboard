@@ -2287,6 +2287,18 @@ private const val BarSubtitleScale = 0.85f
 /** The room a badge needs above the heading, added to the bar's own height. */
 private val BadgeBand = 28.dp
 
+/** How far down the bar's buttons reach, with air under them: where a badge below them starts. */
+private val BadgeUnderButtonsTop = 52.dp
+
+/** Where the badge's top edge sits in an expanded bar otherwise: just short of the buttons' middle. */
+private val BadgeRestingTop = 30.dp
+
+/** The air between a badge and a button beside it. */
+private val BadgeButtonGap = 8.dp
+
+/** What the bar's buttons take of its end with no quick buttons: search and favourites. */
+private val BadgedBarFurniture = 100.dp
+
 /**
  * How much of the section's colour the heading carries. The bar strip is the
  * band that has to read as chrome; the heading is the page's own top, so it
@@ -2657,13 +2669,27 @@ internal fun WmCollapsingTopBar(
     // The box the subtitle is laid out in is the bar's own height until the
     // text is taller than that, which only a large font scale reaches.
     val subtitleBoxPx = maxOf(collapsedPx, subtitleHeightPx.toFloat())
+    // How much of the bar's end the buttons cover. Guessed from which ones are
+    // on until they have been laid out, so the heading does not start out in
+    // one place and jump to another.
+    val buttonsGuessPx = with(density) { (BadgedBarFurniture + topBarExtraWidth).roundToPx() }
+    var buttonsPx by remember(buttonsGuessPx) { mutableIntStateOf(buttonsGuessPx) }
+    var topBarWidthPx by rememberSaveable { mutableIntStateOf(0) }
     // The subtitle's band is added below the title and taken off its distance
     // from the bottom, so the title itself does not move. A badge sits above
     // instead, so its band is pure extra height: the bar grows downward from a
     // fixed top, which is what makes room over the heading.
+    //
+    // A badge sits in the middle of the bar at the height of its buttons,
+    // which is free until enough of them are on to reach it: they then ran
+    // under the app's icon (#1950, #2000). The bar grows by what takes the
+    // heading clear of them.
+    val badgeCrowded = badge != null && topBarWidthPx > 0 &&
+        topBarWidthPx - buttonsPx < (topBarWidthPx + with(density) { (HeaderBadgeSize + BadgeButtonGap * 2).toPx() }) / 2f
+    val badgeDrop = if (badgeCrowded) BadgeUnderButtonsTop - BadgeRestingTop else 0.dp
     val barHeight = (if (badge != null) BadgedBarHeight else ExpandedBarHeight) +
         (if (subtitle != null) SubtitleBand + subtitleExtra else 0.dp) +
-        (if (badge != null) BadgeBand else 0.dp)
+        (if (badge != null) BadgeBand else 0.dp) + badgeDrop
     val expandedPx = with(density) { barHeight.toPx() }
     // Material owns the scroll maths but never learns how far this bar may
     // collapse, because this bar is not one of its own.
@@ -2735,7 +2761,10 @@ internal fun WmCollapsingTopBar(
     else titleHalfPx
     val below = if (subtitle != null) subtitleDropPx + with(density) { 9.dp.toPx() }
     else titleHalfPx
-    val centeredExpandedY = (expandedPx - collapsedPx) / 2f - (below - above) / 2f
+    // Half of what a crowded bar grew by is in the middle already, and the
+    // other half takes the stack the whole way down.
+    val centeredExpandedY = (expandedPx - collapsedPx) / 2f - (below - above) / 2f +
+        with(density) { badgeDrop.toPx() } / 2f
     val iconStartX = with(density) { TitleInset.toPx() }
     val iconEndX = with(density) { (if (onBack != null) TitleInsetWithNav else TitleInset).toPx() }
 
@@ -2775,6 +2804,8 @@ internal fun WmCollapsingTopBar(
             },
     ) {
         val barWidth: Dp = maxWidth
+        val barPx = constraints.maxWidth
+        SideEffect { topBarWidthPx = barPx }
         Row(
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -2798,7 +2829,16 @@ internal fun WmCollapsingTopBar(
             } else {
                 BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     val room = maxWidth
-                    Row(verticalAlignment = Alignment.CenterVertically) { quickActions(room) }
+                    var quickPx by remember { mutableIntStateOf(-1) }
+                    Row(
+                        modifier = Modifier.onSizeChanged { quickPx = it.width },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { quickActions(room) }
+                    // What is left of the bar's start is the back button, its
+                    // padding and the part of this box with nothing in it.
+                    val freePx = with(density) { (4.dp + if (onBack != null) 48.dp else 0.dp).roundToPx() } +
+                        constraints.maxWidth - quickPx
+                    SideEffect { if (quickPx >= 0) buttonsPx = barPx - freePx }
                 }
             }
             actions()
@@ -2836,7 +2876,11 @@ internal fun WmCollapsingTopBar(
         val barMax = (barWidth - CollapsedFurnitureWidth - topBarExtraWidth - if (keepIcon) barIconLane else 0.dp) /
             collapsedScale
         val titleInBar = barMax >= MinBarTitleWidth
-        val titleMax = (if (titleInBar) minOf(headingMax, barMax) else headingMax).coerceAtLeast(0.dp)
+        // Each pose has its own room, and the title narrows from one to the
+        // other as the bar folds: the heading was cut to the strip's room
+        // while it was still open, and Home read "WM K…" (#1950).
+        val headingMaxPx = with(density) { headingMax.coerceAtLeast(0.dp).toPx() }
+        val barMaxPx = if (titleInBar) minOf(headingMaxPx, with(density) { barMax.toPx() }) else headingMaxPx
         // A centred heading on its own (Home's) slides to the start of the
         // strip as the bar folds, beside the icon kept there, rather than
         // staying in the middle (#1924): the middle is where the buttons on
@@ -2849,7 +2893,11 @@ internal fun WmCollapsingTopBar(
             modifier = Modifier
                 .align(pose.alignment)
                 .height(CollapsedBarHeight)
-                .widthIn(max = titleMax)
+                .layout { measurable, constraints ->
+                    val max = lerp(headingMaxPx, barMaxPx, pose.fraction).roundToInt().coerceAtMost(constraints.maxWidth)
+                    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = max))
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                }
                 .then(if (slideToStart) Modifier.onSizeChanged { titleWidthPx = it.width } else Modifier)
                 // Placement, not translation: a shared heading has to land
                 // where the layout says it is, and reading the scroll state in
@@ -3204,6 +3252,7 @@ private fun WmScreenFrame(
     // is drawn outside the graph, and then there is no strip.
     val trail = LocalSettingsCrumbTrail.current
     val entry = currentCrumbEntry()
+    val barBeside = LocalBarBeside.current
     val crumbOpened = rememberCrumbOpened()
     RegisterSettingsCrumb(crumbTitle ?: title, route)
     // Kept among the recent pages once it has been open a moment (#1317):
@@ -3327,12 +3376,16 @@ private fun WmScreenFrame(
                                     // before the favourites, so no button moves
                                     // on the way in or out of Home (#1924).
                                     val homeSearch = route == HomeRoute
-                                    if (homeSearch) actions()
+                                    // Not twice in one window: beside an open
+                                    // page the home list keeps its search only
+                                    // where that page's bar has none (#2000).
+                                    val pageSearches = barBeside && TopBarButton.SEARCH in LocalTopBarButtons.current
+                                    if (homeSearch && !pageSearches) actions()
                                     // Ahead of the screen's own, so an overflow
                                     // menu keeps the bar's last place (#898):
                                     // search, if they kept it, then favourites.
                                     if (TopBarButton.SEARCH in LocalTopBarButtons.current) SettingsSearchButton(route)
-                                    FavouritesButton(crumbTitle ?: title)
+                                    if (!barBeside) FavouritesButton(crumbTitle ?: title)
                                     // Shows only once this visit changed something (#1242).
                                     PageUndoButton()
                                     if (!homeSearch) actions()

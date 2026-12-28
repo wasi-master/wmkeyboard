@@ -82,6 +82,12 @@ import kotlinx.coroutines.launch
 /** The buttons the user keeps in the bar; see [com.wasimaster.wmkeyboard.core.settings.AppUiSettings.topBarButtons]. */
 internal val LocalTopBarButtons = compositionLocalOf { setOf(TopBarButton.SEARCH) }
 
+/**
+ * True for the home list while a page is open in the pane beside it. That page
+ * has a bar of its own, and the same buttons in both read as two bars (#2000).
+ */
+internal val LocalBarBeside = compositionLocalOf { false }
+
 /** About › Settings app › Top bar buttons. */
 internal const val TOP_BAR_ROUTE = "about/top_bar"
 
@@ -99,7 +105,7 @@ private const val TEN_MINUTES_MS = 10 * 60 * 1000L
 @Composable
 internal fun topBarExtraWidth(route: String?): Dp {
     val shown = LocalTopBarButtons.current
-    if (LocalSettingsCrumbTrail.current == null || route == SearchScreenRoute) return 0.dp
+    if (LocalSettingsCrumbTrail.current == null || route == SearchScreenRoute || LocalBarBeside.current) return 0.dp
     val extra = shown.count { it != TopBarButton.SEARCH && !(it == TopBarButton.HOME && route == HomeRoute) } -
         (if (TopBarButton.SEARCH in shown) 0 else 1)
     return TopBarButtonSize * extra.coerceAtLeast(0)
@@ -121,7 +127,7 @@ private const val SearchScreenRoute = "search"
 internal fun TopBarQuickButtons(route: String?, room: Dp) {
     val shown = LocalTopBarButtons.current
     if (shown.all { it == TopBarButton.SEARCH }) return
-    if (route == SearchScreenRoute || LocalSettingsCrumbTrail.current == null) return
+    if (route == SearchScreenRoute || LocalSettingsCrumbTrail.current == null || LocalBarBeside.current) return
     val repository = LocalSettingsRepository.current ?: return
     val history = repository.history
     LaunchedEffect(history) { history.load() }
