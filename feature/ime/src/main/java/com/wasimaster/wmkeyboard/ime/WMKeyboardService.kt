@@ -5422,6 +5422,7 @@ open class WMKeyboardService : InputMethodService() {
         val item = clip.getItemAt(0) ?: return@OnPrimaryClipChangedListener
 
         val uri = item.uri
+        val madeAt = missedCopyAt ?: System.currentTimeMillis()
         // Skip clips we set ourselves (pasting an image re-copies it to the
         // system clipboard as a fallback); re-adding would duplicate it.
         if (uri != null && uri.authority == clipboardFileProviderAuthority) return@OnPrimaryClipChangedListener
@@ -5473,7 +5474,7 @@ open class WMKeyboardService : InputMethodService() {
         if (uri != null && !webLink && imageMime == null && item.text == null) {
             val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it)?.uri }
             if (uris.isNotEmpty()) {
-                serviceScope.launch(Dispatchers.IO) { addFileClips(uris, source, flaggedSensitive, sourcePackage, wipeable) }
+                serviceScope.launch(Dispatchers.IO) { addFileClips(uris, source, flaggedSensitive, sourcePackage, wipeable, madeAt) }
                 return@OnPrimaryClipChangedListener
             }
         }
@@ -5482,7 +5483,7 @@ open class WMKeyboardService : InputMethodService() {
             // clip's URI grant is valid; the store owns the file afterwards.
             serviceScope.launch(Dispatchers.IO) {
                 val mime = sniffImageMime(uri, imageMime) ?: imageMime
-                val added = storeCopiedImage(uri, mime, source, flaggedSensitive, sourcePackage)
+                val added = storeCopiedImage(uri, mime, source, flaggedSensitive, sourcePackage, madeAt)
                 if (added != null) copiedImageStored(added, secret = wipeable)
             }
             return@OnPrimaryClipChangedListener
@@ -5559,7 +5560,6 @@ open class WMKeyboardService : InputMethodService() {
         com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warmFor(text)
         // Markup for the text as copied would paste back what a rule took out.
         val html = item.htmlText?.takeIf { !tidied }
-        val madeAt = missedCopyAt ?: System.currentTimeMillis()
         val added = if (html != null) {
             clipboardStore.addHtml(text, html, source, now = madeAt, sensitive = sensitive, sourcePackage = sourcePackage)
         } else {
@@ -5587,7 +5587,7 @@ open class WMKeyboardService : InputMethodService() {
         // "Suggest copied codes" says, as it did while it was hidden.
         val codeByRule = detecting && added != null && added.kind.isTextual && ClipSensitivity.isBareCode(added.text.trim())
         if (added != null && added.id != spentChipClipId && added.kind.isTextual && !added.sensitive && !secureKept &&
-            !codeByRule && state.settings.clipboard.suggestRecent
+            !codeByRule && state.settings.clipboard.suggestRecent && !chipTimeUp(added)
         ) {
             showClipboardSuggestion(added)
         } else if (added != null) {
@@ -5659,11 +5659,14 @@ open class WMKeyboardService : InputMethodService() {
      * one, and the time on it says whether this keyboard ever heard of it.
      *
      * Once per process, when the stored settings are in the state, so
-     * the history's own switches decide about it. It is filed under the time
-     * it was made. Copies before that last one are gone.
+     * the history's own switches decide about it, and not over the lock
+     * screen, where the history takes nothing in: the next field asks again.
+     * It is filed under the time it was made. Copies before that last one are
+     * gone.
      */
     private fun catchUpCopy() {
-        if (copyCaughtUp || !userUnlocked || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (copyCaughtUp || !clipboardLimitsKnown || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (!isClipboardAccessible()) return
         copyCaughtUp = true
         val manager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val stamp = runCatching { manager.primaryClipDescription?.timestamp }.getOrNull() ?: return
@@ -5682,9 +5685,6 @@ open class WMKeyboardService : InputMethodService() {
         } finally {
             missedCopyAt = null
         }
-        // On the strip only while a chip put up at the copy would still be there.
-        val chipSeconds = _uiState.value.settings.clipboard.pasteChipSeconds
-        if (chipSeconds > 0 && System.currentTimeMillis() - stamp > chipSeconds * 1000L) clearClipboardSuggestion()
     }
 
     /** Whether [clip] is a picture this keyboard put on the system clipboard itself. */
@@ -5777,6 +5777,7 @@ open class WMKeyboardService : InputMethodService() {
         source: String?,
         sensitive: Boolean,
         sourcePackage: String?,
+        madeAt: Long = System.currentTimeMillis(),
     ): com.wasimaster.wmkeyboard.core.clipboard.ClipItem? {
         val copied = runCatching {
             val dir = File(filesDir, "clipboard/images").apply { mkdirs() }
@@ -5802,7 +5803,9 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             mime
         }
-        val added = clipboardStore.addImage(copied, keptMime, source, sensitive = sensitive, sourcePackage = sourcePackage)
+        val added = clipboardStore.addImage(
+            copied, keptMime, source, now = madeAt, sensitive = sensitive, sourcePackage = sourcePackage,
+        )
         if (added != null) ClipboardDiagnostics.onStoredImage()
         return added
     }
@@ -5812,7 +5815,13 @@ open class WMKeyboardService : InputMethodService() {
         clipboardStore.systemClipChanged(added, secret = secret)
         saveClipboardSoon()
         _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
-        if (_uiState.value.settings.clipboard.suggestRecent) showClipboardSuggestion(added)
+        if (_uiState.value.settings.clipboard.suggestRecent && !chipTimeUp(added)) showClipboardSuggestion(added)
+    }
+
+    /** Whether a paste chip put up when [clip] was copied would be gone by now: true only of a copy caught up on late. */
+    private fun chipTimeUp(clip: com.wasimaster.wmkeyboard.core.clipboard.ClipItem): Boolean {
+        val seconds = _uiState.value.settings.clipboard.pasteChipSeconds
+        return seconds > 0 && System.currentTimeMillis() - clip.timestamp > seconds * 1000L
     }
 
     /**
@@ -6149,13 +6158,14 @@ open class WMKeyboardService : InputMethodService() {
         sensitive: Boolean = false,
         sourcePackage: String? = null,
         secret: Boolean = false,
+        madeAt: Long = System.currentTimeMillis(),
     ) {
         var added = false
         for (uri in uris.take(MAX_FILE_CLIPS_PER_COPY)) {
             val resolved = resolveClipFile(uri) ?: continue
             val pictureMime = if (resolved.isDirectory) null else sniffImageMime(uri, resolved.mimeType)
             if (pictureMime != null) {
-                val clip = storeCopiedImage(uri, pictureMime, sourceApp, sensitive, sourcePackage)
+                val clip = storeCopiedImage(uri, pictureMime, sourceApp, sensitive, sourcePackage, madeAt)
                 if (clip != null) {
                     if (uris.size == 1) {
                         copiedImageStored(clip, secret)
@@ -6179,6 +6189,7 @@ open class WMKeyboardService : InputMethodService() {
                 size = info.size,
                 sourceApp = sourceApp,
                 durationMs = if (info.mimeType.startsWith("video/")) videoDuration(uri) else -1,
+                now = madeAt,
                 sensitive = sensitive,
                 sourcePackage = sourcePackage,
             )
@@ -7131,7 +7142,7 @@ open class WMKeyboardService : InputMethodService() {
                 // The stored settings are in the state from here on; the
                 // dictionary load may now read them (#91).
                 storedSettingsApplied.complete(Unit)
-                if (clipboardLimitsKnown) catchUpCopy()
+                catchUpCopy()
                 // Keep the OS switcher's subtype list in step with the enabled
                 // layouts. Diffed inside, so unrelated settings emissions here
                 // don't thrash the framework.
@@ -12594,6 +12605,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!restarting) {
             revealCaretOnShow()
             endAppRoomWatch()
+            catchUpCopy()
         }
         // A new order for the pads' digits each time the keyboard opens (#1927).
         if (!restarting) reshuffleDigits()
