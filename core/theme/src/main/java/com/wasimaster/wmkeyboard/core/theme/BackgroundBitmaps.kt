@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -436,7 +437,13 @@ fun BoxScope.ThemeBackgroundImage(
                 // where [BackgroundBitmapCache.shrinkFor] changes as it is dragged.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurStep > 0) {
                     val radiusPx = blurStep * BLUR_RADIUS_PX_PER_STEP
-                    Modifier.graphicsLayer { renderEffect = BlurEffect(radiusPx, radiusPx) }
+                    // Clipped outside the layer: the effect paints its radius
+                    // past the picture's own edges, and the board's top edge has
+                    // the app right above it. Unclipped, a heavy blur covered a
+                    // strip of the app and looked like a taller keyboard (#1881).
+                    Modifier
+                        .clipToBounds()
+                        .graphicsLayer { renderEffect = BlurEffect(radiusPx, radiusPx) }
                 } else {
                     Modifier
                 }
