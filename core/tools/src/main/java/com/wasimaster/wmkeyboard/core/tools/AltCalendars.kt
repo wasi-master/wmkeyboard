@@ -146,6 +146,7 @@ object AltCalendars {
                 val b = CalendarSystems.toBengali(year, month, last)
                 span(
                     CalendarSystems.bengaliMonths[a.month - 1],
+                    CalendarSystems.bengaliDigits(a.year),
                     CalendarSystems.bengaliMonths[b.month - 1],
                     CalendarSystems.bengaliDigits(b.year),
                 )
@@ -153,18 +154,19 @@ object AltCalendars {
             AltCalendar.HIJRI -> {
                 val a = CalendarSystems.toHijri(year, month, 1, hijriAdjustDays)
                 val b = CalendarSystems.toHijri(year, month, last, hijriAdjustDays)
-                span(HIJRI_SHORT_MONTHS[a.month - 1], HIJRI_SHORT_MONTHS[b.month - 1], b.year.toString())
+                span(HIJRI_SHORT_MONTHS[a.month - 1], a.year.toString(), HIJRI_SHORT_MONTHS[b.month - 1], b.year.toString())
             }
             AltCalendar.CHINESE -> {
                 val a = chinese(year, month, 1)
                 val b = chinese(year, month, last)
-                span(chineseMonthName(a), chineseMonthName(b), "${sexagenary(b.year)}年")
+                span(chineseMonthName(a), "${sexagenary(a.year)}年", chineseMonthName(b), "${sexagenary(b.year)}年")
             }
             AltCalendar.HEBREW -> {
                 val a = hebrew(year, month, 1)
                 val b = hebrew(year, month, last)
                 span(
                     hebrewMonthName(a.year, a.month),
+                    a.year.toString(),
                     hebrewMonthName(b.year, b.month),
                     b.year.toString(),
                 )
@@ -172,12 +174,12 @@ object AltCalendars {
             AltCalendar.HINDU -> {
                 val a = saka(year, month, 1)
                 val b = saka(year, month, last)
-                span(SAKA_MONTHS[a.month - 1], SAKA_MONTHS[b.month - 1], "${b.year} Saka")
+                span(SAKA_MONTHS[a.month - 1], "${a.year} Saka", SAKA_MONTHS[b.month - 1], "${b.year} Saka")
             }
             AltCalendar.PERSIAN -> {
                 val a = persian(year, month, 1)
                 val b = persian(year, month, last)
-                span(PERSIAN_MONTHS[a.month - 1], PERSIAN_MONTHS[b.month - 1], b.year.toString())
+                span(PERSIAN_MONTHS[a.month - 1], a.year.toString(), PERSIAN_MONTHS[b.month - 1], b.year.toString())
             }
             AltCalendar.BUDDHIST -> "${year + 543} BE"
             AltCalendar.JAPANESE -> japaneseEra(year, month, last).let {
@@ -186,8 +188,17 @@ object AltCalendars {
         }
     }
 
-    private fun span(first: String, last: String, year: String): String =
-        if (first == last) "$first $year" else "$first–$last $year"
+    /**
+     * "Ramadan–Shawwal 1447", or one name when both ends are the same month.
+     * A month that crosses into a new year of the other calendar names both
+     * years, "Elul 5786–Tishrei 5787": with only the later year at the end,
+     * Elul read as if it were in 5787.
+     */
+    private fun span(first: String, firstYear: String, last: String, lastYear: String): String = when {
+        firstYear != lastYear -> "$first $firstYear–$last $lastYear"
+        first == last -> "$first $lastYear"
+        else -> "$first–$last $lastYear"
+    }
 
     /**
      * The Hijri months as the header names them: short, but never two alike.

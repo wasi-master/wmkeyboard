@@ -294,6 +294,20 @@ class AltCalendarsTest {
     }
 
     @Test
+    fun `month spans that cross a new year name both years`() {
+        // 1 September 2026 is 19 Elul 5786 and 30 September is 19 Tishrei 5787,
+        // so Elul must not be written as if it were in 5787.
+        assertEquals("Elul 5786–Tishrei 5787", AltCalendars.monthSpan(AltCalendar.HEBREW, 2026, 9))
+        assertEquals("Dhu al-Hijjah 1446–Muharram 1447", AltCalendars.monthSpan(AltCalendar.HIJRI, 2025, 6))
+        assertEquals("Esfand 1404–Farvardin 1405", AltCalendars.monthSpan(AltCalendar.PERSIAN, 2026, 3))
+        assertEquals("Phalguna 1947 Saka–Chaitra 1948 Saka", AltCalendars.monthSpan(AltCalendar.HINDU, 2026, 3))
+        assertEquals("চৈত্র ১৪৩২–বৈশাখ ১৪৩৩", AltCalendars.monthSpan(AltCalendar.BENGALI, 2026, 4))
+        assertEquals("腊月 乙巳年–正月 丙午年", AltCalendars.monthSpan(AltCalendar.CHINESE, 2026, 2))
+        // A month inside one year keeps the single year at the end.
+        assertEquals("Tishrei–Cheshvan 5787", AltCalendars.monthSpan(AltCalendar.HEBREW, 2026, 10))
+    }
+
+    @Test
     fun `stored ids survive a round trip and unknown ids fall back to none`() {
         for (calendar in AltCalendar.entries) {
             assertEquals(calendar, AltCalendar.fromId(calendar.id))
