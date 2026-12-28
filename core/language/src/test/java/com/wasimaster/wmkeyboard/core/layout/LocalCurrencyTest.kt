@@ -102,4 +102,14 @@ class LocalCurrencyTest {
         assertTrue(spec.compile(LayoutLayer.SYMBOLS).borrowedSymbols)
         assertTrue(BuiltInLayouts.default.compile(LayoutLayer.SYMBOLS).borrowedSymbols)
     }
+
+    @Test
+    fun `the dollar a copied layout came with is told from one the user wrote`() {
+        val d = BuiltInLayouts.default.layer(LayoutLayer.LETTERS)!!.rows.flatten().first { it.label == "d" }
+        assertTrue(holdsShippedDollar(d))
+        assertTrue(holdsShippedDollar(Key("s", longPress = listOf("$", "ś", "ß"))))
+        assertFalse(holdsShippedDollar(Key("d", longPress = listOf("$", "ð"))))
+        assertFalse(holdsShippedDollar(Key("k", longPress = listOf("$"))))
+        assertFalse(holdsShippedDollar(Key("d", longPress = listOf("€", "$"))))
+    }
 }

@@ -872,7 +872,7 @@ private val bornoLongPress = mapOf("t" to "ৎ", "l" to "ঃ", "a" to "ঁ", "g"
 private val qwertyRows = listOf(
     listOf(
         Key("q", longPress = listOf("1")), Key("w", longPress = listOf("2")),
-        Key("e", longPress = listOf("3", "è", "é", "ê", "ë")), Key("r", longPress = listOf("4")),
+        Key("e", longPress = listOf("3", "é", "è", "ê", "ë")), Key("r", longPress = listOf("4")),
         Key("t", longPress = listOf("5")), Key("y", longPress = listOf("6")),
         Key("u", longPress = listOf("7", "ù", "ú", "û", "ü")),
         Key("i", longPress = listOf("8", "ì", "í", "î", "ï")),
@@ -904,6 +904,22 @@ private val qwertyRows = listOf(
 private val qwertyLeadingHolds: Map<String, String> = qwertyRows.flatten()
     .filter { it.action == KeyAction.Text && it.label.length == 1 && it.label[0].isLetter() && it.longPress.isNotEmpty() }
     .associate { it.label to it.longPress.first() }
+
+/** The holds led by `$` on the shipped Latin arrangements, by letter, whatever order the rest of each is in. */
+private val shippedDollarHolds: Set<Pair<String, Set<String>>> by lazy {
+    listOf(qwertyRows, qwertzRows(), spanishRows(), dvorakGrid(), colemakRows(), workmanRows(), halmakRows(), compactRows())
+        .flatMap { it.flatten() }
+        .filter { it.longPress.firstOrNull() == "$" }
+        .mapTo(HashSet()) { it.label to it.longPress.toSet() }
+}
+
+/**
+ * Whether [key] still holds `$` the way a shipped layout has it. On a copy of
+ * one, that `$` is the layout's rather than the user's, so it gives way to the
+ * local currency as it does on the original.
+ */
+fun holdsShippedDollar(key: Key): Boolean =
+    key.longPress.firstOrNull() == "$" && (key.label to key.longPress.toSet()) in shippedDollarHolds
 
 /**
  * This grid with QWERTY's digits and symbols leading its letters' holds, when
@@ -1121,7 +1137,7 @@ private fun dvorakGrid() = listOf(
     listOf(
         Key("a", longPress = listOf("@", "à", "á", "â", "ä", "å")),
         Key("o", longPress = listOf("#", "ò", "ó", "ô", "ö")),
-        Key("e", longPress = listOf("$", "è", "é", "ê", "ë")),
+        Key("e", longPress = listOf("$", "é", "è", "ê", "ë")),
         Key("u", longPress = listOf("_", "ù", "ú", "û", "ü")),
         Key("i", longPress = listOf("&", "ì", "í", "î", "ï")),
         Key("d", longPress = listOf("-")), Key("h", longPress = listOf("+")),
@@ -1175,7 +1191,7 @@ private fun colemakRows() = listOf(
         Key("r", longPress = listOf("#")), Key("s", longPress = listOf("$", "ß", "ś")),
         Key("t", longPress = listOf("_")), Key("d", longPress = listOf("&")),
         Key("h", longPress = listOf("-")), Key("n", longPress = listOf("+", "ñ", "ń")),
-        Key("e", longPress = listOf("(", "è", "é", "ê", "ë")),
+        Key("e", longPress = listOf("(", "é", "è", "ê", "ë")),
         Key("i", longPress = listOf(")", "ì", "í", "î", "ï")),
         Key("o", longPress = listOf("/", "ò", "ó", "ô", "ö")),
     ),
@@ -1206,7 +1222,7 @@ private fun workmanRows() = listOf(
         Key("s", longPress = listOf("#", "ß", "ś")), Key("h", longPress = listOf("$")),
         Key("t", longPress = listOf("_")), Key("g", longPress = listOf("&")),
         Key("y", longPress = listOf("-", "ÿ")), Key("n", longPress = listOf("+", "ñ", "ń")),
-        Key("e", longPress = listOf("(", "è", "é", "ê", "ë")),
+        Key("e", longPress = listOf("(", "é", "è", "ê", "ë")),
         Key("o", longPress = listOf(")", "ò", "ó", "ô", "ö")),
         Key("i", longPress = listOf("/", "ì", "í", "î", "ï")),
     ),
@@ -1236,7 +1252,7 @@ private fun halmakRows() = listOf(
         Key("n", longPress = listOf("$", "ñ", "ń")), Key("t", longPress = listOf("_")),
         Key("f", longPress = listOf("&")), Key("g", longPress = listOf("-")),
         Key("a", longPress = listOf("+", "à", "á", "â", "ä", "å")),
-        Key("e", longPress = listOf("(", "è", "é", "ê", "ë")),
+        Key("e", longPress = listOf("(", "é", "è", "ê", "ë")),
         Key("o", longPress = listOf(")", "ò", "ó", "ô", "ö")),
         Key("i", longPress = listOf("/", "ì", "í", "î", "ï")),
     ),
@@ -1787,7 +1803,7 @@ private fun t9Rows() = listOf(
 private fun compactRows() = listOf(
     listOf(
         ambiguousKey("qw", hint = "1", longPress = listOf("2")),
-        ambiguousKey("er", hint = "3", longPress = listOf("4", "è", "é", "ê", "ë")),
+        ambiguousKey("er", hint = "3", longPress = listOf("4", "é", "è", "ê", "ë")),
         ambiguousKey("ty", hint = "5", longPress = listOf("6")),
         ambiguousKey("ui", hint = "7", longPress = listOf("8", "ù", "ú", "û", "ü", "î", "ï")),
         ambiguousKey("op", hint = "9", longPress = listOf("0", "ò", "ó", "ô", "ö")),

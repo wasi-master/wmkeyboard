@@ -743,6 +743,7 @@ import com.wasimaster.wmkeyboard.core.layout.withAddressHold
 import com.wasimaster.wmkeyboard.core.layout.asEmojiKey
 import com.wasimaster.wmkeyboard.core.layout.asGlobeReplacement
 import com.wasimaster.wmkeyboard.core.layout.holdingCurrency
+import com.wasimaster.wmkeyboard.core.layout.holdsShippedDollar
 import com.wasimaster.wmkeyboard.core.layout.isLocalCurrencyKey
 import com.wasimaster.wmkeyboard.core.layout.localCurrencyFor
 import com.wasimaster.wmkeyboard.core.layout.showingCurrency
@@ -30194,7 +30195,11 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             // key keeps to itself (#1612): one place, where a check in each
             // pass would be one to forget in the next.
             val keptHold = if (rowKey.holdAsLaidOut || addressHold?.holdAsLaidOut == true) mapped else null
-            if (currencyOnHolds != null && mapped.action == KeyAction.Text && rowKey !in state.layouts.authoredHolds) {
+            // A copy of a shipped layout counts as written by the user, all of
+            // it, but the `$` on its d is still the one it was copied with.
+            if (currencyOnHolds != null && mapped.action == KeyAction.Text &&
+                (rowKey !in state.layouts.authoredHolds || holdsShippedDollar(rowKey))
+            ) {
                 mapped = mapped.holdingCurrency(currencyOnHolds)
             }
             if (currencyOnKey != null) mapped = mapped.showingCurrency(currencyOnKey)
