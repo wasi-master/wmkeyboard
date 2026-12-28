@@ -68089,16 +68089,21 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun scheduleCaretReveal(start: Int, end: Int) {
         caretRevealJob?.cancel()
+        // From when the wait began, not from when it ended: a letter typed near
+        // the end of it has not echoed yet, so [expectedSelStart] still names the
+        // caret in front of it, and the nudge's step back put the caret there.
+        // The rest of the word then went in before its first letter (#1989).
+        val askedAt = SystemClock.uptimeMillis()
         caretRevealJob = serviceScope.launch {
             delay(MACRO_ROW_REVEAL_DELAY_MS)
             // A drag that set off during the wait: the cached caret is not
             // where its arrow keys have taken the real one (#1440).
             if (caretInMotion()) return@launch
             if (expectedSelStart != start || expectedSelEnd != end) return@launch
-            val askedAt = SystemClock.uptimeMillis()
+            if (lastTypedKeyAt >= askedAt || composingIsTyped()) return@launch
             val ic = currentInputConnection ?: return@launch
             if (caretOutOfSight(ic) == false) return@launch
-            if (lastTypedKeyAt >= askedAt || caretInMotion()) return@launch
+            if (lastTypedKeyAt >= askedAt || composingIsTyped() || caretInMotion()) return@launch
             if (expectedSelStart == start && expectedSelEnd == end) revealCaret()
         }
     }
@@ -68150,6 +68155,9 @@ open class WMKeyboardService : InputMethodService() {
         // landed still reads as a caret here, and the arrow below would
         // collapse it. Asked of the editor before anything is sent.
         if (web && !runCatching { ic.getSelectedText(0) }.getOrNull().isNullOrEmpty()) return
+        // The same goes for a caret an edit has moved on: stepping back to where
+        // the mirror has it would leave it a character short (#1989).
+        if (!caretStillAt(ic, start)) return
         val back = start > 0
         val step = if (back) {
             val before = ic.getTextBeforeCursor(2, 0) ?: return
