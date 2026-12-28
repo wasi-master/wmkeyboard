@@ -51,6 +51,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteForever
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Deselect
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DriveFileRenameOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Folder
@@ -64,6 +65,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenWith
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Preview
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PushPin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Replay
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Restore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SelectAll
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Send
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
@@ -82,9 +84,11 @@ import com.wasimaster.wmkeyboard.ime.files.FileAction
 import com.wasimaster.wmkeyboard.ime.files.FileClip
 import com.wasimaster.wmkeyboard.ime.files.FileManagerUi
 import com.wasimaster.wmkeyboard.ime.files.FileNotice
+import com.wasimaster.wmkeyboard.ime.files.DeleteKind
 import com.wasimaster.wmkeyboard.ime.files.FileOpKind
 import com.wasimaster.wmkeyboard.ime.files.FileOpUi
 import com.wasimaster.wmkeyboard.ime.files.FileUndoUi
+import com.wasimaster.wmkeyboard.ime.files.FileView
 import com.wasimaster.wmkeyboard.ime.files.UndoKind
 import com.wasimaster.wmkeyboard.ime.files.folderCrumbs
 import com.wasimaster.wmkeyboard.ime.ui.IconHint
@@ -167,6 +171,12 @@ internal fun ActionStrip(actions: List<BarAction>) {
 @Composable
 internal fun selectionActions(ui: FileManagerUi, act: (FileAction) -> Unit): List<BarAction> {
     val across = ui.otherFolder?.let { folderCrumbs(it, ui.volumes).lastOrNull()?.label }
+    if (ui.selectionInBin) {
+        return listOf(
+            BarAction(Icons.Outlined.Restore, stringResource(R.string.ime_files_bin_restore), primary = true) { act(FileAction.Restore) },
+            BarAction(Icons.Outlined.DeleteForever, stringResource(R.string.ime_files_bin_delete)) { act(FileAction.AskDelete) },
+        )
+    }
     return buildList {
         if (ui.request != null) {
             add(BarAction(Icons.Outlined.Check, stringResource(R.string.ime_files_add), primary = true, enabled = ui.canPick) { act(FileAction.Add) })
@@ -264,6 +274,7 @@ private fun opLabel(kind: FileOpKind): Int = when (kind) {
     FileOpKind.UNZIP -> R.string.ime_files_op_unzip
     FileOpKind.CONVERT -> R.string.ime_files_op_convert
     FileOpKind.SEND -> R.string.ime_files_op_send
+    FileOpKind.RESTORE -> R.string.ime_files_op_restore
 }
 
 private fun queuedLabel(kind: FileOpKind): Int = when (kind) {
@@ -274,6 +285,7 @@ private fun queuedLabel(kind: FileOpKind): Int = when (kind) {
     FileOpKind.UNZIP -> R.string.ime_files_unzip
     FileOpKind.CONVERT -> R.string.ime_files_convert
     FileOpKind.SEND -> R.string.ime_files_send
+    FileOpKind.RESTORE -> R.string.ime_files_bin_restore
 }
 
 @Composable
@@ -299,16 +311,26 @@ internal fun ClipBar(clip: FileClip, canPaste: Boolean, act: (FileAction) -> Uni
 /** The menu behind the header's ⋮: new folder, add a folder, sort, hidden files, the view. */
 @Composable
 internal fun OverflowMenu(ui: FileManagerUi, modifier: Modifier, pick: (FileAction) -> Unit) {
+    val bin = ui.view == FileView.Bin
     MenuCard(modifier) {
+        if (bin && ui.binCount > 0) {
+            MenuRow(Icons.Outlined.DeleteForever, stringResource(R.string.ime_files_bin_empty_it)) { pick(FileAction.AskEmptyBin) }
+        }
         if (ui.folder != null) MenuRow(Icons.Outlined.Folder, stringResource(R.string.ime_files_new_folder)) { pick(FileAction.NewFolder) }
         if (ui.folder != null) MenuRow(Icons.Outlined.Info, stringResource(R.string.ime_files_info)) { pick(FileAction.Info) }
         MenuRow(Icons.Outlined.Add, stringResource(R.string.ime_files_add_tree)) { pick(FileAction.AddTree) }
-        for ((sort, label) in listOf(
-            FileSort.NAME to R.string.ime_files_sort_name,
-            FileSort.DATE to R.string.ime_files_sort_date,
-            FileSort.SIZE to R.string.ime_files_sort_size,
-            FileSort.TYPE to R.string.ime_files_sort_type,
-        )) {
+        // The bin is always in the order things went into it.
+        val sorts = if (bin) {
+            emptyList()
+        } else {
+            listOf(
+                FileSort.NAME to R.string.ime_files_sort_name,
+                FileSort.DATE to R.string.ime_files_sort_date,
+                FileSort.SIZE to R.string.ime_files_sort_size,
+                FileSort.TYPE to R.string.ime_files_sort_type,
+            )
+        }
+        for ((sort, label) in sorts) {
             val current = ui.sort == sort
             MenuRow(
                 Icons.Outlined.Sort,
@@ -329,6 +351,14 @@ internal fun SelectionMenu(ui: FileManagerUi, modifier: Modifier, pick: (FileAct
     val one = ui.selection.size == 1
     val oneFile = one && ui.selectedFolders.isEmpty()
     val oneFolder = one && ui.selectedFolders.isNotEmpty()
+    if (ui.selectionInBin) {
+        MenuCard(modifier) {
+            if (oneFile && ui.request == null) MenuRow(Icons.Outlined.Preview, stringResource(R.string.ime_files_preview)) { pick(FileAction.PreviewPicked) }
+            if (oneFile) MenuRow(Icons.Outlined.OpenInNew, stringResource(R.string.ime_files_open_with)) { pick(FileAction.OpenWith) }
+            MenuRow(Icons.Outlined.Restore, stringResource(R.string.ime_files_bin_restore)) { pick(FileAction.Restore) }
+        }
+        return
+    }
     val zip = oneFile && ui.selection.first().let { com.wasimaster.wmkeyboard.core.files.FileKinds.isZip(it.substringAfterLast('/')) }
     MenuCard(modifier) {
         if (one) MenuRow(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_files_rename_desc)) { pick(FileAction.Rename) }
@@ -400,12 +430,22 @@ private fun MenuRow(icon: ImageVector, label: String, selected: Boolean = false,
     }
 }
 
-/** Deleting is permanent, so it always asks, and says so. */
+/** Always asks before a delete, and says whether it goes to the recycle bin or for good. */
 @Composable
-internal fun DeleteCard(count: Int, modifier: Modifier, act: (FileAction) -> Unit) {
+internal fun DeleteCard(ui: FileManagerUi, modifier: Modifier, act: (FileAction) -> Unit) {
+    val count = ui.selection.size
+    val days = ui.prefs.binDays
     QuestionCard(
-        title = pluralStringResource(R.plurals.ime_files_delete_title, count, count),
-        body = stringResource(R.string.ime_files_delete_body),
+        title = when (ui.deleteKind) {
+            DeleteKind.EMPTY_BIN -> stringResource(R.string.ime_files_bin_empty_title)
+            else -> pluralStringResource(R.plurals.ime_files_delete_title, count, count)
+        },
+        body = when (ui.deleteKind) {
+            DeleteKind.TO_BIN ->
+                if (days > 0) pluralStringResource(R.plurals.ime_files_delete_to_bin_days, days, days) else stringResource(R.string.ime_files_delete_to_bin)
+            DeleteKind.FOREVER -> stringResource(R.string.ime_files_delete_body)
+            DeleteKind.EMPTY_BIN -> pluralStringResource(R.plurals.ime_files_bin_empty_body, ui.binCount, ui.binCount)
+        },
         modifier = modifier,
     ) {
         PillButton(stringResource(R.string.ime_files_delete_no)) { act(FileAction.AnswerDelete(false)) }
@@ -581,6 +621,7 @@ private fun undoText(u: FileUndoUi): String = when (u.kind) {
     UndoKind.UNZIP -> stringResource(R.string.ime_files_notice_unzipped)
     UndoKind.CONVERT -> pluralStringResource(R.plurals.ime_files_notice_converted, u.count, u.count)
     UndoKind.DUPLICATE -> pluralStringResource(R.plurals.ime_files_notice_duplicated, u.count, u.count)
+    UndoKind.DELETE -> pluralStringResource(R.plurals.ime_files_notice_binned, u.count, u.count)
 }
 
 @Composable
@@ -611,6 +652,8 @@ private fun noticeText(n: FileNotice): String = when (n.kind) {
     FileNotice.Kind.TOO_BIG_TO_TYPE -> stringResource(R.string.ime_files_notice_too_big)
     FileNotice.Kind.QUEUED -> stringResource(R.string.ime_files_notice_queued)
     FileNotice.Kind.HASH_COPIED -> stringResource(R.string.ime_files_notice_hash_copied)
+    FileNotice.Kind.BINNED -> pluralStringResource(R.plurals.ime_files_notice_binned, n.count, n.count)
+    FileNotice.Kind.RESTORED -> pluralStringResource(R.plurals.ime_files_notice_restored, n.count, n.count)
 }
 
 /** Whether a bar takes the bottom: what is going on wins over the selection, the selection over a clip. */

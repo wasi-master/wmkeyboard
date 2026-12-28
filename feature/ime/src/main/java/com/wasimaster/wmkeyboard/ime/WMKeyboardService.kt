@@ -65861,6 +65861,7 @@ open class WMKeyboardService : InputMethodService() {
                         thumbnails = files.thumbnails,
                         showHidden = files.showHidden,
                         foldersFirst = files.foldersFirst,
+                        binDays = files.recycleBin.days,
                     )
                 }
                 override fun setGrid(on: Boolean) {

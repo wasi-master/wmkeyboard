@@ -132,6 +132,7 @@ import com.wasimaster.wmkeyboard.ime.floating.ToolScreens
 import com.wasimaster.wmkeyboard.ime.WMKeyboardService
 import com.wasimaster.wmkeyboard.ime.ui.SlotIcon
 import com.wasimaster.wmkeyboard.core.settings.GifContentFilter
+import com.wasimaster.wmkeyboard.core.settings.FilesRecycleBin
 import com.wasimaster.wmkeyboard.core.settings.GrammarCategory
 import com.wasimaster.wmkeyboard.core.grammar.LanguageToolChecker
 import com.wasimaster.wmkeyboard.core.settings.GrammarDialect
@@ -4546,6 +4547,22 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.filesTool.showHidden,
                         info = stringResource(R.string.files_tool_show_hidden_info),
                     ) { scope.launch { repository.setFilesShowHidden(it) } }
+                }
+                item {
+                    ChoiceSetting(
+                        R.string.files_tool_recycle_bin_title,
+                        subtitle = stringResource(R.string.files_tool_recycle_bin_subtitle),
+                        options = listOf(
+                            FilesRecycleBin.OFF to stringResource(R.string.files_tool_recycle_bin_off),
+                            FilesRecycleBin.WEEK to stringResource(R.string.files_tool_recycle_bin_week),
+                            FilesRecycleBin.MONTH to stringResource(R.string.files_tool_recycle_bin_month),
+                            FilesRecycleBin.QUARTER to stringResource(R.string.files_tool_recycle_bin_quarter),
+                            FilesRecycleBin.FOREVER to stringResource(R.string.files_tool_recycle_bin_forever),
+                        ),
+                        selected = settings.watch { it.filesTool.recycleBin },
+                        info = stringResource(R.string.files_tool_recycle_bin_info),
+                        default = SettingsDefaults.filesTool.recycleBin,
+                    ) { scope.launch { repository.setFilesRecycleBin(it) } }
                 }
             }
         }

@@ -251,7 +251,7 @@ internal fun FileManagerPanel(
                     }
                 }
                 Scrimmed(ui.confirmDelete, onDismiss = { act(FileAction.AnswerDelete(false)) }) {
-                    DeleteCard(ui.selection.size, Modifier.align(Alignment.Center), act)
+                    DeleteCard(ui, Modifier.align(Alignment.Center), act)
                 }
                 Scrimmed(ui.confirmRemoveTree != null, onDismiss = { act(FileAction.AnswerRemoveTree(false)) }) {
                     ui.confirmRemoveTree?.let { RemoveTreeCard(it.label, Modifier.align(Alignment.Center), act) }

@@ -22,6 +22,7 @@ The keyboard has its own file manager. It opens in a panel over the keys, in the
 - **Recent**: the newest files on the phone, and the folders you opened last.
 - **Added folders**, and **Add a folder** to add another (see below).
 - **Servers and clouds**: your own servers and cloud accounts, such as a Nextcloud, an SFTP server or a Dropbox (see below).
+- **Recycle bin**: what you deleted and can still put back (see [Recycle bin](#recycle-bin)).
 
 The storage cards, the tiles and Recent need Android's **All files access**, which the Google Play build cannot ask for.
 
@@ -46,7 +47,7 @@ Everything works there as on the phone: open, preview, send, share, search insid
 - A move deletes the original only after its copy has arrived. A move inside one server is done by the server itself.
 - A file is fetched whole before it opens, since players and PDF pages need to jump around in it. The keyboard keeps up to 512 MB of fetched files and reuses one until the server reports a different size or date.
 - Folders on a server show icons rather than thumbnails, and a preview has no strip of the folder's other pictures, since each picture would be a download. **Import** reads a file on a server only when it is 8 MB or smaller.
-- A delete is permanent, as on the phone, and a folder goes one file at a time. If the server refuses one, the rest stays.
+- A delete is permanent, with no recycle bin on this side, and a folder goes one file at a time. If the server refuses one, the rest stays.
 - Google Drive and MEGA let one folder hold two things with the same name. Both show, each with its own date and size, and each row is its own file: whatever you do to one never touches the other.
 
 The connection to a server stays open while you browse and closes after about a minute and a half of quiet. Changing a location's details in settings closes it at once, so the next look signs in with the new ones.
@@ -125,7 +126,7 @@ Press and hold a file or folder to start a selection; taps then pick and unpick.
 - **Send** and **Share**, for files.
 - **Copy** and **Move**, which carry the selection until you open a folder and press **Copy here** or **Move here**.
 - **Zip**, which asks for a name and packs the selection into one zip in the open folder.
-- **Delete**, which asks first. It is permanent: Android has no recycle bin for files. A folder goes with everything in it.
+- **Delete**, which asks first and moves what you picked to the [recycle bin](#recycle-bin). A folder goes with everything in it.
 
 The ⋮ menu has **Rename**, **Duplicate**, **Unzip** for a zip, **Convert…** when a plugin converts files, **Preview**, **Open with**, **Properties**, **Copy path** and, for a folder, **Pin to Places**.
 
@@ -139,6 +140,18 @@ When a name is already taken where you copy or move to, the keyboard asks: **Ski
 
 Unzip makes a new folder named after the zip beside it, so nothing already there is touched. An entry in a zip that would land outside that folder is skipped.
 
+### Recycle bin
+
+Since the next version after 0.6.9, a file or folder you delete waits in a recycle bin for 30 days. Up to 0.6.9 a delete was permanent.
+
+Open **Recycle bin** at the end of **Places** to see what is in it, the last deleted first, each with the date it was deleted. A tap opens a file to look at. Press and hold one or more, then **Put back** returns them to the folders they were in, making a folder again if it is gone and adding a number to a name that is taken by now. **Delete for good** removes them, and the ⋮ menu's **Empty the recycle bin** removes everything in it.
+
+Deleted files take up their space until they are gone for good. <SettingsPath path="Tools / Files / Recycle bin" /> sets how long that is: 7, 30 or 90 days, or until you empty it. The keyboard clears out what is past its time when the Files tool opens. Off makes a delete permanent again; what is in the bin stays until you empty it.
+
+The bin is a hidden folder called `.wmkeyboard-bin` at the top of the storage the file was on (the phone, the SD card), or of the folder you added. Deleting is a rename inside that storage, so a large video goes as quickly as a note. If you uninstall the keyboard, the folder stays. Install it again and the files still show, but they go back to Downloads, since where they were is no longer known.
+
+Files on a server, in a cloud, or in a folder that another app offers don't go to the bin. The question before the delete says when it is permanent.
+
 ### Converting files
 
 **Convert…** turns the picked files into something else with a [plugin](/plugins/overview/): pictures into a PDF, a photo into a smaller JPEG, a CSV into a table, Markdown into HTML. The keyboard has no converters of its own, so the item shows only once a plugin that converts files is installed and turned on. It lists every converter that takes all the picked files, each with the extension it makes and the plugin it comes from. A converter with settings, such as a quality or a page size, asks them first.
@@ -147,7 +160,7 @@ The new files go beside the originals, or into the open folder for files in an a
 
 Copies, moves, zips and deletes work between any two places, the phone to a USB drive or a network share to Downloads among them. Between two folders of the phone's own storage a move is a rename where it can be; anywhere else a move copies first and deletes the original only once the copy is whole. They run in the background, one after another: the bar shows the bytes done, the speed and the time left, with a **Stop** button and what waits next. A copy you stop takes back the part it had made.
 
-After a copy, move, rename, duplicate, new folder, zip, unzip or convert, an **Undo** button shows for a few seconds and takes the change back. A delete has no Undo.
+After a copy, move, rename, duplicate, new folder, zip, unzip or convert, an **Undo** button shows for a few seconds and takes the change back. A delete has it too when it went to the recycle bin.
 
 Android keeps `Android/data` and `Android/obb` closed even with All files access, so those folders look empty.
 
@@ -198,6 +211,7 @@ The Files tool's page (<SettingsPath path="Tools / Files" />) has:
 - **Thumbnails**, on by default. Off shows an icon for every file, which is quicker on a slow drive or network share.
 - **Folders first**, on by default. Off sorts folders among the files.
 - **Show hidden files**, off by default: names that start with a dot.
+- **Recycle bin**, 30 days by default: how long a deleted file can still be put back. See [Recycle bin](#recycle-bin).
 
 ## Turning it off
 

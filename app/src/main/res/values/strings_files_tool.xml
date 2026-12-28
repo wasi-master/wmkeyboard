@@ -20,6 +20,15 @@
     <string name="files_tool_show_hidden_title">Show hidden files</string>
     <string name="files_tool_show_hidden_subtitle">Files and folders whose names start with a dot</string>
     <string name="files_tool_show_hidden_info">Lists files and folders whose names start with a dot, which apps use for their own settings and caches. The panel\'s ⋮ menu switches it too. This setting is off by default.</string>
+    <!-- The recycle bin (#1953). -->
+    <string name="files_tool_recycle_bin_title">Recycle bin</string>
+    <string name="files_tool_recycle_bin_subtitle">How long a deleted file can still be put back</string>
+    <string name="files_tool_recycle_bin_info">A file or folder you delete in the Files tool goes to a recycle bin under Places, and Put back returns it to its folder. It takes up its space until it is deleted for good, which happens after the time you pick here, the next time the Files tool opens. Files on servers, in clouds and in another app\'s folders have no recycle bin. This setting is 30 days by default.</string>
+    <string name="files_tool_recycle_bin_off">Off, delete for good</string>
+    <string name="files_tool_recycle_bin_week">7 days</string>
+    <string name="files_tool_recycle_bin_month">30 days</string>
+    <string name="files_tool_recycle_bin_quarter">90 days</string>
+    <string name="files_tool_recycle_bin_forever">Until I empty it</string>
     <!-- Servers and clouds: the Files tool's page of remote places, shared with Backup's locations. -->
     <string name="files_servers_title">Servers and clouds</string>
     <string name="files_servers_subtitle">Your own servers and cloud accounts, under Places in the Files tool</string>

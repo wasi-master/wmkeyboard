@@ -3317,6 +3317,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_corner_hints_title) { Icons.Outlined.Lightbulb }
         put(R.string.layout_editor_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.layout_side_padding_letters_title) { Icons.Outlined.Straighten }
+        put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()

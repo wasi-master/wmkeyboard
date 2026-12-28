@@ -16,6 +16,7 @@ import com.wasimaster.wmkeyboard.app.SpecialAccess
 import com.wasimaster.wmkeyboard.app.SpecialAccessActivity
 import com.wasimaster.wmkeyboard.core.files.Clash
 import com.wasimaster.wmkeyboard.core.files.DocFiles
+import com.wasimaster.wmkeyboard.core.files.FileBin
 import com.wasimaster.wmkeyboard.core.files.FileCategories
 import com.wasimaster.wmkeyboard.core.files.FileCategory
 import com.wasimaster.wmkeyboard.core.files.FileDetails
@@ -67,8 +68,9 @@ import java.io.File
  * Nothing runs until it opens.
  *
  * Changes run one at a time, in a queue; each can be taken back with Undo
- * while its chip shows, except a delete, which is permanent by the owner's
- * choice (no bin).
+ * while its chip shows. A delete goes to the recycle bin ([FileBin]) where
+ * there is one; from the bin, from a server, or with the bin off, it is
+ * permanent and says so first.
  */
 internal class FileManagerController(
     context: Context,
@@ -253,6 +255,7 @@ internal class FileManagerController(
 
     fun onPanelOpen() {
         open = true
+        binSwept = false
         refreshAccess()
         loadAll()
         heldPreview?.let { showPreview(it.entry, it.index, it.count) }
@@ -516,6 +519,11 @@ internal class FileManagerController(
             if (view == FileView.Places) loadPlaces(access)
             when (view) {
                 FileView.Places -> updatePane(index) { it.copy(entries = emptyList(), unreadable = false, loading = false) }
+                FileView.Bin -> {
+                    val binned = withContext(Dispatchers.IO) { FileBin.entries(app) }
+                    updatePane(index) { it.copy(entries = binned, unreadable = false, loading = false) }
+                    _state.update { it.copy(binCount = binned.size) }
+                }
                 FileView.Recent -> {
                     val recent = if (access) withContext(Dispatchers.IO) { FilePlaces.recent(app, mimes, prefs.showHidden) } else emptyList()
                     updatePane(index) { it.copy(entries = recent, unreadable = false, loading = false) }
@@ -563,6 +571,9 @@ internal class FileManagerController(
         }
     }
 
+    /** The bin was looked through for what has been there too long, once for each time the panel opens. */
+    private var binSwept = false
+
     /** What Places shows besides the lists: storage, category counts, pins, recent folders and searches. */
     private fun loadPlaces(access: Boolean) {
         placesJob?.cancel()
@@ -591,6 +602,13 @@ internal class FileManagerController(
                     searches = searches,
                 )
             }
+            val binned = withContext(Dispatchers.IO) {
+                val days = _state.value.prefs.binDays
+                if (days > 0 && !binSwept) runCatching { FileBin.sweep(app, days) }
+                binSwept = true
+                FileBin.list(app).size
+            }
+            _state.update { it.copy(binCount = binned) }
             // The counts take a query each; the tiles show without them first.
             if (access && _state.value.categoryCounts.isEmpty()) {
                 val counts = withContext(Dispatchers.IO) { FileCategory.entries.associateWith { FileCategories.count(app, it) } }
@@ -719,6 +737,8 @@ internal class FileManagerController(
             // The list the picked files are going to: a folder there opens, so there is a folder to send them to.
             s.selecting && s.twoPanes && entry.isDirectory && s.active != s.sourcePane -> openEntry(entry)
             s.selecting -> toggle(entry)
+            // A folder in the bin is put back whole, not opened there.
+            entry.isDirectory && s.view == FileView.Bin -> hold(entry)
             entry.isDirectory -> openEntry(entry)
             // The tool on its own: a tap opens the file in the app for it (or
             // in the keyboard's preview, by the setting); a hold picks it to act on.
@@ -1162,14 +1182,60 @@ internal class FileManagerController(
         return ok
     }
 
+    /** What a delete of the picked things would be: into the bin when it is on and takes all of them. */
+    private fun askDelete() = _state.update {
+        val bin = it.prefs.binDays != 0 && it.selection.isNotEmpty() && it.selection.all(FileBin::takes)
+        it.copy(confirmDelete = true, deleteKind = if (bin) DeleteKind.TO_BIN else DeleteKind.FOREVER)
+    }
+
     private fun delete() {
+        val kind = _state.value.deleteKind
+        if (kind == DeleteKind.EMPTY_BIN) {
+            _state.update { it.copy(confirmDelete = false) }
+            emptyBin()
+            return
+        }
         val paths = _state.value.selection.toList()
         _state.update { it.copy(confirmDelete = false) }
         clearSelection()
         if (paths.isEmpty()) return
         enqueue(FileOpKind.DELETE, paths.size) { progress ->
-            val result = DocFiles.delete(app, paths, progress)
+            if (kind == DeleteKind.TO_BIN) {
+                val result = FileBin.put(app, paths, progress)
+                withContext(Dispatchers.Main) {
+                    report(result, FileNotice.Kind.BINNED)
+                    val binned = result.moves.map { it.second }
+                    if (binned.isNotEmpty()) offerUndo(UndoKind.DELETE, binned.size) { undoBin(binned) }
+                }
+            } else {
+                val result = if (paths.any(FileBin::holds)) FileBin.remove(app, paths, progress) else DocFiles.delete(app, paths, progress)
+                withContext(Dispatchers.Main) { report(result, FileNotice.Kind.DELETED) }
+            }
+        }
+    }
+
+    private suspend fun undoBin(binned: List<String>): Boolean {
+        val result = FileBin.restore(app, binned)
+        FilePlaces.scan(app, result.touched.filterNot(DocFiles::isDoc))
+        return result.failed == 0
+    }
+
+    private fun emptyBin() {
+        clearSelection()
+        enqueue(FileOpKind.DELETE, _state.value.binCount) { progress ->
+            val result = FileBin.remove(app, FileBin.list(app).map { it.path }, progress)
             withContext(Dispatchers.Main) { report(result, FileNotice.Kind.DELETED) }
+        }
+    }
+
+    /** The picked things in the bin back to the folders they were in. */
+    private fun restore() {
+        val paths = _state.value.selection.filter(FileBin::holds)
+        clearSelection()
+        if (paths.isEmpty()) return
+        enqueue(FileOpKind.RESTORE, paths.size) { progress ->
+            val result = FileBin.restore(app, paths, progress)
+            withContext(Dispatchers.Main) { report(result, FileNotice.Kind.RESTORED) }
         }
     }
 
@@ -1877,6 +1943,7 @@ internal class FileManagerController(
             is FileAction.OpenFolder -> openPath(action.path)
             FileAction.OpenPlaces -> show(FileView.Places)
             FileAction.OpenRecent -> show(FileView.Recent)
+            FileAction.OpenBin -> show(FileView.Bin)
             is FileAction.OpenCategory -> show(FileView.Category(action.category))
             is FileAction.OpenShortcut -> show(FileView.Folder(FilePlaces.folderOf(action.shortcut).path))
             is FileAction.OpenTree -> openTree(action.tree)
@@ -1922,7 +1989,9 @@ internal class FileManagerController(
             FileAction.Move -> copyOrMove(move = true)
             FileAction.Paste -> paste()
             FileAction.ClearClip -> _state.update { it.copy(clip = null) }
-            FileAction.AskDelete -> _state.update { it.copy(confirmDelete = true) }
+            FileAction.AskDelete -> askDelete()
+            FileAction.AskEmptyBin -> _state.update { it.copy(confirmDelete = true, deleteKind = DeleteKind.EMPTY_BIN) }
+            FileAction.Restore -> restore()
             is FileAction.AnswerDelete ->
                 if (action.yes) delete() else _state.update { it.copy(confirmDelete = false) }
             FileAction.CancelOp -> cancelOp()

@@ -21,4 +21,15 @@ data class FilesToolSettings(
     val showHidden: Boolean = false,
     /** Folders come before files whatever the sort; off, they sort among the files. */
     val foldersFirst: Boolean = true,
+    /** How long a deleted file waits in the recycle bin before it is gone for good (#1953). */
+    val recycleBin: FilesRecycleBin = FilesRecycleBin.MONTH,
 )
+
+/** The Files tool's recycle bin: [days] a deleted file is kept, 0 for no bin, below 0 until it is emptied by hand. */
+enum class FilesRecycleBin(val days: Int) {
+    OFF(0),
+    WEEK(7),
+    MONTH(30),
+    QUARTER(90),
+    FOREVER(-1),
+}

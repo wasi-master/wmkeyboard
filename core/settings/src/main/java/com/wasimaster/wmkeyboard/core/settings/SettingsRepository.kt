@@ -15686,6 +15686,7 @@ class SettingsRepository(private val context: Context) {
         private val FILES_THUMBNAILS = booleanPreferencesKey("files_thumbnails")
         private val FILES_SHOW_HIDDEN = booleanPreferencesKey("files_show_hidden")
         private val FILES_FOLDERS_FIRST = booleanPreferencesKey("files_folders_first")
+        private val FILES_RECYCLE_BIN = stringPreferencesKey("files_recycle_bin")
         private val BROWSER_KEEP_HISTORY = booleanPreferencesKey("browser_keep_history")
         private val BROWSER_TALL = booleanPreferencesKey("browser_tall")
         private val BROWSER_TEXT_ZOOM = intPreferencesKey("browser_text_zoom")
@@ -17146,6 +17147,9 @@ class SettingsRepository(private val context: Context) {
                 thumbnails = p[FILES_THUMBNAILS] ?: defaults.filesTool.thumbnails,
                 showHidden = p[FILES_SHOW_HIDDEN] ?: defaults.filesTool.showHidden,
                 foldersFirst = p[FILES_FOLDERS_FIRST] ?: defaults.filesTool.foldersFirst,
+                recycleBin = p[FILES_RECYCLE_BIN]
+                    ?.let { runCatching { FilesRecycleBin.valueOf(it) }.getOrNull() }
+                    ?: defaults.filesTool.recycleBin,
             ),
             icons = readIcons(p, defaults),
             incognito = p[INCOGNITO] ?: defaults.incognito,
@@ -30794,6 +30798,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setFilesFoldersFirst(value: Boolean) =
         editPrefs { it[FILES_FOLDERS_FIRST] = value }
+
+    suspend fun setFilesRecycleBin(value: FilesRecycleBin) =
+        editPrefs { it[FILES_RECYCLE_BIN] = value.name }
 
     suspend fun setBrowserKeepHistory(value: Boolean) =
         editPrefs { it[BROWSER_KEEP_HISTORY] = value }

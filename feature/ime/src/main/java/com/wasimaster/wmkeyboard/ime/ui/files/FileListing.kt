@@ -142,6 +142,10 @@ internal fun Crumbs(ui: FileManagerUi, pane: FilePane, active: Boolean, act: (Fi
                     CrumbGap()
                     Crumb(stringResource(R.string.ime_files_recent_files), current = true) {}
                 }
+                FileView.Bin -> {
+                    CrumbGap()
+                    Crumb(stringResource(R.string.ime_files_bin), current = true) {}
+                }
                 is FileView.Category -> {
                     CrumbGap()
                     Crumb(stringResource(categoryLabel(view.category)), current = true) {}
@@ -235,6 +239,7 @@ internal fun Listing(
                             query != null -> R.string.ime_files_search_empty
                             pane.unreadable && remote -> R.string.ime_files_unreadable_remote
                             pane.unreadable -> R.string.ime_files_unreadable
+                            pane.view == FileView.Bin -> R.string.ime_files_bin_empty
                             filtered -> R.string.ime_files_empty_filtered
                             else -> R.string.ime_files_empty
                         },

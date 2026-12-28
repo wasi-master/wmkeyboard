@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.ime.files
 
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
+import com.wasimaster.wmkeyboard.core.files.FileBin
 import com.wasimaster.wmkeyboard.core.files.FileCategory
 import com.wasimaster.wmkeyboard.core.files.FileDetails
 import com.wasimaster.wmkeyboard.core.files.FileEntry
@@ -77,6 +78,10 @@ data class FileManagerUi(
     /** What waits behind [op], in order. */
     val queued: List<FileOpKind> = emptyList(),
     val confirmDelete: Boolean = false,
+    /** What the question behind [confirmDelete] is about. */
+    val deleteKind: DeleteKind = DeleteKind.FOREVER,
+    /** How many things the recycle bin holds (#1953). */
+    val binCount: Int = 0,
     /** A folder added through the picker, asked about before it comes off the list. */
     val confirmRemoveTree: FileTree? = null,
     val clash: ClashAsk? = null,
@@ -118,6 +123,9 @@ data class FileManagerUi(
         get() = request != null && selection.isNotEmpty() && selection.size <= request.limit &&
             selection.none { it in selectedFolders || File(it).isDirectory }
 
+    /** Something picked is in the recycle bin, where what can be done is put it back or delete it for good. */
+    val selectionInBin: Boolean get() = selection.any(FileBin::holds)
+
     /** Files only, so Send and Share have something they can hand over. */
     val selectionIsFiles: Boolean get() = selection.isNotEmpty() && selectedFolders.isEmpty()
 }
@@ -131,7 +139,12 @@ data class FilePrefs(
     val thumbnails: Boolean = true,
     val showHidden: Boolean = false,
     val foldersFirst: Boolean = true,
+    /** How long a deleted file waits in the recycle bin, in days: 0 for no bin, below 0 until it is emptied. */
+    val binDays: Int = 0,
 )
+
+/** The three things a delete can be: into the recycle bin, for good, or the whole bin emptied. */
+enum class DeleteKind { TO_BIN, FOREVER, EMPTY_BIN }
 
 /** One list of the manager: what it shows, what that holds, and where it has been. */
 data class FilePane(
@@ -150,6 +163,9 @@ data class FilePane(
 sealed interface FileView {
     data object Places : FileView
     data object Recent : FileView
+
+    /** What was deleted and can still be put back, the last first (#1953). */
+    data object Bin : FileView
 
     /** Every file of one kind on the phone, from the media index. */
     data class Category(val category: FileCategory) : FileView
@@ -183,12 +199,12 @@ data class FileOpUi(
     val fraction: Float?
         get() = when {
             bytesTotal > 0 -> (bytesDone.toFloat() / bytesTotal).coerceIn(0f, 1f)
-            total > 0 && (kind == FileOpKind.DELETE || kind == FileOpKind.CONVERT) -> (done.toFloat() / total).coerceIn(0f, 1f)
+            total > 0 && (kind == FileOpKind.DELETE || kind == FileOpKind.CONVERT || kind == FileOpKind.RESTORE) -> (done.toFloat() / total).coerceIn(0f, 1f)
             else -> null
         }
 }
 
-enum class FileOpKind { COPY, MOVE, DELETE, ZIP, UNZIP, CONVERT, SEND }
+enum class FileOpKind { COPY, MOVE, DELETE, ZIP, UNZIP, CONVERT, SEND, RESTORE }
 
 /** Names already taken where a copy or move is going: which ones, which is being asked about, and whether one answer does for all. */
 data class ClashAsk(
@@ -220,7 +236,7 @@ data class ConvertChoice(
     val options: List<com.wasimaster.wmkeyboard.core.plugins.PluginSettingSpec>,
 )
 
-enum class UndoKind { COPY, MOVE, RENAME, NEW_FOLDER, ZIP, UNZIP, CONVERT, DUPLICATE }
+enum class UndoKind { COPY, MOVE, RENAME, NEW_FOLDER, ZIP, UNZIP, CONVERT, DUPLICATE, DELETE }
 
 data class FileUndoUi(val kind: UndoKind, val count: Int)
 
@@ -330,7 +346,7 @@ data class FileNotice(val kind: Kind, val count: Int = 0, val text: String = "")
     enum class Kind {
         COPIED, MOVED, DELETED, FAILED, LIMIT, BAD_NAME, TREE_REMOVED, NO_APP,
         ZIPPED, UNZIPPED, ZIP_FAILED, CONVERTED, CONVERT_FAILED, SKIPPED, UNDONE, UNDO_FAILED, PATH_COPIED, TEXT_COPIED, PINNED, UNPINNED,
-        FIELD_REFUSED, SENT, TOO_BIG_TO_TYPE, QUEUED, HASH_COPIED,
+        FIELD_REFUSED, SENT, TOO_BIG_TO_TYPE, QUEUED, HASH_COPIED, BINNED, RESTORED,
     }
 }
 
@@ -390,6 +406,7 @@ sealed interface FileAction {
     data class OpenFolder(val path: String) : FileAction
     data object OpenPlaces : FileAction
     data object OpenRecent : FileAction
+    data object OpenBin : FileAction
     data class OpenCategory(val category: FileCategory) : FileAction
     data class OpenShortcut(val shortcut: FileShortcut) : FileAction
     data class OpenTree(val tree: FileTree) : FileAction
@@ -436,6 +453,10 @@ sealed interface FileAction {
     data object ClearClip : FileAction
     data object AskDelete : FileAction
     data class AnswerDelete(val yes: Boolean) : FileAction
+
+    /** The picked things in the bin, back where they were. */
+    data object Restore : FileAction
+    data object AskEmptyBin : FileAction
     data object CancelOp : FileAction
     data object Rename : FileAction
     data object Duplicate : FileAction

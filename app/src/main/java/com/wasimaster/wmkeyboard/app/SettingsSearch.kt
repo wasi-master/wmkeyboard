@@ -4274,6 +4274,7 @@ private fun SearchStrings.sendRows(): List<SettingsSearchEntry> = listOf(
     toolEntry(ToolbarTool.FILES, R.string.files_tool_thumbnails_title, R.string.files_tool_thumbnails_subtitle),
     toolEntry(ToolbarTool.FILES, R.string.files_tool_folders_first_title, R.string.files_tool_folders_first_subtitle),
     toolEntry(ToolbarTool.FILES, R.string.files_tool_show_hidden_title, R.string.files_tool_show_hidden_subtitle),
+    toolEntry(ToolbarTool.FILES, R.string.files_tool_recycle_bin_title, R.string.files_tool_recycle_bin_subtitle),
     toolEntry(ToolbarTool.SEND_FILES, R.string.send_instance_title, R.string.send_instance_subtitle),
     toolEntry(ToolbarTool.SEND_FILES, R.string.send_expire_title, R.string.send_expire_subtitle),
     toolEntry(ToolbarTool.SEND_FILES, R.string.send_downloads_title, R.string.send_downloads_subtitle),

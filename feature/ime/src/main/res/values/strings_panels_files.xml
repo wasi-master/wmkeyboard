@@ -68,7 +68,37 @@
         <item quantity="one">Delete %d item?</item>
         <item quantity="other">Delete %d items?</item>
     </plurals>
-    <string name="ime_files_delete_body">Folders go with everything in them. This is permanent: Android has no recycle bin for files.</string>
+    <string name="ime_files_delete_body">Folders go with everything in them. This is permanent.</string>
+    <!-- %d is how many days a deleted file is kept. -->
+    <plurals name="ime_files_delete_to_bin_days">
+        <item quantity="one">Folders go with everything in them. You can put them back from the recycle bin, under Places, for %d day.</item>
+        <item quantity="other">Folders go with everything in them. You can put them back from the recycle bin, under Places, for %d days.</item>
+    </plurals>
+    <string name="ime_files_delete_to_bin">Folders go with everything in them. You can put them back from the recycle bin, under Places, until you empty it.</string>
+    <!-- The recycle bin (#1953): its row under Places, and what can be done there. -->
+    <string name="ime_files_bin">Recycle bin</string>
+    <plurals name="ime_files_bin_count">
+        <item quantity="one">%d deleted item</item>
+        <item quantity="other">%d deleted items</item>
+    </plurals>
+    <string name="ime_files_bin_empty">The recycle bin is empty. Files you delete here wait in it, and you can put them back.</string>
+    <string name="ime_files_bin_restore">Put back</string>
+    <string name="ime_files_bin_delete">Delete for good</string>
+    <string name="ime_files_bin_empty_it">Empty the recycle bin</string>
+    <string name="ime_files_bin_empty_title">Empty the recycle bin?</string>
+    <plurals name="ime_files_bin_empty_body">
+        <item quantity="one">%d deleted item goes for good.</item>
+        <item quantity="other">%d deleted items go for good.</item>
+    </plurals>
+    <string name="ime_files_op_restore">Putting back %1$d of %2$d</string>
+    <plurals name="ime_files_notice_binned">
+        <item quantity="one">Moved %d item to the recycle bin</item>
+        <item quantity="other">Moved %d items to the recycle bin</item>
+    </plurals>
+    <plurals name="ime_files_notice_restored">
+        <item quantity="one">Put back %d item</item>
+        <item quantity="other">Put back %d items</item>
+    </plurals>
     <string name="ime_files_delete_yes">Delete</string>
     <string name="ime_files_delete_no">Cancel</string>
 

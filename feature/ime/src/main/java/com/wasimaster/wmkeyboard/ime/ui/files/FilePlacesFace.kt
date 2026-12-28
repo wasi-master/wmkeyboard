@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.files.FileShortcut
 import com.wasimaster.wmkeyboard.core.files.FileTree
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Cloud
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Dns
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Folder
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
@@ -46,6 +47,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PushPin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Smartphone
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Storage
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Usb
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.files.FileAction
@@ -82,8 +84,13 @@ internal fun placeTargets(ui: FileManagerUi): List<FileAction> = buildList {
         ui.remotes.forEach { add(FileAction.OpenRemote(it)) }
         add(FileAction.AddRemote)
     }
+    if (ui.showsBin) add(FileAction.OpenBin)
     if (!ui.access && ui.canAskAccess) add(FileAction.AskPermission)
 }
+
+/** The recycle bin has a row while deleted files go to it, and with the setting off for as long as something is in it. */
+private val FileManagerUi.showsBin: Boolean
+    get() = binCount > 0 || (prefs.binDays != 0 && (access || trees.isNotEmpty()))
 
 /**
  * Places, as the owner picked (1A): a card per storage volume with how
@@ -243,6 +250,18 @@ internal fun PlacesFace(ui: FileManagerUi, focused: Int?, compact: Boolean, act:
                     kb.secondaryText,
                     addRemoteFocus,
                 ) { act(FileAction.AddRemote) }
+            }
+        }
+        if (ui.showsBin) {
+            val binFocus = next()
+            item(key = "bin") {
+                PlaceRow(
+                    stringResource(R.string.ime_files_bin),
+                    pluralStringResource(R.plurals.ime_files_bin_count, ui.binCount, ui.binCount).takeIf { ui.binCount > 0 },
+                    Icons.Outlined.Delete,
+                    kb.secondaryText,
+                    binFocus,
+                ) { act(FileAction.OpenBin) }
             }
         }
         if (!ui.access && ui.canAskAccess) {
