@@ -3,9 +3,11 @@
 # it also lists in small letters at a small fraction of the capital's count
 # (John, Tom, England, America: 60 or more below on its 0..255 scale). Apache-2.0,
 # Copyright (C) The Android Open Source Project.
+# The names from the hand-placed block at the end of en.txt are ours (#1903).
 ABC
 AI
 APB
+API
 ASAP
 ATM
 AWOL
@@ -39,6 +41,7 @@ Agatha
 Agnes
 Ahmed
 Aidan
+Airbnb
 Aires
 Aisha
 Ajay
@@ -126,6 +129,7 @@ Annette
 Annie
 Antarctica
 Anthony
+Anthropic
 Antoine
 Anton
 Antonia
@@ -198,6 +202,7 @@ Baltimore
 Bambi
 Bangalore
 Bangkok
+Bangladesh
 Barbara
 Barcelona
 Barclay
@@ -265,12 +270,14 @@ Bianca
 Bigfoot
 Billie
 Birmingham
+Bitcoin
 Blaine
 Blair
 Blake
 Blanca
 Blanche
 Blondie
+Bluetooth
 Bob
 Bobbie
 Bolivia
@@ -354,6 +361,7 @@ CIA
 CNN
 CPR
 CSI
+CSS
 Cabot
 Cadillac
 Caesar
@@ -383,6 +391,7 @@ Candace
 Candice
 Candis
 Cantonese
+Canva
 Capone
 Cara
 Carey
@@ -445,6 +454,7 @@ Charleston
 Charley
 Charlie
 Charlotte
+ChatGPT
 Che
 Chelsea
 Chen
@@ -542,6 +552,7 @@ Cosmo
 Costa
 Costello
 Courtney
+Covid
 Craig
 Crawford
 Crichton
@@ -611,6 +622,7 @@ Deborah
 Debra
 December
 Dee
+DeepSeek
 Del
 Delaney
 Delgado
@@ -646,6 +658,7 @@ Dina
 Dinah
 Dino
 Dion
+Discord
 Disney
 Disneyland
 Dixie
@@ -676,6 +689,7 @@ Doyle
 Dr
 Dracula
 Driscoll
+Dropbox
 Duane
 Dubai
 Dublin
@@ -768,6 +782,7 @@ Estelle
 Esther
 Ethan
 Ethel
+Etsy
 Eugene
 Eunice
 Europe
@@ -809,10 +824,12 @@ Ferguson
 Fernando
 Ferrari
 Fidel
+Figma
 Finland
 Finn
 Finnish
 Fiona
+Firefox
 Fischer
 Fitz
 Fitzgerald
@@ -830,6 +847,7 @@ Foley
 Forbes
 Forrest
 Forrester
+Fortnite
 Fran
 France
 Frances
@@ -861,7 +879,9 @@ Freya
 Friday
 Fridays
 Fritz
+GIF
 GPS
+GPT
 Gabe
 Gabi
 Gabriel
@@ -916,12 +936,15 @@ Ginny
 Gino
 Giorgio
 Giovanni
+GitHub
+GitLab
 Giulia
 Giuseppe
 Gladys
 Glasgow
 Glenn
 Gloria
+Gmail
 Goa
 Godfrey
 Godzilla
@@ -971,6 +994,7 @@ Gwen
 HIV
 HK
 HQ
+HTML
 Hagen
 Hailey
 Haiti
@@ -1071,6 +1095,7 @@ Howard
 Howie
 Hoyt
 Huang
+Huawei
 Hubble
 Hubert
 Huck
@@ -1080,6 +1105,7 @@ Hugh
 Hughes
 Hugo
 Hui
+Hulu
 Humphrey
 Hungarian
 Hungary
@@ -1142,6 +1168,7 @@ Italy
 Ivan
 Izzy
 JFK
+JSON
 Jackie
 Jackson
 Jacky
@@ -1173,6 +1200,7 @@ Japanese
 Jared
 Jarvis
 Jason
+JavaScript
 Javier
 Jean
 Jeanette
@@ -1335,6 +1363,7 @@ Kong
 Korea
 Korean
 Koreans
+Kotlin
 Kowalski
 Kramer
 Kris
@@ -1344,6 +1373,7 @@ Kristen
 Kristin
 Kristina
 Ku
+Kubernetes
 Kumar
 Kurt
 Kyle
@@ -1351,6 +1381,7 @@ Kylie
 Kyoto
 LAN
 LAPD
+LLM
 LSD
 Lacey
 Lafayette
@@ -1420,7 +1451,9 @@ Lincoln
 Linda
 Lindsay
 Lindsey
+LinkedIn
 Linus
+Linux
 Lionel
 Lisa
 Lisbon
@@ -1490,6 +1523,7 @@ MTV
 Mabel
 Mac
 MacArthur
+MacBook
 MacDonald
 MacLeod
 Macau
@@ -1646,6 +1680,7 @@ Michigan
 Mick
 Micki
 Micky
+Microsoft
 Middleton
 Midwest
 Miguel
@@ -1661,6 +1696,7 @@ Milwaukee
 Mimi
 Mina
 Mindy
+Minecraft
 Minnesota
 Minnie
 Mira
@@ -1753,6 +1789,7 @@ Nellie
 Nelly
 Neptune
 Nero
+Netflix
 Netherlands
 Nevada
 Neville
@@ -1777,6 +1814,7 @@ Nikolai
 Nile
 Niles
 Nina
+Nintendo
 Nixon
 Noah
 Nobel
@@ -1793,6 +1831,7 @@ Norway
 Norwegian
 Novak
 November
+Nvidia
 Oakland
 Obama
 October
@@ -1815,6 +1854,8 @@ Olympics
 Olympus
 Omaha
 Omar
+OnePlus
+OpenAI
 Ophelia
 Oprah
 Oregon
@@ -1836,6 +1877,7 @@ Owens
 Oxford
 Ozzy
 PC
+PDF
 PR
 Pablo
 Paco
@@ -1867,6 +1909,7 @@ Paulie
 Pauline
 Paulo
 Pavel
+PayPal
 Payne
 Pearce
 Pearson
@@ -1907,10 +1950,13 @@ Pierre
 Pietro
 Pilar
 Pinocchio
+Pinterest
 Pitt
 Pittsburgh
 Plato
+PlayStation
 Pluto
+Pokemon
 Poland
 Polly
 Poole
@@ -1931,6 +1977,7 @@ Prix
 Prue
 Puerto
 Punjab
+QR
 Quebec
 Queenie
 Quentin
@@ -1960,6 +2007,7 @@ Raymond
 Reagan
 Realtor
 Rebecca
+Reddit
 Reese
 Regan
 Reggie
@@ -2009,6 +2057,7 @@ Roberto
 Roberts
 Robertson
 Robinson
+Roblox
 Robyn
 Rocco
 Rochelle
@@ -2067,6 +2116,7 @@ Ruthie
 Ryan
 Ryder
 SATs
+SQL
 SUV
 Sabine
 Sacramento
@@ -2083,6 +2133,7 @@ Samantha
 Samaritan
 Sammy
 Samson
+Samsung
 Samuel
 San
 Sanchez
@@ -2156,6 +2207,7 @@ Sherman
 Sherwood
 Shirley
 Shiva
+Shopify
 Shu
 Siberia
 Sicily
@@ -2178,11 +2230,14 @@ Singapore
 Singh
 Siobhan
 Sioux
+Siri
 Skye
+Skype
 Slade
 Sloan
 Sloane
 Smitty
+Snapchat
 Socrates
 Sofia
 Soho
@@ -2194,6 +2249,7 @@ Sonya
 Sophia
 Sophie
 Sox
+SpaceX
 Spain
 Spaniards
 Spanish
@@ -2201,6 +2257,7 @@ Spartacus
 Spence
 Spencer
 Spock
+Spotify
 Springfield
 Sri
 Stacey
@@ -2213,6 +2270,7 @@ Stanton
 Starbuck
 Starbucks
 Stargate
+Starlink
 Staten
 Steele
 Stefan
@@ -2310,6 +2368,7 @@ Thursdays
 Tia
 Tibet
 Tiffany
+TikTok
 Tim
 Timmy
 Tina
@@ -2349,12 +2408,17 @@ Tuesdays
 Turkish
 Turks
 Tyler
+TypeScript
 Tyrone
 Tyson
 UFO
 UK
 UN
+URL
 USA
+USB
+Uber
+Ubuntu
 Ukraine
 Ukrainian
 Ulysses
@@ -2363,6 +2427,7 @@ Ursula
 Utah
 VIP
 VP
+VPN
 Valentina
 Valeria
 Valerie
@@ -2412,6 +2477,7 @@ Wagner
 Walden
 Wales
 Wallace
+Walmart
 Walsh
 Walt
 Walter
@@ -2443,8 +2509,10 @@ Wes
 Wesley
 Westminster
 Weston
+WhatsApp
 Whitman
 Whitney
+Wikipedia
 Wilbur
 Wilcox
 Wilde
@@ -2466,10 +2534,13 @@ Winston
 Wisconsin
 Wolfe
 Wong
+WordPress
 Wyatt
 Wyoming
 Xavier
+Xbox
 Xena
+Xiaomi
 Yale
 Yamamoto
 Yankee
@@ -2493,6 +2564,7 @@ Zane
 Zealand
 Zeke
 Zelda
+Zelensky
 Zeus
 Zhang
 Zhao
@@ -2502,5 +2574,8 @@ Zoe
 Zulu
 Zurich
 eBay
+iCloud
+iOS
+iPad
 iPhone
 iPod
