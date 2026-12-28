@@ -179,6 +179,8 @@ On the Play edition, a refusal that can pass by itself (the connection dropping,
 | It was not the expected file | The bytes did not match the checksum built into the app and were deleted. Retry, clear any GitHub mirror, or try another network. |
 | Data saving held it back | Switch to Wi-Fi or turn [Data saver](/privacy/data-saver/) off. |
 
+On Android 10 and older there was a second way for this to fail, up to version 0.6.9. The library of ML Kit's text reader, its barcode reader or its translation downloaded fine, and then Android couldn't find it, so the tool reported an error however often you tried again. Later versions tell Android where the file is.
+
 ## The Diagnostics screen
 
 <SettingsPath path="About / Diagnostics" />

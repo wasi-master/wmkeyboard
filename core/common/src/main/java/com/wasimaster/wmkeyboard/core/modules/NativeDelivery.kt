@@ -39,7 +39,9 @@ import java.io.IOException
  *   LiteRT, LiteRT-LM) cannot be redirected, so its facade calls [preload]
  *   first: a plain `dlopen` from the always-shipped engine library puts it in
  *   the class loader's namespace under its soname, where the dependency's own
- *   call finds it.
+ *   call finds it. Android 10 and older look only in the class loader's
+ *   directories, so there the file's own directory joins them
+ *   ([NativeLibraryPath]).
  *
  * Nothing here runs on a build without the pin table, which is every Play
  * build and every build that bundles its libraries.
@@ -152,6 +154,8 @@ object NativeDelivery {
                 DebugLog.w(TAG, "dlopen lib$name.so failed: $error")
                 return false
             }
+            // Android 10 and older never ask the linker for the name.
+            file.parentFile?.let(NativeLibraryPath::add)
             // Registered with ART as well, so the dependency's native methods
             // resolve whatever its own System.loadLibrary finds. The class
             // loader's search also walks /system/lib64, and a device that ships
