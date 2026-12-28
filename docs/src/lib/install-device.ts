@@ -1,0 +1,58 @@
+/**
+ * What the Install dialog is being read on, as far as it changes which way of
+ * getting the app comes first.
+ *
+ *   android  Google Play works here.
+ *   private  F-Droid first: a recent Huawei has no Play Store, and someone on
+ *            GrapheneOS or in a privacy browser would rather not use it.
+ *   amazon   A Fire tablet: no Play Store, so the app file first.
+ *   desktop  A computer: the app file is the one thing it can download.
+ *   ios      There is no version to install.
+ */
+export type Device = 'android' | 'private' | 'amazon' | 'desktop' | 'ios';
+
+export type Source = 'play' | 'fdroid' | 'github';
+
+export const ORDER: Record<Exclude<Device, 'ios'>, Source[]> = {
+	android: ['play', 'fdroid', 'github'],
+	private: ['fdroid', 'github', 'play'],
+	amazon: ['github', 'fdroid', 'play'],
+	desktop: ['github', 'fdroid', 'play'],
+};
+
+export type Signals = {
+	ua: string;
+	/** `navigator.platform` */
+	platform?: string;
+	touchPoints?: number;
+	/** `navigator.userAgentData.brands`, names only */
+	brands?: string[];
+	/** The `model` client hint, which takes an async call to read. */
+	model?: string;
+};
+
+export function deviceOf({ ua, platform = '', touchPoints = 0, brands = [], model }: Signals): Device {
+	// Before the iPad test: Silk's desktop view calls itself a Mac, on a touch screen.
+	if (/\bSilk\//.test(ua) || /Android.*\bKF[A-Z]{2,}\b/.test(ua)) return 'amazon';
+	// iPadOS reports itself as a Mac; a touch screen gives it away.
+	if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)) return 'ios';
+	if (/Huawei|HMSCore|HarmonyOS|OpenHarmony/i.test(ua)) return 'private';
+	// Chrome asks for desktop sites on a large Android tablet and says X11, but the processor is still ARM.
+	const android = /Android/i.test(ua) || (/X11; Linux/.test(ua) && touchPoints > 1 && /Linux (arm|aarch64)/.test(platform));
+	if (!android) return 'desktop';
+	// GrapheneOS can't be read directly. Its browser, Vanadium, passes for Chrome
+	// but gives the phone's model as "K", where Chrome gives the real one.
+	const vanadium = model === 'K';
+	const privacyBrowser = brands.some((b) => /Brave|DuckDuckGo/.test(b)) || /DuckDuckGo\/|\b(Focus|Klar)\//.test(ua);
+	return vanadium || privacyBrowser ? 'private' : 'android';
+}
+
+/**
+ * Which app file to start on. Many Fire tablets run 32-bit apps only and
+ * nothing here says which, so they start on the one that always works.
+ */
+export function abiFor(device: Device, platform = ''): 'arm64-v8a' | 'armeabi-v7a' | 'universal' {
+	if (device === 'amazon') return 'universal';
+	// A 64-bit phone says armv8l or aarch64, even from a 32-bit browser.
+	return device !== 'desktop' && /armv7/.test(platform) ? 'armeabi-v7a' : 'arm64-v8a';
+}

@@ -7,10 +7,12 @@
  * computer points at: scan it and the phone opens straight onto this dialog.
  *
  * Written for someone who was handed the docs link and has never installed an
- * app outside a store: Google Play first and largest, then the APK as a direct
- * download with the "allow this source" step spelled out, then F-Droid for
- * people who already use it. The button keeps its href to the installation
- * page, so with no script it still goes somewhere useful.
+ * app outside a store. The first choice is the largest, and which one that is
+ * depends on the device (src/lib/install-device.ts): Google Play on most
+ * phones, F-Droid where Google isn't there or isn't wanted, the app file on a
+ * computer or a Fire tablet. An iPhone gets no choices, only the news and a
+ * way to pass the link on. The button keeps its href to the installation page,
+ * so with no script it still goes somewhere useful.
  */
 import { INSTALL_SOURCES } from '../lib/install-links.mjs';
 import { BRAND_PATHS } from '../lib/brand-icons.mjs';
@@ -18,6 +20,8 @@ import { SITE_URL } from '../site.mjs';
 
 const src = Object.fromEntries(INSTALL_SOURCES.map((s) => [s.id, s]));
 const { play, github, fdroid } = src;
+/** The SupportKori page, as on /start/supporters/. */
+const DONATE_URL = 'https://www.supportkori.com/wasimaster';
 const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 ---
 
@@ -32,9 +36,20 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 	<h2 class="wm-inst-title" id="wm-inst-title">Install WM Keyboard</h2>
 
 	<!-- iPhone / iPad -->
-	<p class="wm-inst-warn" data-for="ios" hidden>
-		WM Keyboard is only for Android. It can't be installed on an iPhone or iPad.
-	</p>
+	<div class="wm-inst-ios" data-for="ios" hidden>
+		<p class="wm-inst-warn">
+			<strong>There's no iPhone or iPad version yet.</strong> WM Keyboard only runs on Android for now. Donations can help
+			make an iOS version happen.
+		</p>
+		<a class="wm-inst-btn is-primary" href={DONATE_URL} rel="noopener" target="_blank">Donate</a>
+		<div class="wm-inst-desk">
+			<div class="wm-inst-qr"><canvas width="224" height="224" aria-label="QR code that opens this page on another device"></canvas></div>
+			<p>
+				<strong>Have an Android phone too?</strong> Point its camera at this code, or send the link to it or to your computer.
+			</p>
+		</div>
+		<button type="button" class="wm-inst-btn" id="wm-inst-share">Share the link</button>
+	</div>
 
 	<!-- a computer: the app goes on the phone -->
 	<div class="wm-inst-desk" data-for="desktop" hidden>
@@ -45,36 +60,66 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		</p>
 	</div>
 
-	<p class="wm-inst-lead">Pick <strong>one</strong> of these. If you're not sure, use Google Play.</p>
+	<p class="wm-inst-lead" data-for="android">Pick <strong>one</strong> of these. If you're not sure, use Google Play.</p>
+	<p class="wm-inst-lead" data-for="private" hidden>
+		Pick <strong>one</strong> of these. If you're not sure, use F&#8209;Droid. It doesn't need a Google account.
+	</p>
+	<p class="wm-inst-lead" data-for="amazon" hidden>
+		Fire tablets don't come with the Play Store. Pick <strong>one</strong> of these. If you're not sure, download the app file.
+	</p>
+	<p class="wm-inst-lead" data-for="desktop" hidden>
+		Or get it from here. Pick <strong>one</strong> of these. If you're not sure, download the app file.
+	</p>
 
-	<ol class="wm-inst-list">
-		<li class="wm-inst-opt is-main">
+	<ol class="wm-inst-list" data-for="android private amazon desktop">
+		<li class="wm-inst-opt is-main" data-source="play">
 			<div class="wm-inst-head">
 				<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d={icon('googleplay')}></path></svg>
 				<span>
 					<strong>Google Play</strong>
-					<span class="wm-inst-badge">Easiest</span>
+					<span class="wm-inst-badge" data-badge>Easiest</span>
 				</span>
 			</div>
-			<p>Opens the Play Store. Tap <b>Install</b> and you're done. It keeps itself up to date.</p>
+			<p data-for="android">Opens the Play Store. Tap <b>Install</b> and you're done. It keeps itself up to date.</p>
+			<p data-for="private" hidden>If this phone has the Play Store. You need to be signed in to Google.</p>
+			<p data-for="amazon" hidden>Only if you've added the Play Store to this tablet yourself.</p>
+			<p data-for="desktop" hidden>
+				Sign in with the Google account your phone uses, press <b>Install</b> and pick the phone. The app installs there.
+			</p>
 			<a class="wm-inst-btn is-primary" href={play.url} rel="noopener" target="_blank">Open Google Play</a>
 		</li>
 
-		<li class="wm-inst-opt">
+		<li class="wm-inst-opt" data-source="fdroid">
 			<div class="wm-inst-head">
 				<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d={icon('fdroid')}></path></svg>
-				<strong>F-Droid</strong>
+				<span>
+					<strong>F-Droid</strong>
+					<span class="wm-inst-badge" data-badge hidden>Recommended</span>
+				</span>
 			</div>
-			<p>If you already use the F-Droid app store. New versions reach it a little later.</p>
+			<p data-for="android amazon desktop">If you already use the F-Droid app store. New versions reach it a little later.</p>
+			<p data-for="private" hidden>
+				A store for free and open-source apps, with no account. Its build leaves out Google's ML Kit and LiteRT. New versions
+				reach it a little later.
+			</p>
 			<a class="wm-inst-btn" href={fdroid.url} rel="noopener" target="_blank">Open F-Droid</a>
 		</li>
 
-		<li class="wm-inst-opt">
+		<li class="wm-inst-opt" data-source="github">
 			<div class="wm-inst-head">
 				<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d={icon('github')}></path></svg>
-				<strong>Download the app file</strong>
+				<span>
+					<strong>Download the app file</strong>
+					<span class="wm-inst-badge" data-badge hidden>Recommended</span>
+				</span>
 			</div>
-			<p>For phones without the Play Store, or if you'd rather skip it. The app checks for its own updates.</p>
+			<p data-for="android private">
+				For phones without the Play Store, or if you'd rather skip it. The app checks for its own updates.
+			</p>
+			<p data-for="amazon" hidden>Installs without a store. The app checks for its own updates.</p>
+			<p data-for="desktop" hidden>
+				Download it here, then copy it to your phone and open it there. The app checks for its own updates.
+			</p>
 			<form class="wm-inst-pick" id="wm-inst-pick" aria-label="Which app file">
 				<fieldset>
 					<legend>Phone</legend>
@@ -88,10 +133,14 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 			<details class="wm-inst-how">
 				<summary>How do I install a downloaded app?</summary>
 				<ol>
-					<li>Tap <b>Download</b> above and wait for it to finish.</li>
-					<li>Tap the finished download, in the notification or in your <b>Downloads</b>.</li>
+					<li>Press <b>Download</b> above and wait for it to finish.</li>
+					<li data-for="desktop" hidden>Copy the file to your phone, with a USB cable or through a cloud drive.</li>
+					<li data-for="desktop" hidden>On the phone, open the file from its file manager.</li>
+					<li data-for="android private amazon">
+						Tap the finished download, in the notification or in your <b>Downloads</b>.
+					</li>
 					<li>
-						If the phone says it isn't allowed to install apps from this source, tap <b>Settings</b>, turn on <b>Allow from
+						If the device says it isn't allowed to install apps from this source, tap <b>Settings</b>, turn on <b>Allow from
 						this source</b>, then go back.
 					</li>
 					<li>Tap <b>Install</b>.</li>
@@ -104,13 +153,15 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		</li>
 	</ol>
 
-	<p class="wm-inst-after">
+	<p class="wm-inst-after" data-for="android private amazon desktop">
 		<b>After installing:</b> open WM Keyboard. It walks you through switching it on.{' '}
 		<a href="/start/setup/">Setting it up</a> · <a href="/start/installation/">Full install guide</a>
 	</p>
 </dialog>
 
 <script>
+	import { abiFor, deviceOf, ORDER, type Device } from '../lib/install-device';
+
 	// functions/api/apk.ts: with `?abi=` it redirects to that APK of the latest
 	// release, without it lists all three with their sizes.
 	const APK_API = '/api/apk';
@@ -119,7 +170,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 	const HINTS: Record<string, string> = {
 		'arm64-v8a': '',
 		'armeabi-v7a': 'For phones from before about 2017.',
-		universal: 'Works on any phone, at a bigger download.',
+		universal: 'Works on any phone or tablet, at a bigger download.',
 	};
 
 	type Apks = Record<string, { url: string; bytes: number } | undefined>;
@@ -129,14 +180,19 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		if (!dialog || dialog.dataset.ready) return;
 		dialog.dataset.ready = '1';
 
-		const ua = navigator.userAgent;
-		const isAndroid = /Android/i.test(ua);
-		// iPadOS reports itself as a Mac; a touch screen gives it away.
-		const isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-		const show = (key: string, on: boolean) =>
-			dialog.querySelectorAll<HTMLElement>(`[data-for="${key}"]`).forEach((n) => (n.hidden = !on));
-		show('ios', isIos);
-		show('desktop', !isAndroid && !isIos);
+		const nav = navigator as Navigator & {
+			userAgentData?: {
+				brands?: { brand: string }[];
+				getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string }>;
+			};
+		};
+		const signals = {
+			ua: nav.userAgent,
+			platform: nav.platform,
+			touchPoints: nav.maxTouchPoints,
+			brands: nav.userAgentData?.brands?.map((b) => b.brand),
+		};
+		let device: Device = 'android';
 
 		let qrDrawn = false;
 		let apkLooked = false;
@@ -162,10 +218,53 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		}
 		form.addEventListener('change', update);
 		form.addEventListener('submit', (e) => e.preventDefault());
-		update();
+
+		/** Show this device's wording, and its best choice first and largest. */
+		function arrange(next: Device) {
+			device = next;
+			dialog!.querySelectorAll<HTMLElement>('[data-for]').forEach((n) => {
+				n.hidden = !n.dataset.for!.split(' ').includes(device);
+			});
+			if (device === 'ios') return;
+			const list = dialog!.querySelector('.wm-inst-list')!;
+			ORDER[device].forEach((source, i) => {
+				const option = list.querySelector<HTMLElement>(`[data-source="${source}"]`)!;
+				list.append(option);
+				option.classList.toggle('is-main', i === 0);
+				option.querySelector('.wm-inst-btn')!.classList.toggle('is-primary', i === 0);
+				option.querySelector<HTMLElement>('[data-badge]')!.hidden = i !== 0;
+			});
+			form.querySelector<HTMLInputElement>(`input[value="${abiFor(device, signals.platform)}"]`)!.checked = true;
+			update();
+		}
+		arrange(deviceOf(signals));
+		// Only an ordinary-looking Android phone has more to say: see Vanadium in deviceOf.
+		if (device === 'android') {
+			nav.userAgentData
+				?.getHighEntropyValues?.(['model'])
+				.then(({ model }) => {
+					const known = deviceOf({ ...signals, model });
+					if (known !== device && !dialog.open) arrange(known);
+				})
+				.catch(() => {});
+		}
+
+		const share = dialog.querySelector<HTMLButtonElement>('#wm-inst-share')!;
+		const canShare = typeof navigator.share === 'function';
+		if (!canShare) share.textContent = 'Copy the link';
+		share.addEventListener('click', () => {
+			const url = dialog.dataset.qr!;
+			// Closing the share sheet rejects too, and needs no word.
+			if (canShare) void navigator.share({ title: 'WM Keyboard', url }).catch(() => {});
+			else
+				navigator.clipboard.writeText(url).then(
+					() => (share.textContent = 'Link copied'),
+					() => (share.textContent = url),
+				);
+		});
 
 		function findApk() {
-			if (apkLooked) return;
+			if (apkLooked || device === 'ios') return;
 			apkLooked = true;
 			fetch(APK_API)
 				.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -179,9 +278,9 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		}
 
 		function drawQr() {
-			if (qrDrawn || isAndroid || isIos) return;
+			if (qrDrawn || (device !== 'desktop' && device !== 'ios')) return;
 			qrDrawn = true;
-			const canvas = dialog!.querySelector('canvas');
+			const canvas = dialog!.querySelector<HTMLCanvasElement>(`[data-for="${device}"] canvas`);
 			if (!canvas) return;
 			import('qrcode')
 				.then((QR) =>
@@ -328,13 +427,18 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		line-height: 1.5;
 	}
 	.wm-inst-warn {
-		padding: 0.6rem 0.8rem;
-		border: 1px solid var(--sl-color-orange);
-		border-radius: 12px;
-		background: var(--sl-color-orange-low);
+		padding: 0.7rem 0.85rem;
+		border: 1px solid var(--sl-color-accent);
+		border-radius: 14px;
+		background: var(--sl-color-accent-low);
 		color: var(--sl-color-white);
 	}
 
+	.wm-inst-ios {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
 	.wm-inst-desk {
 		display: flex;
 		align-items: center;
@@ -403,6 +507,10 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 	}
 
 	.wm-inst-btn {
+		font-family: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+		background: none;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -493,6 +601,21 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		border-color: var(--sl-color-accent);
 		background: var(--sl-color-accent-low);
 		color: var(--sl-color-white);
+	}
+	/* On the first choice's tinted card the picked chip would fade into it. */
+	.is-main .wm-inst-pick input:not(:checked) + span {
+		background: var(--sl-color-gray-6);
+	}
+	:root[data-theme='light'] .is-main .wm-inst-pick input:not(:checked) + span {
+		background: #fff;
+	}
+	.is-main .wm-inst-pick input:checked + span {
+		background: color-mix(in oklab, var(--sl-color-accent) 45%, var(--sl-color-accent-low));
+	}
+	.is-main .wm-inst-pick small,
+	.is-main .wm-inst-pick legend,
+	.is-main .wm-inst-hint {
+		color: var(--sl-color-gray-2);
 	}
 	.wm-inst-pick input:focus-visible + span {
 		outline: 2px solid var(--sl-color-accent);

@@ -94,4 +94,10 @@ export const onRequestGet: PagesFunction = async ({ request }) => {
 	return new Response(null, { status: 302, headers: { ...CORS, Location: target, 'Cache-Control': cache } });
 };
 
+// Some download managers ask with HEAD before they fetch.
+export const onRequestHead: PagesFunction = async (context) => {
+	const { status, headers } = await onRequestGet(context);
+	return new Response(null, { status, headers });
+};
+
 export const onRequestOptions: PagesFunction = async () => new Response(null, { status: 204, headers: CORS });
