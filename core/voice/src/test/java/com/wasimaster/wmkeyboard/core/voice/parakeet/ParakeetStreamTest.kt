@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.parakeet
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ParakeetStreamTest {
@@ -173,6 +174,46 @@ class ParakeetStreamTest {
         s.hear(20, 0f)
         repeat(20) { s.feed(FloatArray(160) { LOUD }) }
         assertEquals(listOf(3_200, 33_600), fake.passes)
+    }
+
+    /** #993: the words so far cost the same late in a phrase as early in it. */
+    @Test
+    fun `past the window only its end is read again, and finish reads it all`() {
+        val fake = Fake()
+        val s = ParakeetStream(
+            1_000_000, fake::transcribe, now = { fake.clock }, minStepSamples = 16_000,
+            windowSamples = ParakeetStream.WINDOW_SAMPLES,
+        )
+        val spoken = FloatArray(160_000) { if (it in 90_000 until 91_000) 0f else 1f }
+        repeat(6) { s.feed(spoken.copyOfRange(it * 16_000, (it + 1) * 16_000)) }
+        assertEquals(List(6) { (it + 1) * 16_000 }, fake.passes)
+        // Past six seconds: what came before the quiet moment once, then the rest.
+        s.feed(spoken.copyOfRange(96_000, 112_000))
+        val cut = fake.passes[6]
+        assertTrue("cut at $cut", cut in 90_000..91_000)
+        assertEquals(112_000 - cut, fake.passes[7])
+        assertTrue(s.text().startsWith("n=$cut "))
+        // From here on only the rest is read.
+        s.feed(spoken.copyOfRange(112_000, 128_000))
+        assertEquals(128_000 - cut, fake.passes[8])
+        assertEquals(9, fake.passes.size)
+        assertEquals("n=128000 first=1.0", s.finish())
+        // Nothing new since: a second finish has nothing to read.
+        s.finish()
+        assertEquals(10, fake.passes.size)
+    }
+
+    @Test
+    fun `the cut of a full clip starts the window over`() {
+        val fake = Fake()
+        val s = ParakeetStream(
+            128_000, fake::transcribe, now = { fake.clock }, minStepSamples = 16_000,
+            cutAt = { _, count -> count - 16_000 }, windowSamples = ParakeetStream.WINDOW_SAMPLES,
+        )
+        repeat(9) { s.feed(FloatArray(16_000) { 1f }) }
+        // The part cut off is read whole, then the second kept with the second after it.
+        assertEquals(listOf(112_000, 32_000), fake.passes.takeLast(2))
+        assertEquals("n=112000 first=1.0 n=32000 first=1.0", s.text())
     }
 
     @Test

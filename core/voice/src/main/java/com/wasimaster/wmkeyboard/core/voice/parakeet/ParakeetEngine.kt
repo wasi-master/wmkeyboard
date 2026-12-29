@@ -204,6 +204,10 @@ object ParakeetEngine {
             },
             cutAt = { pcm, count -> headCut?.invoke(pcm, count) ?: quietCut(pcm, count) },
             silentLevel = silent,
+            // Not for the NPU builds above: a pass costs those the same whatever
+            // it covers, and a short one would leave the finished phrase to
+            // open a longer build first.
+            windowSamples = ParakeetStream.WINDOW_SAMPLES,
         )
     }
 

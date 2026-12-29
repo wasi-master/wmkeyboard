@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.parakeet
 
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
+import com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech
 
 /**
  * Parakeet heard as the user speaks (#1168). Parakeet is not a streaming
@@ -12,9 +13,14 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceStream
  * The passes pace themselves. One runs once [minStepSamples] of new audio have
  * come in, and never sooner than [paceFactor] times as long as the last pass
  * took, so a slow phone spends at most about a third of its time on the
- * words so far, and the clip being recorded never waits for them. A pass
- * covers the whole clip, so it costs more as the phrase gets longer, and the
- * pace slows with it.
+ * words so far, and the clip being recorded never waits for them.
+ *
+ * A pass over the whole clip costs more the longer the phrase gets, and the
+ * pace slows with it. With [windowSamples] a pass covers no more than about
+ * that much of its end (#993): once more has been said, what came before a
+ * quiet moment near the end is transcribed once more and its words kept, and
+ * the passes after it read only what follows. That is for the words on screen
+ * alone; [finish] still passes over the whole clip.
  *
  * Audio quieter than [silentLevel] gets no pass of its own: with the
  * microphone open over a pause, each would decode the same words again. The
@@ -36,6 +42,8 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceStream
  * @param now a millisecond clock, for the pacing.
  * @param cutAt the sample to cut a full clip's first n samples at, or null
  *   when there is no good place.
+ * @param windowSamples the most of the clip's end one pass goes over again
+ *   for the words so far; 0 for the whole clip each time.
  * @param silentLevel the RMS a tenth of a second must reach for new audio to
  *   be worth a pass before the end; 0 for a pass whatever it holds.
  */
@@ -47,6 +55,7 @@ class ParakeetStream internal constructor(
     private val paceFactor: Int = PACE_FACTOR,
     private val cutAt: ((pcm: FloatArray, count: Int) -> Int?)? = null,
     private val silentLevel: Float = 0f,
+    private val windowSamples: Int = 0,
 ) : VoiceStream {
 
     private var buffer = FloatArray(INITIAL_SAMPLES)
@@ -59,6 +68,10 @@ class ParakeetStream internal constructor(
     private var lastPassMs = 0L
 
     private var heard = ""
+
+    /** Where the passes for the words so far start; [passed] is what was said before it. */
+    private var windowFrom = 0
+    private var passed = ""
 
     /** What the parts already cut off came to, joined. */
     private var settled = ""
@@ -110,7 +123,10 @@ class ParakeetStream internal constructor(
     override fun text(): String = join(settled, heard)
 
     override fun finish(): String {
-        if (size > decodedSize || (size > 0 && heard.isEmpty())) pass()
+        if (size > decodedSize || windowFrom > 0 || (size > 0 && heard.isEmpty())) {
+            wholeClip()
+            pass(all = true)
+        }
         return join(settled, heard)
     }
 
@@ -126,8 +142,27 @@ class ParakeetStream internal constructor(
         size -= at
         decodedSize = 0
         heard = ""
+        wholeClip()
         owed = true
         return true
+    }
+
+    /** The next pass starts at the clip's beginning again. */
+    private fun wholeClip() {
+        windowFrom = 0
+        passed = ""
+    }
+
+    /**
+     * Moves the window up to a quiet moment near the end, keeping the words
+     * before it. The model ends every stretch it is given like a sentence, so
+     * a mark at the cut goes; the finished phrase has the real ones.
+     */
+    private fun slide() {
+        val at = QnnSpeech.cut(buffer, windowFrom, size - WINDOW_TAIL)
+        val piece = buffer.copyOfRange(windowFrom, at)
+        passed = join(passed, transcribe(piece, piece.size).trimEnd('.', ',', '…'))
+        windowFrom = at
     }
 
     private fun join(before: String, after: String): String = when {
@@ -146,9 +181,16 @@ class ParakeetStream internal constructor(
         return maxOf(minStepSamples.toLong(), paced).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
-    private fun pass() {
+    /** Reads the words so far again; with [all] over the whole clip, however long. */
+    private fun pass(all: Boolean = false) {
         val started = now()
-        heard = transcribe(buffer, size)
+        if (!all && windowSamples > 0 && size - windowFrom > windowSamples) slide()
+        heard = if (windowFrom == 0) {
+            transcribe(buffer, size)
+        } else {
+            val rest = buffer.copyOfRange(windowFrom, size)
+            join(passed, transcribe(rest, rest.size))
+        }
         lastPassMs = (now() - started).coerceAtLeast(0)
         decodedSize = size
         owed = loud
@@ -175,6 +217,16 @@ class ParakeetStream internal constructor(
 
         /** Passes take at most about a third of the time. */
         const val PACE_FACTOR = 3
+
+        /**
+         * 6 s, what Marmalade STT found right for the same model: long enough
+         * for the words to have their context, short enough that a pass costs
+         * the same at the end of a long phrase as near its start.
+         */
+        const val WINDOW_SAMPLES = 96_000
+
+        /** 0.5 s: the window never moves closer to the end, where a word may still be going on. */
+        private const val WINDOW_TAIL = 8_000
 
         /** 4 s, doubled as the phrase grows. */
         private const val INITIAL_SAMPLES = 64_000
