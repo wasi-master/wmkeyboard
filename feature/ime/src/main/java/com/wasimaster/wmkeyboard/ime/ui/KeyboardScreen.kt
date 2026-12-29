@@ -19225,12 +19225,17 @@ private fun KeyboardBody(
                 // Split around the keys' see-through gap (#1256), inside the
                 // fill so the fill and its glass stay where they are.
                 val splitHalves = rememberSplitBarHalves(LocalSplitGapCutout.current)
-                Column(
+                val kbTheme = LocalKbTheme.current
+                val barPressEffect = kbTheme.boardEffect?.takeIf {
+                    it.kind.behindKeys && kbTheme.motion.themeEffects && !kbTheme.boardEffectStill
+                }
+                Box(
                     modifier = Modifier.barRowFill(
                         if (row == BarRow.TOOLS || row == BarRow.SECOND_TOOLBAR) toolsFill else barFill,
                     )
                         .then(splitHalves?.modifier ?: Modifier)
                         .duetBarTouch(state, onGesturePreview)
+                        .watercolorBarTouch(barPressEffect != null)
                         // The all-thumbs-up pause, shrinking along the strip (#747).
                         .then(
                             if (row == BarRow.TOPBAR) {
@@ -19240,6 +19245,10 @@ private fun KeyboardBody(
                             },
                         ),
                 ) {
+                    barPressEffect?.let {
+                        PressEffectOverlay(it, Modifier.matchParentSize().clipToBounds())
+                    }
+                    Column {
                     // What sits on the row keeps clear of where it is cut.
                     CompositionLocalProvider(LocalSplitBarHalves provides splitHalves) {
                     when (row) {
@@ -19542,6 +19551,7 @@ private fun KeyboardBody(
                         // Stands for the keys themselves: the split below draws
                         // them, so the entry itself is never a row.
                         BarRow.KEYBOARD -> {}
+                    }
                     }
                     }
                 }
