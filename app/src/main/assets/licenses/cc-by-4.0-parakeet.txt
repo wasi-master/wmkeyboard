@@ -29,6 +29,13 @@ licence, as exported by the sherpa-onnx project
 Changes: converted to ONNX and quantized to 4-bit (Redux) and 8-bit (110M)
 weights by that project. The keyboard runs them unmodified.
 
+Offline Sherpa can also download Parakeet Ultra by Moondream
+(https://huggingface.co/moondream/parakeet-ultra), as converted by
+Marmalade STT (https://github.com/maxwhipw/marmalade-stt-engines).
+
+Changes: converted to ONNX, the encoder quantized to 4-bit and the decoder and
+joiner to 8-bit weights, by that project. The keyboard runs them unmodified.
+
 You are free to:
 - Share — copy and redistribute the material in any medium or format
 - Adapt — remix, transform, and build upon the material for any purpose,

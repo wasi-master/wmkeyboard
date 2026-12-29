@@ -25,6 +25,8 @@ There are two models, the same size and speed:
 - **Parakeet Ultra**, [Moondream's](https://huggingface.co/moondream/parakeet-ultra) further-trained copy of v3, with the same 25 languages. On Moondream's own tests it gets about a sixth fewer words wrong across the 25 languages (FLEURS: 9.55% word error rate against v3's 11.62%), and does better in background noise. The keyboard downloads its own [ExecuTorch export](https://huggingface.co/wasi-master/parakeet-ultra-executorch) of it.
 - **Parakeet TDT 0.6B v3**, NVIDIA's original.
 
+If 719 MB is too much, the [Sherpa](/tools/sherpa/) engine has a 404 MB build of Ultra, new after 0.6.9.
+
 With both downloaded, dictation uses Ultra, and v3 can be deleted to free its space. [Engine for each language](/tools/voice/#an-engine-for-each-language) can still give a language v3.
 
 ### GPU builds

@@ -79,7 +79,7 @@ object SherpaLanguages {
      */
     val SINGLE: Set<String> = setOf("fa", "th", "yue", "am", "ti", "om", "sw")
 
-    /** Moondream's Parakeet Redux: the 25 European languages of NVIDIA's Parakeet v3, which it was cut down from. */
+    /** Moondream's Parakeet Ultra and Redux: the 25 European languages of NVIDIA's Parakeet v3, which both come from. */
     val PARAKEET: Set<String> = setOf(
         "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it",
         "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",

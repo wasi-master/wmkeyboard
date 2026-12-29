@@ -39,7 +39,7 @@ enum class EtEngine(val id: String, val dirName: String, val languages: Set<Stri
      * decoded while the user speaks, with Silero to hear the end of a phrase;
      * and models decoded a phrase at a time ([SherpaKind]: Dolphin's 39
      * Eastern languages, Moonshine's other languages, SenseVoice, Parakeet
-     * Redux, GigaAM and a few more), with Silero cutting the phrases.
+     * Ultra and Redux, GigaAM and a few more), with Silero cutting the phrases.
      */
     SHERPA("sherpa", "sherpa", SherpaLanguages.codes),
 
@@ -282,6 +282,12 @@ class EtModel(
      * than English): the model's row says so before it is downloaded.
      */
     val nonCommercial: Boolean = false,
+    /**
+     * For a Sherpa model decoded a phrase at a time: the phrase still being
+     * said is passed over again as it grows, so its words show before the
+     * pause ([com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaPhraseStream]).
+     */
+    val livePasses: Boolean = false,
 ) {
     val bytes: Long get() = files.sumOf { it.bytes }
 
@@ -348,6 +354,9 @@ object EtCatalog {
 
     /** Where k2-fsa publishes sherpa-onnx's ready-made QNN context binaries, each release a folder. */
     private const val QNN_RELEASES = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
+
+    /** Where Marmalade STT publishes its builds of Parakeet Ultra. */
+    private const val MARMALADE_RELEASES = "https://github.com/maxwhipw/marmalade-stt-engines/releases/download"
 
     /**
      * One set of k2-fsa's QNN context binaries for [soc]'s NPU, compiled for
@@ -1174,6 +1183,38 @@ object EtCatalog {
             languages = SherpaLanguages.PARAKEET,
             writesPunctuation = true,
             sherpaKind = SherpaKind.TRANSDUCER,
+        ),
+        // Moondream's Parakeet Ultra (CC-BY-4.0; #993), the model the Parakeet
+        // engine runs through ExecuTorch, in Marmalade STT's ONNX build of it:
+        // the encoder's weights in 4 bits, a little over half the download.
+        // Its tokens.txt is Redux's, byte for byte.
+        EtModel(
+            "sherpa-parakeet-ultra", EtEngine.SHERPA, "parakeet-ultra", "Parakeet Ultra", 600,
+            "github.com/maxwhipw/marmalade-stt-engines", "v15",
+            listOf(
+                EtFile(
+                    "tokens.txt", 93_939L, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+                    url = "$MARMALADE_RELEASES/v1/parakeet-ultra-tokens.txt",
+                ),
+                SILERO_VAD,
+                EtFile(
+                    "decoder.int8.onnx", 11_845_274L, "1fab98fe6c12aded87d2da66272cc9e148d0a0044ce3850a12fe56302ec4a922",
+                    url = "$MARMALADE_RELEASES/v1/parakeet-ultra-decoder.int8.onnx",
+                ),
+                EtFile(
+                    "joiner.int8.onnx", 6_355_277L, "8ba94c6919c17a6bd27368fb89533628a72ffc81d4acedebf3cdcb2cae331dbb",
+                    url = "$MARMALADE_RELEASES/v1/parakeet-ultra-joiner.int8.onnx",
+                ),
+                EtFile(
+                    "encoder.q4.onnx", 383_757_142L, "e92dbb55a9620d8fac62e6cdea5e46e9aa142bc59fbdc28c26f2d34c15f11003",
+                    url = "$MARMALADE_RELEASES/v15/parakeet-ultra-encoder.q4.onnx",
+                ),
+            ),
+            languages = SherpaLanguages.PARAKEET,
+            writesPunctuation = true,
+            supersedes = "sherpa-parakeet-redux",
+            sherpaKind = SherpaKind.TRANSDUCER,
+            livePasses = true,
         ),
         // NVIDIA's Parakeet TDT-CTC 110M (CC-BY-4.0; #1940), its transducer
         // half, int8: the one the Parakeet engine has for Snapdragon NPUs, for

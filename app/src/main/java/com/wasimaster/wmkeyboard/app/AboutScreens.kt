@@ -1172,6 +1172,15 @@ private val bundledAttributions: List<Attribution> = buildList {
         )
         add(
             Attribution(
+                "Parakeet Ultra (Sherpa)",
+                R.string.about_bundled_parakeet_redux_used,
+                "Moondream, on NVIDIA's Parakeet TDT 0.6B v3; ONNX conversion by Marmalade STT",
+                "CC-BY-4.0", "cc-by-4.0-parakeet.txt",
+                "https://github.com/maxwhipw/marmalade-stt-engines",
+            ),
+        )
+        add(
+            Attribution(
                 "Parakeet Redux",
                 R.string.about_bundled_parakeet_redux_used,
                 "Moondream, on NVIDIA's Parakeet TDT 0.6B v3; ONNX conversion by the k2-fsa project",

@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtModel
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtStore
 import com.wasimaster.wmkeyboard.core.voice.executorch.SherpaKind
+import com.wasimaster.wmkeyboard.core.voice.parakeet.ParakeetStream
 import com.wasimaster.wmkeyboard.core.voice.vad.PhraseEnd
 import com.wasimaster.wmkeyboard.core.voice.vad.VoiceVad
 import java.io.File
@@ -25,7 +26,8 @@ import java.util.Locale
  * A model of one of sherpa-onnx's offline families ([SherpaKind]: Dolphin,
  * Moonshine's other languages, SenseVoice, CTC models) is no streaming one:
  * as with [Qwen3AsrEngine], the detector cuts the audio at each short pause
- * and the phrase before it is decoded whole ([SherpaPhraseStream]).
+ * and the phrase before it is decoded whole ([SherpaPhraseStream]). One with
+ * [EtModel.livePasses] also shows the words of the phrase still being said.
  *
  * Words to listen for (#305) become hotwords ([SherpaHotwords]), which only
  * modified beam search follows. It costs more than greedy search, so a
@@ -212,7 +214,11 @@ object SherpaEngine {
         }
     }
 
-    /** A dictation on an offline [model]: phrases cut at each pause and decoded whole. */
+    /**
+     * A dictation on an offline [model]: phrases cut at each pause and decoded
+     * whole, with passes over the phrase going on in between for a model with
+     * [EtModel.livePasses].
+     */
     private fun phraseStream(
         filesDir: File,
         model: EtModel,
@@ -231,8 +237,16 @@ object SherpaEngine {
             MAX_PHRASE_SECONDS,
         )
         val language = SherpaLanguages.tagFor(model, languageIds)?.toByteArray(Charsets.UTF_8)
+        val decode = { phrase: FloatArray ->
+            SherpaPhraseStream.clean(String(SherpaNative.nativeOfflineDecode(rec, phrase, phrase.size, language), Charsets.UTF_8))
+        }
+        val newLive = if (model.livePasses) {
+            { SherpaPhraseStream.passes(decode) }
+        } else {
+            null
+        }
         liveStreams++
-        return SherpaPhraseStream(rec, cutter, language) { liveStreams-- }
+        return SherpaPhraseStream(cutter, decode, newLive) { liveStreams-- }
     }
 
     /** The model folder loaded right now, or null; for the Resources screen (#1163). Any thread. */
@@ -490,16 +504,29 @@ internal object SherpaText {
  * the spot, so [text] grows a phrase at a time. The recognizer belongs to
  * [SherpaEngine]; the cutter is this stream's own, freed by [close], which
  * [finish] calls.
+ *
+ * With [newLive] (#993) the words of the phrase still going on show too:
+ * [text] passes over its audio again as it grows, the way the Parakeet engine
+ * does ([ParakeetStream]). Those words are for the screen only. The phrase
+ * replaces them once it is over, and a clip that is only fed and finished,
+ * with no one reading along, costs no pass at all.
  */
 class SherpaPhraseStream internal constructor(
-    private val recognizer: Long,
     private var cutter: PhraseEnd?,
-    /** The tag the model is told the language by, UTF-8; null lets it tell. */
-    private val language: ByteArray?,
+    /** A whole phrase as text, already [clean]. */
+    private val decode: (phrase: FloatArray) -> String,
+    /** Fresh passes for one phrase; null for a model that shows nothing until the pause. */
+    private val newLive: (() -> ParakeetStream)? = null,
     private val onClose: () -> Unit,
 ) : VoiceStream, AutoCloseable {
 
     private val heard = StringBuilder()
+
+    /** The passes over the phrase going on now, once there has been one. */
+    private var live: ParakeetStream? = null
+
+    /** The audio [live] has not had yet; between phrases, the last [LEAD_SAMPLES] of it. */
+    private var unread = FloatArray(0)
 
     override fun feed(chunk: FloatArray, count: Int) {
         val cut = cutter ?: return
@@ -508,10 +535,27 @@ class SherpaPhraseStream internal constructor(
         // dragging the rest of a large one across.
         val samples = if (count == chunk.size) chunk else chunk.copyOf(count)
         cut.feed(samples, count)
-        decodePhrases(cut)
+        val ended = decodePhrases(cut)
+        if (newLive == null) return
+        unread += samples
+        // The phrase is in [heard] now, or there is none going on. What is kept
+        // is the run-up: speech began a little before the detector was sure.
+        if (ended || !cut.speaking) {
+            live = null
+            if (unread.size > LEAD_SAMPLES) unread = unread.copyOfRange(unread.size - LEAD_SAMPLES, unread.size)
+        }
     }
 
-    override fun text(): String = heard.toString()
+    override fun text(): String {
+        val start = newLive
+        if (start == null || cutter?.speaking != true) return heard.toString()
+        val passes = live ?: start().also { live = it }
+        if (unread.isNotEmpty()) {
+            passes.feed(unread)
+            unread = FloatArray(0)
+        }
+        return joined(heard, passes.text())
+    }
 
     override fun finish(): String {
         val cut = cutter ?: return text()
@@ -528,26 +572,52 @@ class SherpaPhraseStream internal constructor(
     override fun close() {
         val cut = cutter ?: return
         cutter = null
+        live = null
+        unread = FloatArray(0)
         cut.close()
         onClose()
     }
 
-    private fun decodePhrases(cut: PhraseEnd) {
+    /** Decodes the phrases that have ended; whether there were any. */
+    private fun decodePhrases(cut: PhraseEnd): Boolean {
+        var any = false
         while (true) {
-            val phrase = cut.detector.phrase() ?: return
+            val phrase = cut.detector.phrase() ?: return any
+            any = true
             if (phrase.isEmpty()) continue
-            val words = SherpaNative.nativeOfflineDecode(recognizer, phrase, phrase.size, language)
-            append(clean(String(words, Charsets.UTF_8)))
+            val words = decode(phrase)
+            if (words.isEmpty()) continue
+            val all = joined(heard, words)
+            heard.setLength(0)
+            heard.append(all)
         }
     }
 
-    private fun append(words: String) {
-        if (words.isEmpty()) return
-        if (heard.isNotEmpty() && !unspaced(heard.last()) && !unspaced(words.first())) heard.append(' ')
-        heard.append(words)
-    }
-
     internal companion object {
+        /** 0.5 s: the audio from before a phrase was heard to begin that its passes get. */
+        const val LEAD_SAMPLES = 8_000
+
+        /**
+         * Two minutes, the longest clip the recorder gives a live engine. A
+         * pass only ever goes over the last few seconds of it.
+         */
+        private const val MAX_LIVE_SAMPLES = 16_000 * 120
+
+        /** Passes over one phrase as it grows, through [decode], which takes it whole. */
+        fun passes(decode: (FloatArray) -> String): ParakeetStream = ParakeetStream(
+            MAX_LIVE_SAMPLES,
+            transcribe = { pcm, count -> decode(if (count == pcm.size) pcm else pcm.copyOf(count)) },
+            windowSamples = ParakeetStream.WINDOW_SAMPLES,
+        )
+
+        /** [words] after [before], with a space between unless the script has none. */
+        fun joined(before: CharSequence, words: String): String = when {
+            words.isEmpty() -> before.toString()
+            before.isEmpty() -> words
+            unspaced(before.last()) || unspaced(words.first()) -> "$before$words"
+            else -> "$before $words"
+        }
+
         /**
          * A phrase as the model wrote it, less what is not text: the tags
          * SenseVoice and Dolphin can leave in (`<|zh|>`, `<0.00>`), the `▁`
