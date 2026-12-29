@@ -22,6 +22,12 @@ python3 -I symbols.py base.apk resources.txt <repo>
 python3 -I english.py <repo>
 ```
 
+`consonant_page.py` then gives Tamil's board the page of vowel signs Gboard shows after a consonant, built from the signs on its vowel keys' holds:
+
+```bash
+python3 -I consonant_page.py <repo>
+```
+
 ## How Gboard stores a keyboard
 
 Resource names are obfuscated, so everything is reached through its id. An `ime` names a language and includes `keyboard_group`s, one per variant. A variant's `keyboard` has a language definition (`lang_def`, the keys) merged with a grid definition (`main_def`, the layout and which key goes in which view). A `softkey` carries `press_data`, `long_press_data` and `slide*_data`, and `key_mapping` entries with a `state` give the other pages: `SHIFT` and `SUB_CATEGORY_n`.

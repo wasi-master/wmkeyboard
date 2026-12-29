@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.layout
 import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyin
 import com.wasimaster.wmkeyboard.core.input.composer.Kana
 import com.wasimaster.wmkeyboard.core.script.ComposerType
+import com.wasimaster.wmkeyboard.core.script.IndicSyllable
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.script.ScriptId
 import com.wasimaster.wmkeyboard.ime.keySpelling
@@ -666,6 +667,49 @@ class AssetLayoutsTest {
         assertEquals(ScriptId.SIGNWRITING, layout.script().id)
         assertTrue(block.all { layout.script().contains(it) })
         assertTrue(AssetLayouts.SIGNWRITING_ID in LanguageRegistry.byId("signwriting").layoutIds)
+    }
+
+    /**
+     * The page of vowel signs a layout names in `afterConsonant` stands in for
+     * its letters while the text ends in a consonant, so it has to exist, keep
+     * every other key where it is, and still reach each vowel it covers.
+     */
+    @Test
+    fun `a layout's consonant page is its letters with vowel signs for vowels`() {
+        val boards = layoutFiles
+            .associate { it.name.removeSuffix(".${LayoutFile.FILE_EXTENSION}") to LayoutFile.decode(it.readText())!!.layout }
+            .filterValues { it.layer(LayoutLayer.LETTERS)?.afterConsonant != null }
+        assertEquals(62, boards.keys.count { it.startsWith("sam_") })
+        assertEquals(setOf("gb_ta_tamil"), boards.keys.filterNot { it.startsWith("sam_") }.toSet())
+        for ((name, layout) in boards) {
+            val letters = layout.layer(LayoutLayer.LETTERS)!!
+            val page = layout.layers[letters.afterConsonant]
+            assertNotNull("$name names a page it does not have", page)
+            assertEquals(name, letters.rows.map { it.size }, page!!.rows.map { it.size })
+        }
+    }
+
+    /** Gboard's Tamil board after க: the vowel keys read க் கா கி கீ, and each holds its vowel. */
+    @Test
+    fun `Tamil (Gboard) turns its vowels into signs after a consonant`() {
+        val layout = LayoutFile.decode(
+            layoutFiles.first { it.name == "gb_ta_tamil.${LayoutFile.FILE_EXTENSION}" }.readText(),
+        )!!.layout
+        val letters = layout.layer(LayoutLayer.LETTERS)!!
+        val page = layout.layers.getValue(letters.afterConsonant!!)
+        val seats = letters.rows.flatten().zip(page.rows.flatten())
+        val (same, turned) = seats.partition { (letter, onPage) -> letter == onPage }
+
+        assertEquals(
+            "அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ".split(" "),
+            turned.map { (vowel, _) -> vowel.label },
+        )
+        assertEquals(
+            "க் கா கி கீ கு கூ கெ கே கை கொ கோ கௌ".split(" "),
+            turned.map { (_, sign) -> IndicSyllable.place(IndicSyllable.trailing("க")!!, sign.label.single()) },
+        )
+        assertTrue(turned.all { (vowel, sign) -> sign.longPress.first() == vowel.label && sign.width == vowel.width })
+        assertTrue(same.any { (letter, _) -> letter.label == "க" })
     }
 
     @Test
