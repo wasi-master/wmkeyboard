@@ -19987,10 +19987,12 @@ private fun KeyboardBody(
                     state, title = "",
                     onClose = { onPanelChange(PanelMode.DICTIONARY) },
                     // While the query types on the key rows below, the header
-                    // (with its search bar) stays, and once there is a query
-                    // the room for its live result (#1036).
+                    // (with its search bar) stays, with the room for the live
+                    // result (#1036). The same with the box empty: a height
+                    // that went by the query moved the whole keyboard at the
+                    // first letter and again at the last one erased (#1085).
                     compact = state.dictionarySearchActive,
-                    compactHeight = if (state.dictionaryQuery.isBlank()) FullBleedHeaderHeight else 188.dp,
+                    compactHeight = 188.dp,
                     headerActions = {
                         DictionaryHeaderSearchBar(
                             state = state,

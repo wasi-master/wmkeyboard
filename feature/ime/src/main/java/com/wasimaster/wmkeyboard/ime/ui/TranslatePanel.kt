@@ -44,9 +44,11 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapVert
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Translate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberUpdatedState
@@ -216,14 +218,20 @@ private fun translateSmallHeight(state: KeyboardUiState): Dp {
 /** How many lines of the text box the small panel pays for. */
 private const val TranslateSmallQueryLines = 2
 
-/** The margins and paddings above and below the text box's lines. */
-private val TranslateBoxPadding = 28.dp
+/** The margins and paddings above and below the text box's lines, [TranslateQueryBox]'s inset among them. */
+private val TranslateBoxPadding = 30.dp
 
 /** What a button's height adds to its line, and the space under its row. */
 private val TranslateActionPadding = 20.dp
 
 /** The most the text box grows before it scrolls. */
 private val TranslateQueryMaxHeight = 96.dp
+
+/** A line of the text box, typed into or not. */
+private val TranslateQueryLine = 19.sp
+
+/** The height the text gets where the box is a row of the header's height. */
+private val TranslateSingleLineRoom = 28.dp
 
 /** Which of the header's menus is open. One at a time: they share the ring's RESULTS region. */
 private enum class TranslateMenu { SOURCE, TARGET, ENGINE }
@@ -1217,6 +1225,10 @@ private fun TranslateActionRow(
  * bar held one. While it has the keys it is an editor of the capture ladder's
  * buffer, caret and all, the same as the AI chat's composer; otherwise a tap
  * gives it the keys.
+ *
+ * Empty or with one line it is one line high (#1085): the buttons' height
+ * ([FieldButtonRoom]), the text level with them. It was as tall as a line and
+ * a half, the text at the top of it. Each line more adds just its own height.
  */
 @Composable
 private fun TranslateQueryBox(
@@ -1237,6 +1249,12 @@ private fun TranslateQueryBox(
     // the same room: the box is no taller for a bigger one (#1655).
     val pasteSize = rowButtonSide()
     val buttonsWidth = if (clearable) pasteSize * 2 else pasteSize
+    val line = with(LocalDensity.current) { TranslateQueryLine.toDp() }
+    val inset = if (singleLine) {
+        ((TranslateSingleLineRoom - line) / 2).coerceAtLeast(0.dp)
+    } else {
+        ((FieldButtonRoom - line) / 2).coerceAtLeast(4.dp)
+    }
     Box(
         modifier = modifier
             .padding(top = if (singleLine) 4.dp else 2.dp, bottom = if (singleLine) 4.dp else 6.dp)
@@ -1247,36 +1265,38 @@ private fun TranslateQueryBox(
             .focusRing(focused, shape)
             .clickable(enabled = !state.mediaSearchActive) { onQueryTap() }
             // Room on the right for the buttons below.
-            .padding(
-                start = 12.dp,
-                end = 12.dp + buttonsWidth,
-                top = if (singleLine) 4.dp else 8.dp,
-                bottom = if (singleLine) 4.dp else 8.dp,
-            ),
+            .padding(start = 12.dp, end = 12.dp + buttonsWidth, top = 4.dp, bottom = 4.dp),
+        contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
     ) {
         if (state.mediaSearchActive) {
-            ClipEditText(
-                text = state.mediaQuery,
-                placeholder = hint,
-                textColor = kb.chipText,
-                placeholderColor = kb.secondaryText,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 20.dp, max = if (singleLine) 28.dp else TranslateQueryMaxHeight),
-            )
+            // The lines the text has with the keys away, not the taller ones
+            // a field takes from the theme, so a tap on the box moves nothing.
+            CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TranslateQueryLine)) {
+                ClipEditText(
+                    text = state.mediaQuery,
+                    placeholder = hint,
+                    textColor = kb.chipText,
+                    placeholderColor = kb.secondaryText,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = if (singleLine) TranslateSingleLineRoom else TranslateQueryMaxHeight),
+                    textInset = inset,
+                )
+            }
         } else {
             Text(
                 state.mediaQuery.ifEmpty { hint },
                 color = if (state.mediaQuery.isEmpty()) kb.secondaryText else kb.chipText,
                 fontSize = 14.sp,
-                lineHeight = 19.sp,
+                lineHeight = TranslateQueryLine,
                 maxLines = if (singleLine) 1 else TranslateQueryIdleLines,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(vertical = if (singleLine) 0.dp else inset),
             )
         }
         Row(
             modifier = Modifier
-                .align(Alignment.TopEnd)
+                .align(if (singleLine) Alignment.CenterEnd else Alignment.TopEnd)
                 .offset(x = buttonsWidth)
                 .fieldButtonRoom(),
         ) {

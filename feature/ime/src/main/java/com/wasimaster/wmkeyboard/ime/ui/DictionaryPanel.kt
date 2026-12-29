@@ -135,9 +135,10 @@ internal fun DictionaryPanel(
     onAddToVocab: (String) -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // While searching with nothing typed the wrapper collapses to just
-        // the header; the body would only flash clipped content, so skip it.
-        if (state.dictionarySearchActive && state.dictionaryQuery.isBlank()) return@Box
+        if (state.dictionarySearchActive && state.dictionaryQuery.isBlank()) {
+            DictionaryMessage(stringResource(R.string.ime_dict_typing_info))
+            return@Box
+        }
         Column(Modifier.fillMaxSize()) {
             // What the typing could be heading for (#1085), idioms included.
             if (state.dictionarySearchActive) DictionaryCompletions(onLookup)

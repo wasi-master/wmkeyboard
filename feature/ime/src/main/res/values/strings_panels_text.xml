@@ -59,6 +59,8 @@
     <!-- Shown in the search bar while the key rows type into it. -->
     <string name="ime_dict_search_active_hint">Type a word…</string>
     <string name="ime_dict_idle_info">Look up an English word. Press the search bar and type. You can also put the cursor on a word before you open the tool.</string>
+    <!-- Where the entry comes up, while the search box has the keys and is still empty. -->
+    <string name="ime_dict_typing_info">Type a word and its entry shows here</string>
     <string name="ime_dict_synonyms_label">Synonyms</string>
     <string name="ime_dict_antonyms_label">Antonyms</string>
     <!-- Heading over the word's translations into other languages. -->

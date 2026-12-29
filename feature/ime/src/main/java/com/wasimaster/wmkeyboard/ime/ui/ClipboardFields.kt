@@ -5885,6 +5885,11 @@ internal fun ClipEditText(
     placeholderColor: Color,
     modifier: Modifier = Modifier.fillMaxSize(),
     placeholderLines: Int = 1,
+    /**
+     * Room over and under the lines, which the focus switch in the corner does
+     * not get: it puts a first line shorter than the switch level with it.
+     */
+    textInset: Dp = 0.dp,
 ) {
     val handle = LocalCaptureCaret.current
     val caret = handle.at.coerceIn(0, text.length)
@@ -5922,6 +5927,7 @@ internal fun ClipEditText(
             modifier = Modifier
                 .then(if (switchShown) Modifier.padding(end = switchSide + FieldSwitchGap) else Modifier)
                 .then(if (toApp) Modifier.alpha(FieldToAppAlpha) else Modifier)
+                .padding(vertical = textInset)
                 .verticalScroll(scroll),
         ) {
             Box(
