@@ -294,13 +294,18 @@ internal fun typedAsSearch(textBefore: String): Boolean =
 
 /**
  * Whether [mark] typed into the address-bar line [textBefore] is followed by
- * the keyboard's space (#679): a comma or a semicolon, once the line reads as
- * a search ([typedAsSearch]). No address holds either after a space. The full
- * stop, the colon and the rest stay out: `site:example.com` and `!g` are
- * typed in searches too.
+ * the keyboard's space (#679): a comma or a semicolon, unless the line may be
+ * an address that has one in it. A site's name never does, so `red,` gets its
+ * space at once; what comes after the name can, as `example.com/a,b` does, and
+ * so can `data:text/html,`. The full stop, the colon and the rest stay out:
+ * `site:example.com` and `!g` are typed in searches too.
  */
 internal fun searchMarkTakesSpace(mark: Char, textBefore: String): Boolean =
-    mark in SEARCH_SPACED_MARKS && typedAsSearch(textBefore)
+    mark in SEARCH_SPACED_MARKS &&
+        (typedAsSearch(textBefore) || textBefore.substringAfterLast('\n').none { it in ADDRESS_TAIL_MARKS })
+
+/** What the part of an address that may hold a comma or a semicolon starts with. */
+private const val ADDRESS_TAIL_MARKS = "/?#:@"
 
 /** What [searchMarkTakesSpace] spaces after. */
 internal const val SEARCH_SPACED_MARKS = ",;،؛"

@@ -196,12 +196,14 @@ fun listedMarkHugs(mark: Char, marks: String): Boolean =
 
 /**
  * Whether a [spacedBothSides] mark typed with [before] behind the caret needs
- * a space put in front of it: it lands straight on a word. Not on a run of
- * capitals, the name the mark sits inside in `AT&T`, `R&D` and `Q&A`, nor on
- * a digit, where `5+3` is a sum.
+ * a space put in front of it: it lands straight on a word, or on the comma or
+ * semicolon after one, `one,&` (#679). Not on a run of capitals, the name the
+ * mark sits inside in `AT&T`, `R&D` and `Q&A`, nor on a digit, where `5+3` is
+ * a sum.
  */
 fun spaceBeforeSpacedMark(before: CharSequence, mark: Char, marks: String): Boolean {
     if (!spacedBothSides(mark, marks)) return false
+    if (before.length >= 2 && before.last() in CLAUSE_MARKS && !before[before.length - 2].isWhitespace()) return true
     var i = before.length
     if (i == 0 || !before[i - 1].isLetter()) return false
     var lower = false
@@ -211,6 +213,26 @@ fun spaceBeforeSpacedMark(before: CharSequence, mark: Char, marks: String): Bool
     }
     return lower
 }
+
+/**
+ * Whether the space [before] ends in has no word in front of it, so a
+ * [spacedBothSides] mark typed next stands at the start of something and
+ * closes up (#679): the first thing in the text or on its line, or right
+ * inside an opening bracket. One space only: a run of them is an indent.
+ */
+fun spaceBeforeOpeningMark(before: CharSequence): Boolean {
+    val n = before.length
+    if (n == 0 || before[n - 1] != ' ') return false
+    if (n == 1) return true
+    val prev = before[n - 2]
+    return prev == '\n' || prev in PAIR_OPENERS
+}
+
+/** What opens a pair for [spaceBeforeOpeningMark]; a straight quote may as well be closing one. */
+private const val PAIR_OPENERS = "([{“‘«"
+
+/** The marks a clause goes on after, so one that stands between words is spaced from them. */
+private const val CLAUSE_MARKS = ",;،؛"
 
 /** What [spacedBothSides] counts as standing between two words. */
 private const val BOTH_SIDES_MARKS = "&+=×÷"

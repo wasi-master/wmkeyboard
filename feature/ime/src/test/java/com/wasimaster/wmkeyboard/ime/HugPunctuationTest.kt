@@ -188,6 +188,23 @@ class HugPunctuationTest {
         assertFalse(spaceBeforeSpacedMark("5", '+', spaced))
         assertFalse(spaceBeforeSpacedMark("", '&', spaced))
         assertFalse(spaceBeforeSpacedMark("you", ',', spaced))
+        // Onto a comma or a semicolon as well: `one,&`.
+        assertTrue(spaceBeforeSpacedMark("one,", '&', spaced))
+        assertTrue(spaceBeforeSpacedMark("one;", '&', spaced))
+        assertFalse(spaceBeforeSpacedMark(",", '&', spaced))
+        assertFalse(spaceBeforeSpacedMark("one.", '&', spaced))
+    }
+
+    @Test
+    fun `a mark that stands between words closes up with no word in front of it`() {
+        assertTrue(spaceBeforeOpeningMark(" "))
+        assertTrue(spaceBeforeOpeningMark("one\n "))
+        assertTrue(spaceBeforeOpeningMark("one ( "))
+        assertFalse(spaceBeforeOpeningMark("one "))
+        assertFalse(spaceBeforeOpeningMark("one, "))
+        assertFalse(spaceBeforeOpeningMark("  "))
+        assertFalse(spaceBeforeOpeningMark("one"))
+        assertFalse(spaceBeforeOpeningMark(""))
     }
 
     @Test

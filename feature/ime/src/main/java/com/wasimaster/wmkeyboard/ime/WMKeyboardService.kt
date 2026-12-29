@@ -18677,7 +18677,13 @@ open class WMKeyboardService : InputMethodService() {
             val spendsOwed = markSpace != null && markSpace.owed && c != null && captureSpendsOwedSpace(state, markSpace, head, c)
             val bothSides = c != null && !spendsOwed && state.settings.autoText.spaceAfterPunctuation && !unspacedKey &&
                 spaceBeforeSpacedMark(head, c, state.settings.autoText.spaceAfterPunctuationMarks)
-            if (spendsOwed || bothSides) base = base.typed(" ")
+            if (spendsOwed || bothSides) {
+                base = base.typed(" ")
+            } else if (c != null && state.settings.autoText.spaceAfterPunctuation && !unspacedKey &&
+                spacedBothSides(c, state.settings.autoText.spaceAfterPunctuationMarks) && spaceBeforeOpeningMark(head)
+            ) {
+                base = base.deletedBackward(1)
+            }
         }
         if (snippet == null && captureSnippetAsTyped(state, target, before, base.typed(insert), insert)) return true
         var after = if (run == null) capturePairs(state, target, base, insert) ?: base.typed(insert) else base.typed(insert)
@@ -18840,12 +18846,12 @@ open class WMKeyboardService : InputMethodService() {
      * letter, or after a pair's mark also a digit or a mark that opens
      * something (`(a; (b`), the same keys that spend it in the app's field.
      * After a number's mark only a letter does, since `5,0` carries the
-     * number on.
+     * number on, or a mark that stands between words (`5, & more`).
      */
     private fun captureSpendsOwedSpace(state: KeyboardUiState, space: CaptureMarkSpace, head: String, c: Char): Boolean {
         if (unspacedKey || !state.settings.autoText.spaceAfterPunctuation) return false
         if (head.lastOrNull()?.isWhitespace() != false) return false
-        if (c.isLetter()) return true
+        if (c.isLetter() || spacedBothSides(c, state.settings.autoText.spaceAfterPunctuationMarks)) return true
         if (space.afterNumber) return false
         if (c.isDigit()) return true
         if (c.isWhitespace()) return false
@@ -21432,8 +21438,9 @@ open class WMKeyboardService : InputMethodService() {
             state.settings.autoText.spaceAfterPunctuation && state.allowsTypingIntelligence &&
             spacedBothSides(text[0], state.settings.autoText.spaceAfterPunctuationMarks)
         // After a number's mark only a letter does (#679): "5," then "000"
-        // is still one number.
-        val numberGoesOn = spaceOwedAfterNumber && text.firstOrNull()?.isLetter() != true
+        // is still one number. Or a mark that stands between words: "5, & more".
+        val numberGoesOn = spaceOwedAfterNumber && text.firstOrNull()?.isLetter() != true &&
+            !(text.length == 1 && spacedBothSides(text[0], state.settings.autoText.spaceAfterPunctuationMarks))
         if (spaceOwed && composing.isEmpty() && !numberGoesOn && owedSpaceHasTextBehind(ic) &&
             (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord || opensAfterMark || spacedAfterWord) &&
             (
@@ -21717,9 +21724,10 @@ open class WMKeyboardService : InputMethodService() {
      * The closers are also spaced in a browser's address bar once what is being
      * typed there is a search, which is what a space in it says (#662): the
      * quote that closes `"exact phrase"` is followed by the next word, the same
-     * as in a message. So are a comma and a semicolon there (#679,
-     * [searchMarkTakesSpace]). The other marks keep out of it: a full stop or a
-     * colon typed there is far more often part of an address.
+     * as in a message. A comma and a semicolon are spaced there whenever the
+     * line can't be an address with one in it (#679, [searchMarkTakesSpace]).
+     * The other marks keep out of it: a full stop or a colon typed there is
+     * far more often part of an address.
      *
      * [overCloser] is for a closer the caret is about to step over rather
      * than type ([typeOverCloser]), asked before the step, with the text
@@ -22302,7 +22310,9 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Takes back the spaces the user typed in front of the caret when [text]
      * is a mark on the [AutoTextSettings.hugPunctuationMarks] list, and says
-     * what it removed (so a backspace can put it back), or null.
+     * what it removed (so a backspace can put it back), or null. The same goes
+     * for one space in front of a mark that stands between words, where there
+     * is no word before it ([spaceBeforeOpeningMark]).
      *
      * The decision is [straySpacesBefore]'s; this only reads the field and
      * edits it. Structured fields are out for the same reason they are out of
@@ -22311,12 +22321,18 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun takeBackStraySpace(ic: InputConnection, text: String, state: KeyboardUiState): String? {
         val autoText = state.settings.autoText
-        if (!autoText.hugPunctuation || !state.allowsTypingIntelligence || state.composer.isConversion) {
-            return null
-        }
+        if (!state.allowsTypingIntelligence || state.composer.isConversion) return null
         val mark = text.singleOrNull() ?: return null
+        val opens = autoText.spaceAfterPunctuation && spacedBothSides(mark, autoText.spaceAfterPunctuationMarks)
+        if (!autoText.hugPunctuation && !opens) return null
         val before = ic.getTextBeforeCursor(HUG_LOOKBACK, 0) ?: return null
-        val spaces = straySpacesBefore(before, mark, autoText.hugPunctuationMarks)
+        val spaces = when {
+            // A mark that stands between words, with no word in front of it (#679).
+            opens && spaceBeforeOpeningMark(before) -> 1
+            // Kept between two words, whatever the list below says: `one, & another`.
+            opens || !autoText.hugPunctuation -> 0
+            else -> straySpacesBefore(before, mark, autoText.hugPunctuationMarks)
+        }
         if (spaces == 0) return null
         ic.deleteSurroundingText(spaces, 0)
         invalidateExpectedSelection()

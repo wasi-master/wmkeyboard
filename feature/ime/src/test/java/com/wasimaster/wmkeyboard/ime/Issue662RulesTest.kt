@@ -43,7 +43,10 @@ class Issue662RulesTest {
     }
 
     @Test
-    fun `a comma is spaced in a search and not in an address`() {
+    fun `a comma is spaced unless the line may be an address with one in it`() {
+        // #679: from the first word on, as no site name holds a comma.
+        assertTrue(searchMarkTakesSpace(',', "red"))
+        assertFalse(searchMarkTakesSpace(',', "data:text/html"))
         assertTrue(searchMarkTakesSpace(',', "red shoes"))
         assertTrue(searchMarkTakesSpace(';', "red shoes"))
         assertFalse(searchMarkTakesSpace(',', "example.com/a"))
