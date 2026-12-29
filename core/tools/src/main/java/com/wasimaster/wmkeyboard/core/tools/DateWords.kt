@@ -3,7 +3,8 @@ package com.wasimaster.wmkeyboard.core.tools
 import java.util.Locale
 
 /**
- * The English date words [DateSuggest] leaves alone, for whoever turns on
+ * The English date words [DateSuggest] leaves alone. "Fortnight" and "decade"
+ * are read for everyone ([aheadByDefault]); the rest is for whoever turns on
  * More date words (#413): the ones that point back ("yesterday", "last
  * friday", "3 weeks ago"), the ones that say today, spans counted in the
  * phrase itself ("in 2 years", "a fortnight from now"), and the holidays that
@@ -67,6 +68,17 @@ object DateWords {
 
     private val PAST_WORDS = setOf("last", "previous", "past")
 
+    /**
+     * Before "fortnight" or "decade" these make it a length of time, or one
+     * already named: "for a decade", "once a fortnight", "this decade".
+     */
+    private val NOT_AHEAD = PAST_WORDS + setOf(
+        "the", "this", "that", "every", "each", "per", "my", "your", "his", "her", "our", "their", "its",
+        "whole", "entire", "full", "first", "second", "third", "final", "new", "same", "other", "another", "half",
+        "of", "for", "over", "under", "than", "about", "around", "almost", "nearly", "since", "during", "by",
+        "once", "twice", "times", "took", "takes", "spent", "lasted", "lasts",
+    )
+
     /** A word of the text, lowercase, and where it starts. */
     private class Word(val text: String, val start: Int)
 
@@ -100,6 +112,31 @@ object DateWords {
         return dated(text, start, moved(todayJdn, unit, count) ?: return null, todayJdn)
     }
 
+    /**
+     * "fortnight" or "decade" with nothing to say which way it points, or with
+     * "a", "in" or "next" in front: the day that far ahead (#413). Read whether
+     * More date words is on or not, as [DateSuggest] reads "next week".
+     */
+    fun aheadByDefault(text: String, todayJdn: Long): DateSuggest.Hit? {
+        if (todayJdn <= 0) return null
+        val words = lastWords(text)
+        // The singular only: "decades" is a length, or a time gone by.
+        val unit = when (words.firstOrNull()?.text) {
+            "fortnight" -> Span.FORTNIGHT
+            "decade" -> Span.DECADE
+            else -> return null
+        }
+        var first = 0
+        val lead = words.getOrNull(1)?.text
+        if (lead == "a" || lead == "one" || lead == "next") first = 1
+        if (lead != "next" && words.getOrNull(first + 1)?.text == "in") first++
+        val before = words.getOrNull(first + 1)?.text
+        if (before != null && (before in NOT_AHEAD || before in NUMBERS || before.toIntOrNull() != null)) return null
+        val start = words[first].start
+        if (!startsFree(text, start)) return null
+        return dated(text, start, moved(todayJdn, unit, 1) ?: return null, todayJdn)
+    }
+
     private fun fixed(text: String, words: List<Word>, today: Long): DateSuggest.Hit? {
         val last = words[0].text
         val before = words.getOrNull(1)?.text
@@ -109,6 +146,7 @@ object DateWords {
             last == "yesterday" && before == "before" && words.getOrNull(2)?.text == "day" -> at(2, today - 2)
             last == "yesterday" -> at(0, today - 1)
             before == "last" && last == "week" -> at(1, today - DAYS_IN_WEEK)
+            before == "last" && last == "fortnight" -> at(1, today - DAYS_IN_FORTNIGHT)
             before == "last" && last == "month" -> at(1, addMonths(today, -1))
             before == "last" && last == "year" -> at(1, addMonths(today, -MONTHS_IN_YEAR))
             before == "last" && last == "decade" -> at(1, addMonths(today, -MONTHS_IN_DECADE))

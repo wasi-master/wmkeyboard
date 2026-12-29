@@ -93,6 +93,14 @@ val KeyboardUiState.stripSilenced: Boolean
     get() = fieldNoSuggestions && fieldStripForce != true
 
 /**
+ * Whether the app's words want a row over a tool's box: the box has handed
+ * its keys to the app's field (#665), and that field may have words. Any box,
+ * the calculator's and a link's included (#413).
+ */
+val KeyboardUiState.appStripOverBox: Boolean
+    get() = captureHandedToApp && (composer.isConversion || (fieldStripAllowed && !stripSilenced))
+
+/**
  * Whether the strip of the keyboard's own focused box is put up (true) or
  * taken down (false) by the tool; null leaves it to the box and the settings.
  */
@@ -137,7 +145,7 @@ fun KeyboardUiState.stripPress(rowUp: Boolean, lockHidden: Boolean): StripPress 
         if ((target.ownsStripRow && !clipRow) || captureKeysLowered) return StripPress.ELSEWHERE
         if (clipRow && lockHidden) return StripPress.ELSEWHERE
         canShow = settings.suggestions && (target.wordsOnRequest || clipRow)
-        showing = settings.suggestions && target.takesWords && (rowUp || !clipRow)
+        showing = ((settings.suggestions && target.takesWords) || appStripOverBox) && (rowUp || !clipRow)
     }
     return when {
         showing && stripNeeded -> StripPress.NEEDED

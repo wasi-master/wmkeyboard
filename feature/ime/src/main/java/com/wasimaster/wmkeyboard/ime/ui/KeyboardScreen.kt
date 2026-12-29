@@ -708,6 +708,7 @@ import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.ime.ShiftState
 import com.wasimaster.wmkeyboard.ime.StickerOffer
 import com.wasimaster.wmkeyboard.ime.cycleCaseForShift
+import com.wasimaster.wmkeyboard.ime.appStripOverBox
 import com.wasimaster.wmkeyboard.ime.boxStripForce
 import com.wasimaster.wmkeyboard.ime.clipWriteInOwnRow
 import com.wasimaster.wmkeyboard.ime.fieldStripForce
@@ -6617,6 +6618,62 @@ private fun RowScope.StripOfferChips(
     return false
 }
 
+/**
+ * The emoji offered after the strip's words. A tap types one the way the
+ * setting says, [appends] for keeping the word it was offered for, and a hold
+ * the other way.
+ */
+@Composable
+private fun RowScope.StripEmojiChips(
+    emojis: List<String>,
+    appends: Boolean,
+    enabled: Boolean,
+    alpha: () -> Float,
+    onEmoji: (String, Boolean) -> Unit,
+    inSlot: Boolean = false,
+) {
+    val holdLabel = stringResource(
+        if (appends) R.string.ime_emoji_suggestion_hold_replace else R.string.ime_emoji_suggestion_hold_keep,
+    )
+    for (emoji in emojis) {
+        Box(
+            modifier = Modifier
+                // A slot of its own, the width of a word's (#413).
+                .then(if (inSlot) Modifier.weight(1f) else Modifier)
+                .fillMaxHeight()
+                .graphicsLayer { this.alpha = alpha() }
+                .combinedClickable(
+                    enabled = enabled,
+                    onLongClickLabel = holdLabel,
+                    onLongClick = { onEmoji(emoji, true) },
+                    onClick = { onEmoji(emoji, false) },
+                )
+                .padding(horizontal = 5.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            // A kaomoji chip ("shrug" → ¯\_(ツ)_/¯) is text, not a glyph:
+            // the text face at a text size, or it would run off the strip.
+            // It takes the words' colour too: the content colour here is
+            // not the strip's, and read black on dark themes. So does a
+            // character found by its name (#1152): ω or — is a plain glyph,
+            // drawn in the colour it is given, and came out dark grey on a
+            // dark strip, an em dash all but invisible. A colour emoji
+            // ignores the colour, and the alpha is kept at 1 so a theme's
+            // faded words never fade one.
+            val face = KaomojiLibrary.isTextArt(emoji)
+            val glyphColour = LocalKbTheme.current.suggestionText.copy(alpha = 1f)
+            CachedTextLine(
+                text = AnnotatedString(if (face) emoji else LocalEmojiShaper.current.shape(emoji)),
+                style = LocalTextStyle.current.merge(
+                    if (face) TextStyle(fontSize = 14.sp) else TextStyle(fontSize = 22.sp, fontFamily = emojiFamilyFor(emoji)),
+                ),
+                color = if (face) LocalKbTheme.current.secondarySuggestionText else glyphColour,
+                overflow = TextOverflow.Clip,
+            )
+        }
+    }
+}
+
 /** What [StripAnswerChips] calls back into, bundled to keep its parameter list short. */
 private class StripAnswerCallbacks(
     val onToolTap: (ToolbarTool) -> Unit,
@@ -7320,51 +7377,14 @@ private fun RowScope.StripWords(
     // recomposes on every keystroke, and most of those have no emoji
     // candidates to label.
     if (shownEmojiSuggestions.isNotEmpty()) {
-        val holdLabel = stringResource(
-            if (state.settings.emojiInsertMode == EmojiInsertMode.APPEND) {
-                R.string.ime_emoji_suggestion_hold_replace
-            } else {
-                R.string.ime_emoji_suggestion_hold_keep
-            },
+        StripEmojiChips(
+            emojis = shownEmojiSuggestions.take(if (emojiInSlot) 1 else state.settings.suggestionStrip.emojiCount),
+            appends = state.settings.emojiInsertMode == EmojiInsertMode.APPEND,
+            enabled = suggestionsShowing,
+            alpha = stripContentFade,
+            onEmoji = onEmojiSuggestion,
+            inSlot = emojiInSlot,
         )
-        val emojiShown = if (emojiInSlot) 1 else state.settings.suggestionStrip.emojiCount
-        for (emoji in shownEmojiSuggestions.take(emojiShown)) {
-            Box(
-                modifier = Modifier
-                    // A slot of its own, the width of a word's (#413).
-                    .then(if (emojiInSlot) Modifier.weight(1f) else Modifier)
-                    .fillMaxHeight()
-                    .graphicsLayer { alpha = stripContentFade() }
-                    .combinedClickable(
-                        enabled = suggestionsShowing,
-                        onLongClickLabel = holdLabel,
-                        onLongClick = { onEmojiSuggestion(emoji, true) },
-                        onClick = { onEmojiSuggestion(emoji, false) },
-                    )
-                    .padding(horizontal = 5.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                // A kaomoji chip ("shrug" → ¯\_(ツ)_/¯) is text, not a glyph:
-                // the text face at a text size, or it would run off the strip.
-                // It takes the words' colour too: the content colour here is
-                // not the strip's, and read black on dark themes. So does a
-                // character found by its name (#1152): ω or — is a plain glyph,
-                // drawn in the colour it is given, and came out dark grey on a
-                // dark strip, an em dash all but invisible. A colour emoji
-                // ignores the colour, and the alpha is kept at 1 so a theme's
-                // faded words never fade one.
-                val face = KaomojiLibrary.isTextArt(emoji)
-                val glyphColour = LocalKbTheme.current.suggestionText.copy(alpha = 1f)
-                CachedTextLine(
-                    text = AnnotatedString(if (face) emoji else LocalEmojiShaper.current.shape(emoji)),
-                    style = LocalTextStyle.current.merge(
-                        if (face) TextStyle(fontSize = 14.sp) else TextStyle(fontSize = 22.sp, fontFamily = emojiFamilyFor(emoji)),
-                    ),
-                    color = if (face) LocalKbTheme.current.secondarySuggestionText else glyphColour,
-                    overflow = TextOverflow.Clip,
-                )
-            }
-        }
     }
     // Replies ride the tail once there are words to share with, capped
     // in width so the candidates keep their three slots — the weighted
@@ -18079,7 +18099,7 @@ internal fun FullBleedTool(
     // Kept with the keys put down (#961, #1501): the panel takes their rows
     // and keeps its bar, rather than losing the bar and the height it set.
     val overKeys = if (!inBox && compact && keyRowsUnderPanelOrPutDown(state)) {
-        panelOverKeysSize(state, wanted = compactHeight - captureStripHeight(state), floor = compactFloor)
+        panelOverKeysSize(state, wanted = compactHeight - captureStripTaken(state), floor = compactFloor)
     } else {
         null
     }
@@ -18108,7 +18128,7 @@ internal fun FullBleedTool(
         // make the keyboard grow a row. Never below the header, which is the
         // panel's own search bar and way back — a panel already collapsed to
         // just that has nothing left to give, and the strip costs height.
-        toolPanelHeight(state, wanted = compactHeight - captureStripHeight(state), floor = compactFloor)
+        toolPanelHeight(state, wanted = compactHeight - captureStripTaken(state), floor = compactFloor)
     } else {
         toolPanelHeight(state, wanted = board + extraHeight, floor = board)
     }
@@ -18304,6 +18324,10 @@ private const val ShortLandscapeMaxHeightDp = 480
  * draws [TypingTestStrip] in it, and the word card's spelling bar *is* it.
  * Show or hide suggestions (#413) can answer for the rest, and its answer
  * holds still the same way.
+ *
+ * A box with no words of its own (the calculator, a combine separator, a
+ * link) has no row until its keys are handed to the app's field. The app's
+ * words need one then, as they do over every other tool.
  */
 internal fun captureStripShown(state: KeyboardUiState): Boolean {
     // The tool's field, keys or not: the focus switch (#665) leaves the row
@@ -18313,7 +18337,19 @@ internal fun captureStripShown(state: KeyboardUiState): Boolean {
     // Put down with the keys (#961): its row goes back to the panel.
     if (state.captureKeysLowered) return false
     if (target == CaptureTarget.TYPING_TEST || target == CaptureTarget.WORD_SPELL) return false
-    return state.boxStripForce ?: (target.takesWords && state.settings.suggestions)
+    return state.boxStripForce ?: ((target.takesWords && state.settings.suggestions) || state.appStripOverBox)
+}
+
+/**
+ * [captureStripHeight] as it comes out of a collapsed panel. A row that is
+ * only there while the keys are the app's ([captureStripShown]) is added to
+ * the keyboard instead: the panels of the boxes without words are sized to
+ * their field, and a row taken from one leaves its header.
+ */
+private fun captureStripTaken(state: KeyboardUiState): Dp {
+    val onlyHandedOver = state.captureHandedToApp && state.boxStripForce == null &&
+        state.panelFieldTarget()?.takesWords == false
+    return if (onlyHandedOver) 0.dp else captureStripHeight(state)
 }
 
 /**
@@ -18489,9 +18525,10 @@ private fun WordSpellRows(state: KeyboardUiState, onAction: (WordCardAction) -> 
  * The chips and words of [CaptureStrip], with the chips at the end the strip's
  * own have (#413): the last copy, the snippets that ask first, the words.
  *
- * With the keys handed to the app's field (#665) they are the app's: its words
- * and its snippet chips, which have no other row to stand in while the panel
- * is open. The row stood empty then, and typing into the app offered nothing.
+ * With the keys handed to the app's field (#665) they are the app's: its
+ * words, emoji and snippet chips, and the answer to a sum or a date, which
+ * have no other row to stand in while the panel is open. The row stood empty
+ * then, and typing into the app offered nothing.
  */
 @Composable
 private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureCallbacks, lastCopy: ClipItem?) {
@@ -18508,6 +18545,9 @@ private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureC
         typing.inlineEmoji -> emptyList()
         else -> typing.suggestions
     }
+    // Only a chip with an answer to type: one that opens a tool would close
+    // the tool that is open.
+    val appAnswer = typing.smart?.takeIf { toApp && it.insert != null && it.kind !in SmartSuggest.narrowKinds }
     val appOffers = state.snippetOffers.takeIf { toApp }
     val answer = state.stripOffers.boxAnswer?.takeIf { !toApp }
     val clipActions = LocalClipStripActions.current
@@ -18559,24 +18599,63 @@ private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureC
                 modifier = Modifier.widthIn(max = 220.dp).padding(horizontal = 4.dp),
             )
         }
+        if (appAnswer != null) {
+            // It takes the row, as it does on the keyboard's own strip, but not
+            // from the spellings of a word still being written (#1766).
+            val beside = state.composer.isTransliterating && words.isNotEmpty()
+            SmartSuggestionChip(
+                hit = appAnswer,
+                reduceMotion = state.settings.reduceMotion,
+                icon = toolIcon(appAnswer.tool),
+                canOpen = false,
+                modifier = if (beside) {
+                    Modifier.widthIn(max = 220.dp).padding(start = 4.dp)
+                } else {
+                    Modifier.weight(1f).padding(horizontal = 4.dp)
+                },
+                onAccept = capture.onAppAnswer,
+                onOpen = {},
+                onLongPress = LocalAiSuggest.current.onSmartHold,
+                onNext = LocalAiSuggest.current.onSmartNext,
+            )
+            if (!beside) return@StripChipsAndWords
+        }
         // Its own row, so the words keep their order however the row around
         // them is laid out.
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            LatinSuggestionChips(
-                candidates = words,
-                enabled = true,
-                alpha = { 1f },
-                slotCount = strip.slotCount,
-                textScale = strip.textScaleFor(state.language.id),
-                scrollable = strip.scrollable,
-                textPadding = strip.chipPadding.dp,
-                centerPrimaryEnabled = strip.suggestionPrimaryCenter,
-                shiftState = state.shiftState,
-                casedWords = if (toApp) typing.glideCased else emptyMap(),
-                parts = if (toApp) partLabels(typing, words) else emptyMap(),
-                onSuggestion = if (toApp) capture.onAppWord else capture.onSuggestion,
-                overflow = strip.overflow,
-            )
+            if (toApp && typing.inlineEmoji) {
+                InlineEmojiChips(
+                    emojis = typing.suggestions,
+                    enabled = true,
+                    alpha = { 1f },
+                    onEmoji = capture.onAppWord,
+                )
+            } else {
+                LatinSuggestionChips(
+                    candidates = words,
+                    enabled = true,
+                    alpha = { 1f },
+                    slotCount = strip.slotCount,
+                    textScale = strip.textScaleFor(state.language.id),
+                    scrollable = strip.scrollable,
+                    textPadding = strip.chipPadding.dp,
+                    centerPrimaryEnabled = strip.suggestionPrimaryCenter,
+                    shiftState = state.shiftState,
+                    casedWords = if (toApp) typing.glideCased else emptyMap(),
+                    parts = if (toApp) partLabels(typing, words) else emptyMap(),
+                    onSuggestion = if (toApp) capture.onAppWord else capture.onSuggestion,
+                    overflow = strip.overflow,
+                )
+            }
+            if (toApp && typing.emojiSuggestions.isNotEmpty()) {
+                StripEmojiChips(
+                    emojis = typing.emojiSuggestions.take(strip.emojiCount),
+                    appends = state.settings.emojiInsertMode == EmojiInsertMode.APPEND,
+                    enabled = true,
+                    alpha = { 1f },
+                    onEmoji = capture.onAppEmoji,
+                )
+            }
         }
     }
 }

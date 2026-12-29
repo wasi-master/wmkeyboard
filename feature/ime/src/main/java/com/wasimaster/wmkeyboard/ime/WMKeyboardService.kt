@@ -19691,6 +19691,8 @@ open class WMKeyboardService : InputMethodService() {
         if (state.voice.field == key) endFieldVoice()
         captureComposition = null
         _uiState.update { it.copy(captureToApp = key, captureSuggestions = emptyList()) }
+        // What the app's field has to offer already, without waiting for a letter (#413).
+        refreshSuggestions()
     }
 
     /**
@@ -19702,6 +19704,8 @@ open class WMKeyboardService : InputMethodService() {
         currentInputConnection?.let { commitComposing(it, autocorrect = false) }
         lastGestureWord = null
         _uiState.update { it.copy(captureToApp = null) }
+        // The answer read off the app's text stood only over the app's keys.
+        clearSmartChip()
     }
 
     /**
@@ -20361,7 +20365,12 @@ open class WMKeyboardService : InputMethodService() {
             _uiState
                 .map { it.panelFieldKey() == null && it.captureToApp != null }
                 .distinctUntilChanged()
-                .collect { stale -> if (stale) _uiState.update { it.copy(captureToApp = null) } }
+                .collect { stale ->
+                    if (stale) {
+                        _uiState.update { it.copy(captureToApp = null) }
+                        if (_uiState.value.panel != PanelMode.NONE) clearSmartChip()
+                    }
+                }
         }
         // Keys put down (#961) are about the box they were put down from too:
         // focus another box, or close this one, and the next box opens with
@@ -37470,7 +37479,9 @@ open class WMKeyboardService : InputMethodService() {
         }
         val enabled = state.settings.smartSuggestions &&
             !state.secureField && !state.fieldNoSuggestions &&
-            state.panel == PanelMode.NONE &&
+            // Over a tool too while its field has handed the keys to the app's,
+            // whose row stands over them (#413).
+            (state.panel == PanelMode.NONE || state.captureHandedToApp) &&
             // In a conversion IME the strip is the candidate list, and a reading
             // that spells a keyword has a chip of its own behind the candidates
             // (#1029). With no reading the board is like any other (#1087).
@@ -37507,7 +37518,7 @@ open class WMKeyboardService : InputMethodService() {
             // show one. The window is only as long as the debounce, but it is
             // the debounce that created it.
             val still = _uiState.value
-            if (still.panel != PanelMode.NONE || still.secureField ||
+            if ((still.panel != PanelMode.NONE && !still.captureHandedToApp) || still.secureField ||
                 still.fieldNoSuggestions || !still.settings.smartSuggestions ||
                 // Same list as the gate above, conversion composer included: a
                 // layout switch inside the debounce window would otherwise let
@@ -56600,6 +56611,8 @@ open class WMKeyboardService : InputMethodService() {
             onSelectionAction = ::onCaptureSelectionAction,
             onSuggestion = ::onCaptureSuggestion,
             onAppWord = ::onAppWordBesideField,
+            onAppEmoji = ::onEmojiSuggestionTapped,
+            onAppAnswer = ::onSmartSuggestionTapped,
             onStripOffer = ::onStripOfferAction,
             onAiChat = ::onAiChatAction,
             onAiPanel = ::onAiPanelAction,

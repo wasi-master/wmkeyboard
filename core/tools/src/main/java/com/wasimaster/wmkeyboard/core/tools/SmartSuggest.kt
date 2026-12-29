@@ -2069,6 +2069,7 @@ object SmartSuggest {
         if (ctx.todayJdn <= 0 || !toolOn(ToolbarTool.CALENDAR, ctx)) return null
         val d = DateSuggest.find(tail, ctx.todayJdn, ctx.dateLanguages)
             ?: (if (ctx.dateWords) DateWords.find(tail, ctx.todayJdn, ctx.nowMinute, ctx.hour24) else null)
+            ?: DateWords.aheadByDefault(tail, ctx.todayJdn)
             ?: return null
         val date = CalendarSystems.jdnToGregorian(d.jdn)
         // The user's own format, when one is set and reads (#1089): it is both

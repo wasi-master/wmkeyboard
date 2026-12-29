@@ -110,4 +110,27 @@ class DateWordsTest {
         assertNull(SmartSuggest.detect("yesterday", ctx.copy(dateWords = false)))
         assertNull(SmartSuggest.detect("yesterday", ctx.copy(dateChips = false)))
     }
+
+    @Test
+    fun `a fortnight and a decade point ahead without the switch`() {
+        val off = ctx.copy(dateWords = false)
+        val fortnight = SmartSuggest.detect("fortnight", off)
+        assertEquals(SmartSuggest.Kind.DATE, fortnight?.kind)
+        assertEquals("fortnight (Mon 24 Aug)", fortnight?.insert)
+        assertEquals("a fortnight (Mon 24 Aug)", SmartSuggest.detect("see you a fortnight", off)?.insert)
+        assertEquals("in a fortnight (Mon 24 Aug)", SmartSuggest.detect("back in a fortnight", off)?.insert)
+        assertEquals("next fortnight (Mon 24 Aug)", SmartSuggest.detect("next fortnight", off)?.insert)
+        assertEquals(day(2036, 8, 10), DateWords.aheadByDefault("Decade", today)?.jdn)
+        assertNull(SmartSuggest.detect("fortnight", off.copy(dateChips = false)))
+    }
+
+    @Test
+    fun `a length of time or a time gone by is no date ahead`() {
+        val not = listOf(
+            "last fortnight", "every fortnight", "once a fortnight", "for a decade", "this decade", "the decade",
+            "the last decade", "two fortnight", "decades", "fortnights", "xdecade", "#decade", "decade ago",
+        )
+        for (text in not) assertNull(text, DateWords.aheadByDefault(text, today))
+        assertEquals(today - 14, find("last fortnight")?.jdn)
+    }
 }

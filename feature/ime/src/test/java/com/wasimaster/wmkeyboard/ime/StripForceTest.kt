@@ -207,6 +207,19 @@ class StripForceTest {
     }
 
     @Test
+    fun `a box without words has the app's row while the app has the keys`() {
+        val handed = combine.copy(captureToApp = "CLIP_JOINER")
+        assertTrue(handed.captureHandedToApp)
+        assertTrue(captureStripShown(handed))
+        assertEquals(StripPress.HIDE, handed.press())
+        assertFalse(captureStripShown(handed.forced(shown = false)))
+        // Nothing to put in it: Suggestions off, a password, a number field.
+        assertFalse(captureStripShown(handed.copy(settings = handed.settings.copy(suggestions = false))))
+        assertFalse(captureStripShown(handed.copy(secureField = true)))
+        assertFalse(captureStripShown(handed.copy(fieldKind = FieldKind.NUMBER)))
+    }
+
+    @Test
     fun `passwords, links and numbers never get words`() {
         val never = listOf(
             CaptureTarget.SEND_PASSWORD, CaptureTarget.SEND_LINK, CaptureTarget.SEND_INSTANCE,
