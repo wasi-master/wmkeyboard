@@ -476,7 +476,11 @@ def released_packs():
     """The names of the packs the index of any released version asks for."""
     names = set()
     git = ["git", "-C", REPO]
-    for tag in subprocess.run([*git, "tag", "--list", "v*"], capture_output=True, text=True, check=True).stdout.split():
+    tags = subprocess.run([*git, "tag", "--list", "v*"], capture_output=True, text=True, check=True).stdout.split()
+    if not tags:
+        # Without them every pack looks unused, and the ones the released apps download would go.
+        sys.exit("this checkout has no version tags: git fetch --tags, so the packs of released versions are kept")
+    for tag in tags:
         index = subprocess.run([*git, "show", f"{tag}:app/src/main/assets/help/visuals.tsv"], capture_output=True, text=True)
         for line in index.stdout.splitlines():
             cells = line.split("\t")
