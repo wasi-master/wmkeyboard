@@ -9,6 +9,8 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +42,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
@@ -445,6 +449,25 @@ internal fun DrawScope.drawKeycapWatercolor(
     val k = KEY_SPAN_DP * density * kit.effect.scale
     val blend = if (dark) BlendMode.Screen else BlendMode.Multiply
     drawWatercolorSprite(kit, cx, cy, u, k, alpha, seed, blend)
+}
+
+/**
+ * Feeds taps anywhere on a bar row (toolbar icons, suggested words, chips) into
+ * [ThemePulse] without consuming events, so clicks, scrolls, and long-presses
+ * behave identically while the underlay watercolour bloom reacts immediately.
+ */
+@Composable
+internal fun Modifier.watercolorBarTouch(enabled: Boolean): Modifier {
+    if (!enabled) return this
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    return this
+        .onGloballyPositioned { origin = it.positionInRoot() }
+        .pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                ThemePulse.press(origin + down.position)
+            }
+        }
 }
 
 /**
