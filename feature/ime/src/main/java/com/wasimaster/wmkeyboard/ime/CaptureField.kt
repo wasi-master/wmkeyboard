@@ -90,6 +90,39 @@ data class CaretText(
         return CaretText(updated, start + next.length, start)
     }
 
+    /**
+     * The word Shift re-cases with nothing selected (#612), as in the app's
+     * own field: one the caret is at the end of when [atEnd], one it is inside
+     * when [inside]. Null for a word that only starts at the caret, and where
+     * there is none. [inWord] says what a word is made of.
+     */
+    fun wordToRecase(atEnd: Boolean, inside: Boolean, inWord: (Char) -> Boolean): IntRange? {
+        if (hasSelection) return null
+        val head = text.substring(0, at).takeLastWhile(inWord)
+        val tail = text.substring(at).takeWhile(inWord)
+        if (head.isEmpty() || !(if (tail.isEmpty()) atEnd else inside)) return null
+        return at - head.length until at + tail.length
+    }
+
+    /** The word in front of the space the caret is right behind (`word |`), or null when there is none (#612). */
+    fun wordBeforeSpace(inWord: (Char) -> Boolean): IntRange? {
+        if (hasSelection || text.getOrNull(at - 1) != ' ') return null
+        val length = text.substring(0, at - 1).takeLastWhile(inWord).length
+        return if (length == 0) null else at - 1 - length until at - 1
+    }
+
+    /**
+     * [span] run through [recase], the caret left where it was. Null when that
+     * changes nothing, or changes the length, which would move the text under
+     * the caret.
+     */
+    fun recasedAt(span: IntRange, recase: (String) -> String): CaretText? {
+        val word = text.substring(span)
+        val next = recase(word)
+        if (next == word || next.length != word.length) return null
+        return CaretText(text.replaceRange(span, next), at)
+    }
+
     /** The same selection with its ends changed over: the fixed one now moves (#665). */
     fun withEndsSwapped(): CaretText = CaretText(text, caret = anchorAt, anchor = at)
 

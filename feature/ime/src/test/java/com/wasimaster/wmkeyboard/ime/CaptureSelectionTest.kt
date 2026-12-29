@@ -109,6 +109,35 @@ class CaptureSelectionTest {
     }
 
     @Test
+    fun `shift finds the word the caret is at the end of or inside`() {
+        val word = { caret: Int, atEnd: Boolean, inside: Boolean ->
+            CaretText("say hello now", caret).wordToRecase(atEnd, inside, ::isComposingWordChar)
+        }
+        assertEquals(4 until 9, word(9, true, false))
+        assertEquals(4 until 9, word(6, false, true))
+        assertNull("each switch covers its own place", word(9, false, true))
+        assertNull(word(6, true, false))
+        assertNull("a word that only starts at the caret", word(4, true, true))
+        assertNull("a selection is re-cased as one", CaretText("hello", 5, 0).wordToRecase(true, true, ::isComposingWordChar))
+    }
+
+    @Test
+    fun `shift finds the word before the space just typed`() {
+        assertEquals(0 until 5, CaretText("wOrds ").wordBeforeSpace(::isComposingWordChar))
+        assertNull(CaretText("words").wordBeforeSpace(::isComposingWordChar))
+        assertNull(CaretText("done. ").wordBeforeSpace(::isComposingWordChar))
+        assertNull(CaretText(" ").wordBeforeSpace(::isComposingWordChar))
+    }
+
+    @Test
+    fun `a word re-cased where it stands keeps the caret`() {
+        val next = CaretText("say hello now", 6).recasedAt(4 until 9) { it.uppercase() }
+        assertEquals(CaretText("say HELLO now", 6), next)
+        assertNull("nothing to change", CaretText("12", 2).recasedAt(0 until 2) { it.uppercase() })
+        assertNull("a longer word would move the caret", CaretText("ß", 1).recasedAt(0 until 1) { "SS" })
+    }
+
+    @Test
     fun `a stored caret brings its anchor back only for the same text`() {
         val state = KeyboardUiState(
             dictionarySearchActive = true,

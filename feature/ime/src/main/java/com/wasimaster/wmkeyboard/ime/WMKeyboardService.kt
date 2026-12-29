@@ -20007,6 +20007,9 @@ open class WMKeyboardService : InputMethodService() {
         val key = state.captureKey() ?: return
         // A format waiting for the next letters (#1586) is for where the caret was.
         val waiting = state.notes.editing?.takeIf { key == CaptureTarget.NOTE_BODY.name && it.pendingMarks.isNotEmpty() }
+        // Moved by hand: the word it lands in is not one being typed (#612).
+        captureLeft = null
+        releaseCaptureRecaseShift(key, caret)
         _uiState.update {
             it.copy(
                 captureCaret = CaptureCaret(key, caret.at, state.captureBuffer(), caret.anchorAt),
@@ -20075,6 +20078,12 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(captureCaret = key?.let { k -> CaptureCaret(k, at, written, anchor) }, captureUndo = undo)
         }
+        // Typing left the caret here, which is what Shift goes by to tell a
+        // word being typed from one gone back to (#612). An undo typed nothing.
+        val grew = written.length > before.text.length
+        captureLeft = key?.takeUnless { captureUndoing }
+            ?.let { CaptureLeft(it, written, at, afterSpace = grew && written.getOrNull(at - 1) == ' ') }
+        captureRecaseSpan = null
         // The same edit, made in the page's own box (#1783).
         if (target in BrowserPageTargets) browserTool.onPageEdit(before, CaretText(written, at, anchor))
         // The run was just let go, so the 小゛゜ key goes back to what it was
@@ -20810,7 +20819,10 @@ open class WMKeyboardService : InputMethodService() {
         val addedSpace = phoneticRun != null || placed.text.length >
             before.replacedWordAtCaret(cased, spaceAfter = false, hyphenParts = state.settings.suggestionSources.compoundParts).text.length
         captureMarkSpace = null
-        if (captureWrite(target, before, placed) && addedSpace) {
+        val picked = captureWrite(target, before, placed)
+        // A word picked is finished (#612): Shift goes for it, not for a next letter.
+        captureLeft = captureLeft?.takeIf { picked && addedSpace }?.copy(afterSpace = true)
+        if (picked && addedSpace) {
             val written = _uiState.value.captureCaretText()
             val key = _uiState.value.captureKey()
             if (written != null && key != null && written.text.getOrNull(written.at - 1) == ' ') {
@@ -22832,6 +22844,8 @@ open class WMKeyboardService : InputMethodService() {
                         if (captureWrite(target, caret, next)) syncShiftToCase(next.selectedText)
                         return
                     }
+                } else if (caret != null && captureRecaseWord(target, caret)) {
+                    return
                 }
             } else if (spell != null) {
                 // The spelling bar's own selection, never one standing in the
@@ -23067,6 +23081,59 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * [recapitalizeWordAtCaret] for a keyboard-owned field (#612): the clip
+     * editor, a note, a search. The same three switches and the same rule for
+     * a word being typed, whose shift is for the next letter; [captureLeft]
+     * is what knows the caret is where typing left it.
+     */
+    private fun captureRecaseWord(target: CaptureTarget, caret: CaretText): Boolean {
+        val editing = _uiState.value.settings.textEditing
+        if (!target.movableCaret || target == CaptureTarget.WORD_SPELL) return false
+        val key = _uiState.value.captureKey() ?: return false
+        val typed = captureLeft?.takeIf { it.key == key && it.text == caret.text && it.at == caret.at }
+        if (typed != null) {
+            if (!typed.afterSpace || !editing.shiftRecasesWordBeforeSpace) return false
+            val span = caret.wordBeforeSpace(::isComposingWordChar) ?: return false
+            val next = caret.recasedAt(span, ::nextCaseForm) ?: return false
+            // The caret is still behind that space, so the next press takes the next step.
+            if (captureWrite(target, caret, next)) captureLeft = typed.copy(text = next.text)
+            return true
+        }
+        val span = caret.wordToRecase(
+            atEnd = editing.shiftRecasesWordAtCaret,
+            inside = editing.shiftRecasesWordAroundCaret,
+            inWord = ::isComposingWordChar,
+        ) ?: return false
+        val next = caret.recasedAt(span, ::nextCaseForm) ?: return false
+        if (!captureWrite(target, caret, next)) return true
+        // The press edited the word; nobody typed there.
+        captureLeft = null
+        syncShiftToCase(next.text.substring(span))
+        captureRecaseSpan = key to span.first..span.last + 1
+        return true
+    }
+
+    /**
+     * Where the last edit of a keyboard-owned field left its caret, and
+     * whether it had just put a space there. Good only while the field still
+     * holds [text] with the caret at [at]; a caret moved by hand forgets it.
+     */
+    private data class CaptureLeft(val key: String, val text: String, val at: Int, val afterSpace: Boolean)
+
+    private var captureLeft: CaptureLeft? = null
+
+    /** [recaseSpan] for a keyboard-owned field: its key, and the offsets of the word Shift re-cased there. */
+    private var captureRecaseSpan: Pair<String, IntRange>? = null
+
+    /** [releaseRecaseShiftAway] for a keyboard-owned field, as its caret goes to [caret]. */
+    private fun releaseCaptureRecaseShift(key: String, caret: CaretText) {
+        val (field, span) = captureRecaseSpan ?: return
+        if (field == key && caret.selectionStart >= span.first && caret.selectionEnd <= span.last) return
+        captureRecaseSpan = null
+        lowerRecaseShift()
+    }
+
+    /**
      * Re-cases the word just typed when the caret still stands behind the
      * space this keyboard put after it (`wOrd ⌶`), the way SwiftKey's shift
      * does (Mail M4): one step of [nextCaseForm] a press, the space and the
@@ -23243,6 +23310,11 @@ open class WMKeyboardService : InputMethodService() {
         val span = recaseSpan ?: return
         if (selStart >= span.first && selEnd <= span.last) return
         recaseSpan = null
+        lowerRecaseShift()
+    }
+
+    /** Takes down the shift [syncShiftToCase] put up, unless the user has changed it since. */
+    private fun lowerRecaseShift() {
         val left = shiftFromRecase ?: return
         shiftFromRecase = null
         _uiState.update {
