@@ -490,6 +490,7 @@ import com.wasimaster.wmkeyboard.core.script.NumeralCommitScope
 import com.wasimaster.wmkeyboard.core.script.VERBATIM_DIGITS
 import com.wasimaster.wmkeyboard.core.script.digitGlyph
 import com.wasimaster.wmkeyboard.core.script.mapDigits
+import com.wasimaster.wmkeyboard.core.script.quoteHolds
 import com.wasimaster.wmkeyboard.core.script.resolveNumeralDigits
 import com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit
 import com.wasimaster.wmkeyboard.core.settings.BarRow
@@ -30659,8 +30660,11 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             // already offered and in the order it wrote it; distinct() covers a
             // layout that lists the mark on that key itself.
             if (punctuationAlternates.isNotEmpty() && mapped.action == KeyAction.Text) {
-                punctuationAlternates[mapped.output ?: mapped.label]?.let { extra ->
-                    mapped = mapped.copy(longPress = (mapped.longPress + extra).distinct())
+                val mark = mapped.output ?: mapped.label
+                punctuationAlternates[mark]?.let { extra ->
+                    // Issue #2026: « » lead the shared quote key in Persian.
+                    val own = if (mark == "\"") state.language.quoteHolds(mapped.longPress) else mapped.longPress
+                    mapped = mapped.copy(longPress = (own + extra).distinct())
                 }
             }
             // Issue #606: appended, so a layout that already lists the harakat
@@ -36632,8 +36636,9 @@ internal fun rtlMirrored(text: String, mirror: Boolean): String =
     if (mirror && text.length == 1) RtlMirrorPairs[text[0]]?.toString() ?: text else text
 
 // Every Bidi_Mirrored pair a symbols page or a popup is likely to carry:
-// the comparisons and ≪ ≫ (#1889) flip in right-to-left text the same way.
-private val RtlMirrorPairs: Map<Char, Char> = "()<>[]{}«»‹›≤≥≪≫⟨⟩⟦⟧⌈⌉⌊⌋⁅⁆".chunked(2)
+// the comparisons and ≪ ≫ (#1889) flip in right-to-left text the same way, and
+// so do the East Asian brackets Samsung's symbol pages hold (#2026).
+private val RtlMirrorPairs: Map<Char, Char> = "()<>[]{}«»‹›≤≥≪≫⟨⟩⟦⟧⌈⌉⌊⌋⁅⁆《》〈〉「」『』【】〔〕".chunked(2)
     .flatMap { listOf(it[0] to it[1], it[1] to it[0]) }
     .toMap()
 

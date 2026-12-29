@@ -22,6 +22,7 @@ import collections
 import csv
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -101,10 +102,28 @@ def page(board, second):
     return {"rows": rows}
 
 
-def symbol_layers(board):
+# Samsung has the wide East Asian 《 》 on page 2 in every language. On a
+# right-to-left board they stand where « » belong (#2026), so those take the
+# keys there and the wide pair goes behind them.
+GUILLEMETS = {"《": "«", "》": "»"}
+
+
+def is_rtl(layers):
+    text = json.dumps(layers.get("letters", {}), ensure_ascii=False)
+    return sum(unicodedata.bidirectional(c) in ("R", "AL") for c in text) >= 10
+
+
+def symbol_layers(board, rtl=False):
     if board.get("pages", 1) < 2:
         return None
-    return {"symbols": page(board, False), "symbols2": page(board, True)}
+    layers = {"symbols": page(board, False), "symbols2": page(board, True)}
+    if rtl:
+        for key in (k for r in layers["symbols2"]["rows"] for k in r):
+            wide = key["label"]
+            if wide in GUILLEMETS:
+                key["label"] = GUILLEMETS[wide]
+                key["longPress"] = [wide]
+    return layers
 
 
 def letters_layer(board):
@@ -141,11 +160,11 @@ def main():
     for r in targets:
         path = ASSETS / (r["target"].removeprefix("asset_") + ".wmlayout.json")
         board = all_boards[hashes[(r["locale"], r["input_type"])]["symbols"]]
-        layers = symbol_layers(board)
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        layers = symbol_layers(board, rtl=is_rtl(doc["layout"]["layers"]))
         if layers is None:
             skipped += 1
             continue
-        doc = json.loads(path.read_text(encoding="utf-8"))
         doc["layout"]["layers"].update(layers)
         if not dry:
             path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

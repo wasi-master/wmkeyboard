@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.layout
 
 import com.wasimaster.wmkeyboard.core.script.ComposerType
+import com.wasimaster.wmkeyboard.core.script.SharedQuoteHolds
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 
 /**
@@ -1604,7 +1605,7 @@ private val symbolRows = listOf(
     listOf(
         Key("=\\<", action = KeyAction.Symbols, width = 1.5f),
         Key("*", longPress = listOf("†", "★", "×")),
-        Key("\"", longPress = listOf("“", "”", "„", "«", "»")),
+        Key("\"", longPress = SharedQuoteHolds),
         Key("'", longPress = listOf("‘", "’", "‚", "‹", "›")), Key(":"), Key(";"),
         Key("!", longPress = listOf("¡")), Key("?", longPress = listOf("¿", "‽")),
         Key("⌫", action = KeyAction.Delete, width = 1.5f),

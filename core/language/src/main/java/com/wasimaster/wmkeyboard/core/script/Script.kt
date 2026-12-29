@@ -468,9 +468,12 @@ object ScriptRegistry {
             punctuationSwaps = mapOf("," to "،", ";" to "؛"),
             // Guillemets on the quote key, tatweel on the hyphen and the rial
             // sign on the dollar (#1558): Gboard's Persian symbols page has
-            // all three, and no key of the shared grid types them.
+            // all three, and no key of the shared grid types them. The
+            // guillemets are behind the signs they look like as well (#2026).
             punctuationAlternates = mapOf(
                 "\"" to listOf("«", "»"),
+                "<" to listOf("«"),
+                ">" to listOf("»"),
                 "-" to listOf("ـ"),
                 "$" to listOf("﷼"),
             ),

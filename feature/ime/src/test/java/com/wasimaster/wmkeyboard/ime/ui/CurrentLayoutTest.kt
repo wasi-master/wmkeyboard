@@ -928,6 +928,23 @@ class CurrentLayoutTest {
         assertEquals(";", keys.first { (it.output ?: it.label) == "؛" }.longPress.first())
     }
 
+    /** Issue #2026: Persian's quotes are « », so they are first on the quote key. */
+    @Test
+    fun `a persian quote key offers guillemets first`() {
+        fun holds(language: String, mark: String, mode: LayoutMode): List<String> {
+            val s = state(settings = plain()).copy(
+                language = LanguageRegistry.byId(language),
+                script = ScriptRegistry[ScriptId.ARABIC],
+                layoutMode = mode,
+            )
+            return currentLayout(s).keys().first { (it.output ?: it.label) == mark }.longPress
+        }
+        assertEquals(listOf("«", "»", "“", "”", "„"), holds("fa", "\"", LayoutMode.SYMBOLS))
+        assertEquals(listOf("“", "”", "„", "«", "»"), holds("ur", "\"", LayoutMode.SYMBOLS))
+        assertTrue("«" in holds("fa", "<", LayoutMode.SYMBOLS_SHIFTED))
+        assertTrue("»" in holds("fa", ">", LayoutMode.SYMBOLS_SHIFTED))
+    }
+
     /** An address field keeps ASCII: the comma there is a URL's. */
     @Test
     fun `an arabic-script address field keeps the ascii comma`() {

@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.script.ScriptId
+import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
+import com.wasimaster.wmkeyboard.core.script.TextDirection
 import java.io.File
 import java.text.Normalizer
 import org.junit.Assert.assertEquals
@@ -563,6 +566,19 @@ class AssetLayoutHygieneTest {
                 .map { "$name: \"$it\"" }
         }
         assertEquals("these keys type a code point's number, not the character", emptyList<String>(), offenders)
+    }
+
+    /**
+     * Samsung's second symbols page has the wide East Asian 《 》 in every
+     * language, and on a right-to-left board they stood where « » belong (#2026).
+     */
+    @Test
+    fun `a right-to-left board has guillemets, not the wide brackets, on its keys`() {
+        val offenders = layouts.filter { (_, layout) ->
+            ScriptRegistry[LanguageRegistry.byId(layout.langId).script].direction == TextDirection.RTL &&
+                layout.layers.values.flatMap { it.rows.flatten() }.any { it.label in setOf("《", "》", "≪", "≫") }
+        }.map { it.first }
+        assertEquals(emptyList<String>(), offenders)
     }
 
     @Test
