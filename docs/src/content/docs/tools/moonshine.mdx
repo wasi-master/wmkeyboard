@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Moonshine is an English dictation engine that runs entirely on your phone, with [Moonshine Tiny](https://github.com/moonshine-ai/moonshine), a 27-million-parameter model made for short phrases on small devices. Once the model is downloaded, no audio leaves the phone. While a layout in another language is in use, dictation uses the system recognizer instead. Moonshine's models for Arabic, Chinese, Japanese, Korean, Spanish, Ukrainian and Vietnamese run on [Offline Sherpa](/tools/sherpa/) and are on its model list.
 
@@ -14,6 +15,8 @@ Offline Moonshine is an English dictation engine that runs entirely on your phon
 <SettingsPath path="Voice typing" />
 
 Add **Moonshine** to the **Recognition engine** list and move it to the top, then press its row to open its screen and download the model from the **Moonshine model** group there: 151 MB in three files, from Hugging Face at a fixed revision, each checked against its published SHA-256.
+
+<Shot id="tools/moonshine-model" alt="Moonshine's own screen, with its model to download." />
 
 ## How it works
 

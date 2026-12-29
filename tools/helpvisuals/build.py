@@ -66,6 +66,7 @@ DEFAULT_OUT = os.path.join(os.path.dirname(REPO), "wmkeyboard-data")
 
 THEMES = ("light", "dark")
 DP = 2.75  # the render device: 440 dpi
+SCREEN_WIDTH = 1080
 MAX_WIDTH = 720
 STILL_QUALITY = 82
 CLIP_QUALITY = 68
@@ -78,7 +79,9 @@ DIFF_THRESHOLD = 18
 MIN_DIFF_AREA = 900
 # In the field one typed mark is the whole difference, a closing bracket say,
 # so the floor there is only what a cursor's bar covers.
-MIN_TEXT_AREA = 200
+MIN_TEXT_AREA = 120
+# The cursor is a bar this wide at most; a typed letter also moves the cursor, so it differs by more.
+CARET_WIDTH = 8
 DIFF_MARGIN = 36
 # A cut narrower than this share of the screen keeps its own width; anything
 # wider is the whole width: most of a row reads better as the row.
@@ -126,9 +129,23 @@ def frames_of(key, theme):
     return metas
 
 
+def render(path):
+    """One rendered screen. A popup's window can be a hair wider than the screen, and the capture is as wide as the widest."""
+    image = Image.open(path).convert("RGB")
+    # A landscape render is as wide as it should be.
+    if SCREEN_WIDTH < image.width < SCREEN_WIDTH + 40:
+        image = image.crop((0, 0, SCREEN_WIDTH, image.height))
+    return image
+
+
 def keyboard_top(metas):
     """Where the tallest keyboard among the frames starts, with the room asked for above it."""
     return max(0, min(m["keyboardTop"] - round(m.get("above", 0) * DP) for m in metas))
+
+
+def caret(box):
+    """Whether a difference is only the field's cursor, caught lit in one frame and not in the other."""
+    return box[2] - box[0] <= CARET_WIDTH and box[3] - box[1] >= 4 * CARET_WIDTH
 
 
 def diff_box(images, region, least=MIN_DIFF_AREA):
@@ -138,7 +155,7 @@ def diff_box(images, region, least=MIN_DIFF_AREA):
     for other in images[1:]:
         diff = ImageChops.difference(first, other.crop(region)).convert("L").point(lambda v: 255 if v > DIFF_THRESHOLD else 0)
         found = diff.getbbox()
-        if found is None:
+        if found is None or caret(found):
             continue
         box = found if box is None else (min(box[0], found[0]), min(box[1], found[1]), max(box[2], found[2]), max(box[3], found[3]))
     if box is None or (box[2] - box[0]) * (box[3] - box[1]) < least:
@@ -240,11 +257,19 @@ def cuts(metas, images):
         return None
     if crop == "screen":
         return [screen_cut(images)]
+    if crop == "rows":
+        rows = [m["rows"] for m in metas if m.get("rows")]
+        if not rows:
+            return [screen_cut(images)]
+        return [(0, max(0, round(min(r[1] for r in rows)) - DIFF_MARGIN), w, min(h, round(max(r[3] for r in rows)) + DIFF_MARGIN))]
     if crop == "keyboard" or len(images) < 2:
         return [keyboard_cut(metas, images)]
     top = keyboard_top(metas)
     keys = diff_box(images, (0, top, w, h))
     text = diff_box(images, (0, 0, w, top), MIN_TEXT_AREA) if top > 0 else None
+    # A chat's field sits right on the keys, inside the room left over them for the bubbles.
+    if crop == "text" and keys is None and text is None:
+        keys = diff_box(images, (0, top, w, h), MIN_TEXT_AREA)
     if keys is not None:
         keys = widened(snapped(keys, images, top, h), images)
     if crop == "text" or keys is None:
@@ -317,31 +342,54 @@ def store(webp, out):
     return {"sha": digest, "bytes": os.path.getsize(target)}
 
 
+def shared_cuts(taken):
+    """
+    The boxes both looks of a still visual are cut to, or a reason there are none. The
+    index holds one size for the two, and each look finds the change in its own
+    colours, so one can end up with a word where the other has the whole strip.
+    """
+    found = []
+    for theme, metas in taken.items():
+        if metas[0]["kind"] == "clip":
+            return None, None
+        images = [render(os.path.join(m["dir"], f"{m['index']}.png")) for m in metas]
+        boxes = cuts(metas, images)
+        if boxes is None:
+            return None, f"the {theme} frames are identical: nothing to show"
+        found.append(boxes)
+    if not found:
+        return None, None
+    most = max(len(boxes) for boxes in found)
+    found = [boxes for boxes in found if len(boxes) == most]
+    return [
+        (min(b[0] for b in same), min(b[1] for b in same), max(b[2] for b in same), max(b[3] for b in same))
+        for same in zip(*found)
+    ], None
+
+
 def build_visual(key, out, work):
     """One visual in both looks; None with a reason when it cannot be built."""
     looks = {}
     shape = None
-    for theme in THEMES:
-        metas = frames_of(key, theme)
-        if not metas:
-            continue
+    taken = {theme: metas for theme in THEMES if (metas := frames_of(key, theme))}
+    common, why = shared_cuts(taken)
+    if why:
+        return None, why
+    for theme, metas in taken.items():
         kind = metas[0]["kind"]
         if kind == "clip":
             meta = metas[0]
             names = sorted(n for n in os.listdir(meta["dir"]) if re.fullmatch(rf"{meta['index']}\.\d+\.png", n))
             if not names or len(names) != len(meta["durations"]):
                 return None, "the clip's frames and durations do not match"
-            images = [Image.open(os.path.join(meta["dir"], n)).convert("RGB") for n in names]
+            images = [render(os.path.join(meta["dir"], n)) for n in names]
             boxes = [keyboard_cut([meta], images)] if meta["crop"] != "screen" else [(0, 0) + images[0].size]
             images = [scaled(cut(i, boxes), CLIP_WIDTH) for i in images]
             files = [store(encode_clip(images, meta["durations"], work), out)]
             size = [images[0].size]
         else:
-            images = [Image.open(os.path.join(m["dir"], f"{m['index']}.png")).convert("RGB") for m in metas]
-            boxes = cuts(metas, images)
-            if boxes is None:
-                return None, f"the {theme} frames are identical: nothing to show"
-            images = [scaled(cut(i, boxes), MAX_WIDTH) for i in images]
+            images = [render(os.path.join(m["dir"], f"{m['index']}.png")) for m in metas]
+            images = [scaled(cut(i, common), MAX_WIDTH) for i in images]
             files = [store(encode_still(i, work), out) for i in images]
             size = [i.size for i in images]
         looks[theme] = files
@@ -424,6 +472,19 @@ def stills(key, kind, pairs, theme, crop, top, bottom, out, work):
     }
 
 
+def released_packs():
+    """The names of the packs the index of any released version asks for."""
+    names = set()
+    git = ["git", "-C", REPO]
+    for tag in subprocess.run([*git, "tag", "--list", "v*"], capture_output=True, text=True, check=True).stdout.split():
+        index = subprocess.run([*git, "show", f"{tag}:app/src/main/assets/help/visuals.tsv"], capture_output=True, text=True)
+        for line in index.stdout.splitlines():
+            cells = line.split("\t")
+            if cells[0] == "pack":
+                names.add(f"wmkb-help-{cells[1]}-{cells[2][:12]}.zip")
+    return names
+
+
 def write_pack(theme, built, out):
     """Every picture of one look in a zip whose bytes depend only on the pictures."""
     names = sorted({f[theme]["sha"] for v in built.values() for f in v["frames"] if theme in f})
@@ -444,10 +505,11 @@ def write_pack(theme, built, out):
     digest = sha256(staged)
     final = os.path.join(packs, f"wmkb-help-{theme}-{digest[:12]}.zip")
     os.replace(staged, final)
-    # One pack per look: an older one is only ever asked for by an older app,
-    # which falls back to single files.
+    # One pack per look, and the ones a released app downloads: its index names
+    # them, so without the file its "Get all" fails.
+    keep = released_packs()
     for name in os.listdir(packs):
-        if name.startswith(f"wmkb-help-{theme}-") and os.path.join(packs, name) != final:
+        if name.startswith(f"wmkb-help-{theme}-") and os.path.join(packs, name) != final and name not in keep:
             os.remove(os.path.join(packs, name))
     return {"sha": digest, "bytes": os.path.getsize(final)}
 

@@ -9,11 +9,12 @@ import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 Translate opens a small typing window right above the keys. It grows with your phone's font size, so the translation under the language chips stays readable at a large text size. Type a sentence, or paste one, watch the translation appear as you go, then send it to your field with a tap. It translates whatever is in the panel's own text box, so it works the same in a chat app, a note, or a search bar. The one thing it reads from your field is text you selected before you opened it.
 
 <PhoneFrame caption="The Translate panel mid-translation: source chip, swap, target chip and engine chip on top, the Insert/Replace actions below.">
-{/* shot: tools/translate-panel */}
+<Shot id="tools/translate-panel" alt="The Translate panel mid-translation, target-language chip and the Insert/Replace actions below it." />
 </PhoneFrame>
 
 ## What you need
@@ -30,9 +31,13 @@ The panel has its own text box at the top, which wraps onto several lines and sc
 
 **Typing straight into the field.** To skip **Insert**, turn on **Type the translation into the text field** under <SettingsPath path="Tools / Translate" /> (off by default). The translation of what you type in the box then goes into your field at the cursor and is rewritten there each time it changes. Empty the box, with <KeyCap>⌫</KeyCap> or its ✕, and the translation leaves the field too. Close the panel and it stays. When you send the message with the app's own button and its box goes empty, Translate's box empties as well, ready for the next one.
 
+<Shot id="tools/translate-into-field" alt="The switch that types the translation into the text field as you write." />
+
 Text the panel opens on (a selection, the word at the cursor, text from the floating box) is only shown, with **Replace text** and **Insert** to use, until you empty the box. The same two buttons come back if you move the cursor, select something or change the text next to the translation: what was typed stays as it is, and the keyboard stops rewriting it until the box is empty again. Nothing is typed into a password field or a terminal. The [floating box](/tools/overview/#tools-in-a-floating-box) keeps its **Insert** button.
 
 **A smaller panel.** **Small panel while typing**, in the same place and off by default, cuts the panel down while you type with the phone upright. The language chips move up beside the back button, and the box shows two lines. Without live typing, up to two lines of translation and the buttons sit under it. With **Type the translation into the text field** on, the languages and the box are all there is, unless there's an error or a download to show. The engine chip and the dictionary suggestions are left out of the small panel; put the keys away to get the whole panel back. The bar on its top edge still drags it taller.
+
+<Shot id="tools/translate-small-panel" alt="The Translate panel cut down while you type: the languages beside the back button and a box of two lines." />
 
 Once you've typed, the keys cover most of the translation. Press Back, or tap the keyboard button at the right end of the suggestion strip, and the keys go down: your text stays in the box and the panel takes its full height again, so a long translation shows whole. Tap the box to bring the keys back. See [Putting the keys down](/tools/overview/#putting-the-keys-down).
 
@@ -97,6 +102,8 @@ Pick the engine from the chip on the panel or under Options:
 
 **Models.** When a translation needs a model you do not have, the result area says which and how big, and the action row becomes a **Download** button. The same button cancels while the download runs. When the models arrive, the text you typed is translated at once. Downloads also show in the notification shade, and they carry on if you close the panel. With [data saver](/reference/settings/data-saver/) holding downloads on a metered connection, the button asks first and a second press is the yes.
 
+<Shot id="tools/translate-models" alt="The screen of the on-device translator, with a model for each language to download." />
+
 - **ML Kit**: each language is one download, and every model translates to and from English. Bengali to German therefore needs both the Bengali and the German model and goes through English on the way, which costs some accuracy. English itself is part of the engine and is never downloaded.
 - **Firefox Translations**: each direction is one download of 13.5 to 36.5 MB (see [the table](#firefox-translations-models) below). A translation needs only the directions on its way: French into English needs French → English, and French into German needs French → English and English → German, run through English in one pass. The engine's own library is listed beside the models as **Firefox Translations engine** on builds that fetch it.
 - **NLLB-200**: one download of 630 MB for every language, plus its engine library, CTranslate2, of a few megabytes on builds that fetch it. The first time, the panel shows the model's licence (Creative Commons Attribution-NonCommercial 4.0) above the button, and the button reads **Accept and download**: pressing it is agreeing. Under Tools / Translate the same licence opens as a dialog with **Read licence**. The answer is remembered, and a download that stops part way picks up where it left off.
@@ -104,6 +111,8 @@ Pick the engine from the chip on the panel or under Options:
 **Which languages.** The list has 127, and NLLB-200 has all of them. ML Kit has 59: everything in the first 68 except Azerbaijani, Basque, Bosnian, Malayalam, Nepali, Punjabi, Serbian, Uyghur and Traditional Chinese (its Chinese model is Simplified). Firefox Translations has 58: the same 68 except Esperanto, Georgian, Haitian Creole, Irish, Macedonian, Maltese, Nepali, Punjabi, Swahili and Welsh, and it does have Traditional Chinese. The other 59, from Amharic and Armenian to Yoruba and Zulu, belong to NLLB-200 and the online services. With the engine on **On device** or **Automatic**, the language menus mark the languages that need no download with a tick and the ones neither engine on your list can do with **Online only**, and list the downloaded ones first.
 
 **Your languages first.** Both language menus open with the last five languages you picked in either of them, newest first, then the languages your keyboard types in, then everything else. Going back and forth between Vietnamese, English and Korean takes one tap each time, with no scrolling or search.
+
+<Shot id="tools/translate-languages" alt="The list of languages opened from the panel, with the downloaded ones marked." />
 
 **A short list on the device.** With the engine on **On device**, each language menu lists only what it can use now: the downloaded languages (and any on their way), the languages you type in, and the current selection. **All languages**, the last row, opens the rest of that menu, so you can still pick a language and download it from the offer. The next menu opens short again. **Automatic** always lists every language, because it sends the ones you have not downloaded online. Both behaviours are switches under [Options](#options).
 
@@ -181,6 +190,8 @@ The models are Mozilla's, released under the MPL-2.0 like the engine, and pinned
 
 <SettingsPath path="Tools / Translate / Providers" /> lists who translates, in order: the on-device engines (**On device (ML Kit)** in every build but F-Droid's, **On device (Firefox Translations)** on 64-bit phones with Android 9 and later, **On device (NLLB-200)** on 64-bit phones with 6 GB of memory or more), then the online services. It works like every other [provider list](/tools/providers/): drag to reorder, switch a row off to skip it, and use **Add a provider** for Google Translate, DeepL, LibreTranslate, a [translation front end](#translation-front-ends) (Mozhi, SimplyTranslate, Lingva or Translite), your own translation server, or [WM Translate](/tools/wm-translate/), the translation app. Every build offers all of them. A LibreTranslate server, a front end or your own server can be added more than once, each with its own address.
 
+<Shot id="tools/translate-providers" alt="The translators in the order they are asked, each with a switch." />
+
 The first provider that answers is used. If one fails (no connection, a wrong key, a language it does not have), the next one that is on is asked. Set **How to use them** to **Choose in the panel** to pick the provider yourself instead: the panel's engine chip becomes a chip naming the provider, and its menu lists the providers that are on, the phone included. Only the one you pick translates. A provider that is off is never asked, so the text goes only to the ones that are on. The engine decides which part of the list is used: **On device** asks only the phone, **Online** only the services, and **Automatic** the whole list in its order.
 
 A fresh install starts with Google Translate, which needs no key, and the on-device engines at the top: ML Kit first where it is there, then Firefox Translations. Updating the app keeps the order your earlier settings gave, and puts Firefox Translations after the on-device rows you already have (at the top if you had none).
@@ -217,6 +228,8 @@ A front end is a free server that passes your text on to Google Translate, DeepL
 
 DeepL is an optional online service that you bring yourself, with your own DeepL API key. Nothing about it shows or runs until you add **DeepL** under [Providers](#providers) with a key (or a server address). The keyboard has no DeepL key of its own.
 
+<Shot id="tools/translate-deepl" alt="DeepL's own screen, with its key and the switch for its writing help." />
+
 - **Translate with DeepL.** DeepL is asked in its place in the list. A small **DeepL** label beside the engine chip says when DeepL made the translation on screen. For a language pair that DeepL does not have, or when DeepL fails, the next provider in the list translates and the label goes away. On **Automatic**, DeepL only takes the part that would otherwise go online. To keep the key for DeepL Write only, switch the DeepL row off.
 - **DeepL Write.** Off until you turn it on. Write corrects and rewrites text in its own language: grammar, wording, style and tone. It adds a button to the [Grammar check](/smart/grammar/#deepl-write) panel and a **DeepL Write** action to [selection actions](/smart/selection-actions/). DeepL sells Write with API Pro plans only, so a Free key gets an error from it (Free keys still translate).
 - **Which server.** DeepL API Free keys end in `:fx` and go to `api-free.deepl.com`; every other key goes to `api.deepl.com`. The keyboard picks the server from the key. **DeepL server** replaces both, for a proxy that you run and that answers DeepL's `/v2/translate` requests.
@@ -225,6 +238,8 @@ DeepL is an optional online service that you bring yourself, with your own DeepL
 ## Options
 
 <SettingsPath path="Tools / Translate" />
+
+<Shot id="tools/translate-options" alt="The Translate tool's options, with the small panel's switch ringed." />
 
 - **Turn on**: already on, like every tool. Switching it off removes Translate from both the toolbar and the toolbox.
 - **Icon colour**: only shown if [colorful tool icons](/tools/overview/) are turned on globally. It overrides Translate's icon color.

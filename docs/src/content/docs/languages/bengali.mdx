@@ -77,7 +77,11 @@ Both of Avro's spellings for the marks work, and so do the ones Ridmik uses: ঁ
 
 Every key the engine reads, in one place. The same tables are in the app, under **Key map** on Bangla's own screen (see [Options](#options)).
 
+<Shot id="languages/bengali-key-map" alt="The Avro key map on the Bengali page, with the letters each vowel is typed with." />
+
 **Vowels.** The first form is the letter on its own (at the start of a word, or after another vowel). The second is the sign it becomes after a consonant.
+
+<Shot id="languages/bengali-key-hints" alt="The Avro layout with the Bengali letter each key types drawn on the key." />
 
 | Key | Letter | After a consonant |
 |---|---|---|
@@ -167,7 +171,11 @@ The spelling list is read the first time this is needed, in the background, so t
 
 **Borno phonetic** is the keymap of Codepotro's Borno keyboard, read by rules of WM Keyboard's own and ranked against the same word list as Avro, so the strip and Space behave as they do on Avro. It wears the same QWERTY grid, and turning it on next to Avro lets the globe key flip between them. The keys that differ from Avro are `c` for চ and `ch` for ছ, `z` for য, `y` after a consonant for য-ফলা and `w` for ব-ফলা, `Z` for য-ফলা anywhere, as on Avro, so `oZap` is অ্যাপ, `kkh` for ক্ষ, `gg` for জ্ঞ, and `A` or `xx` for চন্দ্রবিন্দু. The reph takes `rr`, so `korrm` is কর্ম and `korm` is করম. `ng` is ং, and ঙ্গ before a vowel, so `bangla` is বাংলা and `ranga` is রাঙ্গা. Consonants join only where Bangla usually writes them together, and `n` becomes the nasal of the row it joins: `onk` is অঙ্ক, `onj` is অঞ্জ. Digits come out in Bangla and `$` is ৳.
 
+<Shot id="languages/bengali-khipro-settings" alt="Khipro's settings on the Bengali page, with the rules the layout follows." />
+
 Holding `t` types ৎ, `l` types ঃ, `a` types ঁ and `g` types the hasant. `,,` types the hasant too, and `,.` and `,..` add a joiner after it. A single comma after a word is just a comma: `accha,` is আচ্ছা, and the word is still matched against the word list. `/` after a consonant types the nukta, where Borno itself uses `./`. Two backslashes keep what's before them in English, so `facebook\\-er` is facebook-এর. Glide typing works as it does on Avro, against the Banglish word list. Borno's own language model isn't included: the suggestions, the context model and the optional neural readings are WM Keyboard's. A known stem keeps a common ending the way Borno's does, so `chelegulo` is ছেলেগুলো.
+
+<Shot id="languages/bengali-khipro" alt="The Khipro layout." />
 
 **Khipro Classic** (ক্ষিপ্র), listed under the name the Khipro team gave it once Khipro Dark came out, is a compositional layout made by the [Khipro team](https://khipro.khiproteam.com/). It is not phonetic. Every key sequence has exactly one meaning, so the keyboard never guesses which word you meant: what you type is what you get, and the space bar commits it exactly as the composing text shows it. There is no known-spellings list and no dictionary substitution on this layout, and autocorrect never touches it. The suggestion strip still helps you finish a word. Its first word is the one you typed, and after it come Bangla words that start with it, from the Bangla dictionary and from words you have typed before.
 
@@ -219,6 +227,8 @@ On a hardware keyboard, a word you start from the physical keys uses Khipro's de
 
 **Khipro Dark** is the Khipro team's newer edition, made for touchscreens, and ships as its own layout beside Khipro Classic. It has the same keys and the same grid. The difference is conjuncts: Classic joins consonants as you type them and you break a conjunct with `/`, while Dark leaves consonants apart and joins them only when you press `/` after them. Most everyday words have no conjunct, so on Dark they need no separator at all: `lagbe` is লাগবে, where Classic would join গ্‌ব.
 
+<Shot id="languages/bengali-khipro-dark" alt="The Khipro Dark layout, with &quot;lagbe&quot; typed as লাগবে." />
+
 Press `/` once to join the last two consonants, twice for the last three, three times for the last four:
 
 | You type | You get |
@@ -242,6 +252,8 @@ Khipro has its own **Type English words as English on Khipro** switch, separate 
 ## Choosing a layout
 
 Bangla ships thirteen layouts. A fresh install turns on one of them, Avro, and only if your phone's own language list has Bangla in it. What starts enabled is read off the phone rather than fixed (see [What ships](/languages/overview/#what-ships)). Turn the rest on whenever you want them, from Bangla's own screen under **Languages**. There's one exception: a keyboard you enabled from Android's settings and then typed on without ever opening the app. The setup wizard never ran, so the built-in fallback stands, which is Avro alongside English QWERTY.
+
+<Shot id="languages/bengali-layouts" alt="The layouts of Bengali, with Avro, Probhat and Khipro turned on." />
 
 - **Avro phonetic**: the QWERTY grid described above, and the default layout when you add Bangla by searching for it.
 - **Khipro Classic**: the compositional layout described above, on QWERTY letters with <KeyCap>/</KeyCap> in place of shift.
@@ -302,6 +314,8 @@ Bangla is one of the two languages (with English) whose search keywords are bake
 
 Before Unicode, Bangla was typed with Bijoy into fonts like SutonnyMJ, and a lot of design software, print shops and older documents still expect it. That encoding, usually called ANSI, stores each Bangla glyph as a Latin character and leaves the font to draw it as Bangla. আ is stored as `Av`, and আমার সোনার বাংলা as `Avgvi †mvbvi evsjv`.
 
+<Shot id="languages/bengali-ansi-settings" alt="The ANSI output settings on the Bengali page." />
+
 Turn on **Allow ANSI output** on Bangla's own screen (see [Options](#options)) and every Bangla layout gets an **ANSI** button beside the suggestions: Avro, Khipro and all the fixed layouts. Tap it and everything the keyboard writes in Bangla goes into the text box as ANSI instead of Unicode, whether you typed it, picked it from the strip, swiped it or dictated it. The button stays lit while it's on. Tap it again to go back to Unicode.
 
 - The word you're typing stays in Unicode while it's still being composed, and turns into ANSI when you finish it with a space, a punctuation mark or a pick from the strip. ANSI puts some vowel signs in front of their consonant (কি is `wK`), so a word only converts right once it's whole.
@@ -311,6 +325,8 @@ Turn on **Allow ANSI output** on Bangla's own screen (see [Options](#options)) a
 - ANSI only reads as Bangla in an ANSI font. Everywhere else it's gibberish, so switch the button off when you leave that app.
 
 ## Options
+
+<Shot id="languages/bengali-key-hints-setting" alt="The setting that shows on each key the Bengali letter it types." />
 
 <SettingsPath path="Languages & layouts / বাংলা · Bangla" />
 

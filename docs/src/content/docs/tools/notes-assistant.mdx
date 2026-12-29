@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The notes assistant reads your [notes](/tools/notes/) and your pinned [clips](/tools/clipboard/) and points out what matters in them: a heading for a note that has none, a summary at the top of a long one, the deadlines, dates, amounts and numbers inside, a "remind me" for a deadline or a birthday, the other notes and pinned clips about the same thing, and a study deck made from a note of terms and meanings. All of it happens on the phone. Nothing is uploaded, and nothing needs an internet connection.
 
@@ -14,6 +15,8 @@ It is off until you turn it on:
 <SettingsPath path="Tools / Notes / Notes assistant" />
 
 That one switch covers everything on this page. Off, the keyboard and the app show none of it, and every heading and summary the assistant kept is deleted. On, a switch for each part appears under it, all of them on to begin with.
+
+<Shot id="tools/notes-assistant-parts" alt="The parts of the notes assistant, each with a switch of its own." />
 
 ## Two kinds of work
 
@@ -33,11 +36,15 @@ In the keyboard, open a note from the [Notes panel](/tools/notes/#reading-a-note
 
 A note with no title of its own, and at least six words, gets a suggested heading: **Heading: Weekend shopping**, with **Use** and a ✕. **Use** makes it the note's title. The ✕ waves it away, and it is not suggested again until the note changes. A note with no title is still named after its first line in every list, as before; the assistant only offers something better.
 
+<Shot id="tools/notes-assistant-heading" alt="A note without a title, with the heading &quot;Garden project plan&quot; suggested above it." />
+
 ## Summaries
 
 <SettingsPath path="Tools / Notes / Summarize long notes" />
 
 A note of 250 words or more gets a short summary at its top: two to four sentences, or a few bullet points when the note is a list of separate things. The model is told to keep names, dates, amounts and deadlines exactly as the note writes them, and to add nothing of its own. Change what counts as long under <SettingsPath path="Tools / Notes / Long means" />: 150, 250, 400 or 800 words.
+
+<Shot id="tools/notes-assistant-summary" alt="A short summary at the top of a note about a garden meeting." />
 
 A shorter note, of 40 words or more, gets a **Summarize** chip in the row of actions under the assistant's part instead, since 0.6.8, so a summary is there when you want one and is not written for every short note by itself.
 
@@ -72,11 +79,15 @@ A row of chips picks out:
 
 A date without a year, or a word like *tomorrow*, is read from the day the note was last edited, so "tomorrow" in a note written last week means last week's tomorrow. In the keyboard, tapping a chip types it into the field you are in. In the app, a number opens the dialer, an address the mail app, a link the browser, and the rest is copied.
 
+<Shot id="tools/notes-assistant-details" alt="The deadline, the amount and the email address found in a note about library books, listed under its title." />
+
 ## Reminders
 
 <SettingsPath path="Tools / Notes / Reminders" />
 
 Under **Coming up**, a deadline that is still ahead, up to four months out, gets a **Remind me** chip with its date. A birthday gets one too, for the next time it comes round, whatever year the note gives. Since 0.6.8 so does any other date written with a time, while that time is still ahead: `Car service next friday at 10am` is a plan, so it gets a chip for Friday at 10:00 (#1540). A date with no time and no deadline word gets none, since a note mentions past days as often as future ones.
+
+<Shot id="tools/notes-assistant-reminder" alt="A Remind me chip for the day a note's library books are due." />
 
 A note with a reminder ahead wears a small alarm on its card in the keyboard's Notes panel and in the app's Notes list, so you can see which notes have one without opening them.
 
@@ -96,6 +107,8 @@ The same chips come up for **pinned clips** in the clipboard panel, ahead of the
 
 Under **Suggested tags**, an open note offers up to four tags. First come your own tags whose words the note uses: a note about the new dishwasher is offered **Dishwasher** if you have that tag. Then the tags on the notes most like this one, so a new note about the landlord picks up the tag your other landlord notes carry. When there is still room, one or two of the note's own telling words are offered as new tags, the words of its title first. Days, months, numbers and words shorter than five letters are never offered.
 
+<Shot id="tools/notes-assistant-tags" alt="Tags suggested for a note about the garden: two of the tags already in use, and two of the note's own words." />
+
 Nothing is tagged by itself. Tap a suggestion and the tag goes on the note, made new if you did not have it; in the app it goes on in the editor, and is kept when you leave it. A tag the note already has is not offered. Added in 0.6.8 (#1540).
 
 ## Related notes and pinned clips
@@ -103,6 +116,8 @@ Nothing is tagged by itself. Tap a suggestion and the tag goes on the note, made
 <SettingsPath path="Tools / Notes / Related notes and clips" />
 
 Under **Related**, a note lists up to six other notes and pinned clips that are about the same thing, wherever they are in your lists and whatever tag they carry. Two texts count as related when they share their unusual words (common words like *the* or *need* count for nothing), or when both hold the same phone number, email address or link: a note about the flat and a pinned clip with the landlord's number belong together even if they share no other word.
+
+<Shot id="tools/notes-assistant-related" alt="At the top of a note about the garden, the other notes that are about the same thing." />
 
 With [search by meaning](/smart/search-by-meaning/) on, notes and pinned clips about the same thing in different words join the list too. That uses the index search by meaning already keeps and runs no model of its own.
 
@@ -121,6 +136,8 @@ Tap a related note to open it. Tap a related pinned clip to paste it in the keyb
 - a `Q:` line followed by an `A:` line
 
 Headings, sentences, links and times are skipped. The deck is saved as one of your own lists under <SettingsPath path="Tools / Vocabulary / My lists" />, named after the note, and the Review tab schedules it like any other list.
+
+<Shot id="tools/notes-assistant-deck" alt="A note of words and their meanings, with a chip that turns it into flashcards." />
 
 A note written as prose has no such lines. With an on-device model, the keyboard then asks the model to write cards from the note, and the app's deck dialog has **Ask the on-device model for cards**. Read what it wrote before you study it: a small model can get a definition wrong.
 

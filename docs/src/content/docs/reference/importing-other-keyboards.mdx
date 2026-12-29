@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 Switching keyboards usually means leaving your layouts, themes and dictionaries behind. WM Keyboard reads FlorisBoard, HeliBoard, LeanType, FUTO, Unexpected Keyboard, CleverKeys, Samsung Keyboard (Keys Cafe), Multiling O, Kinetica and Clink files directly and converts them into its own, so the grid you built, the theme you picked and the word list you collected come with you. It also reads the layout files people make for computers (Windows `.klc`, macOS `.keylayout` and Linux XKB), which is where a lot of layouts for smaller languages live, and the Unicode CLDR keyboard3 format that CLDR's own keyboards and FlorisBoard's current layouts are written in.
 
@@ -51,6 +52,8 @@ Conversion is honest about being lossy. A layout import always ends on a confirm
 | `AnySoftKeyboardPrefs.xml`, or a CleverKeys settings `.json` | AnySoftKeyboard, CleverKeys | The same list, settings only |
 
 HeliBoard's JSON layouts use FlorisBoard's old format, so one reader handles both. FlorisBoard itself now writes its layouts in CLDR keyboard3 XML instead, which has a reader of its own; its old JSON files still import. LeanType is a HeliBoard fork, so its layouts and themes are HeliBoard's.
+
+<Shot id="reference/import-hub" alt="The Import page, with every kind of import in one list." />
 
 Keyman is a different case. 862 Keyman key grids are already built into the app, so for most of them there's nothing to import. You can still open a `.keyman-touch-layout` file or a full `.kmp` package yourself, which is how you'd add a keyboard that isn't bundled or one you're writing. A `.kmp` brings its typing rules with it; a touch layout file does not. See [Keyman layouts](/languages/keyman/).
 

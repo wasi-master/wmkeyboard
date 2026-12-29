@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Qwen3-ASR runs [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR), Alibaba's speech recognition model, on your phone with ONNX Runtime, the engine [Offline Sherpa](/tools/sherpa/) and [Offline Omnilingual](/tools/omnilingual/) run on. It is an audio encoder in front of a small Qwen3 language model, so it writes full sentences with punctuation and capitals instead of bare words. One model covers 30 languages and 22 Chinese dialects. Once the model is downloaded, no audio leaves the phone.
 
@@ -22,6 +23,8 @@ Offline Qwen3-ASR runs [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR), Alibaba
 | Qwen3-ASR 0.6B | 30 languages and 22 Chinese dialects | 989 MB | Apache-2.0 |
 
 The download includes Silero VAD (2 MB), the voice detector that cuts your speech into phrases.
+
+<Shot id="tools/qwen3-asr-model" alt="Qwen3-ASR's own screen, with its model to download." />
 
 **Languages.** Chinese, English, Cantonese, Arabic, German, French, Spanish, Portuguese, Indonesian, Italian, Korean, Russian, Thai, Vietnamese, Japanese, Turkish, Hindi, Malay, Dutch, Swedish, Danish, Finnish, Polish, Czech, Filipino, Persian, Greek, Hungarian, Macedonian and Romanian. The Chinese dialects, from Sichuan to Minnan and Wu, come under Chinese.
 

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 A glass theme makes the keyboard's surfaces see-through, blurs what is behind them, and dresses each one with a rim of light and a little grain so a translucent key reads as a pane of frosted glass rather than as a colour you can see through. It is a per-theme setting: every custom theme carries its own **Glass** section in the [theme editor](/themes/editor/#glass), and the built-in **Frost** family shows the ways it can be used.
 
@@ -14,6 +15,8 @@ A glass theme makes the keyboard's surfaces see-through, blurs what is behind th
 ## What is behind the glass
 
 Glass blurs whatever is behind it, and a theme has three things it can put there.
+
+<Shot id="themes/glass-frosted" alt="Frosted keys over a sunset picture, which is blurred where the keys cover it." />
 
 **The app behind the keyboard.** With **Blur behind the keyboard** on, the keyboard asks Android to blur whatever app is under its window, and the board's own colour becomes a tint over that blur. This is the system's own window blur, the one the notification shade uses, so it costs the keyboard nothing per frame. It needs Android 12 or later, and it only runs while the phone allows window blur at all. The keyboard never turns it off because of the phone's battery saver; Android does that itself, switching window blur off for every app while battery saver is on, as do the developer option *Allow window-level blurs*, Samsung's *Reduce transparency and blur* (Accessibility › Visibility enhancements) and some manufacturers on their cheaper models. The keyboard watches that state live and switches over the moment it changes. When the phone isn't blurring windows, the theme editor says so in red under **Blur behind the keyboard**, and the note goes away as soon as blur comes back on: on such a phone the glass shows your wallpaper, which stays the same in every app, so a theme that changes with the app on someone else's phone looks fixed on yours.
 
@@ -53,6 +56,8 @@ Every glass surface gets a one-pixel **Rim**: a hairline of light along its top-
 
 Every pane, popups and menus included, shows the backdrop under the board's own colour or gradient, laid out as the board lays it out, so a gradient runs on unbroken across the keys and the toolbar. Popups and menus find their place on the board through the screen, so the press-and-hold alternates, the key bubble and the spacebar's language bar are panes of the same glass as the keys, with the letter keys' fill.
 
+<Shot id="themes/glass-liquid" alt="The Liquid preset over a picture of a coast." />
+
 **Kind of glass** has two settings. **Frosted** is everything above: the blurred slice under the surface's colour. **Liquid** is the look Apple calls liquid glass, and it changes what happens at the edge of every pane. Each pane is flat glass in the middle with a bevel about 12 dp wide at its rim, the same on every key so the space bar and a letter look like one material. Almost all of the bending happens in the last few pixels of that bevel: what lies just inside the edge is folded back into a thin, squeezed mirror ring, while the middle shows the backdrop straight through. Red, green and blue bend by slightly different amounts there, so the ring is fringed with colour like the edge of a prism. The light is a hairline on the edges facing the upper left and an equal one on the edges facing the lower right, where the inside of the glass reflects it, fading out along the sides, with a short glow inward on the lit side; there is no dark edge. Pressing a key bends its rim harder and swells the middle a little. Full-width bars stay frosted, since a lens bent a wedge into their ends. **Refraction** sets how far the edge bends the backdrop, **Color split** how far the colours part, and **Rim** how bright the hairlines are. The Liquid preset also drops the blur to almost nothing, turns the grain off and brightens the rim, since a lens is clear.
 
 A lens needs two things. It needs a picture to bend, so it works over a background image or the wallpaper band and not over the blurred app, whose pixels belong to the system and cannot be read; a window-blur theme set to Liquid is a lens on a phone that cannot blur and frosted on one that can, unless **Behind the glass** says Wallpaper. And it needs Android 13 or later, where a pane can run a small pixel program; older phones draw a liquid theme as very clear frosted glass, with the same two hairlines of light and no dark edge. The program runs on the graphics chip for the keys' pixels only, and it is recorded once per key, not re-run on every keystroke.
@@ -72,6 +77,10 @@ The **Presets** row sets the glass sliders in one tap and makes the theme's fill
 | Liquid | Thick clear lenses: the backdrop bent and colour-split at the edge, a bright rim, no grain. Android 13 and later draw the lens. |
 
 A preset lowers the opacity of the letter-key, modifier-key, chip, tool and popup colours to what it needs, but only where a fill is still more opaque than that: a colour you have already made more see-through is left alone. It also gives the letter keys a [key gradient](/themes/editor/#gradients) sheen if the theme has none, so each pane catches the light across its top. Whether the app behind is blurred is left as you set it. If [Picture on the keys](/themes/backgrounds/#picture-on-the-keys) is on, a preset turns it off first. From 0.6.8 this also puts back the theme's own colors and glass surfaces; before, the board stayed opaque and covered the picture. Afterwards nothing remembers which preset was picked, and every slider still moves.
+
+<Shot id="themes/glass-smoked" alt="The Smoked preset: darkened keys over a picture of green hills." />
+
+<Shot id="themes/glass-clear" alt="The Clear preset: nearly transparent keys with a bright rim." />
 
 ## The Frost family
 

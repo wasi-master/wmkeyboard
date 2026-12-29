@@ -7,6 +7,7 @@ sidebar:
 
 import KeyCap from '@components/KeyCap.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 An emoji mix is two emoji drawn as one picture, sent as a sticker. WM Keyboard doesn't come with any mixes and doesn't fetch any on its own. It shows mixes from a source you add yourself, and until you add one, nothing about mixes appears on the keyboard.
 
@@ -23,11 +24,15 @@ Tap **Add a source** and paste an address, or use **Import a file** or **Import 
 
 Each source has a switch. Sources answer in list order: tap one to fetch its list again, move it up, or remove it along with its files.
 
+<Shot id="emoji/mixes-sources" alt="The Emoji mixes screen with one source added." />
+
 After a restart, mixes come back once you unlock the phone for the first time. Lists and imported images are stored behind the lock screen, so the keyboard can't read them before then.
 
 ## Where mixes show
 
 **Over the emoji panel.** Pick an emoji in the emoji panel and a row of its mixes rises over the grid, the mix of it and the emoji you picked just before it first. The button at the end of the row opens the Mixes panel on that emoji.
+
+<Shot id="emoji/mixes-where" alt="The settings for where mixes show: over the emoji panel, on the strip and in a panel of their own." />
 
 **On the suggestion strip.** When the text before the cursor ends in one or two emoji written together, their mixes show on the strip, the mix of the two first. **How the strip shows them** picks thumbnails, one chip that opens a row, or the row on its own. With **Replace the emoji** on, sending a mix takes the emoji it was made from back out of the text. That happens only after the mix has arrived, so a mix that can't be fetched leaves the text alone.
 
@@ -59,6 +64,8 @@ While [data saver](/privacy/data-saver/) holds media on the connection you're on
 ## Settings
 
 Emoji mixes are part of the **Stickers, GIFs and emoji mixes** bundle on [Extensions](/reference/settings/extensions/). With the bundle off, this screen and the mixes panel are gone, and the sources you added wait for it to come back.
+
+<Shot id="emoji/mixes-behaviour" alt="The settings for the order of the mixes, how they are sent and their size." />
 
 | Setting | Default | What it does |
 |---|---|---|

@@ -35,17 +35,25 @@ The panel opens as tall as the keyboard. A short bar sits across its top edge: d
 
 The keyboard button at the end of the panel's header stacks the clipboard over the keys. If you've put the search and the grid switch in the bottom row of the clipboard's [panel layout](/languages/custom-layouts/#panel-layouts), the keyboard button goes down there with them, at the end of the search, so all three are under your thumb. The panel shrinks to its header, the tabs if they're on, and about two rows of clips, and the keys come back underneath it, typing into the app as usual. The strip of copied fragments steps aside to leave the clips that room; tap the button again to see it. Paste a clip, type a sentence, paste the next one, without opening and closing the panel in between. The height bar on top now sets how tall the stacked panel is, not the full one: drag it up for more clips over the keys. That height is the one every [panel over the keys](/tools/overview/#making-a-panel-over-the-keys-taller) shares. Tap the search while it's stacked and the keyboard keeps its height: the search's field and results take the room the clips had. Up to 0.6.9 the keyboard got shorter on that tap. Tap the button again to give the clipboard the whole keyboard back. Stacking lasts for that visit only: close the panel and it opens full again next time. This needs **Full-screen clipboard panel** under [Options](#options), which is on by default. The word suggestions don't show while the panel is stacked, unless you put them up with [Show or hide suggestions](/smart/suggestions/#showing-or-hiding-the-bar-for-now) (since the next version after 0.6.9): the strip then sits between the panel and the keys, and the panel is that much shorter, so the keyboard keeps its height.
 
+<Shot id="tools/clipboard-with-keys" alt="The clipboard stacked over the keys, so you can paste and type at the same time." />
+
 ### Grid or list
 
 The square button beside the search box switches the history between the grid and a list. The list gives each clip a whole row: the text across the full width, up to three lines of it, with the pin and delete circles at the end, and a picture as a small thumbnail at the start of its row. It's the easier one to read when your clips are long text. The button shows the view a tap takes you to, and the choice sticks. It's the same setting as **History layout** under [Options](#options). The button is a cell of the [panel layout](/languages/custom-layouts/#panel-layouts) (**Grid or list switch** in the component picker), so you can move it or drop it. With the full-screen panel on, it sits at the right end of the header.
+
+<Shot id="tools/clipboard-list" alt="The clipboard as a list, one clip to a row with its pin and delete buttons at the end." />
 
 ### Numbered clips
 
 Turn on **Number the clips** and every clip gets a small number: at the start of its row in the list, and next to the pin in the grid, so a card never gets taller for it. The number belongs to the clip, not to the spot it's drawn in. Search the history and the results keep the numbers they had, so the third clip is still number 3 when it's the only match. Numbers follow the panel's order from the top, pinned clips included. With [the tabs](#pinned-and-unpinned-tabs) on, each tab counts its own clips: the first pinned clip is 1, and so is the first unpinned one.
 
+<Shot id="tools/clipboard-numbers" alt="The clipboard's list with a small number at the start of every clip." />
+
 ### Pinned and unpinned tabs
 
 Turn on **Pinned and unpinned tabs** and two tabs sit over the history: **Unpinned**, where the panel opens, and **Pinned**. Each shows how many clips it holds; tap one, or swipe sideways across the tabs, to change tabs. With swipes on the clips turned off, a swipe across the history changes tabs too; with them on, only the tabs take it, so a finger that slips into the gap between two clips never changes the tab by mistake. Pin a clip and it moves across to the Pinned tab, and unpin it to send it back, so the clips you keep for good are never in the way of a fresh copy. Since the clip leaves the tab you're looking at either way, a bar at the bottom says where it went, "Pinned. It is in the Pinned tab now", with an **Undo** that puts it back, so a swipe that pinned never looks like one that deleted. A search looks through both tabs at once, and the tabs step aside while it runs. With the tabs on, **Pinned entries last** has nothing left to do, so it's greyed out. **Keep pinned clips in place** turns the tabs off, since there is no pinned group left to give a tab.
+
+<Shot id="tools/clipboard-pinned-tabs" alt="Two tabs over the history, Unpinned and Pinned, each with the number of its clips." />
 
 Or leave the history in one list and turn on **Outline pinned clips**: each pinned clip gets a thin border in the accent color, the same color as its lit pin, so it stands out from across the panel and not only from its pin circle.
 
@@ -60,6 +68,8 @@ However many lines you ask for, a clip's preview is cut before it's laid out: at
 ### Editing a clip
 
 Press and hold a text clip and tap **Edit** in its popup. An editor opens where the history was, as tall as the panel, with the keys back underneath it, so the keyboard grows upward while you edit. On a phone held sideways it gets whatever room the keys leave. Your typing goes into the clip rather than into the app you're writing in. Enter starts a new line. Tap the text to move the cursor there at once, or use the spacebar and arrow keys like anywhere else. Double-tap a word, or press and hold it, to select it, with Cut, Copy, Paste and Select all over it; keep your finger down after the hold and slide it to stretch the selection a word at a time. To change a selection, drag either end of it, from the handle or from the end of the highlight itself. Press and hold anywhere past the end of the text, the empty part of the box included, to put the cursor at the end and get **Paste** there. **Save** keeps the change and **Cancel** (or Back) leaves the clip as it was. You can add text until the clip reaches 20,000 characters, or **Longest clip kept** if that's lower. Anything that doesn't fit is refused with a message, and nothing is cut off the end. A longer clip opens whole, and you can change it or make it shorter, but not longer.
+
+<Shot id="tools/clipboard-edit" alt="A clip being edited in the clipboard's place, with the keys back under it." />
 
 The editor, Combine's boxes, the search boxes and the keyboard's other boxes of their own take taps, holds and drags the same way, and take the keys the way a text field does. Shift re-cases a selection in the box and otherwise capitalizes the next letter, and never reaches the app's field behind the panel. **Holding delete clears words** clears a word at a time here too. Select all, Copy, Cut, Paste, Select word and Undo act on the box, from their keys, toolbar buttons, long presses and flicks alike. A suggestion picked with the cursor in front of a word you didn't touch puts its word in front of that one rather than over it.
 
@@ -109,6 +119,8 @@ Press and hold a clip and tap **Tags** (the label icon) to give it labels of you
 
 A tagged clip shows its tags under its text, each with a `#`, in your accent colour, on a line that scrolls sideways when they don't fit. The full text a held clip opens on shows them too. Tap a tag on a clip to see only the clips that carry it. Press and hold a tag and slide it along the line to change the clip's order of tags. While you slide it, a line in your accent colour shows the gap it will land in (since the next version after 0.6.9). The tag chips in the [filter row](#filtering-and-sorting) and under the tags editor move the same way, and the order you give them is kept, for both. The search finds a clip by its tags, with or without the `#`, and every tag in the history gets a chip of its own in the [filter row](#filtering-and-sorting). With a lot of tags, search for one with its `#`, such as `#chi`: since the next version after 0.6.9 the filter row then shows only the tags with `chi` in them, the ones starting with it first, until the search changes.
 
+<Shot id="tools/clipboard-tags" alt="Three pinned clips with their tags under the text: Addresses, Travel and Recipes." />
+
 ### Naming a clip
 
 Since 0.6.8 you can give a clip a name. Press and hold it and tap **Name** (a pencil over a line), type what you want to call it, such as `Home address` or `Wi-Fi at work`, then press Enter or **Save**. To change the name, do the same again. To take it off, save it empty. A name is one line of up to 80 characters, and any clip can have one, including pictures and files. **Buttons on a held clip** under [Options](#options) can move or hide **Name** like the other icons.
@@ -123,11 +135,15 @@ You can also name a [hidden password or code](#passwords-are-handled-deliberatel
 
 Turn on **Pinned folders** under [Options](#options) and tags turn into folders for your pinned clips. A pinned clip with a tag leaves the pinned clips and goes into a folder named after the tag, so a set of clips you only paste together, like the questions for one survey, stays out of the way until you need it. The folders sit in a row over the pinned clips, on the Pinned tab when the [tabs](#pinned-and-unpinned-tabs) are on, each with a folder icon and how many clips it holds, in alphabetical order. Tap one to open it: its name sits over its clips, and the back arrow beside the name returns to the rest. Tap a clip in a folder to paste it, as anywhere else.
 
+<Shot id="tools/clipboard-folders" alt="Pinned folders named after the tags of the clips in them, over the unpinned clips." />
+
 To file a clip, pin it and [give it a tag](#tagging-clips); to take it out, remove the tag or unpin it. A clip with two tags is in both folders. Pinned clips without a tag stay where they always were, and unpinned clips are never filed, though with the tabs off an open folder shows the unpinned clips carrying its tag too. A search looks through every clip, filed or not. With **Keep pinned clips in place** on, and the tabs off, the folder row sits over the whole history, and a filed clip leaves its place in it for the folder.
 
 ### Picking several clips
 
 Press and hold a clip and tap **Select** (the checklist icon). The clip is picked, a tick appears in its corner, and every other clip shows an empty ring: tap a clip to pick it or drop it, instead of pasting it. A bar over the history counts the picked clips and offers what you can do with them. The select-all button beside the count picks every clip on show, and pressing it again clears them. The icon buttons (Move to, Insert and Share) sit right after it, and the words come last, so **Combine** and **Delete** stay side by side at the end; in 0.6.8 and 0.6.9 **Share** sat between them. **Delete** removes them all at once, with one **Undo** for the lot. **Share** hands the picked clips to another app in one go, which is how a batch of clips goes into a file, a notes app or a chat. The text clips go as one text, a blank line between them, in the order you picked them. Since 0.6.8 picked pictures go too, all together in a single share, with that text beside them, so a chat app can send several screenshots as one album. Clips marked sensitive stay out, and with [**Remove photo and video metadata**](#removing-photo-and-video-metadata) on each picture goes as its cleaned copy. **Insert** (the paste icon) pastes what you picked. Since the next version after 0.6.9 it takes text clips too: they go in as one paste, each on its own line, in the order you picked them, so one press of Backspace or Undo takes them all back out. To put something else between them, use **Combine**. It also shows when you've picked a picture and the text box takes pictures. It puts the picked pictures into the box one after another, in the order you picked them, a moment apart. If the box stops taking them partway, the rest open together on that app's share screen. WhatsApp opens its own send screen on the first picture, so there they all go straight to its share screen as one album. **Combine** joins them into one new clip, below. Since the next version after 0.6.9, while the [AI tool](/tools/ai/) is on, **Ask AI** (the sparkle icon) sends the picked text clips to the AI chat, a blank line between them, so you can ask for a summary or a rewrite there. **Tidy**, there while you have [copy rules](#tidying-copies-with-rules) or **Plain letters** on, runs them over the picked clips, so clips you copied before you wrote a rule get the same treatment; each changed clip keeps its place, as an edit does. **Zawgyi ⇄ Unicode**, there while a picked clip holds Burmese, converts each such clip between Zawgyi and Unicode, whichever way it needs (see [Burmese](/languages/burmese/#converting-text)). The ✕ at the start of the bar stops picking. While you pick, the pin and delete circles and the swipes stand down, so nothing happens to a clip by accident. Their room on each card stays, so the cards keep their size and their columns as you scroll; in 0.6.9 and earlier the cards shrank while you picked and the grid moved them about. Since the next version after 0.6.9 the same goes for a card's other bits that step aside while you pick, the icons of the parts found in a clip and its shortcut (such as Edit or QR), so cards keep their size with the pin and delete circles turned off too.
+
+<Shot id="tools/clipboard-select" alt="Clips being picked: a tick on the ones chosen, a ring on the rest, and the bar of actions over the history." />
 
 ### Combining clips
 
@@ -144,6 +160,8 @@ For example, to join two YouTube links into one line of video ids, pick `https:/
 
 Tap a box to type into it. Enter in the first box and in the result adds a new line, in the prefix moves to the pattern, in the pattern moves to the combination, and in the combination combines.
 
+<Shot id="tools/clipboard-combine" alt="Two clips being combined: the part each gives marked, the box for what goes between them, and the prefix below." />
+
 ### Putting clips in your own order
 
 Press and hold a clip and tap **Reorder**. The history turns into a list of the clips it was showing, in the same order: the open tab, the filter you set, newest or oldest first. Each row is two lines tall, with a thumbnail for a picture, and a handle at its start. Drag a clip by its handle, or press and hold it anywhere and then drag, to move it up or down, or tap the arrow at the end of its row to send it to the top. Pinned clips move among the pinned ones and unpinned among the unpinned ones, unless **Keep pinned clips in place** is on, where any clip goes anywhere. A clip you drop in a filtered list lands between the two clips it was dropped between. **Done** goes back to the history.
@@ -155,6 +173,8 @@ A clip you moved stays where you put it among the clips already there. One you d
 Everything you copy goes into one clipboard, and for most people that is all there is. If you want to keep some clips apart, such as the history you brought over from another keyboard or the clips for one project, add a clipboard of your own under **Settings › Clipboard › Clipboards › Add a clipboard** and give it a name. Nothing about the panel changes until you do.
 
 With a second clipboard, the panel's header starts with the open clipboard's name and a ▾. Tap it to see your clipboards, each with how many clips it holds, and pick one to show it. **Manage clipboards** at the bottom of that list opens the settings rows. The panel remembers which clipboard was open.
+
+<Shot id="tools/clipboard-named" alt="The list of clipboards opened from the panel's header: the main one, Work and Recipes." />
 
 - **New copies** always go into the main clipboard, called **Clipboard** in the list, whichever one is open. So does text you write yourself. A clip you make with **Combine** goes into the clipboard you combined in.
 - **Moving clips**: hold a clip and press **Move to clipboard** (the box icon) in its row of icons, then pick where it goes. Pictures and files have it too. For several clips at once, [pick them](#picking-several-clips) and press the box icon in the bar. A moved clip goes to the top of its new clipboard, keeping its pin, tags and edits.
@@ -176,8 +196,8 @@ To have what you copy in your personal profile show up in the clipboard of your 
 
 Which clipboard a clip is in travels with it in a [config export](#backups-and-exports) and with [Sync devices](/privacy/backup/), and the names of your clipboards travel with the settings. A clip whose clipboard isn't known on a phone shows in the main clipboard there.
 
-<PhoneFrame caption="Long-pressing a clip: the info popup shows when it was copied, its type and its size.">
-  <Shot id="tools/clipboard-info-popup" alt="Long-pressing a clip: the info popup shows when it was copied, its type and its size." />
+<PhoneFrame caption="A clip's details, opened with the (i) button after a long press: when it was copied, its type and its size.">
+  <Shot id="tools/clipboard-info-popup" alt="A clip's details, opened with the (i) button after a long press: when it was copied, its type and its size." />
 </PhoneFrame>
 
 ## What gets captured
@@ -199,6 +219,8 @@ Clips are stored under seven kinds. The panel groups them like this:
 ### Tidying copies with rules
 
 <SettingsPath path="Clipboard / Copy rules" /> holds rules that change a copy before the history keeps it. Each rule is a pattern, a [regular expression](#regular-expressions) where case doesn't matter, and what to put in place of every match. Leave the replacement empty and the match is removed, which is what most rules are for: `https?://(www\.)?` takes the front off every address, so `https://www.github.com/wasi-master/wmkeyboard/` is kept as `github.com/wasi-master/wmkeyboard/`, and it works inside a longer copy too. A replacement can name a group of the pattern, like `$1`, to add to a match rather than only take from it.
+
+<Shot id="tools/clipboard-copy-rules" alt="The Copy rules screen with one rule, which takes the &quot;www.&quot; out of a copied link." />
 
 Rules run in the order listed, each on what the one before left. Tap a rule to change it, use its switch to turn it off without losing it, or the bin to delete it. **Change the order**, above the list once there are two rules, lets you drag them into another order. The **Try the rules** box at the bottom shows what a copy you paste into it would be kept as. A clip its app marked as a password is never changed. The rules apply to new copies; to run them over clips already in the history, [select those clips](#picking-several-clips) and press **Tidy**.
 
@@ -249,6 +271,8 @@ With **Longest clip kept** off, a new copy is still cut at 500,000 characters, r
 
 Turn on the search bar and a search pill appears at the top of the panel, once you have at least one clip. Tap it and your keystrokes go to the search field instead of into your document, the same trick the emoji panel uses. The panel shrinks to just the field and its results while you type, and the bar on top drags it taller if a couple of rows of results isn't enough. The back button stays at the start of the row, where the header had it, and closes the search; the number at the end counts the clips the search and the filters leave. Results are listed newest first, pinned or not, so the first one is your latest matching copy. Tap a result and it goes into the app you were typing in, not into the search box; Undo, a flick and the other keys still act on the search box. Back closes a held clip's popup first, then the search, and only then the clipboard.
 
+<Shot id="tools/clipboard-search" alt="A search for &quot;meeting&quot; in the clipboard, with the clip it found over the keys." />
+
 With the tabs off, the number of clips on show sits at the end of the search pill's row whether or not you are searching.
 
 Once you've scrolled down the history a little, a round arrow at its bottom left takes you back to the top. Since the next version after 0.6.9 it's there in the search's results too, a couple of rows down, and while you're picking clips, when the ← and → step aside. The ← and → at its bottom right walk back and forth through the clips you went to with **Show in history** and the clips you tagged or edited, newest first, like a browser's back and forward buttons. Tag or edit a clip from a search and close the search, and the history opens at that clip. A clip you tag or edit from the history itself stays where it is, and so does the history. The walk is forgotten when you close the clipboard, which opens at the top every time. Since the next version after 0.6.9, saving an edit or tags from a search goes back to the results where you left them, rather than to the first one.
@@ -262,6 +286,8 @@ With [Search by meaning](/smart/search-by-meaning/) on, the clips whose text mea
 ### Filtering and sorting
 
 The filter icon at the end of the search pill opens a row of chips under it, without starting a search. The first chip flips the history between **Newest first** and **Oldest first**. The rest show only some clips: **All**, **Pinned**, **Unpinned**, **Text**, **Links**, **Images**, **Files** or **Duplicates**, and **Notes** (since 0.6.8) lists [your notes](#your-notes-in-the-history) instead. **Duplicates** shows clips whose text is the same as another's but for capital letters and spacing, `GitHub` and `github` say, each group side by side; press and hold the one to keep and tap **Keep only this one**. Your [tags](#tagging-clips) have a row of their own under that one, one chip each, most used first: tap one to see only the clips that carry it, tap it again to see only the clips that don't (the chip then reads **Not #tag**), and a third time to let go. With a kind chip such as **Unpinned** set as well, that is every unpinned clip without the tag. A filter works with or without a search, and on top of the [tabs](#pinned-and-unpinned-tabs). To put the chips you use in reach, press and hold one and slide it along the row, the way tags move; the order is kept (since the next version after 0.6.9). While anything is set the row stays up, so a short history always shows why. The panel remembers the order and the kind chips for as long as the keyboard runs, so the next search opens filtered the way you left it. Tags let go when you close the clipboard.
+
+<Shot id="tools/clipboard-filters" alt="The row of filters under the search pill, from the order of the clips to the kinds to show." />
 
 #### Combining filters
 
@@ -282,6 +308,8 @@ While any chip is set, a ✕ chip at the right end of the kind row shows how man
 ### Regular expressions
 
 The `.*` button beside the search pill, or **Regular expressions** under [Options](#options), turns on pattern search, and the button is lit while it's on. The search then reads what you type as a pattern instead: `^https` finds clips that start with a web address, `\d{6}` six digits in a row, `invoice|receipt` either word. Case still doesn't matter, and `^` and `$` hold on to the clip's own text. A pattern is matched against what a clip says, its text, a file's name, a link's title and its tags, never the words it's indexed under like "text" or "image", which used to make `^\w+$` match every text clip. A count written with a space, `\w{2, 5}`, reads as `\w{2,5}`. A pattern you haven't finished yet, such as an open bracket, searches as plain text until you have, so the results don't vanish halfway through typing it.
+
+<Shot id="tools/clipboard-regex" alt="A search with a regular expression that finds only the clips that start with a link." />
 
 By default a pattern finds the clips that hold a match anywhere, so `\w+ \w+` finds every clip with two words in a row. Turn on **Match the whole clip**, from the ▾ beside the `.*` or under [Options](#options), and the pattern has to match a clip from start to end: `\w+ \w+` then finds the clips of exactly two words, and `.{1,20}` the clips of 20 characters or fewer. The ▾ lights up while it's on. It applies to Combine's pattern too.
 
@@ -337,6 +365,8 @@ With the [notes assistant](/tools/notes-assistant/#reminders) on, a deadline or 
 
 For anything else you want lifted out of a clip, add a detect of your own under <SettingsPath path="Clipboard / Rules and privacy / Your own detects" />. A detect is a name and a pattern, a regular expression where case doesn't matter, and every match of the pattern becomes a part of the clip like a link: a chip above the history, or, with the parts shown as icons, a tag button on the card, named after the detect and counting its matches. With an **Issues** detect of `#\d+`, the clip `active issues: #612 #1354 #1099` offers three parts, and a **Shortcuts** detect of `@\w+` turns `shortcuts @gif_3, @calc` into two. **Extract** lists them under the detect's name, after the built-in kinds. Links are found first, so a `#` or an `@` inside a web address stays part of the link. Each detect can be switched off without deleting it, and the screen has a box to try them on a sample text. There are none until you add one. Detects run in the background with a time limit, so a slow pattern can't hold up the keyboard. If a pattern takes more than a second on one clip, the keyboard stops using it. The list says so, and it's tried again after you change it, switch it off and on, or the keyboard restarts. Since the next version after 0.6.9 a detect's parts are there as the clipboard opens, when the clips haven't changed since it was last open, rather than turning up a moment later and pushing the cards about; a new copy still takes a moment.
 
+<Shot id="tools/clipboard-own-detects" alt="The Your own detects screen with a detect for booking codes on its list." />
+
 This entity strip is a different mechanism from [Smart chips](/smart/chips/), which reacts to what you're currently typing rather than to what you've copied. The two look alike, both dashed outlines, but they share no code.
 
 ## Passwords are handled deliberately
@@ -348,6 +378,8 @@ The clipboard tool can treat a copied password or code as sensitive in two indep
 Some apps mark ordinary text as sensitive too, such as a message copied out of a chat, so under **Never save it** it never shows in the history even though the app's own **Paste** still has it. Since the next version after 0.6.9, turning off **Go by the app's own mark** on the same screen (Advanced, on by default) ignores the mark: only **Let the keyboard find them** and a password field then decide what counts as sensitive, so a generated password is still left out.
 
 A hidden clip shows as a row of dots and a character count in the panel, and it's never revealable there. It's also left out of the strip's paste chip (except in a password field with [Offer copied passwords in password fields](#paste-chip-and-codes) on, or anywhere with **Offer copied passwords in every field** on too, and then shown as dots), the entity strip and the settings backup. It expires on its own timer, independent of the ordinary history expiry above and not capped by it. It's also never written to the phone's storage: a hidden clip lives in the keyboard's memory only, so it can't end up in a backup, and if the keyboard restarts before its timer runs out it's simply gone a few minutes early. It stays in the panel, as dots, until then: opening the panel doesn't drop it. Pinning a sensitive clip overrides all of that, the same as pinning anything else, and a pinned one is saved like any other clip. Switch back to keeping them like any other clip and the clips that were hidden turn back into ordinary ones.
+
+<Shot id="tools/clipboard-hidden-clip" alt="A hidden clip in the panel, a row of dots with the number of its characters." />
 
 **Keep it like any other clip** changes none of this. A password kept that way is saved, shown and expires exactly as your history settings say, and **Expire after: never** keeps it for good, like every other clip. The keyboard's own [password generator](/tools/utilities/#generating-a-password) marks a password it copies as sensitive for other apps, so Android's copy preview hides it, but under this setting the history still keeps it as an ordinary clip, and an app emptying the clipboard later doesn't take it out of the history either.
 
@@ -367,8 +399,8 @@ To have the clipboard ask for a check on an unlocked phone too, tick it under [T
 
 Everything below lives on the Clipboard screen and its three pages, under Features on the settings home screen, rather than on the tool page. Your copies land in the history whether or not the panel's button is on the toolbar, so these aren't really the tool's settings.
 
-<PhoneFrame side caption="The Clipboard screen as it was before it became a hub: the rows shown here are on its three pages now.">
-  <Shot id="tools/clipboard-settings" alt="The Clipboard screen before it became a hub: the History group and, below it, Passwords and codes." />
+<PhoneFrame side caption="Clipboard settings: Clipboard history with its switch, Paste chip and codes, Rules and privacy, and the Panel group below.">
+  <Shot id="tools/clipboard-settings" alt="Clipboard settings: Clipboard history with its switch, Paste chip and codes, Rules and privacy, and the Panel group below." />
 </PhoneFrame>
 
 The Clipboard screen is a hub. Three rows open its pages, and the Panel group sits under them as a fold, closed until you open it.
@@ -426,6 +458,8 @@ The Clipboard screen is a hub. Three rows open its pages, and the Panel group si
 
 <SettingsPath path="Clipboard / Clipboard history" />
 
+<Shot id="tools/clipboard-history-settings" alt="The Clipboard history page of the settings, with the number of clips to keep ringed." />
+
 Three groups: Limits, Pinned clips, and Screenshots and the source app. The last only shows while the history is on, since nothing is stored to carry a screenshot or a source without it.
 
 - **Maximum entries**: how many unpinned clips history keeps, from 5 to 5,000 in steps, default 100, or **Unlimited** at the end of the slider. Unlimited leaves the expiry as the only limit; with the expiry set to never as well, nothing is deleted, and a very long history makes the panel slower to open.
@@ -442,6 +476,8 @@ Three groups: Limits, Pinned clips, and Screenshots and the source app. The last
 ### Paste chip and codes
 
 <SettingsPath path="Clipboard / Paste chip and codes" />
+
+<Shot id="tools/clipboard-chip-settings" alt="The Paste chip and codes page of the settings." />
 
 Two groups, Paste chip and Codes, numbers and links. While the history is off the page shows a notice and a **Turn on** button in place of its rows, since nothing is kept to suggest from.
 
@@ -462,6 +498,8 @@ Two groups, Paste chip and Codes, numbers and links. While the history is off th
 ### Rules and privacy
 
 <SettingsPath path="Clipboard / Rules and privacy" />
+
+<Shot id="tools/clipboard-privacy-settings" alt="The Rules and privacy page of the clipboard's settings, with the row for sensitive clips ringed." />
 
 **Rules**:
 

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 WM Keyboard accepts commands from other apps as broadcast intents. Send them
 from a computer with `adb`, or from an automation app such as Tasker,
@@ -20,6 +21,8 @@ home-screen shortcut.
 Nothing works until you turn on **Let other apps control the keyboard**. It is
 off on a fresh install, and while it is off the keyboard ignores every command
 in this page, layout switching included.
+
+<Shot id="reference/automation-screen" alt="The Allowed actions screen, with a switch for each command other apps may send." />
 
 When it is on, an **Allowed actions** row appears under it. That screen has one
 switch for each kind of command, in two groups:
@@ -210,6 +213,8 @@ tells other apps which language you are typing in.
 
 `EXPORT_DATA` lets an automation read what the keyboard has learned without
 handing it over through an intent. It writes a file you can open yourself.
+
+<Shot id="reference/automation-export" alt="The export settings of Automation, with the folder the files go to." />
 
 <SettingsPath path="Privacy / Allowed actions / Export folder" />
 

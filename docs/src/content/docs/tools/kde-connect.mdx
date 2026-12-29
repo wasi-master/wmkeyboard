@@ -8,6 +8,7 @@ sidebar:
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 [KDE Connect](https://kdeconnect.kde.org/) links a phone to a computer over your home network. The **KDE Connect** tool speaks that protocol from inside the keyboard, so you can reach your computer from whatever app you are typing in, and the computer can type back. It works with KDE Connect on Linux, Windows and macOS, with GSConnect on GNOME, and with Valent.
 
@@ -15,8 +16,8 @@ You do not need the KDE Connect app on the phone. The keyboard shows up on the c
 
 To move a file to another phone, or to anyone as a link, see the [Send files](/tools/send/) tool: its Nearby mode runs on this same engine, and its direct link joins two phones with no Wi-Fi between them.
 
-<PhoneFrame caption="The Input tab: a touchpad for the computer, the three mouse buttons, and the switch that sends your typing there.">
-  {/* shot: tools/kde-connect-input */}
+<PhoneFrame caption="The Input tab: a touchpad, three mouse buttons beside it, and the button that sends your typing to the computer.">
+  <Shot id="tools/kde-connect-input" alt="The Input tab: a touchpad, three mouse buttons beside it, and the button that sends your typing to the computer." />
 </PhoneFrame>
 
 ## Turning it on
@@ -24,6 +25,8 @@ To move a file to another phone, or to anyone as a link, see the [Send files](/t
 **Use KDE Connect** is on from the start, but being on sends nothing by itself. The keyboard only goes on your network once a computer is paired, or while a device list is open in the panel or in settings. Turn the switch off under <SettingsPath path="Tools / KDE Connect" /> and it does nothing at all on your network: it sends nothing and listens for nothing.
 
 After that the panel lists the computers it can see. On the computer, KDE Connect (or GSConnect, or Valent) has to be running.
+
+<Shot id="tools/kde-connect-devices" alt="The computers KDE Connect found on this Wi-Fi: a laptop with a button to pair it." />
 
 ## Pairing
 
@@ -90,6 +93,8 @@ Press **Type on computer** and the keys come back under a smaller panel. Now eve
 
 Whatever is playing on the computer: artwork, title, a seek bar, previous, play or pause, next. Shuffle and repeat appear for players that have them. If several players are open you can switch between them. The slider at the bottom is the computer's own volume, with a mute button.
 
+<Shot id="tools/kde-connect-media" alt="The Media tab, where the players on the computer are controlled." />
+
 KDE Connect on macOS does not let a phone control its players, so on a Mac this tab has only the volume. The official KDE Connect app has the same limit there. A [Run](#run) command such as `osascript -e 'tell application "Music" to playpause'` is a way around it.
 
 ### Send
@@ -103,6 +108,8 @@ Until something has been sent or received, the three buttons fill the tab as lar
 
 Transfers are listed with their progress and can be cancelled. Files the computer sends to the phone are listed here too, with an **Open** button.
 
+<Shot id="tools/kde-connect-send" alt="The Send tab: the clipboard, the text of the field and files, each a press away from the computer." />
+
 ### Run
 
 The commands you have set up on the computer, as buttons. Output shows up live while a command runs, and **Stop** ends it. Commands are created on the computer, in its KDE Connect settings. **Set up on computer** opens that screen there.
@@ -111,9 +118,13 @@ The commands you have set up on the computer, as buttons. Output shows up live w
 
 Big **previous** and **next** buttons for a presentation, **Start** (F5) and **End** (Esc). Hold and drag on the pad between them to show the computer's pointer dot and move it around. Let go and it disappears.
 
+<Shot id="tools/kde-connect-slides" alt="The Slides tab: big buttons for the previous and the next slide with the pointer pad between them." />
+
 ### Device
 
 **Ping** the computer, **Ring it** to find a laptop in a bag, and **Lock** or **Unlock** its session where the desktop supports it. The device's address, battery and certificate fingerprint are here, along with **Unpair**, and **Pause clipboard**: see [Pausing clipboard sharing](#pausing-clipboard-sharing).
+
+<Shot id="tools/kde-connect-device" alt="The Device tab: the computer's address and battery, with the buttons that ping, ring and lock it." />
 
 ## What the computer can do
 
@@ -135,6 +146,8 @@ While a computer is paused, nothing you copy on the phone goes to it, and nothin
 ## Options
 
 <SettingsPath path="Tools / KDE Connect" />
+
+<Shot id="tools/kde-connect-options" alt="The KDE Connect tool's options, with the switch that sends the clipboard ringed." />
 
 KDE Connect is the **KDE Connect** bundle on [Extensions](/reference/settings/extensions/). Off there, the tool, the devices screen and the pairing leave the keyboard and the app; the pairing itself is kept until you switch it back on.
 

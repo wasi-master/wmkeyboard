@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Asr4All is a dictation engine that runs entirely on your phone and listens as you speak. Where [offline Whisper](/tools/whisper/) and [offline Whistle](/tools/whistle/) record a phrase and transcribe it once you stop, Asr4All decodes the audio while it arrives: the words appear in the field, underlined, and under the microphone as you say them, about a second and a half behind you, and when you stop the phrase is typed almost at once, because nearly all of it is already done. A second pass inside the model adds punctuation and capital letters, and repairs the mistakes a fast first pass makes. Once a model is downloaded, no audio leaves the phone.
 
@@ -36,6 +37,8 @@ Add **Asr4All** to the **Recognition engine** list and move it to the top, then 
 - **Large** (123 MB): the most accurate.
 
 There is no separate switch for which one dictates: the largest size on the phone does. To go back to a smaller one, delete the larger. Each download comes from Hugging Face at a fixed revision, and both of its files are checked against their published SHA-256 before they count. A size that is part-way down resumes where it stopped.
+
+<Shot id="tools/asr4all-models" alt="Asr4All's own screen, with the sizes of its model to download." />
 
 ## How it hears
 

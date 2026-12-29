@@ -55,6 +55,8 @@ None of the built-in themes are editable in place. Tapping the pencil on one mak
 
 The labels are bold, and a pressed key widens and springs back. The spring stops under [reduced motion](/accessibility/overview/) and while power saving is on.
 
+<Shot id="themes/expressive" alt="The Expressive theme on the keyboard." />
+
 Both looks follow your wallpaper's colors on Android 12 and up, with **Material You colors** on or off. Older phones get violet with a coral Delete key. To keep one set of colors, edit a copy and turn off **Follow wallpaper colors**. To switch looks with the system's light and dark mode, pick the two as the halves of [Auto theme](#switching-automatically).
 
 ## Matching your wallpaper
@@ -68,6 +70,8 @@ The Expressive looks and Frost follow the wallpaper from the start. Any other th
 <SettingsPath path="Appearance / Keyboard themes / Theme modes / Match the app colors" />
 
 Turn on **Match the app colors** and the keyboard dresses itself in the colors of whatever app you are typing in: green in WhatsApp, red in YouTube, blue in Telegram. Nothing is written into your theme. Switch to another app and the colors change with it, also when the keyboard stays on screen through the switch (a taskbar or split screen on a tablet or foldable); turn the switch off and your theme is back exactly as it was.
+
+<Shot id="themes/app-colors-green" alt="A dark keyboard in greens taken from an app's icon." />
 
 The colors come from two places. One is the colors an app sets for its own screens, such as its toolbar. That is how AnySoftKeyboard does it, and it matches the app most closely when the app sets them. Many newer apps set none, or leave the template's purple in place, so the keyboard also looks at the app's launcher icon, which every app has. **Find colors in** picks between **Auto** (the app's screen colors first, then its icon), **App icon** and **App screens**. Grays, black, white and the stock template colors are skipped, because a palette made from them looks the same in every app.
 
@@ -90,6 +94,8 @@ The app's color is not used as is. It is grown into a full palette (light and da
 
 While the setting is on, the keyboard's **Appearance** tool shows a **This app** row above the theme cards. It holds the colors the keyboard found in the app you are in (up to four), then a struck-through circle that keeps your plain theme in this app. Press one and the keyboard remembers it for that app only, so an app whose icon has two brand colors can wear the second one, and an app you would rather keep plain can stay plain. After them come the palette styles, each drawn in this app's color, so you can compare them before you pick. A style applies to every app.
 
+<Shot id="themes/app-colors-settings" alt="The App colors settings." />
+
 The settings screen counts the apps you changed under **Color for each app**, with a **Reset** button that puts every app back on its first color.
 
 The first time the keyboard opens in an app it reads that app's colors, which takes a moment, and then fades into them. After that it remembers them and opens in them straight away. The keyboard's own settings screens are never recolored, so a theme you are editing always shows as it is.
@@ -106,8 +112,8 @@ The phone's own forced dark mode for apps (on MIUI, for example) is turned away 
 
 ## Switching automatically
 
-<PhoneFrame side caption="Auto theme on, with Sunrise and sunset chosen as the trigger.">
-  <Shot id="themes/auto-theme-sun" alt="Auto theme on, with Sunrise & sunset chosen as the trigger." />
+<PhoneFrame side caption="Auto theme on, with Sunrise and sunset chosen as the time to change between the light and dark themes.">
+  <Shot id="themes/auto-theme-sun" alt="Auto theme on, with Sunrise and sunset chosen as the time to change between the light and dark themes." />
 </PhoneFrame>
 
 **Auto (light and dark)** picks two themes (one for day, one for night) and swaps between them on its own, using one of three triggers:
@@ -135,6 +141,8 @@ A **Change the theme** row appears once either half is random, and it decides ho
 <SettingsPath path="Appearance / Keyboard themes / Key borders" />
 
 Since 0.6.10, turning off **Key borders** takes the background and the border away from every key, in whichever theme you use. Only the labels are left, straight on the board. The Default theme, the built-in ones and your own all follow it, and the cards in the gallery and in the keyboard's Appearance tool are drawn the same way, so you can see what you're picking.
+
+<Shot id="themes/keys-without-borders" alt="A keyboard with letters straight on the board and no borders around the keys." />
 
 A key still lights up while you press it, and Ctrl and Alt stay lit while they're on. Label colors are normally picked to read on a key, so one that would be hard to see on the board is swapped for the color of the theme's suggestions, or for black or white. A picture that a theme shows only on its keys moves to the board.
 

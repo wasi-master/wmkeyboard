@@ -9,6 +9,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Whistle is a dictation engine that runs entirely on your phone, like [offline Whisper](/tools/whisper/), but with one small model instead of a catalog. [Cactus Whistle](https://huggingface.co/Cactus-Compute/whistle) is a 16.9 MB speech recognition model by Cactus Compute, run by their Needle engine. Once the model is downloaded, no audio leaves the phone.
 
@@ -33,6 +34,8 @@ Pick Whistle when you dictate in its languages and want a small download and a q
 <SettingsPath path="Voice typing / Recognition engine" />
 
 Add **Whistle** to the **Recognition engine** list and move it to the top. Press its row to open its screen, where the **Whistle model** group has one row: **Download** fetches the model, a cross pauses it, **Resume** carries on from where it stopped, and the bin deletes it. On a metered connection the download asks first, as every model download does (see [Data saver](/privacy/data-saver/)).
+
+<Shot id="tools/whistle-model" alt="Whistle's own screen, with its model to download." />
 
 The option is only offered where the engine can run: a 64-bit ARM phone. The engine Cactus publishes for older 32-bit ARM phones cannot be built into an Android app, so those phones do not see Whistle at all. F-Droid's build offers it too, with one extra step; see [On the F-Droid build](#on-the-f-droid-build).
 

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Parakeet is a dictation engine that runs entirely on your phone, with NVIDIA's [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), one of the most accurate open speech recognition models of its size. It transcribes 25 European languages and works out for itself which one you're speaking, so a layout in any of them can dictate without choosing a model per language. Once the model is downloaded, no audio leaves the phone.
 
@@ -16,6 +17,8 @@ The languages: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Fin
 <SettingsPath path="Voice typing" />
 
 Add **Parakeet** to the **Recognition engine** list and move it to the top, then press its row to open its screen and download a model from the **Parakeet model** group there. Each is large: 719 MB, the 4-bit build made for phones, and suits a recent phone with plenty of memory. On mobile data the download asks first. It comes from Hugging Face at a fixed revision, and both of its files are checked against their published SHA-256 before they count.
+
+<Shot id="tools/parakeet-models" alt="Parakeet's own screen, with its models to download." />
 
 There are two models, the same size and speed:
 

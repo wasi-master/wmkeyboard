@@ -41,6 +41,7 @@ FONT = os.path.join(REPO, "app", "src", "main", "res", "font", "inter_medium.ttf
 # Pixel 5 geometry, 440dpi: 2.75 px per dp.
 DP = 2.75
 BAR = 96
+WIDTH = 1080
 NAV_DP = 20  # the gesture navigation band under a keyboard
 TIME = "12:00"
 SS = 3  # supersampling for the ring and scrim edges
@@ -175,10 +176,12 @@ def add_ring(img, box, dark, group):
 
 def finish_one(shot_id, mode, screens=SCREENS, keyboard=False):
     base = os.path.join(RENDERS, f"{shot_id}.{mode}")
-    img = Image.open(base + ".png").convert("RGBA")
-    img = add_chrome(img, keyboard)
     meta_path = base + ".json"
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
+    img = Image.open(base + ".png").convert("RGBA")
+    # A popup's window can be a hair wider than the screen, and the capture is as wide as the widest.
+    img = img.crop((0, 0, WIDTH, img.height)) if WIDTH < img.width < WIDTH + 40 else img
+    img = add_chrome(img, meta.get("keyboard", keyboard))
     if meta.get("ring"):
         l, t, r, b = meta["ring"]
         # Renders from before the flag existed: a group's frame spans the column

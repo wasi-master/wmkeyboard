@@ -37,8 +37,8 @@ To search with a picture instead of words, tap the **camera button** at the righ
 
 Results stay put after you leave. Open one link in your browser, come back, and open the tool again: the same list is there under the same search, so reading several results costs one request, not one per visit, and the list can't change under you. Tap the **✕** at the end of the search bar to clear it and start a new search, or tap the bar itself to edit the search you ran. The two tabs each keep their own results. They're held in memory only, so they're gone once Android closes the keyboard.
 
-<PhoneFrame side caption="The Tools screen before a Brave API key is configured: the switch is greyed out.">
-<Shot id="tools/search-needs-key" alt="The web search panel before a Brave API key is configured." />
+<PhoneFrame side caption="Web search on the Tools screen with no provider set up: its switch is greyed out and the row asks for an API key.">
+<Shot id="tools/search-needs-key" alt="Web search on the Tools screen with no provider set up: its switch is greyed out and the row asks for an API key." />
 </PhoneFrame>
 
 Built-in search is on the list from the start, so the tool is there on every build. Remove it, or switch it and every other row off, and the tool doesn't appear on the keyboard at all. There's no button that opens a panel with nothing behind it. Web search and its Image search button are off the toolbar, out of the toolbox, and out of the smart chips, and a hardware shortcut bound to either one does nothing. On the **Tools** screen they're still listed, with their switch greyed out and a reason in place of the usual description. Everywhere except the F-Droid build, that reads "Needs an API key. Press this row to add one." The F-Droid build reads "Needs a SearXNG instance" instead, since it offers a self-hosted server as another way in. Add a provider to the list and both come straight back.
@@ -46,6 +46,8 @@ Built-in search is on the list from the start, so the tool is there on every bui
 ### Options
 
 <SettingsPath path="Tools / Web search" />
+
+<Shot id="tools/search-options" alt="The Web search tool's options, with the row for opening a result in the browser ringed." />
 
 Every setting for both tabs is on **Tools / Web search**. **Tools / Image search** only has the switch and icon colour for its button, and a row that leads here.
 
@@ -96,9 +98,13 @@ Each category you pick becomes a chip in the panel's row of tabs, between **All*
 
 The chips only show while a SearXNG instance is the one that searches: first in the **Providers** list, or picked in the panel's provider chooser. With Brave or Tavily first, the row is **All** and **Images** as before. A category search only asks the SearXNG instances in the list, never Brave or Tavily, whose general results would pass for the category's.
 
+<Shot id="tools/search-categories" alt="The categories of a SearXNG server, as chips to pick for the panel." />
+
 ### Searching with Tavily
 
 [Tavily](https://tavily.com) is a search API built for AI tools, and it works as a third backend for both tabs. Sign up at `app.tavily.com` for a key. The free plan gives 1,000 credits a month, and each search the keyboard makes uses one: it asks for Tavily's `basic` search unless you pick another **Search depth**, and only **Advanced** uses two. The answer Tavily writes for the query is free, and shows above the results while **Show the answer from the search engine** is on, with up to five of the pictures Tavily found under it, also free.
+
+<Shot id="tools/search-tavily" alt="Tavily's own screen, with its key and the Search depth setting." />
 
 - **All** looks the same as with Brave: a title, the site, and a snippet. The snippet is the passages Tavily picked from the page, joined with "…".
 - **Images** has no image index of its own behind it. Tavily sends back the pictures it found on the pages of its results, so a search usually finds fewer pictures than Brave, with no title under them. Tapping and long-pressing work as they do with Brave.
@@ -144,6 +150,8 @@ To add a file:
 
 The file stays where you saved it. It isn't copied, so it takes no extra space, and the keyboard only ever reads it. Leave it where it is: Android lets the keyboard keep reading that one file in that one place. If you move it, delete it or take its SD card out, its row says that it can't be opened, and so does a search when there's no other file to look in. Adding the file again from its new place puts it back in its row. Some cloud drives only send a file from start to end, or don't let other apps keep access to it. The keyboard tells you when that happens, and the file works once it's saved on the phone.
 
+<Shot id="tools/search-wikipedia-files" alt="The group for offline Wikipedia files, with the row that adds one." />
+
 Each file's row shows its description, language, date, size and number of articles, and the creator and licence it names. The switch leaves a file out of searches without removing it. The row's menu has:
 
 - **Replace with another file**: puts another file in this one's place.
@@ -158,11 +166,15 @@ The article opens in the same three tabs, with the same **Copy**, **Insert**, **
 
 **Where to search** decides where a search goes. With an offline file added and nothing changed, it goes to Wikipedia first, and to your files when Wikipedia can't be reached or finds nothing. A chip under the results searches the other place instead. The [offline build](/privacy/offline/#offline-wikipedia) searches only the files.
 
+<Shot id="tools/search-wikipedia-source" alt="The Where to search row on the Wikipedia tool's page." />
+
 Two kinds of file don't work: those split into parts (`.zimaa`, `.zimab`…), which have to be joined first, and very old ones, from before version 5 of the format. An article whose page is larger than 8 MB doesn't open. A file that's damaged or not fully downloaded is refused when you add it, or shows an error when you open the damaged article. It can't stop the keyboard.
 
 ### Asking the AI about an article
 
 With the [AI tool](/tools/ai/) on, an **Ask AI** chip sits next to the tabs, beside **Copy**. It opens the AI panel's [chat](/tools/ai-chat/) on a new conversation with the article attached: the full article when you've opened that tab, otherwise the summary, along with its title, description and address. The keys come up under the message box so you can type your question straight away, or pick **Explain simply**, **Summarise** or **Hard words** to start one for you. Nothing is sent until you send it.
+
+<Shot id="tools/search-wikipedia-full" alt="The whole text of a Wikipedia article in the panel, with the Ask AI chip beside the tabs." />
 
 A long article can hold more text than a model reads at once, above all a model on your phone. Since 0.6.10 the chat then sends the opening and the paragraphs that share words with your question, with `[…]` where something was left out, and a later question in the same chat gets the paragraphs for that question. The whole article, up to 200,000 characters of it, is kept in memory for that and never saved, so once the keyboard has been restarted a later question can only use the parts saved with the first one. Before 0.6.10, a model on the phone stopped with an error. Because the paragraphs are found by their words, ask in the article's language, and expect a request such as "summarise this" to work from samples taken all through the article. A larger **Context size** ([Local models](/tools/ai/#local-models)) lets a model on the phone read more of it.
 
@@ -197,8 +209,8 @@ The dictionary looks up English words in a chain of sources you put in order (se
 
 **Suggestions as you type.** With an [offline dictionary](#offline-dictionaries) on the phone, a row of suggestions sits over the result while you type: the dictionary's entries that start with your text, the word itself left out since it's already looked up. Phrases and idioms are entries of their own, so `take o` offers *take on*, *take off* and *take over*, and `faux` offers *faux pas*. Tap one to look it up. Fewer words come before more and shorter before longer, English first, then the [language packs](#wiktionary-in-other-languages-offline). It takes two letters to start, and nothing is sent anywhere.
 
-<PhoneFrame side caption="A dictionary entry, showing serif headword, pronunciation audio, numbered definitions and synonym chips.">
-<Shot id="tools/dictionary-entry" alt="A dictionary entry: serif headword, pronunciation audio, numbered definitions and synonym chips." />
+<PhoneFrame side caption="A dictionary entry: headword, pronunciation audio, numbered definitions and synonym chips.">
+<Shot id="tools/dictionary-entry" alt="A dictionary entry: headword, pronunciation audio, numbered definitions and synonym chips." />
 </PhoneFrame>
 
 - Auto-lookup takes a word in any script, since the [language packs](#wiktionary-in-other-languages-offline) and [imported dictionaries](#yomitan-and-stardict-dictionaries) define more than English. Until 0.6.7 it skipped anything outside the Latin script. The word has to be 40 characters or fewer and hold at least one letter, and surrounding quotes and hyphens are trimmed off first. A selection can be a short phrase, such as *faux pas*.
@@ -239,6 +251,8 @@ Under the definitions, a **Translations** section gives the word in other langua
 
 **Show translations** is on by default. **Translate into** picks the languages and their order. With nothing picked, it follows your keyboard languages other than English, so a keyboard with English and Bangla shows Bangla. The list offers the languages of the vocabulary packs' translations, your keyboard's languages, and the languages Wiktionary most often has. This list is separate from the Vocabulary tool's **Translation languages**.
 
+<Shot id="tools/dictionary-translations" alt="The Show translations switch on the Dictionary tool's page." />
+
 ### Dictionary sources
 
 The tool asks the first source that is on. When that source doesn't know the word, or can't be reached, it asks the next one, so one service being down doesn't stop the tool. The default order, all on except the last:
@@ -258,11 +272,15 @@ The two offline dictionaries come after the online sources, so with a connection
 
 Drag a source to change the order, and switch one off to never ask it. With every source off, the panel says so rather than looking anything up. Before version 0.5.12 the Free Dictionary API was the only source, so an outage there broke the tool on every device.
 
+<Shot id="tools/dictionary-sources" alt="The dictionary sources in the order they are asked, each with a switch." />
+
 ### Offline dictionaries
 
 <SettingsPath path="Tools / Dictionary / Dictionary sources" />
 
 Press **Wiktionary (offline)** or **Open English WordNet** on the source list to open its screen, where it is downloaded. Two whole English dictionaries you can keep on the phone, so the tool defines ordinary words like "house" with no connection at all, and in the [build with no internet permission](/development/building/#a-build-with-no-internet-permission). Each row has a download button; once the dictionary is in, the row shows its size on the phone and a delete button.
+
+<Shot id="tools/dictionary-offline" alt="The screen where the offline Wiktionary is downloaded." />
 
 | Dictionary | What it holds | Download | License |
 |---|---|---|---|
@@ -307,6 +325,8 @@ The **Import a dictionary** row on each screen takes a `.wmdict.gz` file fetched
 <SettingsPath path="Tools / Dictionary / Dictionary sources" />
 
 Press **Yomitan and StarDict dictionaries** on the source list to open its screen. The dictionaries made for Yomichan and its successor Yomitan, the pop-up dictionaries that language learners use in their browser. There are hundreds of them: Japanese ones such as JMdict and Jitendex with readings, pitch accent and frequency lists, and Chinese, Korean and Wiktionary-based dictionaries for many other languages. **Get the files** opens the Yomitan wiki's list of dictionaries. Download a dictionary's `.zip` there, then tap **Import** and pick it. Any of the app's other **Import** rows takes it too; see [Using it without internet](/privacy/offline/).
+
+<Shot id="tools/dictionary-imported" alt="The screen that imports Yomitan and StarDict dictionaries." />
 
 **StarDict** dictionaries work here too, in any language pair: pick the `.tar.bz2`, `.tar.gz`, `.tar` or `.zip` a book came in, with its `.ifo`, `.idx` and `.dict` files together inside. If you have the loose files, zip them first. Definitions show as plain text, so a book's HTML styling is dropped along with any pictures and sound. Other spellings in a `.syn` file find the entry too.
 

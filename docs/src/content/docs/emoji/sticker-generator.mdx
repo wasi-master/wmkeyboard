@@ -7,6 +7,7 @@ sidebar:
 
 import KeyCap from '@components/KeyCap.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The sticker generator draws stickers from a sentence you type. By default the model runs on the phone itself, so it works offline and the picture never goes anywhere until you send it. You can also have an image service draw them instead: two free ones that need no account, the big paid ones with your own key, or a Stable Diffusion server you run. You pick a result, the background comes off, the [sticker editor](/emoji/stickers/#the-sticker-editor) opens on it, and from there it goes into one of your packs and out like any other sticker.
 
@@ -15,6 +16,8 @@ Open it from <SettingsPath path="Tools / Stickers / Your stickers / Sticker pack
 ## Engines
 
 Who draws is a [provider list](/tools/providers/), **Engines**, at the bottom of the generator's screen. Each row is one engine you switch on, order, and set up with a key or an address; tap a row for its own screen, where **Test** checks the key with a request that draws nothing and costs nothing (fal.ai has no such request, so it has no Test). A new install lists **On this phone** switched on, and Pollinations and AI Horde switched off: those two send your prompt away, so they wait until you turn them on.
+
+<Shot id="emoji/sticker-generator-engine" alt="The Engines list on the Create stickers screen." />
 
 With more than one engine on, chips above the prompt pick the one that draws, and the line under them says where the prompt goes. Set the list to **One at a time** under its **List settings** and a tap tries the engines in order instead, moving to the next when one fails or has no answer.
 
@@ -71,6 +74,8 @@ The model rows show what is downloaded. The bin deletes a model; <SettingsPath p
 
 Describe one subject: *a red panda drinking coffee*, *a happy avocado giving a thumbs up*. The style chips under the box add the look, so you don't have to type it. **Sticker** (the default) asks for a die-cut cartoon with bold outlines on white; the others are **Cartoon**, **Kawaii**, **Pixel art**, **3D**, **Line art**, **Emoji**, and **No style** for a prompt that already says how it should look.
 
+<Shot id="emoji/sticker-generator-screen" alt="The Create stickers screen, with a prompt field, styles and the engine." />
+
 Under the box, a counter shows how many of the model's 75 tokens the prompt and its style take. The model reads no further than that. When a prompt runs past it, the words it won't read are named in red, so you know to shorten it, rather than finding out from a picture that ignored them.
 
 ### Prompts in other languages
@@ -88,6 +93,8 @@ With an [AI provider](/tools/ai/) set up, **Improve with AI** asks it to rewrite
 Tap a finished picture, then **Cut out and edit**. The background remover lifts the subject off the white, and the editor opens with it, ready to crop, erase or add a border before you save it into a pack. The sticker goes into the pack you came from; opened from elsewhere, into the last pack you used, the first pack, or a new **Generated** pack when there is none. The generated pictures themselves are scratch and are deleted when you leave the screen; only the ones you save are kept.
 
 ### Advanced
+
+<Shot id="emoji/sticker-generator-advanced" alt="The Advanced group of the Create stickers screen." />
 
 - **Size**: 384 × 384 is faster and plenty for a sticker; 512 × 512 is SDXS's own size and holds more detail.
 - **Seed**: the number every picture starts from. **Keep the seed** draws the same picture again for the same prompt, which helps when you are adjusting the wording; off, every tap tries new ones.

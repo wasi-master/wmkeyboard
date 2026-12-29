@@ -8,11 +8,12 @@ sidebar:
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 The **Send files** tool moves a file out of the keyboard in two ways. **Link** encrypts the file on your phone, uploads it to a [Send](https://github.com/timvisee/send) server (the maintained fork of Firefox Send) and gives you a link with an expiry, a download limit and an optional password. **Nearby** hands the file to a phone or computer next to you over Wi-Fi, with no server at all. It receives both kinds too: a Send link in a chat gets a chip that downloads and decrypts the file, and a device nearby can send a file to you.
 
 <PhoneFrame caption="The tray: the TO row of destinations, the four sources, and the pile waiting in the trough with the Send circle.">
-  {/* shot: tools/send-compose */}
+  <Shot id="tools/send-compose" alt="The Send files tray: the TO row of destinations, the four sources, and a text waiting in the trough with the Send circle." />
 </PhoneFrame>
 
 ## The panel
@@ -20,6 +21,8 @@ The **Send files** tool moves a file out of the keyboard in two ways. **Link** e
 The panel is a tray. Along the top, under **TO**, one row of cards names every place a file can go: **Link** (the Send server, with its host and the largest upload it takes), each phone or computer the Nearby engine knows, **Browser** (a page any browser on this Wi-Fi can open), **Direct** (a Wi-Fi this phone opens for another phone), **Scan code** where the build has a scanner, and a last **Nearby** card that opens the radar. The card you tap is filled and ringed; it is where the Send circle sends. Under the cards sit the four sources, **Files**, **Gallery**, **Clipboard** and **Field**, and the rest of the panel is the trough the files land in.
 
 The header has **History**, which lists every link this phone made and every file it received, **Receive**, which takes a pasted Send link, and the tool's settings.
+
+<Shot id="tools/send-history" alt="The history of the Send files tool: two links it made, with how long each has left." />
 
 ## Sending a link
 
@@ -37,14 +40,16 @@ Paste or type a Send link in any field and a chip appears on the suggestion stri
 
 You can also press **Receive** in the panel's header and paste the link into its box.
 
+<Shot id="tools/send-receive" alt="The box for a pasted Send link, open over the keys." />
+
 ## Nearby
 
 Two other apps' devices show up here as well, each as a card in the TO row. **LocalSend** apps on the same Wi-Fi appear by themselves, with no server and no account, while the panel is on Nearby. **PairDrop** pages on the same network appear once you turn on **PairDrop** in the tool's settings: it is off by default because it meets other devices through a PairDrop server (`pairdrop.net` unless you enter your own), which sees this phone's address while the panel is on Nearby. Sending is the same as to any other card. A file coming to you asks first, with **Accept** and **Reject** in the tray, and is refused after a minute with no answer. Neither runs with the panel closed, except to finish a transfer already under way. If the keyboard hides with the panel still on Nearby, other devices can see this phone for one more minute; after that it goes out of sight until the keyboard is back.
 
 PairDrop's files go directly between the devices through WebRTC, a library of about 12 MB that the tray offers to download the first time. The F-Droid build has no such library, so there PairDrop works only with a server that relays files itself, and so does any build with <SettingsPath path="Privacy / Google libraries" /> set to **Off**, since this WebRTC library is Google's. PairDrop's paired devices and public rooms aren't supported, only devices on one network.
 
-<PhoneFrame caption="The radar: devices around the pile, the ones in reach on the near ring, the browser page as a node, and the footer with Refresh.">
-  {/* shot: tools/send-nearby */}
+<PhoneFrame caption="The Nearby radar: the computers on this Wi-Fi around the pile in the middle, and the footer with Refresh and Tray.">
+  <Shot id="tools/send-nearby" alt="The Nearby radar: the computers on this Wi-Fi around the pile in the middle, and the footer with Refresh and Tray." />
 </PhoneFrame>
 
 **Nearby** uses the same engine as the [KDE Connect](/tools/kde-connect/) tool, so it reaches phones and computers running WM Keyboard, KDE Connect, GSConnect or Valent on the same Wi-Fi. Every device it knows is a card in the TO row, with **Connected** in green, **Not in reach**, or **Pair** for one it has not met; tap the card and the Send circle sends the pile to that device. Pairing happens once, by comparing the eight-character code the trough shows with the one on the other screen, with **Accept** and **Reject** for a device that asks first.
@@ -73,11 +78,15 @@ With **Show in other apps' share sheets** on, **Send with WM Keyboard** appears 
 
 The **Link** card names the instance uploads go to and the largest upload it takes. Tap it again while it is chosen, or hold it, for the list: the servers from the [community list](https://github.com/timvisee/send-instances) with their size, time and download limits, each with a dot that says whether it is answering, and **Add your own** for a server you run or trust. The default is the one the maintainer of Send runs. Every public instance is run by volunteers with no promises; what they see of your file is its size and its arrival time, nothing else.
 
+<Shot id="tools/send-servers" alt="The list of Send servers opened from the Link card, with the largest upload each one takes." />
+
 If the pile is too big for the chosen server, the trough says so in red and offers the instances with room for it.
 
 ## Settings
 
 <SettingsPath path="Tools / Send files" />
+
+<Shot id="tools/send-options" alt="The Send files tool's options, with how long a link lives ringed." />
 
 Send files is the **Send files** bundle on [Extensions](/reference/settings/extensions/). Switch the bundle off and the tool, the link detection and the history screen leave together; the history stays on the phone.
 

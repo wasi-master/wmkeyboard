@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 The **Browser** tool opens web pages in the keyboard's panel, so you can look something up without leaving the app you are writing in. The app's text box keeps its text and its place. Pages are drawn by Android System WebView, the browser engine that comes with the phone. The tool is new after 0.6.8.
 
@@ -15,6 +16,8 @@ Browser is an [extension](/reference/settings/extensions/). On a new install, sw
 ## Opening a page
 
 Open the tool and the keys type into its address bar. Type an address (`example.com`, `192.168.1.1`, `localhost:3000`) or a few words to search for, then press <KeyCap>Enter</KeyCap>. While you type, the panel lists your bookmarks and the pages you visited that match.
+
+<Shot id="tools/browser-start" alt="The browser's start page over the keys, which type into its address bar." />
 
 Words go to the search engine of your [Web search](/tools/search/) providers: the first one on that list with a results page of its own, or DuckDuckGo when none has one. <SettingsPath path="Tools / Browser / Search engine" /> opens the list.
 
@@ -55,6 +58,8 @@ You can have 20 tabs. Only a few pages are held in memory at a time, fewer on a 
 
 An **incognito tab** leaves nothing behind. Its pages aren't in the history, it isn't reopened later, and its cookies are kept apart from the other tabs' and deleted when the last incognito tab closes. Incognito tabs need an Android System WebView from 2023 or later. While the keyboard is in [incognito](/privacy/incognito/), every new tab is an incognito one; with an older WebView it is an ordinary tab that isn't saved.
 
+<Shot id="tools/browser-history" alt="The browser's history with three pages in it." />
+
 ## Web search results
 
 **Open web search results here**, under <SettingsPath path="Tools / Browser" />, makes the [Web search](/tools/search/) tool open its results in this browser instead of the phone's. It's off by default. With it on, **Open them in an incognito tab** opens each result in an [incognito tab](#tabs) instead, so nothing of the page is kept. On a phone whose WebView is too old for incognito tabs, the result doesn't open and the browser says why.
@@ -73,6 +78,8 @@ There is no ad blocker and there are no extensions. For anything long, **Open in
 
 <SettingsPath path="Tools / Browser" />
 
+<Shot id="tools/browser-options" alt="The Browser tool's options in the settings app." />
+
 | Setting | Default | What it does |
 |---|---|---|
 | **Open at full height** | On | The panel takes the whole screen, not the keyboard's height |
@@ -88,6 +95,8 @@ There is no ad blocker and there are no extensions. For anything long, **Open in
 ## Privacy and the network
 
 The history, the open tabs, cookies and what sites store are in the app's private storage on this phone. None of that goes into a [settings backup](/reference/settings/backup/) or Android's own backup. Bookmarks do travel in a settings backup. The same data has a **Browser** row under <SettingsPath path="About / Storage" />.
+
+<Shot id="tools/browser-clear-data" alt="The row that clears the browser's history, cookies and stored site data." />
 
 Each page you open has a row under **Browser** in the [network activity log](/privacy/network-activity/), with the site's name and never the rest of the address. What a page then loads by itself (pictures, scripts, adverts, trackers) is fetched by the WebView and has no rows there. Pages in incognito tabs aren't logged at all.
 

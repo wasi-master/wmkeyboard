@@ -15,8 +15,8 @@ import LayoutJsonReference from '@components/LayoutJsonReference.astro';
 
 A layout is the key grid itself: which key sits where, what it types, what its long-press alternates are. WM Keyboard ships 4,182 of them, and every one is editable: rearrange a few keys, add a Ctrl key for a terminal app, or build a language layout from scratch, then share the result as a file.
 
-<PhoneFrame caption="The Key layouts screen: your own layouts, the shipped set, and the import rows.">
-  <Shot id="languages/key-layouts-gallery" alt="The Key layouts screen: your own layouts, the shipped set, and an import row." />
+<PhoneFrame caption="The Key layouts screen: your own layouts first, then the built-in ones you have turned on.">
+  <Shot id="languages/key-layouts-gallery" alt="The Key layouts screen: your own layouts first, then the built-in ones you have turned on." />
 </PhoneFrame>
 
 ## Editing a layout
@@ -76,8 +76,8 @@ The entries are part of the layout, so they travel with it when you share it. In
 
 Tap any key and its settings open on the page under the pinned grid, so the key and the grid stay on screen together. A strip at the top names the key and has its arrows, a duplicate button, **Add key after**, **Copy**, **Paste after**, **Delete** and a × that closes the settings. Under it the settings come in groups: **Label and action**, **Press and hold** (with the popup and the corner hint), and the folds **Flicks**, **Size and look** and **More**, which open with a tap on their heading and stay open on later keys. **Flicks** is open already on a key that has flicks.
 
-<PhoneFrame side caption="The key edit sheet: label, output, action, width, and long-press alternates.">
-  <Shot id="languages/key-edit-sheet" alt="The key edit sheet: label, output, action, width, and long-press alternates." />
+<PhoneFrame side caption="The key editor under the layout grid: the label, the output and the letters of the selected key.">
+  <Shot id="languages/key-edit-sheet" alt="The key editor under the layout grid: the label, the output and the letters of the selected key." />
 </PhoneFrame>
 
 - **Label**: what's drawn on the key. On <KeyCap>Shift</KeyCap> and caps lock, a label replaces the arrow: write `A`, `ABC` or a word and the key shows that instead, lit in the accent colour while shift is on. Leave it blank, or write `⇧` or `⇪`, and the key keeps the arrow your icon pack draws. Any other action key left blank draws its action's icon, the same one the grid preview and the press and hold popup show.
@@ -240,6 +240,8 @@ Your phone grid is what the editor shows and what you're editing. The tablet key
 
 Put `"grid": "hex"` on a layout, in the JSON editor or in its file, and the layers it writes itself are drawn as a honeycomb: every key a hexagon, every other row half a cell over, and the rows fitted into each other with no gaps. Widths are in cells, the same unit as any key width, and half cells are allowed. The two that ship under English, **Hex QWERTY** and **Hex ABC**, are the ones to copy from.
 
+<Shot id="languages/honeycomb-layout" alt="A honeycomb layout, with six-sided keys in the order of the alphabet." />
+
 Whether two rows fit together depends on where their keys meet. A row whose keys meet on whole cells (1, 2, 3 and so on from the left edge) interlocks with a row whose keys meet on half cells (1.5, 2.5 and so on), and the line between them becomes a zigzag. Two rows that meet on the same kind of edge keep a straight line between them, as on any layout. The keyboard reads this off each row's own keys, so a row of nine keys centred under a row of ten is already half a cell over. A key that ends half way through a cell takes that half of it, which is how Hex QWERTY squares off its sides: <KeyCap>Shift</KeyCap> and <KeyCap>Delete</KeyCap> each take the half cell at the edge of their row and one whole cell beside it, and so do <KeyCap>q</KeyCap> and <KeyCap>o</KeyCap> on the top row. That top row holds nine cells, so <KeyCap>p</KeyCap> sits at the end of the home row, straight below where it would have been.
 
 A touch goes to the cell whose centre is nearest. The point of a hexagon that reaches into the next row belongs to the key it's drawn on, and the board has no dead corners. Glide typing, Autopilot and the typo model read the same key centres. Where a letter's point meets <KeyCap>Shift</KeyCap>, <KeyCap>Delete</KeyCap> or another key that doesn't type a letter, the touch stays with the rectangle that key is laid out in, so a held Shift or a repeating Delete is never taken over half way.
@@ -255,6 +257,8 @@ Everything the theme draws over the keys follows the hexagons too: key lighting,
 ### Typing rules
 
 **Typing rules** in the editor lists rules that rewrite what you just typed. When the text before the cursor, with the key you just pressed, ends in a rule's pattern, that ending becomes the rule's replacement. This is how a layout puts a Thai tone mark after its vowel when you typed the tone first, turns ํ then า into the single letter ำ, or writes ā when you type a then 1. Rules are tried in the order listed and the first one that matches wins, once per key, so a rule and its reverse can't keep undoing each other. A rule only fires on the key that completes it: text already in the field, or pasted in, is left as it is. A rule that ends in a space also fires on the spacebar; when none matches, space types as usual.
+
+<Shot id="languages/typing-rules-editor" alt="The typing rules editor of a layout." />
 
 A pattern is made of characters as they are and groups. A **character group** has a name and a list of characters, and `{name}` in a pattern matches any one of them, so one rule can cover every tone mark. An item of a group may be a few characters long, and the longest one that fits is matched first. In the replacement, `{name}` writes back the character that group matched (the second `{name}` the second one, and so on), `$1` to `$9` the groups in the order the pattern has them, and `{to:from}` the character of group `to` in the place where `from` matched in its own group. That last one is what lets four rules do all of pinyin's tone numbers: a group of plain vowels, a group of the same vowels with each tone, and `{plain}1` becomes `{tone1:plain}`. `{{` and `}}` are literal braces and `$$` a literal dollar sign. In the editor's fields, `\u0E33` writes a character by its code, which is the easy way to put in a combining mark.
 
@@ -375,6 +379,8 @@ Each section below opens to the full list for one part of the format: every prop
 
 A secondary layout is a grid of your own that isn't a language: a symbols page arranged your way, a macro pad of Ctrl shortcuts, a strip of arrows and function keys. You reach it from a key or from the toolbar rather than from the 🌐 key, and it shows *over* the letters of whatever layout you're typing with, so the dictionary and autocorrect stay that layout's. It never appears under Languages, is never a stop in the language cycle, and has no on/off switch: it's live as soon as something opens it.
 
+<Shot id="languages/secondary-layouts-list" alt="The secondary layouts on the Key layouts screen, with one of them made from the Greek layout." />
+
 **Start a secondary layout** heads its own group on the Key layouts screen. It builds three rows of blank keys plus an <KeyCap>ABC</KeyCap> key and opens the editor, and that's all it builds: nothing is copied from a shipped grid, and the repair pass that gives an ordinary layout its delete, space and enter keys leaves a secondary layout alone. A macro pad has no business being handed a space bar. The editor is the same one, minus the parts that don't apply: there's one grid rather than layer chips, no language or typing-method row, and no tablet widening.
 
 Two things open one:
@@ -399,12 +405,16 @@ Secondary layouts export and import like any other layout file, keys and all. Th
 
 The emoji panel, the GIF and sticker panels, the clipboard panel, the text editing panel, the trackpad, the Numpad and the handwriting panel are layouts too: grids drawn by the same editor, with the same row tools, key sheet and undo, and the keyboard draws each panel from its grid.
 
+<Shot id="languages/panel-layouts-list" alt="The Panel layouts screen, with the panels whose rows can be rearranged." />
+
 They live in two places, and the second inherits from the first:
 
 - **Shared panel layouts.** <SettingsPath path="Layout & size / Panel layouts" /> lists the eight panels (seven on the F-Droid build, which has no handwriting) and says **Standard** or **Your own** under each. Each one's editor is headed with the panel's own name ("Emoji", "Clipboard") rather than with the words "Panel layout", so the row and the page it opens carry the same word. These are what every layout uses unless it has a grid of its own. The same editor opens from the Emoji screen, the Clipboard screen, and the GIFs, Stickers, Text editing, Trackpad, Numpad and Handwriting tools' pages. **Use the standard layout** at the bottom puts the shipped grid back.
 - **A layout's own panels.** Every key layout's editor has a tab for each panel, after the Fn tab, on the same strip as Letters and Symbols. A panel tab shows the shared grid until you change something there, then it forks a copy that belongs to this layout only, exactly the way an untouched Symbols tab inherits the shipped page. A pencil on the tab marks a panel this layout owns. **Use the shared panel** at the bottom drops the copy again. So a Bangla layout can carry its own text editing pad while your other layouts keep the shared one, and the panel's own font size, "keep this layer open" switch and rows are all per layout there.
 
 Which grid the keyboard draws is decided when a field opens: the layout you're typing with, its own grid if it has one, else the shared one, else the shipped one.
+
+<Shot id="languages/panel-layout-editor" alt="The clipboard panel in the panel layout editor." />
 
 What makes a panel different from a key layout is the **component**: a cell that holds a live part of the panel rather than a key. The emoji panel has four of them (the category tabs, the search box, the emoji grid and the switch to the GIF and sticker panels), the clipboard panel has four (the search box, the grid or list switch, the strip of copied fragments and the history), the GIF and sticker panels have two (their search and results, which is the search box, the source and category chips and the results as one cell, and the same switch the emoji panel has), the trackpad and the handwriting panel have one each (the pointing surface, and the writing area with its language chip, undo and full-screen buttons on it), and the text editing panel and the Numpad have none, since they are all keys. A component is placed like any key: pick **Panel component** in the Action picker, choose which one, then give it a width and a row span. The preview draws it hatched with its name. Every other cell is an ordinary key with every option a key layout offers, so a panel can carry a bottom row of abc, space and backspace, an Enter key, a tool key, or a text editing action.
 

@@ -47,8 +47,8 @@ The keyboard watches a handful of coarse system broadcasts (battery low, battery
 
 ## What gets dropped
 
-<PhoneFrame side caption="The three drop cards: effects, typing helpers and background work.">
-  <Shot id="typing/power-saving-what-to-drop" alt="The What to drop group: seventeen independent switches." />
+<PhoneFrame side caption="The Effects to drop group, with a switch for each effect.">
+  <Shot id="typing/power-saving-what-to-drop" alt="The Effects to drop group, with a switch for each effect." />
 </PhoneFrame>
 
 Power saving is seventeen independent switches plus one drop with no switch of its own, and a **What to drop** row above them that sets fifteen of them as a bundle: **Light** (vibration, sounds, animations, moving themes, the glide trail, glass blur and the background watchers), **Balanced** (Light plus background fetches and the on-device models; the shipped default) or **Aggressive** (Balanced plus glide typing, emoji suggestions, smart chips, the floating button and loaded models). Change any of those fifteen by hand and the row reads **Custom**. **Dark theme** and **Word suggestions** are in no bundle: picking one leaves them as you set them, and they don't make the row read Custom. Each switch defaults to whatever gives up the least for the most battery back.
@@ -89,6 +89,8 @@ If what you're protecting is a data allowance rather than a battery, [Data saver
 
 **Adapt to the phone's load** is on by default, and it works whether or not power saving is. The keyboard keeps an eye on four things that cost it next to nothing to read: how many of its own frames arrive late, how long the suggestion strip takes to read after a key, the phone's temperature (Android 10 and later), and whether the phone is short of memory. From those it settles on one of three states.
 
+<Shot id="typing/power-saving-busy" alt="The When the phone is busy group on the Power saving page." />
+
 - **Calm.** Everything runs as you set it.
 - **Busy.** The keyboard saves work you can't see. A moving background draws 30 frames a second instead of 60, and an animated gradient 15 instead of 30. The suggestion strip, the [smart punctuation key](/smart/autocorrect/#the-smart-punctuation-key) and glide previews wait a little longer for a burst of typing to end, so a run of keys costs one read instead of several. A phone with little memory or a slow processor stays at this level all the time, even when nothing else is running.
 - **Struggling.** On top of that, a moving theme holds still, the system blur behind a [glass theme](/themes/glass/) stops, [Words on the keys](/typing/words-on-the-keys/) goes, and panel animations are cut. The animations you picked yourself under [Appearance › Animations](/reference/settings/appearance/#animations) keep playing. Work the keyboard does for itself when it opens waits too: gathering your own words for [dictation](/tools/voice/) holds off for up to 20 seconds until the load eases (pressing the mic still gathers them), and the check of whether glide typing has words for the layout keeps its last answer for the same language and keys, asking again once the phone is calm.
@@ -110,6 +112,8 @@ Some of this applies to everyone, all the time. The suggestion strip and glide t
 <SettingsPath path="Tools / Power saving / Low memory mode" />
 
 **Low memory mode**, new in 0.6.10, is for a phone that often runs short of memory. It is experimental and off by default. With it on, the keyboard holds less memory, corrects your typing less well, and loads things again more often. It doesn't save battery. The switch sits in the **Memory** card and works whether or not power saving is on. No trigger or bundle turns it on.
+
+<Shot id="typing/power-saving-low-memory" alt="The Low memory mode setting on the Power saving page." />
 
 | Part | What changes | What it costs you |
 |---|---|---|

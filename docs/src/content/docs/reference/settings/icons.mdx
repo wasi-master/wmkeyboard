@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 The Icons screen lists every glyph the keyboard draws, grouped by where it appears, with the active pack's controls above the list. This page walks the screen top to bottom. For why you'd swap icons and how to build a pack of your own, see [Icon packs](/themes/icon-packs/) instead.
 
-<PhoneFrame caption="The Icons screen: the active pack (with export and delete on each installed row), then the slot list.">
-  <Shot id="reference/settings/icons-overview" alt="The Icons screen: the active pack (with export and delete on each installed row), then the slot list." />
+<PhoneFrame caption="The Icons screen: the active pack and the rows to add more, then the list of icons.">
+  <Shot id="reference/settings/icons-overview" alt="The Icons screen: the active pack and the rows to add more, then the list of icons." />
 </PhoneFrame>
 
 ## Options
@@ -67,8 +67,10 @@ Each row's subtitle names where that icon currently comes from. You get the labe
 
 Tapping any slot row opens its picker: a search field (placeholder "Search Material Symbols") over a grid of the 181 built-in icons, filtered live as you type. Tapping one sets that slot immediately and closes the dialog.
 
-<PhoneFrame caption="The per-slot picker: the tabs, search and the built-in grid.">
-  {/* shot: reference/settings/icons-slot-picker */}
+<Shot id="reference/settings/icons-library" alt="The Your icons page with a heart and a drop." />
+
+<PhoneFrame caption="The icon picker of the Shift key: the Built-in and Your icons tabs, the search box, and the grid of built-in icons.">
+  <Shot id="reference/settings/icons-slot-picker" alt="The icon picker of the Shift key: the Built-in and Your icons tabs, the search box, and the grid of built-in icons." />
 </PhoneFrame>
 
 #### Other looks

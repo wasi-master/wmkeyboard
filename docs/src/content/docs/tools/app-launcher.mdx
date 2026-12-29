@@ -50,6 +50,8 @@ Hold any app, in the grid or in the shortcut row, and a small menu opens over th
 
 The two split screen items show wherever the keyboard has a way into split screen: Android 12L (API 32) or later, Huawei's own split screen, the [split screen helper](#split-screen-helper), or [Shizuku](#shizuku-and-root). They hide once the [check](#how-the-keyboard-finds-what-works) has found that none of them works on your phone, and they never show for a work app.
 
+<Shot id="tools/app-launcher-hold-menu" alt="The menu of an app held in the grid: open it another way, pin it, put it in a folder or on the toolbar." />
+
 ## Apps on the toolbar
 
 The apps you open all the time can sit on the toolbar itself, one tap from the keys with no panel to open first. Hold the app in the panel and pick **Put on the toolbar**. Its icon joins the toolbar after your pinned tools and [folders](/tools/overview/), in the panel's icon shape, on a button the same shape and size as the tools' own, so it follows **Tool button width** and **Tool button height** under <SettingsPath path="Appearance / Toolbar" />. Its name goes under it when the toolbar shows names. To move it, hold it until it buzzes and drag it along the toolbar: the app follows your finger over the whole keyboard, an outline shows the place it will take, and if you let go between two tools it stays there. On a toolbar that scrolls, hold it near either end and the bar scrolls along. Let go off the toolbar and it goes back where it was. **Rearrange by dragging** under the same screen switches this off along with the tools' own drag. A tap opens the app the way **Open apps** below says, normally unless you picked a floating window or split screen. Hold the app in the panel again and pick **Take off the toolbar** to remove it.
@@ -59,6 +61,8 @@ The toolbar takes up to six apps, in the order you put them there, and says so w
 ## Folders
 
 Folders group apps the way a home screen does: a "Banking" folder for the bank apps, a "Travel" one for the airline and the maps. The grid shows each folder as a tile with up to four of its apps' icons and its name under it, ahead of the loose apps. An app lives in one folder at most.
+
+<Shot id="tools/app-launcher-folder" alt="The launcher's grid with a Travel folder in front of the apps." />
 
 - **Make one**: hold an app, pick **Add to folder**, then **New folder**. The folder opens with its name box up and the keys under it; type a name and press <KeyCap>Enter</KeyCap> or the check. Leave it empty and the folder keeps the name "Folder".
 - **Fill it**: hold another app, pick **Add to folder**, and tap the folder. An app already in a folder moves to the new one.
@@ -96,6 +100,8 @@ Notes stay on this device like folders do: not part of settings sync, but part o
 The last item of the hold menu opens the app's page: the app's icon, name and package, a pin toggle, a hide toggle, an **App info** shortcut to the system settings page, and, with **Open screens inside apps** on, every screen (activity) the app declares.
 
 Screens the app allows others to open are listed first. Tap one to open it directly. Android blocks the rest for anyone but the app itself, and those stay hidden unless you turn on **Show private screens**. Then they show dimmed with a lock, so you can explore what an app contains without wondering why a tap did nothing.
+
+<Shot id="tools/app-launcher-app-page" alt="An app's page: the screens it lets others open first, the ones it keeps to itself dimmed under them." />
 
 This works without any special permission. The keyboard sees the same launcher list the home screen does, and for those apps it can read the full screen table.
 
@@ -162,6 +168,8 @@ To make one, hold the first app, pick **Pair in split screen with…**, then tap
 
 <SettingsPath path="Tools / App launcher / Split screen pairs" /> lists every pair. Tap one to name it, and use its buttons to swap its sides, move it up or down the row, or delete it. A pair whose app you uninstalled leaves the row but stays in the list, so it comes back if you reinstall the app.
 
+<Shot id="tools/app-launcher-pairs" alt="The split screen pairs screen with one pair, Maps and Messages, called Trip." />
+
 The [floating button](/reference/settings/floating-button/#gestures) can open a pair too, from a gesture or its quick menu, with **Open an app pair**.
 
 Pairs need split screen, so they only show where split screen does. From Android 13's first update the keyboard's invisible screen opens both apps itself, a third of a second apart. Where the keyboard opens them directly, the second app waits about two thirds of a second, and just over a second on Android 16, which refuses a second split request for a second after split screen opens. With the [split screen helper](#split-screen-helper), the keyboard waits for the first app to appear (at most about 2.2 seconds on Android 15 and on Xiaomi, Redmi and POCO phones), then presses the switch, then opens the second app.
@@ -172,6 +180,8 @@ Pairs need split screen, so they only show where split screen does. From Android
 
 An icon pack made for a home screen launcher, such as [Arcticons](https://github.com/Arcticons-team/Arcticons), can dress the keyboard's app icons as well. Install the pack on the phone as usual, open **App icons** and pick it under **Icon pack**. The grid, the pinned and recent row, apps on the toolbar and the [floating button](/reference/settings/floating-button/)'s apps then draw each app with the pack's icon. [Work apps](#work-apps) get the pack's icon too, with the briefcase still on it on the floating button. An app the pack has no icon for keeps its own. Packs for Nova, Lawnchair, ADW, Apex, Go and Smart Launcher all work, since they share one format.
 
+<Shot id="tools/app-launcher-icons" alt="The App icons screen, where an icon pack is picked and a single app's icon is changed." />
+
 Below that, every app on the phone is listed with the icon it gets now. Tap one to give it a different icon from any installed pack: the icons the pack itself made for that app come first, and the search box finds the rest. **Use the default** puts the app back on the pack's icon, or its own. **Reset picked icons** drops every single-app choice at once and leaves the pack in place. Both settings stay on this phone and are not synced, since the packs are installed here.
 
 The keyboard draws a pack's icons as the pack made them. A line-icon pack such as Arcticons comes in a light and a dark version, so pick the one that suits your keyboard theme. The same packs also turn up in **Appearance › Icons**, as the **Installed** tab of each icon's picker, for the toolbar's tools and the keyboard's other icons.
@@ -179,6 +189,8 @@ The keyboard draws a pack's icons as the pack made them. A line-icon pack such a
 ## Options
 
 <SettingsPath path="Tools / App launcher" />
+
+<Shot id="tools/app-launcher-options" alt="The App launcher's options, with the way an app opens ringed." />
 
 The screen opens with the two rows every tool has, plus the keyword group that only the tools you can summon by typing carry. The app launcher is one of them:
 

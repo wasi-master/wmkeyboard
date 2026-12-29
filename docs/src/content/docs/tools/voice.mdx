@@ -31,9 +31,13 @@ Tap the mic to start listening. Tap it again to finish. While it's listening you
 
 The Voice tool on the toolbar is a stop button too. Tap it while a dictation is running on the panel or the compact bar and the phrase is finished exactly as if you had tapped the mic, then the view closes once the words are in. So one button starts a dictation and ends it, which matters most with [Whisper](/tools/whisper/) or a [transcription server](/tools/transcription-server/), where nothing is typed until you say you're done. To throw a dictation away instead, use the compact bar's close button or the panel's keyboard key.
 
+<Shot id="tools/voice-compact-bar" alt="The compact voice bar over the keys, with the words heard so far in the field." />
+
 A button of the phone can start it as well. With WM Keyboard as the phone's assistant, a long press of the power or side button dictates while the keyboard is open; see [Voice typing from the assistant gesture](/tools/ai-chat/#voice-typing-from-the-assistant-gesture).
 
 With the Voice tool pinned to the toolbar, press and hold it instead of tapping and a small menu lists the three [voice typing modes](#typing-while-you-dictate), with the one in force ticked. Pick one and dictation starts in it at once, and that mode stays the mode until you pick another. It is the quick way to switch between one block at a time and typing while you speak without a trip through settings; **Hold the tool to pick a mode** on the Voice typing screen gives the hold back to the toolbar if you would rather bind it to another tool. The full panel adds walkie-talkie dictation on a long press: holding the mic past the **Hold to talk** threshold (200 to 1500&nbsp;ms, default 600) starts listening only while your finger stays down, and releasing stops it immediately. A quick tap-and-release still toggles listening on, same as before. Neither bar has the gesture: both bar mics are plain tap-to-toggle buttons, unless you give the hold [an engine of its own](#another-engine-when-you-hold-the-microphone).
+
+<Shot id="tools/voice-hold-modes" alt="The menu of voice typing modes that opens on a press and hold on the Voice tool." />
 
 <GestureDemo type="long-press" caption="Hold the mic in the full panel to dictate walkie-talkie style." />
 
@@ -57,6 +61,8 @@ You turn it off by leaving voice typing yourself. Press Back or the close button
 
 <SettingsPath path="Voice typing / Voice typing mode" />
 
+<Shot id="tools/voice-typing-mode" alt="The Voice typing mode row in the settings." />
+
 By default, dictation owns the field while it runs. The words being recognized sit there as composing text, and the first key you press ends the session. **Voice typing mode** offers two other ways to work, both of which leave the mic open while you use the keyboard.
 
 - **One block at a time** (the default) is the behaviour described everywhere else on this page. Speak, watch the words appear live, and the first keystroke stops the mic.
@@ -66,7 +72,7 @@ By default, dictation owns the field while it runs. The words being recognized s
 The two type-while-you-speak modes only make sense while the keys are on screen, and the only voice view that leaves them there is **Compact bar over the keys**. The full panel and the collapsed bar both take the keyboard's place, so with either of those the mode menu on the Voice tool offers **One block at a time** alone, and the hold gives itself back to the toolbar. Plain text also needs the system recognizer: it is the only engine that can be asked for no punctuation, while the offline models and a transcription server punctuate on their own, so plain text is left out of the menu for them. Settings lists the same choices, plus whichever mode is in force so you can move off it, and with another view it says which view brings the other two.
 
 <PhoneFrame side caption="An interactive session: one pulsing mic at the left of the suggestion strip, keys and candidates untouched.">
-{/* shot: tools/voice-mic-chip */}
+<Shot id="tools/voice-mic-chip" alt="An interactive dictation: one pulsing microphone at the left of the suggestion strip, with the keys and the suggestions untouched." />
 </PhoneFrame>
 
 Each phrase gets a space between it and the word in front of your cursor, wherever the cursor is: at the end of the text, in the middle of a line, or on a line with more text below it. There is none after an opening bracket or quote, and none between phrases of Chinese, Japanese, Thai and the other scripts written without spaces.
@@ -96,7 +102,7 @@ The mic sits on the suggestion strip, so it only shows while **Suggestions** is 
 The third surface isn't a keyboard at all. Pick **Collapsed bar, keyboard hidden**, or tap the collapse button in the panel or the compact bar, and the keyboard gives its whole window back to the app you're typing in. What's left is a small pill of dictation controls floating on top. Only the pill itself is touchable: taps anywhere around it go through to the app underneath, so you can scroll the thing you're dictating into while you talk.
 
 <PhoneFrame side caption="The collapsed bar floating over an app, with the keyboard out of the way.">
-{/* shot: tools/voice-collapsed-bar */}
+<Shot id="tools/voice-collapsed-bar" alt="The collapsed voice bar floating over an app, with the keyboard out of the way." />
 </PhoneFrame>
 
 Drag it wherever you want it. Where it settles is remembered, so it comes back in the same place next time:
@@ -116,7 +122,7 @@ The bar isn't just for one field. It stands in for the keyboard on every new fie
 ## Undoing a dictated phrase
 
 <PhoneFrame caption="The Undo control, shown after a phrase commits.">
-{/* shot: tools/voice-undo */}
+<Shot id="tools/voice-undo" alt="The Undo control, shown after a phrase commits." />
 </PhoneFrame>
 
 An **Undo** button appears (a small round icon under the panel's collapse arrow in its top right corner, and a small icon on either bar) right after a phrase commits, as long as it's still sitting immediately before your cursor. Tapping it removes exactly that dictated text in one step. It disappears again once you dictate something else, edit the text some other way, or the text it would remove is no longer where dictation left it.
@@ -135,6 +141,8 @@ The engines that record a clip get the same keys, a phrase at a time. A key pres
 
 <SettingsPath path="Voice typing / Keep listening" />
 
+<Shot id="tools/voice-keep-listening" alt="The Keep listening switch in the settings." />
+
 With **Keep listening** on (the default), finishing one sentence doesn't stop dictation. The next listening session starts on its own, so you can keep talking sentence after sentence without re-tapping the mic. Turn it off and each session ends after one utterance. Tap the mic again for the next one.
 
 **Stop after a pause**, next to it, is for the engines that record a whole clip, [offline Whisper](/tools/whisper/) and the [transcription server](/tools/transcription-server/) among them: off by default, and from 0.5 to 4 seconds it ends their clip by itself once you have said something and then gone quiet for that long. [Asr4All](/tools/asr4all/), [Offline Sherpa](/tools/sherpa/) and [Offline Omnilingual](/tools/omnilingual/) write while you speak and hear the same pause with the **Phrase end detector** below. The system recognizer already stops on a pause and ignores it. With **Keep listening** off the pause ends the whole dictation, so nothing has to be pressed to finish. In the two [type while you speak](#typing-while-you-dictate) modes a phrase always ends at a pause: with **Stop after a pause** off there, these engines end it after about a second of quiet.
@@ -142,6 +150,8 @@ With **Keep listening** on (the default), finishing one sentence doesn't stop di
 ### How long a clip runs
 
 <SettingsPath path="Voice typing / Longest clip" />
+
+<Shot id="tools/voice-clip-length" alt="The Longest clip row in the settings." />
 
 The engines that record a clip can't wait forever for you to stop. A clip that gets too long ends at a short pause between two words, its words are typed, and the microphone carries on into the next clip, so a long dictation arrives in parts with nothing missing. **Longest clip** (Advanced) sets when that happens: **15 seconds**, **30 seconds**, **1 minute**, **2 minutes** or **5 minutes**.
 
@@ -155,17 +165,23 @@ The system recognizer decides for itself where a phrase ends and ignores this se
 
 <SettingsPath path="Voice typing / End dictation after silence" />
 
+<Shot id="tools/voice-end-silence" alt="The End dictation after silence row in the settings." />
+
 **End dictation after silence** closes the microphone once nothing has been said for that long: 5, 10, 15 (the default), 30, 60 or 120 seconds, or **Never**. It counts from the last phrase that went into the field, or from when you opened the microphone, and it works the same for every engine, with **Keep listening** on or off. **Stop after a pause** still ends each phrase; this one ends the whole dictation, so a microphone you forgot about doesn't keep the model running and the battery draining. In earlier versions only the phone's recognizer gave up on its own, after two quiet restarts, and an engine such as Parakeet or Sherpa kept listening to silence until you pressed the microphone. A clip that has picked up something loud enough to be speech, or an engine that is showing words, is never cut off: those words land first and start the count again. In the two interactive modes it waits at least a minute and a half, and every key you type starts it again. **Never** leaves the microphone open until you press it.
 
 ### Sending when you stop
 
 <SettingsPath path="Voice typing / Send after dictating" />
 
+<Shot id="tools/voice-send-after" alt="The Send after dictating row in the settings." />
+
 **Send after dictating**, off by default, sends the message for you once the dictation is over, as if you had tapped Send. With **Keep listening** on, the dictation is over when you tap the microphone or the Voice tool to stop, or when you stay quiet long enough for it to wind down; with it off, after each phrase. A phrase being tidied by AI is sent once the tidy is in. It only presses Send in a box whose Enter key is a Send key, which is how many chat apps mark their message box. In a search box, a form, a note or a chat app whose Enter key makes a new line, the words just stay. Nothing is sent from the keyboard's own boxes, after an error, or when you close the voice view mid-phrase. A message sent this way can't be taken back, so the **Undo** chip goes with it.
 
 ### Hearing the end of a phrase
 
 <SettingsPath path="Voice typing / Phrase end detector" />
+
+<Shot id="tools/voice-phrase-end" alt="The Phrase end detector row in the settings." />
 
 **Phrase end detector** decides, for Asr4All, Sherpa, Omnilingual, Qwen3-ASR, Vosk and Parakeet, when you have stopped talking: that is when **Stop after a pause** starts counting, and where Omnilingual and Qwen3-ASR cut their phrases. It shows on the screen once one of those engines is on the **Recognition engine** list. Each of those engines' own pages (press its row on the list) also has an **End of a phrase** group with **Stop after a pause** and the detector, the same two settings as here. **Stop after a pause** is off by default, and while it is off a phrase only ends when you press the microphone, whichever detector is picked, except in the type while you speak modes, where a pause of about a second ends it.
 
@@ -207,6 +223,8 @@ That last paragraph describes the default mode. If you want the mic to survive t
 ## Spoken punctuation
 
 <SettingsPath path="Voice typing / Spoken punctuation" />
+
+<Shot id="tools/voice-spoken-punctuation" alt="The Spoken punctuation switch in the settings." />
 
 With this on (the default), saying certain words types the punctuation mark instead of the word itself. It only applies to finished phrases, never to the live partial text, and it knows five sets of words: English, Bangla, Hindi, Portuguese and Spanish. The sentence marks come first:
 
@@ -298,6 +316,8 @@ Any other language has no table, so its dictation is typed exactly as it was hea
 
 <SettingsPath path="Voice typing / Add punctuation and capitals" />
 
+<Shot id="tools/voice-add-punctuation" alt="The Add punctuation and capitals switch in the settings." />
+
 Three of the offline engines write the words they hear and nothing else. Omnilingual, [Vosk](/tools/vosk/), and most [Sherpa](/tools/sherpa/#how-it-works) models (its page lists the ones that punctuate by themselves) hand over a phrase in lower case with no full stops or commas, so a minute of dictation would come out as one long run of words. **Add punctuation and capitals**, on by default, fixes that on the phone. When a phrase is finished, a punctuation model reads it and puts in full stops, commas and question marks, and the first letter of every sentence becomes a capital. The row shows only while Sherpa or [Omnilingual](/tools/omnilingual/) is on the engine list, and not in **Type while you speak, plain text**.
 
 The marks are the language's own: `।` after Bangla and Hindi, `،` and `؟` in Arabic, `۔` in Urdu, `。` and `，` in Chinese, `、` in Japanese, and an opening `¿` on a Spanish question. Names get their capitals from the keyboard's word lists and from the capitals it has learned from your typing, so "london" becomes "London" once a list or you have spelled it that way. An English phrase also takes the name capitals of Sherpa's **Punctuation (English)** model when that is downloaded.
@@ -345,6 +365,8 @@ The filter reads what the recognizer wrote, before [spoken punctuation](#spoken-
 ## Language and engine
 
 <SettingsPath path="Voice typing / Voice typing language" />
+
+<Shot id="tools/voice-language" alt="The Voice typing language row in the settings." />
 
 Out of the box, dictation listens for the language of the layout you're typing on, and switching layouts switches it. **Voice typing language** lets you break that link. It opens a list with **Follow the keyboard** at the top, your keyboard languages under it, and then the other languages speech recognition commonly handles:
 
@@ -394,6 +416,8 @@ Hinglish dictation runs on whatever engine, model and server Hindi is set to, an
 
 <SettingsPath path="Voice typing / Engine for each language" />
 
+<Shot id="tools/voice-engine-languages" alt="The Engine for each language row in the settings." />
+
 **Engine for each language** gives each of your keyboard languages its own engine, and for Offline Whisper, Asr4All, Parakeet, Moonshine, Sherpa, Omnilingual, Qwen3-ASR and Vosk its own model: English on the system recognizer and Bangla on a Whisper model, say. Tap a language to see what can take it on this phone. Only engines that know the language and models that are downloaded are listed. **Default** follows the **Recognition engine** list. Dictation picks the engine for the language it starts in.
 
 Turn on **Change engine from the voice tool** and the voice panel gets an engine chip in its bottom left corner. The compact bar carries the same chip beside its undo button, and the collapsed bar has it on the page its menu button opens. It names the engine the language you dictate in uses, and a tap lists the same choices for that language, with **As in settings** to go back to the default. A pick is saved the same way as one made in settings, and a session that's listening starts again on it. A transcription server you gave a name to under **Recognition engine** goes by that name on the chip, in its list and on the pills, instead of **Server**; a language with a server of its own, set by address, still reads **Server**.
@@ -403,6 +427,8 @@ With the chip on, two more rows appear under it. **Engines in the voice tool** l
 ### Another engine when you hold the microphone
 
 <SettingsPath path="Voice typing / Engine for press and hold" />
+
+<Shot id="tools/voice-hold-engine" alt="The row that picks another engine for a press and hold on the microphone." />
 
 **Engine for press and hold** puts two engines on one microphone. A tap dictates in your usual engine, and a press and hold in the one you pick here: an offline engine for a tap and Gemini for a hold, say, or the other way round. It is off (**Same as a tap**) until you pick one. The list has the engines that are ready for at least one of your languages, so a model you downloaded, or a server or Gemini that is set up and switched on in the **Recognition engine** list. It doesn't have to be the first on that list.
 
@@ -426,12 +452,14 @@ With no model downloaded for the language, the system recognizer answers, and wh
 On Android 13 and up, a chip offers to download a model that's available for your language but not installed yet. It's named for the language you're actually dictating in: "Get Spanish for offline voice typing", "Get Bangla for offline voice typing", and so on. A dictation language the catalogue doesn't recognise reads "Get this language for offline voice typing" rather than guessing. Tap the chip to start the system's own download. Progress shows on the chip until the model is installed.
 
 <PhoneFrame caption="Offline model download chip in the voice panel.">
-{/* shot: tools/voice-offline-model-chip */}
+<Shot id="tools/voice-offline-model-chip" alt="Offline model download chip in the voice panel." />
 </PhoneFrame>
 
 ## Choosing the microphone
 
 <SettingsPath path="Voice typing / Microphone" />
+
+<Shot id="tools/voice-microphone" alt="The Microphone row in the settings." />
 
 All of this is behind **Microphone switch**, which is on by default. Turn it off and voice typing always listens through the microphone Android picks: the keyboard never moves the audio to a headset, the **Microphone** row is hidden and the switch leaves every voice view.
 
@@ -448,6 +476,8 @@ How far the choice reaches depends on the engine. [Offline Whisper](/tools/whisp
 
 <SettingsPath path="Voice typing / Audio source" />
 
+<Shot id="tools/voice-audio-source" alt="The Audio source row in the settings." />
+
 Some phones record speech badly for a model: too quietly, or with so much processing that the words come out smeared. Three rows in the **Advanced** fold change how the engines that record the audio themselves (Whisper, Whistle, Parakeet, Sherpa, the transcription server and the rest) open the microphone. The phone's recognizer opens its own microphone and none of them reach it.
 
 - **Audio source** picks which of Android's microphone sources to record from. **Voice recognition**, the default, is made for speech and lightly processed. **Voice call** adds the phone's own echo cancelling, noise suppression and level control, which can rescue a weak or noisy microphone. **Unprocessed** is the raw microphone with nothing done to it, for a phone whose processing garbles speech; a phone that doesn't offer it records with **Voice recognition** instead. **Plain microphone** is the general source, which some phones process less. For background noise there is **Reduce background noise** further up, the keyboard's own, or **Voice call** for the phone's.
@@ -457,6 +487,8 @@ Some phones record speech badly for a model: too quietly, or with so much proces
 ## Options
 
 <SettingsPath path="Voice typing" />
+
+<Shot id="tools/voice-settings" alt="The Voice typing screen in the settings app, with its list of recognition engines on top." />
 
 Everything below lives on the Voice typing screen, under Features on the settings home screen, rather than on the tool page. The microphone can be reached from a key or a hardware shortcut with the tool nowhere on the toolbar, so these aren't really the tool's settings.
 
@@ -518,6 +550,8 @@ Until you edit the list, it is worked out from your earlier choice: that engine 
 
 <SettingsPath path="Voice typing / Keep voice models loaded" />
 
+<Shot id="tools/voice-keep-models" alt="The row that sets how long a voice model stays in memory." />
+
 An on-device model has to load before it can hear anything, and the bigger the model, the longer that takes. The keyboard unloads its models 2 minutes after it hides, so the first dictation after a longer break waits for the load. When you dictate into another app through the phone's voice input while the keyboard is hidden, that time starts when the dictation ends. On a phone with memory to spare, pick **10 minutes**, **30 minutes** or **Until memory is needed** and voice typing's models stay ready for that long. The models of the other tools, such as the AI tool's, still go after 2 minutes.
 
 The loaded model takes at least as much memory as its file. While it is being kept past the 2 minutes, the keyboard checks about once a minute whether the phone has run short of memory, and if it has, unloads the model whichever time you picked. Android's own requests to trim memory leave a kept model alone while the phone has memory free. The strongest of them, the one Android sends to apps that have been in the background longest, unloads it once free memory is under twice the level where Android calls itself short. Android can also end the keyboard's process at any time to get memory back, and that unloads everything.
@@ -568,6 +602,8 @@ The tool page carries only what belongs to the button:
 ## Voice input for other apps
 
 <SettingsPath path="Voice typing / Voice input for other apps" />
+
+<Shot id="tools/voice-other-apps" alt="The Voice input for other apps switch in the settings." />
 
 Many apps have a microphone button of their own: the search box in a browser or a launcher, a notes app, a messaging app's voice search. Those buttons ask Android for its voice input, which on most phones is Google's. Turn on **Voice input for other apps** and WM Keyboard joins the list Android picks from, so those buttons can hear with the engines set up on this screen, with the keyboard closed.
 

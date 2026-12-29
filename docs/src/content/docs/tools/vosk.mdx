@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Vosk runs [Vosk](https://alphacephei.com/vosk/android), Alpha Cephei's speech recognizer built on the Kaldi toolkit, on your phone. Its small models are made for phones: most are about 40 MB, load in a second or two and run on older hardware. They decode while you speak, so the words go into the field as you say them. Each language has its own model, 32 in all for 29 languages. Once a model is downloaded, no audio leaves the phone. A language with no model on the phone uses the system recognizer instead.
 
@@ -53,6 +54,8 @@ Offline Vosk runs [Vosk](https://alphacephei.com/vosk/android), Alpha Cephei's s
 | Vosk Vietnamese | Vietnamese | 34 MB | Apache-2.0 |
 
 These are the small models from [Alpha Cephei's list](https://alphacephei.com/vosk/models). The large server models (1 to 2 GB each) are left out: they need several gigabytes of memory, which a phone keyboard cannot spare. Unpacked, a model takes a little more room than its download.
+
+<Shot id="tools/vosk-models" alt="Vosk's own screen, with a small model for each language to download." />
 
 ## How it works
 

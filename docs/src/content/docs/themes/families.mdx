@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 A theme can carry more than one **look**. The dark colourways are really one design in seven colours. Catppuccin is four flavours of the same palette. Solarized is a light half and a dark half, and so is Dracula, whose light half is Alucard. Rather than spilling those across the gallery as unrelated cards, they group into one **family**: one card, one preview, and a row of dots under it, one per look.
 
@@ -17,6 +18,8 @@ Each look is still a whole theme underneath. It has its own complete set of colo
 <SettingsPath path="Appearance / Keyboard themes" />
 
 A family card shows the family's name as its title, the name of the look it's currently showing underneath that, and a dot per look beneath the preview. Each dot is painted with that look's board (its gradient if it has one, its plain board colour otherwise) with the accent as a small core, so two colourways with the same board still tell apart.
+
+<Shot id="themes/families-card" alt="A family card in the theme gallery, with a dot for each of its looks." />
 
 Tapping a dot does two things at once: the card turns its preview to that look, and the keyboard switches to it. There's no second screen to open, which is the point of putting the dots on the card.
 
@@ -31,6 +34,8 @@ The rest of the card behaves the way a single-theme card does, with one wrinkle 
 
 The Appearance tool on the keyboard follows the gallery style below. Grouped, a family the tool lists gets one card, showing the look you're using or the first one listed, with the same row of dots under it; pressing a dot switches the keyboard to that look and repaints the card where it stands. The dots offer every look of the family, including built-in looks you haven't pinned, so pinning Aurora is enough to reach Deep sea, Sunset drift and Nebula from the keyboard too. A family with many looks scrolls its dots sideways. Separate, the tool lists each pinned look and each of your own looks as its own card, with no dots, as it always has.
 
+<Shot id="themes/families-panel" alt="The Appearance tool on the keyboard, with grouped theme cards." />
+
 ## Grouped or separate
 
 <SettingsPath path="Appearance / Keyboard themes / Theme gallery style" />
@@ -44,6 +49,8 @@ The dots aren't compulsory. A three-way control above the grid decides how a mul
 | **Separate** | Every look of every theme is its own card |
 
 **Auto** reads the "What kind of keyboard do you want?" question from the setup wizard: **Keep it simple** gets the separate list, and every other answer, including never having answered at all, gets the grouped cards. So an install from before families existed picks a side on its own, and an explicit Grouped or Separate always wins over the guess. A caption above the control tells you which way it's currently resolving.
+
+<Shot id="themes/families-separate" alt="The gallery style control set to Separate, with a card for each look." />
 
 It makes a real difference to how far the built-in section scrolls. Forty-three of the 49 built-in themes belong to a family, so the whole section fits into eighteen cards when it's grouped.
 
@@ -82,6 +89,8 @@ Every custom theme starts as one look, and the editor's **Looks** row (right und
 - **The bin icon** beside the chips deletes the look you have open, and only shows while that isn't the first one.
 
 Looks don't nest. A look can't have looks of its own, and anything that would create one (a hand-edited file, an import) has the nesting stripped on the way in.
+
+<Shot id="themes/families-looks-row" alt="The Looks row of the theme editor, with two looks and the group name." />
 
 ## What a look's id buys you
 

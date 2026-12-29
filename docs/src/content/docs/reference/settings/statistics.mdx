@@ -13,8 +13,8 @@ import Shot from '@components/Shot.astro';
 
 **Statistics** is the running tally of how much you type: characters, words, backspaces, time spent typing, and a speed figure worked out from those. On top of the counts sit a level that climbs as you type, a set of achievements in the style of SwiftKey's, a streak calendar, your typos and the slips your hand makes, a heatmap of where your thumbs land, a few badges for the kind of typist you are, your punctuation, a record book, the languages you type in, and a count of the words you say with voice typing. It's counted on the device and stored on the device. Nothing you typed is kept, only the totals.
 
-<PhoneFrame caption="Statistics: the all-time tiles, the history chart with its period and metric chips, and the hour-of-day chart.">
-  <Shot id="reference/settings/statistics-screen" alt="Statistics: the all-time tiles, the history chart with its period and metric chips, and the hour-of-day chart." />
+<PhoneFrame caption="Statistics: the history chart with its period and metric chips, and the days under it.">
+  <Shot id="reference/settings/statistics-screen" alt="Statistics: the history chart with its period and metric chips, and the days under it." />
 </PhoneFrame>
 
 There are two other ways in. The **Statistics** tool opens this screen straight from the keyboard: add it to the toolbar or leave it in the toolbox like any other tool (see [The toolbar](/tools/overview/)). And <SettingsPath path="About / Storage / Typing statistics" /> is the storage row that owns these files, where **Open the settings for this** at the bottom lands you on the same screen.
@@ -36,6 +36,8 @@ The one thing on the screen that *is* text, the slips and the words you fix most
 ## Your level
 
 The screen opens on your level: its number, its name, and a bar to the next one, with your XP and the XP still needed written under it. The info button beside the heading repeats how XP is earned.
+
+<Shot id="reference/settings/statistics-level" alt="The Your level card, with points and progress to the next level." />
 
 - **1 XP** for every word you type, however it got into the field, and for every word you say with voice typing.
 - **1 more XP** for every word the keyboard predicted, finished from a few letters, or read from a glide.
@@ -61,6 +63,8 @@ Nothing about the level is stored. It's worked out from the counts every time th
 ## Achievements
 
 Under the level are ten achievements, one row each. A row says what it counts, which step you're on ("Step 2 of 9"), your count against the next target ("43/200"), and a ring that fills towards it. Once every step is done the row says so and the ring stays full, and the count keeps climbing.
+
+<Shot id="reference/settings/statistics-achievements" alt="The Achievements, some earned and some still to go." />
 
 | Achievement | What it counts | Steps |
 |---|---|---|
@@ -89,11 +93,15 @@ The rings are hidden from screen readers. The count beside each one already says
 
 **Streaks** shows three numbers over a calendar. **Current streak** is the days in a row, up to today, that you typed or said something. A day you haven't typed on yet doesn't break it: the streak counts back from yesterday until a whole day passes with nothing. **Longest streak** is the best run in the history the keyboard keeps (370 days), and **Days typed** is how many days in that history have anything on them.
 
+<Shot id="reference/settings/statistics-streaks" alt="The Streaks card, with a square for each day of typing." />
+
 The calendar is the last 26 weeks, one square per day, a column per week with Monday at the top and today in the last column. A darker square is a busier day, counting typed and spoken words together. The calendar is hidden from screen readers. The three numbers and the line under it ("Days with typing in the last 26 weeks") say what it shows.
 
 ## Typos
 
 **Typos** is four tiles and up to two rows, shown once you have typed a word.
+
+<Shot id="reference/settings/statistics-typos" alt="The Typos card, with the corrections kept and undone." />
 
 - **Autocorrects** is every time the keyboard replaced the word you had just typed, whether it decided alone or you tapped the near-miss chip. An apostrophe put back or a script flipped isn't one.
 - **Fixed by hand** is every word you went back and repaired yourself, a slip's worth of edits (the same bar [Learned corrections](/smart/autocorrect/#learning-from-your-own-fixes) uses: three letters or more, no more than two edits, or three in a long word). It counts whether or not the keyboard is allowed to learn from the fix.
@@ -108,6 +116,8 @@ The calendar is the last 26 weeks, one square per day, a column per week with Mo
 
 **Where you tap** is a heatmap of every key press on the letters layer, drawn over the letters of that layout. Warmer, brighter colour means more taps. Under it are the total number of taps on that layout and the five most tapped letters.
 
+<Shot id="reference/settings/statistics-heatmap" alt="A heatmap of taps over a QWERTY layout." />
+
 - Every key on the letters layer counts, space, backspace and shift included, because the map is about where your thumbs land rather than what they typed. The symbols layer and a secondary layout are left out, since they put other keys under the same spots, and so is anything you type while a panel is open.
 - Each tap is counted in the part of the key it landed in, a quarter of a key each way. Positions are measured in keys across and rows down, so a tap in portrait and the same tap in landscape land in the same place.
 - Each layout gets a map of its own. With more than one, chips above the map pick which one to show (up to the four you tap most). The keyboard keeps maps for up to eight layouts, and a ninth makes room by dropping the one you tap least.
@@ -119,6 +129,8 @@ The map itself is hidden from screen readers, and the "Most tapped" line is its 
 
 Statistics can come from more than one device. [Sync](/privacy/backup/#sync-between-devices) brings in your other devices' counts, and so does restoring a backup made on another device. The figures on this screen are then every device's added together.
 
+<Shot id="reference/settings/statistics-devices" alt="The Statistics screen with a choice between this phone, a tablet and all devices." />
+
 Since 0.6.8, a **Devices** list appears at the top once another device's counts are here. Each device has a row with its words and the last day you typed on it. Press one and the whole screen shows that device alone: its level, achievements, charts and heatmap. **All devices** goes back to the combined figures. The slips come from this device's learned corrections, so they are hidden while you look at another device.
 
 Each device's counts are kept apart. Syncing again, or restoring the same backup twice, replaces a device's counts and never adds them a second time. Counts only travel in a sync or backup that includes **Typing statistics**. Since 0.6.8 they include the device's name, so the list can show it. A device that hasn't synced or made a backup since the update shows up as **Device** and the first four characters of its id. **Older shared total** is what your devices had added up before each one's counts were kept apart.
@@ -129,11 +141,15 @@ Resetting a phone or reinstalling the app makes it a new device with counts of i
 
 After the level, the achievements, the streaks and the heatmap, the screen shows its counts. **All time** is five tiles, three to a row: Characters, Words, Average speed, Time typing, and Backspaces. Average speed shows a dash until there's at least 30 seconds of recorded typing time behind it. Below that, a words-per-minute number is noise rather than a measurement.
 
+<Shot id="reference/settings/statistics-sources" alt="The share of words typed, glided, completed, predicted and spoken." />
+
 **Where your words come from** splits every word by how it went in, one row each with its count, its share and a bar: **Typed letter by letter**, **Predicted**, **Completed**, **Glided**, **Two-thumb** and **Spoken**. Each word is in one row only. A way you have never used doesn't get a row.
 
 ### Who you are when you type
 
 Up to four badges, each read off the counts above and nothing else, so they come and go as your habits do. One for the hours, one for the week, one for the backspaces and one for the punctuation, and a badge only once there's enough behind it: 2,000 keystrokes for the time ones, 500 words for a shouter, 100 sentence endings for the marks.
+
+<Shot id="reference/settings/statistics-persona" alt="The card that describes how you type." />
 
 | Badge | When |
 |---|---|
@@ -152,17 +168,25 @@ Up to four badges, each read off the counts above and nothing else, so they come
 
 **Punctuation** is one bar split by mark, biggest share first and a lighter shade for each rarer one, with a row per mark under it giving its count and share. The marks counted are ! ? . , ; : … ' and ". Three full stops in a row count as one ellipsis, so "..." and "…" come to the same thing. Only marks typed as a key of their own count; the full stop at the end of a double-space sentence, or one a snippet or a panel put in, isn't a keystroke. **Words shouted** is the words you typed in capitals, two letters or more, letter by letter (a glided or picked word isn't judged).
 
+<Shot id="reference/settings/statistics-punctuation" alt="The Punctuation card, with a count for each mark." />
+
 ### Record book
 
 The longest of everything, each row waiting until it has a number: **Longest word** (letters in the longest word you typed, picked or glided, kept as a number only), **Longest glide**, **Longest stretch** (the longest run of typing with no pause over 5 seconds), **Longest backspace run**, **Words deleted whole** (words a delete swipe took in one go) and **Emoji sent**, with the emoji per 100 words under it. Emoji count wherever they came from: the panel, the suggestion strip, a shortcut. Which emoji is the emoji panel's own business and never here.
+
+<Shot id="reference/settings/statistics-record-book" alt="The Record book, with the longest word and the longest glide." />
 
 ### Languages
 
 **Languages** says how many languages you have typed in, then one row per language with its words, its share and a bar, most first, up to eight. Each counted word goes to the language the keyboard was on when it ended; the file holds the language id and a count, nothing about the layout. A keyboard cycling through more than 64 languages keeps the 64 with the most words.
 
+<Shot id="reference/settings/statistics-languages" alt="The Languages card, with words in English, Spanish and French." />
+
 ### Voice typing
 
 **Voice typing** appears once you have dictated something. Its four tiles are **Words spoken**, **Phrases**, **Time speaking** and **Speaking speed**. A phrase is one stretch of speech the keyboard put in the field, and its time runs from when the microphone started listening to when the words went in, so it includes the moment Whisper or a server took to transcribe. A phrase that took more than 10 minutes is left out of the time, because that's a microphone left open rather than talking. Speaking speed is spoken words per minute of that time, and shows a dash until there's a full minute.
+
+<Shot id="reference/settings/statistics-voice" alt="The Voice typing card, with the number of words spoken." />
 
 Words in a language written without spaces (Chinese, Japanese, Thai, Lao, Khmer and Burmese) count one per letter. Voice typing into the keyboard's own boxes, such as a panel's search field, isn't counted. Spoken words earn XP and count towards the streak and the best day, but they are never characters, never part of **Words** in the All time tiles, and never part of the typing speed.
 
@@ -175,9 +199,13 @@ Words in a language written without spaces (Chinese, Japanese, Thai, Lao, Khmer 
 
 A row only appears once it has a number.
 
+<Shot id="reference/settings/statistics-personal-bests" alt="The Personal bests card." />
+
 ### In other words
 
 The same counts turned into things you can picture. **Novels** is your typed and spoken words divided by 80,000, a round figure for an adult novel. **Time saved** is how long the keystrokes saved would take you to type at your own average speed, or at 40 wpm before you have one. **Running track laps** is your glide distance on a 400 m track. **Key presses** is every letter, space, mark and backspace. Time saved and the laps wait until there's at least a minute or a tenth of a lap to show.
+
+<Shot id="reference/settings/statistics-in-other-words" alt="The In other words card, which compares your typing with everyday things." />
 
 **History** is a chart with two rows of chips. The first picks the window: **Days** for the last 14, **Weeks** for the last 12, **Months** for the last 12. The second picks what's plotted: **Words**, **Characters**, **Speed**, **Spoken** (words from voice typing) or **Typos** (autocorrects and hand fixes together, counting from the version that added them). Words, Characters, Spoken and Typos draw bars. Speed draws a line over a light grid. Quiet buckets still get a tick, so the axis reads as a run of days rather than a chart full of holes. Under the chart is one row per bucket that has something in it, newest first: the date, "N words · N characters" (with "· N spoken" added on a day you dictated), and the bucket's speed on the right whenever the bucket recorded any typing time at all. The 30-second floor applies to the all-time tile only, so a row can show a speed the tile still refuses to.
 

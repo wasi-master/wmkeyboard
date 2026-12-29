@@ -23,7 +23,11 @@ Open **AI** from the [toolbar or the toolbox](/tools/overview/). It isn't pinned
 
 In the settings app, the **AI** row on the Home screen collects everything AI in one place: this tool and [AI reply](/tools/ai-reply/), each with its switch, then the [chat](/tools/ai-chat/), the settings assistant and the history. Press **AI writing tools** there to reach the provider, key and model.
 
+<Shot id="tools/ai-home-page" alt="The AI page in the settings app: the AI tool and AI reply with their switches, then search by meaning and the chat." />
+
 Hold the AI tool on the toolbar to skip the panel's first step: a menu lists the actions, and the one you pick runs at once on the selection or the field, with the answer waiting on the panel. Actions that ask for their prompt each run aren't listed. **Hold for the actions** under Options turns the menu off, and a hold you bind to something else on the [toolbar's page](/reference/settings/appearance/) wins over it. For one action in a single tap, answer included, make it a [custom button](/tools/custom-buttons/).
+
+<Shot id="tools/ai-hold-menu" alt="The menu of actions that opens on a press and hold on the AI tool in the toolbar." />
 
 The panel opens on a row of action chips. Twelve ship with the keyboard, and the list is yours to change: rename them, rewrite their prompts, turn off the ones you never use, reorder them, or add your own. See [Your own actions](#your-own-actions) below.
 
@@ -95,8 +99,8 @@ One row answers at a time. Pick it under **In use**, just below the list, or wit
 
 Switching a row off takes it out of the picker. With nothing on the list, or every row off, the panel says the AI isn't set up yet, even if keys from before are still stored.
 
-<PhoneFrame side caption="The AI providers list, with a service's key and model in its setup sheet.">
-  <Shot id="tools/ai-settings-providers" alt="The AI providers list, with a service's key and model in its setup sheet." />
+<PhoneFrame side caption="A service's setup sheet, with its API key and model.">
+  <Shot id="tools/ai-settings-providers" alt="A service's setup sheet, with its API key and model." />
 </PhoneFrame>
 
 ### Cloud providers
@@ -161,6 +165,8 @@ An `http://` address works, for a service on your own network, and that traffic 
 
 Each AI service's own screen has a **Usage** group: the requests and tokens this phone sent this month, any per-minute allowance the service reports, and for DeepSeek and OpenRouter a **Check what is left** button that asks for your balance. See [Usage and credit](/tools/providers/#usage-and-credit).
 
+<Shot id="tools/ai-usage" alt="The Usage group on an AI service's own screen, counting what this phone sent this month." />
+
 ### Extra headers
 
 Some services want more in a request than a key. OpenCode Go, for one, reads a session header and a User-Agent of its own, and a gateway in front of a provider may want its own token. An **Extra headers** group on each service's own screen holds them: press the service's row on the list. The model on your device has none. Tap **Add header**, then fill in a name and a value. Each edit saves as you make it, and the value stays hidden until you tap the eye.
@@ -203,6 +209,8 @@ In the [chat's](/tools/ai-chat/) model chips, a picture mark after a name means 
 
 A model on one of your providers gets the picture sent to it, the same as if you chatted with it, so pick a downloaded model to keep pictures on the phone. With both models on the phone, the two take turns in memory: each picture means loading the one that looks, then the one you chat with again, which takes a few seconds. **None**, the default, leaves pictures to reading their text on the device.
 
+<Shot id="tools/ai-describe-pictures" alt="The row that picks a model to look at pictures for one that can't see them." />
+
 ### Self-hosted servers
 
 **Ollama** and **LM Studio** point at a server on your own network instead of a cloud API. No key is needed, only an address like `http://192.168.0.10:11434` (Ollama) or `http://192.168.0.10:1234` (LM Studio). Set `OLLAMA_HOST=0.0.0.0` so Ollama listens beyond localhost. Turn on LM Studio's local-server option. Add one row for each server you run. Ollama defaults its model field to `qwen3` when you leave it blank. LM Studio has no default model to fall back to, so it uses whatever the server currently has loaded.
@@ -219,8 +227,8 @@ The **On your device** provider runs a model entirely on the phone, no network i
 
 A small model tends to treat whatever it was handed last as a message to answer, so an action run on the phone repeats its task right above your text and marks the text off as material to work on. Without that, a model you imported could reply to your text instead of fixing or rewriting it. A cloud model gets the task once, in its instructions.
 
-<PhoneFrame side caption="The on-device model catalog, with tier badges and a params/size subtitle per model.">
-  <Shot id="tools/ai-settings-local-catalog" alt="The on-device model catalog, with tier badges and a size/RAM subtitle per model." />
+<PhoneFrame side caption="The on-device model catalog, with each model's size and what it needs.">
+  <Shot id="tools/ai-settings-local-catalog" alt="The on-device model catalog, with each model's size and what it needs." />
 </PhoneFrame>
 
 The catalog has two lists. The first is twelve models in LiteRT-LM's format, the engine the keyboard has always used and still the default. They're ordered best-first rather than smallest-first:
@@ -362,7 +370,11 @@ On a phone whose Android AICore service has Gemini Nano (recent Pixels and Galax
 
 The twelve chips on the panel are a list you own. The screen lists them in panel order, with a checkbox to turn one off, an edit button, and a **New action** row at the bottom. Drag the handles in **Order of the actions** to rearrange them. The panel follows that order exactly.
 
+<Shot id="tools/ai-actions-list" alt="The list of actions, each with its checkbox and an edit button." />
+
 Any of these can also be a button on the [selection actions](/smart/selection-actions/#language) bar: pick them under Advanced, Selection actions, AI buttons, and one tap runs the action on whatever is selected, with the result landing here ready to apply. Formal, Shorter and Friendly were added with that in mind. Each button wears an icon of its own; **Icon or emoji** in an action's editor gives it another, an emoji you type or an icon you pick with the button at the end of the field.
+
+<Shot id="tools/ai-action-editor" alt="The editor of an action called Make a haiku, with its name, its prompt and its switches." />
 
 An action that ships with the keyboard is never deleted, only changed. Editing one saves your version under the same identity, so **Reset** in its editor drops your version and the original comes straight back. Turning one off leaves it on this screen, greyed on the panel and one checkbox away from returning. Only actions you wrote yourself get a **Delete**.
 
@@ -394,6 +406,8 @@ Prompts you'd already customised carry over automatically, and the app checks it
 ## Letting the model look things up
 
 <SettingsPath path="Tools / AI writing tools / What the model can do" />
+
+<Shot id="tools/ai-lookups-settings" alt="The rows that let the model search the web and read a page." />
 
 A model answers from what it was trained on, which is a fixed moment in the past. Turn one of these on and it can stop guessing: before it answers, it asks the keyboard to go and find out.
 
@@ -456,6 +470,8 @@ Tap a result to open it in your browser, or press and hold to copy its address. 
 
 In [AI chat](/tools/ai-chat/) the record is saved with the answer, so reopening a conversation later still shows what each answer was built on. The panel's actions keep it only while the result is on screen.
 
+<Shot id="tools/ai-lookup-steps" alt="An answer in the keyboard's chat with the searches it made and the page it read listed above it." />
+
 Every search and every page fetch is also a row in the [network activity log](/privacy/network-activity/), filed under **AI tool use** rather than **Web search**: you didn't run that search, the model did, and the log should say which.
 
 ## The keyboard's own tools
@@ -463,6 +479,8 @@ Every search and every page fetch is also a row in the [network activity log](/p
 <SettingsPath path="Tools / AI writing tools / Keyboard tools" />
 
 Besides searching and reading pages, the model can use the keyboard's own tools, the same ones on your toolbar, through the same services and with the same settings. Ask "what's 18% of 2,450 in euros?" and it works the sum out on the calculator and converts it at a live rate instead of guessing either.
+
+<Shot id="tools/ai-keyboard-tools" alt="The list of the keyboard's own tools that a model may use, each set to Run, Ask or Off." />
 
 Each tool has its own **Run**, **Ask** or **Off**, the same three choices an [MCP server's tools](#run-ask-or-off) have:
 
@@ -511,6 +529,8 @@ While one runs, the line over the answer says what it is doing: **Checking the w
 
 <SettingsPath path="Tools / AI writing tools / Keyboard tools / How events are added" />
 
+<Shot id="tools/ai-calendar-tool" alt="The row that sets whether the model adds a calendar event at once or opens it for you to check first." />
+
 **Add to your calendar** works one of two ways:
 
 - **Open the app**, the default: your calendar app opens with the event filled in, and nothing is saved until you press its own Save. It needs no permission. The model is told the event isn't saved yet, so it says so.
@@ -521,6 +541,8 @@ While one runs, the line over the answer says what it is doing: **Checking the w
 <SettingsPath path="Tools / AI writing tools / MCP servers" />
 
 MCP (the Model Context Protocol) is a standard way for a server to offer tools to a model. Add a server here and the model can use its tools in the panel's actions and in [AI chat](/tools/ai-chat/), the same way it uses the two lookups above: to read your notes, search a wiki, add a calendar event, or whatever the server does. The tools run on that server, not on your phone.
+
+<Shot id="tools/ai-mcp-servers" alt="The MCP servers screen with one server on its list." />
 
 ### Adding a server
 
@@ -582,6 +604,8 @@ Once a server is connected, its editor lists every tool, with the server's own d
 
 A new tool starts on **Run** if the server marks it read only, and on **Ask** otherwise. That default matters because a tool can send mail or delete a file, and text in the field you're editing could try to talk a model into calling one. Your own choice always wins over the server's marks.
 
+<Shot id="tools/ai-mcp-tools" alt="A server's tools, each set to Run, Ask or Off." />
+
 The list row for each server sums it up ("12 tools: 3 run, 7 ask, 2 off") with a switch that turns the whole server off without deleting it.
 
 ### Allowing a call
@@ -620,6 +644,8 @@ Nothing goes to a server until the model calls one of its tools, or you press Co
 <SettingsPath path="Tools / AI writing tools" />
 
 Off by default. Turn on **AI suggestions** and the provider you set up here offers one short continuation of what you're typing. The chip carries a sparkle and an accent outline, so it never passes for a dictionary word. The word suggestions stay where they are, and a [smart chip](/smart/chips/) still wins the strip when one comes up.
+
+<Shot id="tools/ai-strip-suggestion" alt="An AI suggestion on the strip, a chip with a sparkle that reads &quot;about ten minutes&quot;." />
 
 ### Faded text in the field
 
@@ -687,11 +713,15 @@ Two more ways in work from any app. The [floating button](/reference/settings/fl
 
 The AI can keep short facts about you between chats: where you live, what you do, how you like answers. A chat saves them, with an **Undo** under the answer each time, and the panel's actions and AI reply are handed them too, so a reply or a fresh piece of writing can use them. Actions only read memory, never save to it, and are told to leave the facts out unless the task needs them. A model on your phone gets memory while it's on; a cloud or self-hosted service gets it only after you turn on **Use with cloud models**. Incognito fields get none. See [AI memory](/tools/ai-memory/) for the whole of it.
 
+<Shot id="tools/ai-memory-row" alt="The row on the AI page that opens the Memory screen." />
+
 ## History
 
 <SettingsPath path="Tools / AI writing tools / History" />
 
 Off by default. Turn it on and the keyboard keeps a record of each run: what you sent, what came back, which action and model, how long it took, how much of that was reasoning, and whether you used the answer. The screen searches across the input, the answer and the model name. It filters by action, and expands a row so you can copy either side or delete it.
+
+<Shot id="tools/ai-history" alt="The AI history with three runs in it, each with the action, the text and the answer." />
 
 Failed runs are recorded too, with the error the panel showed, since "it keeps failing" is the most likely reason to open the screen at all.
 

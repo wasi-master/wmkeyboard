@@ -44,6 +44,10 @@ Since 0.6.7 autocorrect first reads what you typed as a whole, not as one word t
 
 Words of one or two letters are read the same way: `pn` becomes *on*, `tp` *to*, `mr` after "call" *me*. Before 0.6.7 nothing under three letters was guessed at, and on recorded phone taps one mistyped word in seven is that short. Short forms people text on purpose (`u`, `r`, `k`, `n`, `ur`, `np` and a few more) are never changed. On recorded phone taps (Vertanen and Kristensson's test set and TSI's test people, 4,662 sentences), reading short words and putting broken words back together took the words left wrong from 13.9% to 8.7% with the context model downloaded and from 15.9% to 11.3% without it, while correctly typed words changed stayed at about one in seven hundred.
 
+<Shot id="smart/whole-phrase-fix" alt="Two words typed with an n in place of the space, corrected to &quot;see you tomorrow&quot;." />
+
+<Shot id="smart/whole-phrases-setting" alt="The Read whole phrases setting on the Automatic corrections page." />
+
 The reading has to beat what you typed by a clear margin before it replaces it, and that margin follows the **Autocorrect confidence** slider. A word a list holds is held to a much higher bar: *form* typed for *from* changes only when the taps and the words around it say so clearly, and a word only your own dictionary, your contacts or your apps know is never changed here. Since 0.6.8 the taps also have to leave room for the change. A listed word is replaced at the space only by a word its taps could have been aimed at, each changed letter a tap near the edge of its neighbour; one that needs a letter added, dropped or swapped, or a space put in, is offered instead, and the next word can still prove it right. Before, a word typed cleanly could lose to a commoner word on the lists' say alone: on clean typing against the full downloaded lists, *vegan* became *began*, French *mon* became *non* and *Je* became *Ne*, Portuguese *ama* became *a a*, and one correctly typed word in twenty (English) to eleven (French) was rewritten. With this it is one in a hundred or fewer, everywhere but French, where `a` after *il* still becomes *à* about once a sentence in a hundred. In the languages that write compounds as one word (German, Dutch, Swedish, Danish, Norwegian, Icelandic, Faroese, Afrikaans, Frisian, Luxembourgish, Finnish, Estonian and Hungarian) a reading that puts a space into a word is only offered. No list there holds every compound, so a compound the list lacks, split into two words it holds, was the commonest wrong change. The learned gate below now judges only words no list holds, since it was fitted on English taps and one English list. When the reading only comes close, it is offered on the strip instead. When it finds nothing better, the one-word rules on this page take their turn, so accents, the number row and taught fixes work as they did. Undo works the same way: backspace right after puts back what you typed, and the undo chip carries every word of a multi-word fix.
 
 The reading never decides capitals. The big English list it reads against writes thousands of words with a capital, some beside the same word in small letters (*Will*, *Mark*, *Curry*) and many that are only names, and in 0.6.7 those capitals went in mid-sentence at the space: `will` became *Will*, and a word in another language typed in Latin letters that happens to be an English name, such as Manglish, got a capital out of nowhere. Since 0.6.8 a reading that differs from what you typed only in its capitals changes nothing, and a word it does change is written the way the strip writes it: your own spelling first, then Android's dictionary, then [a list's capital](#how-a-correction-is-chosen) when **Capitals from the word list** is on. Only a word nothing knows in small letters, a name, keeps the capital the reading found.
@@ -149,7 +153,11 @@ The read only ever happens at one of those settling points, never while you are 
 
 Backspace only reaches a correction in the moment it happens. One more letter and it is out of reach, which is awkward, because that is usually when you notice it. The word looks right at a glance, you read the sentence back a beat later, and by then the only way out is to select the word and retype it.
 
+<Shot id="smart/autocorrect-undo-chip-setting" alt="The Undo a correction from the strip setting, with how often the undo is offered." />
+
 So the keyboard puts the word you typed on a chip at the start of the suggestion strip. Press it and your word goes back, and the keyboard reads that exactly as it reads a backspace: the pair is retired, and your word counts towards your [personal dictionary](/smart/personal-dictionary/). It shows between words rather than in the middle of one, because putting the word back means editing text behind where you are typing.
+
+<Shot id="smart/undo-correction-chip" alt="The strip after &quot;teh&quot; was corrected, with a chip that puts back what was typed." />
 
 The chip remembers the last five corrections that earned one, not just the latest. Slips tend to come in runs, so when autocorrect has changed three words in a sentence, three presses put all three back, newest first: after each press the chip shows the next word it can restore. There is no counter on it; the word it names is the next one it will put back.
 
@@ -199,6 +207,8 @@ Every undo or deletion of a correction counts as one refusal for that word at th
 
 Most typos autocorrect misses end the same way: you notice the word, go back, and fix it by hand. That fix used to teach the keyboard nothing. Now it teaches two things.
 
+<Shot id="smart/learned-corrections-screen" alt="The learned corrections screen, with the fixes the keyboard picked up from you." />
+
 **The pair.** The keyboard remembers what you typed and what you changed it to, once the text around the fix has settled the way learned words do (see [Words wait their turn](/smart/personal-dictionary/#words-wait-their-turn)). Fix the same typo a second time and autocorrect makes that fix for you from then on, with the undo chip showing the first few times so you can see it happen. After one fix it offers the fix on the strip instead of applying it, and it will not apply a different guess of its own over a word you have already shown it the answer to. If autocorrect had changed the word to the wrong thing and you fixed that by hand, the pair it learns starts from your original typo, and the wrong correction is marked as rejected.
 
 A typo that is itself a real word ("form" for "from") is held to a higher bar: three fixes, and the words before it have to agree that the other word was meant. Otherwise every "form" would turn into "from". A word you have put on **Never suggest** doesn't count as real here: you have already said you never mean it, so two fixes are enough, as for any typo. Nor does a typo that only your learned words hold because you typed it so often: once you have fixed it twice, it is a typo again. Six fixes of a real word are enough on their own, with no need for the words before it, so a fix you taught still fires at the start of a line or a message. These fixes apply on every layout, Vietnamese with **Restore marks** off included.
@@ -227,7 +237,11 @@ While this screen is open, a correction you undo with the keyboard, or a fix you
 
 Applying a correction and offering one are not the same question. Applying has to be nearly certain, because being wrong rewrites what you wrote and you may not notice. Offering costs you a chip you can ignore. So everything that came close to the bar without clearing it, which used to be discarded silently, is now offered as a chip at the start of the suggestion strip instead. Tap it to apply the fix; carry on typing and it goes away.
 
+<Shot id="smart/autocorrect-near-miss-setting" alt="The Offer corrections it is not sure about setting on the Suggestions page." />
+
 The bar for a chip is about a third of the bar for a silent replacement, and it moves with every knob above it: raise the confidence slider and both go up together. A correction you have already rejected once is not offered, because being asked twice is worse than not being helped. The one exception is a retired pair that has sat quiet for a long time: it comes back as a chip rather than staying invisible forever. See [How long an undo lasts](#how-long-an-undo-lasts). Turn the chips off with **Offer corrections it isn't sure about** under <SettingsPath path="Typing / Suggestions" />.
+
+<Shot id="smart/context-revision-chip" alt="The sentence &quot;I want to by a car&quot;, with &quot;buy&quot; offered on the strip." />
 
 Tapping the chip is itself evidence that the gate is too tight for that pair, so it feeds back the same way an accepted correction does. Backspace undoes it like any other correction.
 
@@ -304,7 +318,11 @@ The joining marks work the same way, with one extra test. A slash, a backslash, 
 
 **Close quotes for me** is off by default and does the same for `"` and `'`, except right after a letter or number, where a quote is closing something or is an apostrophe. With it on, a `'` at the start of a word is always a quote, so it pairs instead of joining the word as its first letter, and typing `'` in front of the closing one steps over it. Inside a word, as in "don't", it is still an apostrophe.
 
+<Shot id="smart/auto-close-settings" alt="The settings that close brackets and quotes, and the field for your own pairs." />
+
 **Close brackets for me** is off by default. Turn it on and an opening bracket types its closing half behind the cursor, with the cursor left between the two, so you carry straight on inside the pair: press `(` and you get `()` with the caret in the middle, ready for what goes in it.
+
+<Shot id="smart/auto-close-brackets" alt="An opening bracket typed after a word, with the closing one already in place." />
 
 Three presses behave differently once it's on:
 
@@ -336,7 +354,11 @@ In a browser's address bar the punctuation rule stays out, because a full stop o
 
 **Smart punctuation key** (<SettingsPath path="Typing / Capitals, punctuation and spacing" />, off) makes the key beside the spacebar show the mark your sentence is heading for. Type `how are you` and the key reads <KeyCap>?</KeyCap>; type `thanks so much` and it reads <KeyCap>!</KeyCap>; on a plain statement it stays <KeyCap>.</KeyCap>. Tap it and that mark goes in, with the same spacing and auto-capital rules as any other mark. The full stop is never more than a hold away: whatever the key shows, holding it opens its usual popup with <KeyCap>.</KeyCap> first, so a plain hold types the full stop the key would otherwise have typed.
 
+<Shot id="smart/smart-punctuation-setting" alt="The Smart punctuation key setting, with the comma and your own question words." />
+
 Turning the switch on downloads a small model once (a few megabytes, from the same place the word lists come from) and the key reads `.` until it has landed; the row under Settings says when it is ready. The model runs on the phone and reads only the sentence you have typed so far, back to the last full stop, question mark or exclamation mark, word being typed included, so the key is right at the moment the last word is finished. Nothing you type leaves the phone. It was trained on 41 million sentences in 58 languages at once (Tatoeba and film subtitles). It is told which keyboard you are on, which settles a language's habits (how often a sentence is a question, where the question word goes), and it still reads a language it was never trained on from the words alone. On sentences it had never seen it picks the right mark 87% of the time across all 58 and 94% in English, where it finds 86 of every 100 questions and is right 94 times in 100 when it shows the `?`. Turkish, Esperanto, Dutch and Finnish do about as well; German, French and Spanish sit around 90%; Hungarian, Persian, Bengali and Hindi, where a question is often asked in statement order and the data is thin, are nearer 75%. Chinese, Japanese, Korean and Thai are not covered. A script with its own sentence mark keeps it: on a Bangla keyboard the key shows the danda for a statement and `?` for a question, and an Arabic-script keyboard gets its reversed `؟`.
+
+<Shot id="smart/smart-punctuation-key" alt="A question typed in the field, with a question mark on the punctuation key." />
 
 The guess is a guess. A question with a question word in it or a verb in front of its subject is read right nearly every time; one that only the tone of voice makes a question (`you are coming`) reads as a statement, which is also how the model's training sentences were punctuated. Exclamation marks are the hardest call, since the same words end either way, so the key only shows one when the sentence leans that way clearly. When the key is wrong, the mark you wanted is one hold away, the same hold that typed it before the switch was on.
 
@@ -362,7 +384,11 @@ The key is left as laid out in email and web-address fields, where its hold carr
 
 Indentation in front of the marker is kept, so a nested list stays nested. Enter on an item with nothing after its marker ends the list: the marker comes off and no new line is typed, the way a word processor lets you out of one.
 
+<Shot id="smart/continue-lists-setting" alt="The Continue lists setting on the Writing page." />
+
 Some apps carry a list on by themselves, and a second marker from the keyboard would give `-  - bar`. After each Enter the keyboard looks at the new line first: if the app has already put a marker there, it types nothing more, and if the app only indented the line, it adds the marker without its own indentation. For an app where that isn't enough, **Apps that continue lists themselves**, shown under the switch while it's on, keeps Continue lists out of the apps you add. Google Keep is on that list to begin with; remove it if you'd rather have the keyboard's lists there.
+
+<Shot id="smart/continue-lists" alt="A shopping list, where Enter started the next line with a dash." />
 
 A number has to be three digits or fewer, so a line that opens with `2024.` is not read as a list item. The rule only runs where Enter makes a new line. In a chat box whose Enter key sends, Enter still sends; Shift+Enter there makes the line break, and that line break carries the list on. Passwords, email fields, web addresses and number pads are left alone.
 
@@ -384,8 +410,8 @@ Android has a spell checker of its own, separate from the keyboard: it draws the
 
 <SettingsPath path="Typing / Automatic corrections" />
 
-<PhoneFrame side caption="The Automatic corrections group in Typing settings, including the confidence slider.">
-  <Shot id="smart/autocorrect-options" alt="The Automatic corrections group in Typing settings, including the confidence slider." />
+<PhoneFrame side caption="The Automatic corrections screen, with the Autocorrect confidence slider marked.">
+  <Shot id="smart/autocorrect-options" alt="The Automatic corrections screen, with the Autocorrect confidence slider marked." />
 </PhoneFrame>
 
 | Setting | Default | Shown when |

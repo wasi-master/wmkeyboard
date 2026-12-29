@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 Most chat apps can send a location, each in its own way, and some can't at all. The **Location** tool does it from the keyboard, so it works the same in every app: a tap finds you, you pick how the place should read, and the text goes into the box you're typing in. It also keeps a list of places you name yourself, like Home or Work, which go in with one tap and never need location access at all.
 
@@ -34,6 +35,8 @@ Instead of a map, **Here** shows a dial. A map would need pictures of the street
 If you'd like streets behind the dial anyway, name a tile server under **Map behind the dial** in settings. The keyboard then fetches the few tiles around you, and only from that server. None is built in, because the public OpenStreetMap servers don't allow apps to use them this way, and because every tile request says roughly where you are.
 
 Next to the dial: the address (when **Look up the address** is on), the coordinates, how accurate the reading is, how old it is, and its Plus code. **Open in maps** hands the point to your own maps app, which is the way to see it on a real map.
+
+<Shot id="tools/location-here" alt="The Here tab in Paris: the dial, the address, the coordinates, the accuracy and the Plus code." />
 
 Under that is a row of formats. Tap one and the box below shows exactly what will be typed, then **Insert** types it. Hold a format to make it the default; the default carries a small dot.
 
@@ -68,6 +71,8 @@ A coarser setting doesn't blur the point or add noise. It moves the point to the
 
 **Places** lists the places you saved. Tap one to insert it in the format that's selected; it needs no location access and no network. The distance beside each one appears once the panel has a reading. Its menu opens it in your maps app, makes it the weather location, or deletes it.
 
+<Shot id="tools/location-places" alt="The Places tab with two saved places, the Eiffel Tower and Tower Bridge." />
+
 Save a place from **Here** with the bookmark button. It takes the first part of its address as its name, which you can change in settings. In <SettingsPath path="Tools / Location" /> you can also add a place by searching for it, by using where you are, or by typing its coordinates.
 
 Saved places are ordinary settings: a backup carries them, and [sync](/reference/settings/backup/) brings them to your other phone.
@@ -75,6 +80,8 @@ Saved places are ordinary settings: a backup carries them, and [sync](/reference
 ## Places somebody sent you
 
 The **Found** tab reads the places in the text box and in your ten most recent clips: map links from Google Maps, Apple Maps, OpenStreetMap, OsmAnd, Waze and Bing, `geo:` links, coordinates in decimals or in degrees, minutes and seconds, and full Plus codes. Copy the link a friend sent and it's there when you open the panel. Each place shows where it was found, and its distance and direction from you once the panel has a reading.
+
+<Shot id="tools/location-found" alt="The Found tab with a place read from a map link in the text box." />
 
 Tap a place for what you can do with it:
 
@@ -117,6 +124,8 @@ The reading stays in memory for 15 minutes, so reopening the panel doesn't ask a
 ## Options
 
 <SettingsPath path="Tools / Location" />
+
+<Shot id="tools/location-options" alt="The Location tool's options, with the format a place is inserted in ringed." />
 
 - **Default format**: Message. What **Insert** types. Holding a format in the panel sets this too.
 - **Map link**: Google Maps. Which map a link opens: Google Maps, OpenStreetMap, Apple Maps, OsmAnd, Waze, a `geo:` link, which opens the reader's own maps app but isn't a web address, or [a WM Keyboard page](#a-link-anyone-can-open) with a button for each.

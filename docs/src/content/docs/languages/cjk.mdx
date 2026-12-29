@@ -70,7 +70,11 @@ Chinese carries eleven typing layouts. Adding it from the language catalogue tur
 
 Pinyin, T9 Pinyin, 14-key Pinyin, and Zhuyin are all prefix-commit: type `nihao` and the strip offers 你好 first, then leading-syllable candidates like 你 alone. Tapping one consumes only the part of the buffer it covers and re-converts the rest, so you don't have to clear the buffer between characters. Cangjie, Cangjie Quick, and Stroke are the opposite: shape and stroke codes map to exactly one character each, so a commit always consumes everything you've typed.
 
+<Shot id="languages/cjk-chinese-screen" alt="The Chinese page, with Pinyin and Zhuyin turned on among its layouts." />
+
 Each letter on the Pinyin layout carries a digit or symbol on long-press, shown in its corner as on the English layout: the digits on the top row, then `@ # ¥ % & - + ( )` across the middle row and `* " ' : ; ! ?` across the bottom one. With the number row on, the top row's corners stay empty, since its digits are already above it. To give a key other alternates, open the layout in the [layout editor](/languages/custom-layouts/) and change that key's **Press and hold** list.
+
+<Shot id="languages/cjk-zhuyin" alt="The Zhuyin layout, with a Bopomofo symbol on each key." />
 
 Wubi's letters are grouped by the first stroke of the roots on them: 一 on <KeyCap>g</KeyCap> <KeyCap>f</KeyCap> <KeyCap>d</KeyCap> <KeyCap>s</KeyCap> <KeyCap>a</KeyCap>, 丨 on <KeyCap>h</KeyCap> <KeyCap>j</KeyCap> <KeyCap>k</KeyCap> <KeyCap>l</KeyCap> <KeyCap>m</KeyCap>, 丿 on <KeyCap>t</KeyCap> <KeyCap>r</KeyCap> <KeyCap>e</KeyCap> <KeyCap>w</KeyCap> <KeyCap>q</KeyCap>, 丶 on <KeyCap>y</KeyCap> <KeyCap>u</KeyCap> <KeyCap>i</KeyCap> <KeyCap>o</KeyCap> <KeyCap>p</KeyCap> and 乙 on <KeyCap>n</KeyCap> <KeyCap>b</KeyCap> <KeyCap>v</KeyCap> <KeyCap>c</KeyCap> <KeyCap>x</KeyCap>. A code spells a phrase as well as a character: `khlg` offers 中国 and `wyth` offers 信息. An exact code comes first, then whatever starts with it, commonest first. A fifth key starts the next code, so `wythkhlg` offers 信息, and picking it leaves `khlg` converting. The table is Wubi 86 only; a Wubi 98 code spells something else. Like Cangjie and Stroke, Wubi does not learn from your picks.
 
@@ -92,6 +96,8 @@ The Pinyin pack has no tones, so before 0.6.8 a tone typed on Zhuyin changed not
 
 Press each key once, whichever of its letters you want. The keyboard works out the letters and the characters together. <KeyCap>BN</KeyCap> <KeyCap>UI</KeyCap> <KeyCap>GH</KeyCap> <KeyCap>AS</KeyCap> <KeyCap>OP</KeyCap> offers 你好, and the text you're typing shows `ni'hao`, with a `'` where one syllable ends. <KeyCap>BN</KeyCap> <KeyCap>UI</KeyCap> alone is also `bu`, so 不 is on the strip too. Shared keys mean more guesses, so you'll pick from the strip a bit more often than on the Pinyin layout. On 3,000 test sentences the first candidate was the whole sentence 42% of the time, against 54% on the Pinyin layout.
 
+<Shot id="languages/cjk-14-key-pinyin" alt="The 14-key Pinyin layout, with two letters on most keys." />
+
 There are two ways to settle what you meant:
 
 - **Hold a key** and pick a letter, and that press is that letter only. The hold has a digit or symbol first, then the letters.
@@ -107,6 +113,8 @@ These stay on the Pinyin layout because they need exact letters: [date and numbe
 ### Cantonese: Jyutping, Yale and Cantonese Pinyin
 
 Cantonese is a separate language entry (not a Chinese sub-option) with three layouts, one for each way of spelling it. All three are standard QWERTY plus a permanent digit row, all three are prefix-commit conversion schemes like Pinyin, and all three read the same 163k-entry dictionary. Adding Cantonese turns on Jyutping alone, and the other two are a tap away on its screen.
+
+<Shot id="languages/cjk-jyutping" alt="The Cantonese Jyutping layout." />
 
 | Layout | 你好 | 粵語 | 水 | How it differs from Jyutping |
 |---|---|---|---|---|

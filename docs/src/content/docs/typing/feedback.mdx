@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 Every key press can confirm itself two ways: a short vibration and a click sound. Both are tunable on their own, down to which events buzz and which don't. Haptics are on by default. The sound is off.
 
-<PhoneFrame caption="The Key press screen: haptic style chips above the key press sound group.">
-  <Shot id="typing/keypress-settings-overview" alt="The Key press screen: haptic style chips above the key press sound group." />
+<PhoneFrame caption="The Haptics and sound page: the haptic feedback group, with the style chips and the strength and intensity sliders.">
+  <Shot id="typing/keypress-settings-overview" alt="The Haptics and sound page: the haptic feedback group, with the style chips and the strength and intensity sliders." />
 </PhoneFrame>
 
 ## Haptic feedback
@@ -53,6 +53,8 @@ Tap is the app's own default, but it may well not be the style you find selected
 
 ### Per-event vibration
 
+<Shot id="typing/haptics-per-event" alt="The vibration settings for cursor movement, the spacebar, delete swipes and key repeat." />
+
 Six more toggles, visible only while Key press haptics is on, let you keep the buzz everywhere except one event, rather than trading it all for silence:
 
 - **Vibrate on space** (on) is the <KeyCap>Space</KeyCap> bar's own press buzz. Turning it off doesn't silence the space key outright, since the key press sound still plays if it's on.
@@ -69,8 +71,8 @@ Six more toggles, visible only while Key press haptics is on, let you keep the b
 
 **Key sound** plays a click on every key press. Unlike haptics, it's off by default. Turning it on immediately previews whatever style is currently selected, so you hear what you're about to turn on.
 
-<PhoneFrame side caption="The volume slider, with the list of key sounds below it.">
-  <Shot id="typing/keysound-style-chips" alt="The volume slider, with the list of key sounds below it." />
+<PhoneFrame side caption="The Sound style list with the five built-in key sounds, and a tick on the one in use.">
+  <Shot id="typing/keysound-style-chips" alt="The Sound style list with the five built-in key sounds, and a tick on the one in use." />
 </PhoneFrame>
 
 **Sound style** is one list of everything your keys can sound like. Press a row to pick that sound and hear it. Five sounds are built in:

@@ -35,8 +35,10 @@ Each card is tinted with its calendar's color and carries a stripe of it down th
 
 Tap a card to open the event. The event's own face shows it as a larger card in the same color with when and the title, then how it repeats, the place, notes, guests (with who said yes, no or maybe) and reminders as lines under it; the calendar it's in is named in the header. Along the bottom runs a bar: **Edit** as the main button when you can change the event, with **Insert as text**, **Open in calendar app**, **Invite online** and **Delete** as round buttons beside it. For an event you can't change, **Insert as text** takes the main spot.
 
-<PhoneFrame caption="A day with events: tinted cards, each with its time, title and place.">
-  <Shot id="tools/calendar-day-events" alt="A day with events: tinted cards, each with its time, title and place." />
+<Shot id="tools/calendar-event-card" alt="A calendar event opened as a card in its calendar's colour, with its time, place and notes." />
+
+<PhoneFrame caption="A day with events: one card for each, in its calendar's color, with its time and title.">
+  <Shot id="tools/calendar-day-events" alt="A day with events: one card for each, in its calendar's color, with its time and title." />
 </PhoneFrame>
 
 ## Holidays
@@ -51,6 +53,8 @@ A holiday never looks like one of your own events. Events are filled cards in th
 
 Holidays don't need calendar access. Until you grant it, they show beside the **Allow** prompt. A holiday can't be opened or changed, and nothing is written to your calendar.
 
+<Shot id="tools/calendar-holidays" alt="The month with small diamonds on the days that are holidays in the United States." />
+
 The dates come with the app and nothing is downloaded. They cover 2025 to 2035 in this version, and newer versions add years and changes in the law. A country can stop earlier where the dates aren't known yet, as Sri Lanka's do after 2026, and the **Country** row says how far they go. Ukraine has none, because its public holidays are suspended under martial law. Holidays of a single state, province or region aren't included. Names are in English, or in the country's own language when that's your phone's language.
 
 **May be a day off** means the date was worked out from a religious or lunar calendar. That covers Easter and the days that follow it, as well as holidays set by the Islamic, Hebrew, Hindu, Buddhist or Chinese calendar. These are calculated in advance. Where you live, the day can fall earlier or later, for example after a local moon sighting. The **Hijri day adjustment** doesn't move them.
@@ -60,6 +64,8 @@ The data is built from the open-source [holidays](https://github.com/vacanza/hol
 ## On this day
 
 Turn on **On this day** (see [Options](#options)) and a button with that name joins the selected day: beside the date on **Month** and **Day**, and under the open day in the **Agenda**. Press it to see what happened on that day in other years, newest first. The arrows at the top move to the day before or after, and the calendar moves with you. The back arrow returns to the view you came from.
+
+<Shot id="tools/calendar-on-this-day" alt="The On this day switch among the Calendar tool's options." />
 
 Press an event to open its buttons:
 
@@ -75,6 +81,8 @@ The text is written by Wikipedia's editors and is under the [CC BY-SA 4.0](https
 ## Weather on events
 
 Turn on **Weather on events** (see [Options](#options)) and each card for an event that hasn't ended yet carries a small weather icon and a temperature on its time line, like "⛅ 21°". It's the forecast for the hour the event starts, or for now if it's already under way, and for midday of an all-day event. The temperature follows the [weather tool](/tools/instruments/#weather)'s Celsius or Fahrenheit switch.
+
+<Shot id="tools/calendar-event-weather" alt="A day's events with a weather icon and a temperature on each one." />
 
 The forecast is for the event's place. The keyboard looks the place up with Open-Meteo's place search, which finds towns and cities rather than street addresses, so it searches the parts of the place one at a time: in "Café Nero, 12 Oxford Street, London W1, UK" it finds London. House numbers, postcodes and state codes are dropped first. A video call ("Zoom", "Google Meet", a link) or a room ("Room 4") has no place to search, so an event like that, or one with no place at all, or one whose place the search can't find, uses the weather tool's own location. A place that searched to nothing isn't searched again while the keyboard runs.
 
@@ -96,6 +104,8 @@ Since 0.6.7 an event can become a page people sign up on, on a free and open-sou
 
 The card that opens is filled in from the event. Its title and its times are on a card at the top, and under it sit chips for the place, the description (the event's notes), and who can find it. A tap on the title card or on a text chip sends the keys there, so you can change what the invitation says without changing the event in your calendar. With both services set up, a switch at the top picks one; the card opens on the one you used last.
 
+<Shot id="tools/calendar-invite" alt="An event about to be put online, filled in from the calendar with chips for its place and its description." />
+
 - **Place**: a street address becomes the event's address. A link (a video call, a stream) becomes its online address instead. On Mobilizon, an event with a street address and a call link in its notes gets both.
 - **Only people with the link** or **Listed publicly**: an unlisted invitation is reachable only through its link. Listed, it shows in the service's own lists and search.
 - **Post as** (Mobilizon): your first profile, unless you pick another. Tapping the chip fetches your profiles and the groups you can post for, and a group's event appears on the group's page.
@@ -114,9 +124,13 @@ Problems show on the card, each with the button that fixes it: **Try again** whe
 
 The **Agenda** side of the header's switch shows the same month as a list. A rail down the left names each day that has something on (**Today**, **Tomorrow**, **Yesterday**, or the date), with a dot on the rail per day and the accent dot on today, and the day's events sit beside it as the same tinted cards. The day you've selected is the one whose cards are loaded, with a ring around its dot; a day you haven't opened yet shows a quiet card with its date that loads it when tapped, and once a day has been opened its cards stay while you move around the month. Swiping sideways moves a month here too. A month with nothing on offers **New event** in the middle, and until calendar access is granted the agenda shows the **Allow** prompt in its place.
 
+<Shot id="tools/calendar-agenda" alt="The Agenda: the month's events as a list, with the days named down the left." />
+
 ## Day
 
 Since 0.6.7 the **Day** side of the switch shows the selected day as a timeline: the hours down the left, each timed event as a block from its start to its end in its calendar's color, and events that overlap side by side. The day's all-day events sit as chips above the hours, and today has a line at the current time. The timeline opens scrolled to the first event, or to the hour before now on today. Swipe sideways to step a day.
+
+<Shot id="tools/calendar-day" alt="The Day view: the hours down the left and each event as a block from its start to its end." />
 
 - **Tap** an event to open it, as from a card.
 - **Hold** an event and drag it up or down to move it. It moves in 15-minute steps, with a tick at each, and shows its new start and end while you drag. Lifting saves the move and keeps the event's length. A repeating event asks first whether the move is for that occurrence, the following ones or all of them, as editing one does. **Undo** puts it back. Events you can't change (a shared calendar you can only read, say) don't lift.
@@ -136,6 +150,8 @@ Tap the round **+** in the header, or press and hold a day in the grid. The comp
 
 The composer is a preview card over a tray of chips. The card is the event as it will look in the month, tinted with its calendar's color: when it is, its title (or **Title** as a hint until you type one), its place, and a line in the accent color when it overlaps something already in your calendar ("Overlaps Standup"). It updates as you change anything. A tap on the card sends the keys back to the title.
 
+<Shot id="tools/calendar-new-event" alt="A new event being made: its title typed in the box on top, the preview card under it and the keys below." />
+
 Under it, each piece of the event is a chip that reads what it holds, or its hint while empty: the when, **Add a place**, **Add guest** (or how many guests), how it repeats, the reminders, which calendar (with its color dot), **Add notes**, and **Busy** or **Free**. Tapping a text chip sends the keys to it. Tapping any other unfolds its editor under the tray, one at a time, and the open chip is drawn selected:
 
 - **When** holds **All day**, which turns the times off so the start and end name whole days; **Starts** and **Ends**, each with a date chip that opens a small month and a time chip that opens the same spinning drums the Clock tool uses; and the length chips (15 min up to 3 h), which set the end for you. Moving the start moves the end with it, so the length stays the same. If the end lands before the start, the **Ends** label and the card's time turn the accent color and the main button refuses until it's fixed. When the event's time zone isn't the phone's, a chip names the zone the times are in.
@@ -144,21 +160,29 @@ Under it, each piece of the event is a chip that reads what it holds, or its hin
 
 A new event starts with the length and reminder you set in [Options](#options), in your default calendar. The bar along the bottom holds **Add to calendar** as the main button (**Save changes** when you're editing), with **Insert as text** and **Open in calendar app** as round buttons beside it. The event goes straight into your calendar, the panel goes back to the month with that day selected, and an **Undo** bar takes it back out again if you change your mind. **Cancel** in the header throws the draft away.
 
+<Shot id="tools/calendar-event-defaults" alt="The row that sets how long a new event lasts." />
+
 If you close the panel halfway through, the draft is kept. Open the tool again and a **Resume** line at the top brings it back.
 
 ### Reminders
 
 The reminders chip lists what's set, or **No reminder** while there are none. Tapping it unfolds the choices: at the start, 5, 10, 15 or 30 minutes, 1 or 2 hours, 1, 2 or 7 days before, with the ones already set drawn selected. A tap adds or removes one. Some calendar accounts limit how many reminders an event can carry, and the remaining choices grey out once you reach that limit.
 
+<Shot id="tools/calendar-reminders" alt="The reminder choices unfolded from their chip, from the start of the event to a week before." />
+
 ### Repeating events
 
 The repeat chip unfolds a set of chips worded for the event's own day: daily, weekly on that weekday, every weekday (Monday to Friday), monthly on that date, monthly on its weekday ("the third Monday"), monthly on the last such weekday when it falls in the last week, and yearly. **More options** opens the rest: repeat every 2 weeks or every 3 months, pick several weekdays, and end it never, on a date, or after a number of times.
+
+<Shot id="tools/calendar-repeat" alt="The repeat choices unfolded from their chip, worded for the event's own day." />
 
 Move a weekly event to another day and its repeat day moves too, so a Monday meeting dragged to Tuesday keeps landing on Tuesdays. A repeat rule written by another app that this editor can't show (several dates a month, say) appears as **Custom repeat** and is saved back exactly as it was unless you pick a different rule.
 
 ### Guests
 
 The guests chip unfolds the guest list and **Add guest**, which opens a box for a name or an email address. With contacts allowed, typing a name lists the matching people with their addresses, and a tap adds one. Without contacts, type the whole address and press Enter. Each guest is a chip with a cross to take them off again.
+
+<Shot id="tools/calendar-guests" alt="The box for a guest's name or email address, opened from the guests chip." />
 
 Guests are written to the event the same way your calendar app writes them, which means your calendar account (Google Calendar, for one) may email them an invitation when it next syncs. The composer says so under the guest list. A calendar that only lives on your phone sends nothing.
 
@@ -190,6 +214,8 @@ Repeating events keep their rule, including days that were skipped and single da
 
 **Export to an .ics file** does the reverse: pick a calendar, then where to save the file. It holds every event in that calendar, past ones included, and Google Calendar, Outlook, Apple Calendar and Thunderbird can all open it. Each calendar is a file of its own.
 
+<Shot id="tools/calendar-import" alt="The rows that import an .ics file into a calendar and export one." />
+
 Both work on the phone's own calendars, even if you set the tool to use [WM Calendar](/tools/wm-calendar/).
 
 ## Calendar permission
@@ -212,10 +238,12 @@ Calendar is left out of the keyboard's direct-boot-safe tool set. It has to quer
 
 <SettingsPath path="Tools / Calendar" />
 
+<Shot id="tools/calendar-settings" alt="The Calendar tool's options in the settings app, with the row for how an event is saved ringed." />
+
 Like every tool, Calendar opens with a **Turn on** switch and, while [colorful tool icons](/reference/settings/tools/) are on globally, an **Icon colour** override (a soft red by default). Under those sits the **Keyword shortcut** group: **Trigger words**, pre-filled with "calendar, schedule", a **Match capitals** toggle off by default, and a **Reset to defaults** row once you've edited the words. Then the tool's own settings:
 
-<PhoneFrame side caption="Calendar options: the two calendar pickers, the weekend picker, and the Hijri day adjustment slider.">
-  <Shot id="tools/calendar-options" alt="Calendar options: First and second calendar pickers, and the Hijri day adjustment slider." />
+<PhoneFrame side caption="Calendar options: the First calendar and Second calendar pickers, with your weekend and the first day of the week below.">
+  <Shot id="tools/calendar-options" alt="Calendar options: the First calendar and Second calendar pickers, with your weekend and the first day of the week below." />
 </PhoneFrame>
 
 - **First calendar**: the default depends on your phone's region. That's the Bengali calendar in Bangladesh, era years in Japan, Hindu (Saka) in India, Hijri across much of the Arab world, and **None** where no second calendar is in common use. Choose from Bengali, Hijri, Chinese, Hebrew, Hindu (Saka), Persian (Solar Hijri), Buddhist (Thai solar), Japanese (era years), or None. Its day number is the one that also shows up inside each day cell. Buddhist and Japanese days line up one-to-one with Gregorian, so if you pick either the cell falls back to Second calendar's day number instead, where that one has its own.

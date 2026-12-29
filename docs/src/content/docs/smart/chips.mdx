@@ -14,7 +14,7 @@ Smart chips watch the last 48 characters before your cursor. The moment that tex
 The gear takes the text it answered out of your message on its way into the tool, because the tool types its own result in that spot. If you change your mind, close the tool without inserting anything and press backspace once: the first backspace puts `150 usd`, or `calculator`, back where it was. Typing anything first, or moving the cursor, gives up that undo. To keep the text every time, turn on **Keep the text when a chip opens its tool**; the tool's result then lands after your text.
 
 <PhoneFrame caption="Typing 12*8 puts a calc chip on the suggestion strip.">
-  {/* shot: smart/calc-chip */}
+  <Shot id="smart/calc-chip" alt="Typing 12*8 puts a calc chip on the suggestion strip." />
 </PhoneFrame>
 
 ## Doing the math
@@ -41,6 +41,8 @@ The usual chip shows the sum, `2+4 → 6`, with a smaller `=6` part beside it. T
 - `→6` replaces the sum with the answer, along with any spaces after it and an `=` you typed.
 
 Where the strip reads from the right, as it does for Arabic, Hebrew and Urdu unless you turn that off, `=6` is on the right and the arrow becomes `←`. A screen reader says "Add =6" and "Replace with 6". A narrow strip leaves out the Calculator button. A long answer is shortened to two decimals with a `~` in front, then drawn smaller, then cut off, but a tap always types all of it.
+
+<Shot id="smart/two-for-sum-chip" alt="The sum 2+4 typed, with one chip for the answer and one for the whole sum." />
 
 Both chips check the text before they type. If the sum in front of the cursor has changed, the cursor has moved to other text, something is selected, or the app won't let the keyboard read the box, nothing is typed and the chips go away. `=6` also types nothing when an `=` comes next, or when the text after the cursor would carry on the sum, as `5` would after `2+4`. Backspace and the app's undo work the same way as they do after the usual chip.
 
@@ -69,6 +71,8 @@ The chip's gear icon opens **Calculator** with your expression prefilled. Result
 </PhoneFrame>
 
 Type an amount next to a currency (`150 usd`, `150$`, `$150`, or `150 dollars`) and the strip converts it into your other currency. Symbols, spelled-out words and 3-letter codes all work. Big amounts can be written the short way or the long way: `1.5k usd`, `2m dollars`, `3 crore taka`, `2 million dollars`, even `1 thousand 500 dollars`. `k`, `m` and `b` are thousand, million and billion, and `lakh` and `crore` work as well. If what you typed is already in your target currency, the chip flips and converts the other way, so either side of your currency pair gets an answer. The result shows a currency's name rather than its code (`Taka`, not `BDT`), unless you pick the symbol (`৳18,000.00`) or the code under **Write the result as** in the [Currency converter](/tools/utilities/) options. If exchange rates haven't loaded yet, the chip shows a brief spinner while they fetch. In the F-Droid edition it reads **Get the rate** instead and fetches only when you tap it, unless **Fetch rates as you type** is on in the [Currency converter](/tools/utilities/) options.
+
+<Shot id="smart/unit-chip" alt="The text &quot;10 km&quot;, with the same distance in miles on a chip." />
 
 To convert into another currency, name it after `to`, `in`, `into` or `as` (new in 0.6.9): `1 USD to CAD` offers `1.37 CAD`, and `$20 in euros` works too. The pair you last picked in the converter stays as it was. The answer has the code when the name alone could be several currencies, as Dollar and Pound can.
 
@@ -102,7 +106,11 @@ From the next version after 0.6.9, the text boxes of the keyboard's own tools ha
 
 Type a long run of digits on its own, like `1234567`, and the strip offers it back with separators in place. Tap the chip and the grouped number replaces what you typed.
 
+<Shot id="smart/number-grouping-setting" alt="The Group long numbers setting with its grouping style." />
+
 Which grouping you get follows the language you're typing in. English and most other languages get thousands, so `1234567` reads as `1,234,567`. Bangla, Hindi, Urdu, Nepali, Tamil and the other South Asian languages get the lakh and crore grouping, where only the last group holds three digits: `1,00,000`, `10,00,000`, `1,00,00,000`. **Grouping style** in [Options](#options) fixes one of the two if you'd rather not have it follow the language.
+
+<Shot id="smart/number-group-chip" alt="The number 1234567, with a chip that puts the commas in." />
 
 A number typed in Bangla digits comes back in Bangla digits, and a decimal point you've already typed carries its fraction through untouched, so `1234567.89` offers `1,234,567.89`. The chip is drawn like the calculation and conversion chips, and its gear opens the Calculator with the number loaded.
 
@@ -111,6 +119,8 @@ This chip is deliberately hard to trigger, since most long digit runs are not am
 ## Colour codes
 
 With [WM Chroma](/tools/wm-chroma/) installed, a colour code typed at the end of your text gets a chip of its own: a hex code with its `#` (`#3b82f6`, `#fff`, `#3b82f6cc`) or a CSS colour such as `rgb(59 130 246)`, `hsl(…)` or `oklch(…)`. The chip shows the colour as a swatch, its name, and the same colour written another way. Tap it and that version replaces the code you typed. Press and hold it to step through the other formats.
+
+<Shot id="smart/colour-chip" alt="The color code #3366cc, with a chip that shows the color and its RGB values." />
 
 The keyboard only spots the code. WM Chroma reads it, names it and writes the other formats, using the formats and the name list chosen in its own settings, so the chip offers what WM Chroma's colour sheet shows. The gear opens the [WM Chroma tool](/tools/wm-chroma/).
 
@@ -131,6 +141,8 @@ Each tool's own settings list the words that open it, and let you change or clea
 <SettingsPath path="Typing / Smart chips / Search shortcuts" />
 
 Type a shortcut and then what you're looking for, and a narrow chip offers that search. `@gif happy birthday` offers a GIF search for "happy birthday". A tap on the chip takes the shortcut and your words out of the text and opens the tool already searching. It works like calling a Telegram inline bot by name, without leaving the keyboard.
+
+<Shot id="smart/search-shortcuts-list" alt="The Search shortcuts switch and the list under it, where @gif searches GIFs and @wiki searches Wikipedia." />
 
 | Shortcut | Searches |
 | --- | --- |
@@ -155,6 +167,8 @@ The list is yours. Tap a shortcut to change it or what it searches, swipe it awa
 
 Five more families watch for text that isn't a sum or a keyword but still sounds like a job a tool does. They ride the same master switch and each has its own toggle in [Options](#options).
 
+<Shot id="smart/date-words-chip" alt="The words &quot;3 weeks ago&quot;, with the date they mean on a chip." />
+
 - **Resolve dates.** A forward-pointing phrase (`tomorrow`, `next friday`, `aug 14`, `the 15th`, `in 3 days`) gets a wide chip showing the date it lands on. A tap keeps your phrase and appends the date in brackets, so "next friday" becomes "next friday (21 Aug)". On a phonetic layout such as Avro the chip only takes the room it needs while the word is still being spelled, and the word suggestions stay beside it, because they hold the word's spellings: tap a word for the word alone, or the chip for the word and the date. Up to 0.6.8 the chip covered the whole strip there. The gear opens the Calendar on that day. Only forward dates count unless **More date words** is on. The chip also reads the date words of your keyboard languages, from the date data Android already carries, so nothing is downloaded: `morgen`, `nächsten Freitag`, `dans 3 jours`, `14 de agosto`, `через 5 дней`, `明後日`, `আগামীকাল`, `خلال يومين` and the like in any language your phone knows. Capitals and accents don't matter (`ubermorgen`, `manana`), and digits can be in any script. A phrase in a non-Latin script is read in that script's main language even on an English keyboard, so a Bengali `আগামী শুক্রবার` works without Bengali turned on. In those languages the date in brackets is written that language's way, as in "morgen (Di., 11. Aug.)". A word that points both ways, like Hindi's कल (yesterday and tomorrow), gets no chip, and neither do the mornings in "guten Morgen" or "por la mañana". **Date chip formats** (advanced) writes the date your own way: type one or more [date patterns](https://developer.android.com/reference/java/text/SimpleDateFormat), separated by `|`, such as `EEE d MMM | yyyy-MM-dd`. The chip shows the first and a tap writes it, so "tomorrow" becomes "tomorrow (2026-11-04)" with `yyyy-MM-dd`. With more than one, hold the chip to switch to the next. Month and day names follow the phone's language. The chip has no time, so a lowercase `mm` counts as the month: `dd.mm.yyyy` and `dd.MM.yyyy` write the same date. A pattern that doesn't read leaves the chip's own wording.
 - **More date words** (off by default, under **Resolve dates**, advanced). It adds the English words that point back (`yesterday`, `last friday`, `last month`, `3 weeks ago`), `today`, longer spans (`in 2 years`, `next year`, `a decade ago`, `in a fortnight`, `a couple of weeks from now`), hours with the time they land on (`5 hours ago`, `in 10 hours`), and the holidays that keep their date: Christmas and Christmas Eve, Boxing Day, New Year's Eve and Day, Valentine's Day and Halloween. A holiday means the next one, or the last with `last` in front. "Merry Christmas" gets no chip. A bare length of time, `2 days`, keeps its `48 h` chip, and the date that many days from now is a second part on the right of it: tap that and the text becomes "2 days (Wed 30 Dec)". It starts off because "today" is a common word and a chip takes the place of the word suggestions. Added in 0.6.10.
 - **Answer weather questions.** `will it rain`, `how's the weather`, `how hot is it` and similar get a wide chip with the conditions on it. This one never types into your field, since the question was probably meant for the person you're writing to. Tapping it opens the Weather tool instead. It needs a weather location set, and shows a spinner while the forecast fetches. In the F-Droid edition it reads **Get the forecast** instead, and the first tap fetches the forecast rather than opening the tool, unless **Fetch the forecast as you type** is on in the Weather tool's options.
@@ -166,11 +180,15 @@ Five more families watch for text that isn't a sum or a keyword but still sounds
 
 Each only fires when the tool it would open is switched on under Tools. If one of these switches is on while its tool is off, a note under the switch names the tool, with a **Turn on** button that switches it back on. The narrow ones are hints rather than answers, so each gets one shot per field: once you type past a lookup or intent chip, that tool won't hint again until you move to another field. One wiring quirk is worth knowing. **GIFs for celebrations** sits inside **Translate hints** rather than beside it, so turning the translate hints off takes the celebration GIFs with them, while turning the GIFs off leaves translate alone.
 
+<Shot id="smart/weather-chip" alt="The question &quot;will it rain&quot;, with the forecast on a chip." />
+
 ## Calling or texting a contact
 
 <SettingsPath path="Typing / Smart chips / Call or text a contact" />
 
 Type the name of someone in your contacts and a narrow chip with their name and a phone icon comes up beside the word candidates. Tap the name and your phone app opens with their number already in the dialer, ready for you to press call. Tap the message button on the chip's right and your messages app opens addressed to them. **Message with**, under the same switch, sends that button to WhatsApp, Telegram or Signal instead, opened on the person's chat, or to **Ask every time**, which offers your messages app and every one of those three that is installed. A chat app that isn't installed falls back to your messages app. A number saved without its country code gets your phone's country's, so WhatsApp, Telegram and Signal open the right chat. The chip shows the number the way your phone writes numbers. The keyboard never places the call or sends anything itself, and the name you typed stays in your text, since you may have been writing it for the person you're chatting with.
+
+<Shot id="smart/contact-chip" alt="A contact's full name typed, with a chip to call or text them." />
 
 What counts as a name:
 
@@ -198,6 +216,8 @@ The switch is **off** by default, because plenty of app names are everyday words
 
 Type the first few words of a line from one of your [notes](/tools/notes/) and the strip offers the whole line, with the words you typed on the left and the line on the right. It can be any line of the note, not only the first one. From the next version after 0.6.9rc1 the words don't have to be the line's first ones either: `unexpected` brings up `== unexpected stops ==`, and `text_like` brings up `suggestible_text_like_this`. They have to start where a word does, or a part of one after a `_`, a dash or another mark, so `expected` finds neither. Both examples are one word, so they need **One word is enough** under [More line options](#more-line-options), and `text_like`, at nine characters, needs **8 characters are enough** as well. A line that starts with what you typed goes before one that has it further in. Tap it and the line takes the place of those words, written the way the note has it. The strip then offers the line after it in the note, which a tap puts on a line of its own, and so on down the note, so a poem, a speech or a set of steps goes into a chat one line at a time. Typing a whole line yourself works too, and so does pressing Enter after one: the chip then offers the next line without a line break before it. Blank lines in the note are skipped, and so are lists' marks: each item of a list is a line of its own, and goes in without its `- `.
 
+<Shot id="smart/note-line-chip" alt="The start of a line from a note, with the rest of the line on a chip." />
+
 The words are matched without regard to case or spacing, and a list, task, quote or heading mark at the start of a note's line (`- `, `1. `, `- [ ] `, `> `, `# `) is left out of both the match and the line that goes in. The start you type has to be on a line of its own in the field, ten characters long and two words at least, so a short word in a chat never pulls a line out of a note. It needs both, and the space between two words counts as a character: `right_chevron` is one word and `wmk bugs` is eight characters, so neither brings up a line until you change that in [More line options](#more-line-options). On a line of its own means the chip reads everything you've typed on the current line of the field, from the last time you pressed Enter (or from the start of the field), and all of it has to be found in the note's line. Type `Sure, here it is: to be, or not` on one line and the chip stays quiet, because `Sure, here it is:` isn't in the poem; press Enter after the colon and type `to be, or not` and it offers the line. A mark of your own under **Also end a line at**, below, starts a new line for this too. When several notes have a line that starts the same way, the first note in your list wins, so a pinned note comes first. When two lines of one note do, the higher one wins. From the next version after 0.6.9, when another note or clip has a line for the same words, the chip shows a next button (an arrow to a bar). Each tap offers the next of those lines, back to the first after the last, and a line that says exactly what an earlier one says is only offered once. Typing another letter starts again from the first. To get the word suggestions back instead, hold the chip: it goes, and from the next version after 0.6.9 it stays away while you go on typing the same line, rather than coming back at the next letter. The chip shows up to 400 characters of a long line, and a tap types all of it. The gear on the chip opens Notes. For a clip's line it's a **Show in history** button, which opens the clipboard at that clip, with the ones copied around it (in 0.6.9rc1 and earlier, a gear that opens the clipboard at the top). The words you typed stay.
 
 Three settings show under the switch while it is on. The third, **More line options**, is an advanced one and has [its own section](#more-line-options) below.
@@ -222,6 +242,8 @@ Each of these is off until you pick it, and you can pick several:
 
 The last two also let a shorter whole line bring up the next one. With **On the same line**, they count only where a line in the field starts, so a long word in the middle of a sentence doesn't bring up a line. A line that only came up because of them waits for the chips that answer something, such as sums, conversions, dates and the weather: if you type `tomorrow`, you get the date. It comes before lookups, hints, tool keywords and names.
 
+<Shot id="smart/note-lines-options" alt="The options for chips that offer lines from your notes." />
+
 A clip marked as sensitive is never read, even if you pinned it. A clip past its time isn't either. No clips are read in incognito mode or in a field that asks for it, such as a private tab, unless you turn on **Also in incognito**. That switch is an advanced one, off by default, and shows under More line options while Read clips too is picked. Nothing is typed until you tap the chip, but the chip does show a line from a clip on the screen, which is why it's off. In 0.6.8rc2 and earlier, clips were never read in incognito. Whatever it says, no clips are read in a password field, before you first unlock your phone after it starts, or while it's locked. Clips that aren't marked as sensitive are read, including the ones you copied with **Keep the keyboard's copies private** on. When you tap a line from a clip, the keyboard checks that the clip is still in your history, still allowed and hasn't been changed, and otherwise types nothing. The chip also goes when you delete its clip with the keyboard, when the clip expires, and when you turn on incognito, unless Also in incognito is on. The keyboard doesn't save which lines you use.
 
 ## Repeated text
@@ -229,6 +251,8 @@ A clip marked as sensitive is never read, even if you pinned it. A clip past its
 <SettingsPath path="Typing / Smart chips / Repeated text" />
 
 Type the same thing a few times in a row, `no no no`, `ok` on three lines, `hahaha`, and a narrow chip reads **Repeat "no"** with a small **×3** beside it. Keep typing the same word and the number ticks up instead of the chip reappearing. Tap the chip and the [Text repeat](/tools/utilities/#repeating-text) tool opens on that text, with the same separator you used and a count ready that at least doubles what you typed (three becomes ten). The copies you typed stay in the field until you press **Insert** there. What Insert does with them is the tool's own setting: by default it takes them out and writes the whole count in their place, so the field ends with exactly that many; **Add after them** leaves them and writes the count after, with the separator between.
+
+<Shot id="smart/repeat-chip" alt="The words &quot;ha ha&quot; typed, with a chip that repeats them." />
 
 What counts as a run:
 
@@ -282,8 +306,8 @@ Each detector has guards against the shapes of text that look like a trigger but
 
 <SettingsPath path="Typing / Smart chips" />
 
-<PhoneFrame side caption="Smart chips settings under Typing: master switch and the per-family toggles.">
-  <Shot id="smart/options" alt="Smart chips settings under Typing: master switch and the four per-family toggles." />
+<PhoneFrame side caption="Smart chips settings under Typing: the master switch, then a switch for each kind of chip.">
+  <Shot id="smart/options" alt="Smart chips settings under Typing: the master switch, then a switch for each kind of chip." />
 </PhoneFrame>
 
 - **Smart chips**: the master switch, default **on**. Turn it off and all thirteen chip families below go at once.

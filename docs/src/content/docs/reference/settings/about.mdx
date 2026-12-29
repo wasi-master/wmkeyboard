@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 About has its own group on the Settings home screen: one tap gets you the build you're running, every licence bundled into the app, and a diagnostics screen for pulling a shareable report when something needs debugging.
 
-<PhoneFrame caption="The About screen: Community, App, Updates, Data and diagnostics, Feedback, Settings app, Documentation, Share, Third party, and Word lists groups.">
-  <Shot id="reference/settings/about-screen" alt="The About screen: Community, App, Updates, Data and diagnostics, Feedback, Settings app, Documentation, Share, Third party, and Word lists groups." />
+<PhoneFrame caption="The top of the About screen, with the Community and App groups.">
+  <Shot id="reference/settings/about-screen" alt="The top of the About screen, with the Community and App groups." />
 </PhoneFrame>
 
 ## Joining the community
@@ -43,6 +43,8 @@ For a problem in one app's text field, add the [Debug info](#describing-a-text-f
 ### The feedback form
 
 **Send feedback** asks three things: whether it's a bug, an idea or a question, what you want to say, and, when the form was opened by a shake or a screenshot, whether to attach that screen. A picture of the screen comes with it, ticked, and you can untick it.
+
+<Shot id="reference/settings/about-feedback-form" alt="The feedback form with its question and its text box." />
 
 **Attach the diagnostics** adds the report from [Diagnostics](#diagnosing-a-problem) as a text file. It's off until you tick it, has no text you typed in it, and leaves the phone's system log out. Tick it for a crash, a panel that came up empty, or anything the keyboard did by itself.
 
@@ -80,7 +82,11 @@ The **App** group, under Community, holds six rows:
 
 Underneath the group, a caption spells out what the MIT licence means in practice: you can use, modify, and redistribute the app, provided the copyright notice and licence text travel with it.
 
+<Shot id="reference/settings/about-app-version" alt="The App group on the About screen, with the version." />
+
 ## Opening your data and diagnostics
+
+<Shot id="reference/settings/about-data" alt="The data and diagnostics group on the About screen." />
 
 The **Data and diagnostics** group, right under the updates, gathers the screens people come back to:
 
@@ -97,6 +103,8 @@ The **Data and diagnostics** group, right under the updates, gathers the screens
 ## Shaping the settings app
 
 The **Settings app** group sits further down, under Feedback, because its rows are set once and rarely touched again. The two launcher switches come last.
+
+<Shot id="reference/settings/about-settings-app" alt="The settings app group on the About screen." />
 
 - **App language** picks the language the app's menus and settings are shown in, separate from your phone's. See [Changing the app's language](#changing-the-apps-language).
 - **How you set the keyboard up** shows the two answers you gave the setup wizard, as *depth · languages*. "A good middle · Several languages", for instance, or "Not answered" if you skipped it. Depth is one of Keep it simple, A good middle, or Show me everything, and languages is One language or Several languages. These aren't decoration. They still decide how many tools get pinned, how the theme gallery is laid out, how much of the settings app shows until you pick a depth yourself, and which pages the wizard would show you. Tapping the row opens the wizard at that first question.
@@ -129,6 +137,8 @@ Every settings page has search and the favourites star in its top bar. This page
 - **Search** is the search button the bar always had. Turn it off to give its room back.
 
 Under the list, **Undo on each page** (on by default) is a different kind of button. Once you change something on a settings page, a history button appears in that page's top bar, beside the favourites button, and puts the page back the way it was when you opened it. It only shows after a change, and only for that page, which is why it can turn up even with every switch above off. Turn **Undo on each page** off and it never appears. Your changes are still kept in the change history either way. See [Undo and restore points](/reference/settings/backup/#undo-and-restore-points).
+
+<Shot id="reference/settings/about-top-bar" alt="The Top bar buttons page, with Undo, Redo and Settings home on." />
 
 Undo, Redo and the 10-minute undo work from the change history, so they need **Keep a change history** on, under <SettingsPath path="Data / Backup & restore / Undo and restore points" />, which it is unless you turned it off. A greyed-out button has nothing to do right now, and pressing it says so. A change made from the keyboard or while the app was closed has no page to go to, so it is undone where you are.
 
@@ -260,6 +270,8 @@ Automatic checks happen at most once every six hours, only while **Check for upd
 
 **Storage** breaks the app's disk use into named pieces and lets you delete them one at a time. At the top is a ring split three ways, App / Data / Cache, with your device's own free space underneath. Then the pieces themselves, in six groups: **The app itself**, **Downloads**, **Looks and add-ons**, **Your data**, **Caches**, and **The rest**. Rows with nothing in them are hidden until you tap **Show what uses nothing**.
 
+<Shot id="reference/settings/about-storage" alt="The Storage screen, with the space each part of the app takes." />
+
 The figures come from Android's own storage stats rather than from adding up file sizes, so they match what Settings → Apps → WM Keyboard reports, down to the block rounding. Every size on the screen is rounded up to your filesystem's block size, which the app reads from the device and which is 4 KB almost everywhere. That's why a thousand tiny sticker files "cost" more than their bytes. A device too old to report exact numbers gets an estimate, and says so.
 
 Tap a row to open that piece on its own: what it holds, how big each item in it is, and a delete button per item. **Free up N MB** at the top, which names the amount it would recover, clears every cache in one go and never touches anything you made. Deleting anything else asks first, in wording that matches what you'd lose. A cache is free to delete. A download can be fetched again. Something you made, or the keyboard learned, is gone for good.
@@ -301,6 +313,8 @@ The **Share** group, between Documentation and Third party, has up to three rows
 
 ## Documentation, third-party notices, and word lists
 
+<Shot id="reference/settings/about-third-party" alt="The third-party notices on the About screen." />
+
 Three more single-purpose groups surround Share at the bottom of the screen:
 
 - **Documentation** links to this documentation site (**User guide**) and to the privacy policy, both opening directly in your browser. The policy row goes to the page that is true of the APK you're holding, so the F-Droid build opens [Privacy policy (F-Droid edition)](/privacy/policy-fdroid/) and every other build opens [Privacy policy (Google Play edition)](/privacy/policy/). Its third row, **Setting links**, is covered [below](#copying-a-link-to-a-setting).
@@ -327,8 +341,8 @@ Rows with no fixed name have no link, and show no button and copy nothing on a h
 
 Tapping **Open-source licences** opens a three-group screen: everything bundled into the APK, data the app can download, and the online services its tools call. Tap a row with a bundled licence text and it opens in full, monospaced and horizontally scrollable, matching the licence viewer described above. Rows without a bundled text, mostly the online services, open the provider's terms in your browser instead.
 
-<PhoneFrame side caption="The open-source licences list, grouped by bundled components, downloadable data packs, and online services.">
-  <Shot id="reference/settings/licenses-screen" alt="The open-source licences list, grouped by bundled components, downloadable data packs, and online services." />
+<PhoneFrame side caption="The open-source licences list, opening on the parts inside the app.">
+  <Shot id="reference/settings/licenses-screen" alt="The open-source licences list, opening on the parts inside the app." />
 </PhoneFrame>
 
 **Inside the app** always lists AndroidX & Jetpack Compose, Kotlin/coroutines/serialization, Coil, OkHttp & Okio, ZXing, and PyMini (the interpreter plugins run on), all Apache-2.0 or MIT, plus the parts of Python's standard library that interpreter carries (PSF License) and Harper and its Rust dependencies (grammar checking). Outside the F-Droid build <Flavor edition="google" /> it adds Google ML Kit (handwriting and scanning), LiteRT-LM (the local AI models), and LiteRT plus OpenAI Whisper and whisper_android (offline speech-to-text). The <Flavor edition="fdroid" /> build doesn't link those features, so their licences don't apply to it. A Play build adds one more, Play In-App Updates. It isn't open source, so it opens Google's SDK terms in your browser rather than a bundled text. Every build also lists Unicode CLDR, emoji & Han data (the Han part is the character levels of the 通用规范汉字表 that Pinyin ranks rare characters by), gemoji, Keyman keyboard layouts, the Khipro layout rules, desktop Avro's data behind the Avro candidate list (ibus-avro, MPL-1.1), OpenCC, the LSHK Jyutping table, the bundled editor colour palettes (Dracula, Nord, Solarized, Catppuccin, Tokyo Night), Google Fonts, and Inter & Manrope. Those last two are the faces the settings app itself is set in. They ship as files in the APK, so they carry their own notice rather than the generic one. Last comes Noto Emoji (Apache-2.0), whose drawings, converted to vector shapes, are the art in the dynamic sticker templates.

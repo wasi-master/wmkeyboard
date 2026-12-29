@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Sherpa runs [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), k2-fsa's speech toolkit, on your phone. Most of its models are streaming transducers: they decode while you speak, so the words go into the field as you say them, the way the phone's own recognizer does it, and nothing waits for the end of the phrase. Most languages have a model of their own; one Zipformer covers eight languages, and NVIDIA's Nemotron 3.5 covers 28. The rest of the list are whole-phrase models, which write each phrase at the pause after it: Dolphin for 39 languages, most of them Asian and Middle Eastern, Parakeet Redux for 25 European ones, GigaAM for Russian and English, SenseVoice, Moonshine's models for languages other than English, and a few made for one or two languages. Once a model is downloaded, no audio leaves the phone. The same runtime also reads text aloud: see [Read back and offline voices](/tools/read-back/). A language with no model on the phone uses the system recognizer instead.
 
@@ -53,6 +54,8 @@ Offline Sherpa runs [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), k2-fsa
 | Punctuation (English) | punctuation and capitals for English; see below | 8 MB | |
 
 The sizes include Silero VAD (2 MB), a small voice detector every model carries so that deleting one never breaks another.
+
+<Shot id="tools/sherpa-models" alt="Sherpa's own screen, with the languages and models it can download." />
 
 Dolphin's 39 languages are Mandarin (and 22 Chinese dialects), Japanese, Thai, Russian, Korean, Indonesian, Vietnamese, Cantonese, Hindi, Urdu, Malay, Uzbek, Arabic, Persian, Bangla, Tamil, Telugu, Uyghur, Gujarati, Burmese, Filipino, Kazakh, Odia, Nepali, Mongolian, Khmer, Javanese, Lao, Sinhala, Pashto, Punjabi, Kabyle, Bashkir, Kashmiri, Tajik, Sundanese, Marathi, Kyrgyz and Azerbaijani.
 

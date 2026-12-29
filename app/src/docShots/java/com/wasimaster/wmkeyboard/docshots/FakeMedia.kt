@@ -1,10 +1,11 @@
 package com.wasimaster.wmkeyboard.docshots
 
 import android.content.ContentProvider
+import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.res.AssetFileDescriptor
 import android.database.Cursor
-import android.database.MatrixCursor
+import android.database.sqlite.SQLiteDatabase
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -24,7 +25,8 @@ import java.io.File
 /**
  * A photo library for the gallery tool's pictures: MediaStore's authority
  * answered by a provider that lists a dozen made-up photos and two videos,
- * and draws each one (sky, sun, hills) when its thumbnail is asked for.
+ * filtered and sorted as the query asks, and draws each one (sky, sun, hills)
+ * when its thumbnail is asked for.
  * Nothing here is anyone's photo.
  */
 internal fun Seed.photoLibrary() {
@@ -62,27 +64,25 @@ private val LIBRARY = listOf(
     FakeMedia(114, "IMG_20260921_191506.jpg", "Camera", 56),
 )
 
+/** The MediaStore columns the photos have; any other one asked for reads as null. */
+private val COLUMNS = listOf(
+    "_id", "media_type", "mime_type", "_display_name", "width", "height", "_size", "date_added", "date_modified",
+    "datetaken", "orientation", "duration", "bucket_id", "bucket_display_name", "relative_path", "is_favorite", "_data",
+)
+
 class FakeMediaProvider : ContentProvider() {
 
     override fun onCreate(): Boolean = true
 
-    override fun query(uri: Uri, projection: Array<out String>?, queryArgs: Bundle?, cancellationSignal: CancellationSignal?): Cursor =
-        rows(uri, projection)
-
-    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor =
-        rows(uri, projection)
-
-    private fun rows(uri: Uri, projection: Array<out String>?): Cursor {
-        val columns = projection?.takeIf { it.isNotEmpty() }?.map { it }?.toTypedArray()
-            ?: arrayOf(MediaStore.Files.FileColumns._ID)
-        val cursor = MatrixCursor(columns)
-        val one = uri.lastPathSegment?.toLongOrNull()
+    /** [LIBRARY] as a table, so a query's own SQL picks the rows: an album, photos alone, a page. */
+    private val library: SQLiteDatabase by lazy {
         val now = System.currentTimeMillis()
-        for (m in LIBRARY) {
-            if (one != null && one != m.id) continue
-            val taken = now - m.daysAgo * 86_400_000L
-            cursor.addRow(
-                columns.map<String, Any?> { c ->
+        SQLiteDatabase.create(null).apply {
+            execSQL("CREATE TABLE media(${COLUMNS.joinToString(",")})")
+            LIBRARY.forEachIndexed { i, m ->
+                // A minute apart within a day, so newest first is the order of the list.
+                val taken = now - m.daysAgo * 86_400_000L - i * 60_000L
+                val row = COLUMNS.map<String, Any?> { c ->
                     when (c) {
                         "_id" -> m.id
                         "media_type" -> if (m.video) 3 else 1
@@ -102,10 +102,46 @@ class FakeMediaProvider : ContentProvider() {
                         "_data" -> "/storage/emulated/0/DCIM/${m.name}"
                         else -> null
                     }
-                }.toTypedArray(),
-            )
+                }
+                execSQL("INSERT INTO media VALUES(${COLUMNS.joinToString(",") { "?" }})", row.toTypedArray())
+            }
         }
-        return cursor
+    }
+
+    override fun query(uri: Uri, projection: Array<out String>?, queryArgs: Bundle?, cancellationSignal: CancellationSignal?): Cursor =
+        rows(
+            uri, projection,
+            queryArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION),
+            queryArgs?.getStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS),
+            queryArgs?.getString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER),
+            queryArgs?.takeIf { it.containsKey(ContentResolver.QUERY_ARG_LIMIT) }
+                ?.let { "${it.getInt(ContentResolver.QUERY_ARG_OFFSET)},${it.getInt(ContentResolver.QUERY_ARG_LIMIT)}" },
+        )
+
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor =
+        rows(uri, projection, selection, selectionArgs, sortOrder, null)
+
+    private fun rows(
+        uri: Uri,
+        projection: Array<out String>?,
+        selection: String?,
+        selectionArgs: Array<out String>?,
+        sortOrder: String?,
+        limit: String?,
+    ): Cursor {
+        val columns = projection?.takeIf { it.isNotEmpty() }?.map { it } ?: listOf(MediaStore.Files.FileColumns._ID)
+        val one = uri.lastPathSegment?.toLongOrNull()?.let { "_id=$it" }
+        val where = listOfNotNull(one, selection?.takeIf { it.isNotBlank() }).joinToString(" AND ") { "($it)" }
+        return library.query(
+            "media",
+            columns.map { if (it in COLUMNS) it else "NULL AS $it" }.toTypedArray(),
+            where.ifEmpty { null },
+            selectionArgs?.map { it }?.toTypedArray(),
+            null,
+            null,
+            sortOrder ?: "datetaken DESC",
+            limit,
+        )
     }
 
     override fun openTypedAssetFile(uri: Uri, mimeTypeFilter: String, opts: Bundle?, signal: CancellationSignal?): AssetFileDescriptor =

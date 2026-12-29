@@ -22,6 +22,8 @@ Plug in a Bluetooth or USB keyboard and WM Keyboard keeps running underneath rat
 
 With **Process the physical keys** on (the default), a key you press on a physical keyboard runs through the same code path as a tap on the screen. Phonetic layouts transliterate as you go, words compose for suggestions, autocorrect fires on <KeyCap>Space</KeyCap>, and <KeyCap>⌫</KeyCap> undoes a swipe or a correction instead of just deleting a character. **Wrap the selection with brackets** carries over too, and it's on by default: select some text, type a bracket (either half) or a quote on the physical keyboard, and it wraps the selection the same way a tap would.
 
+<Shot id="typing/hardware-screen" alt="The Physical keyboard page, with Process the physical keys at the top." />
+
 Turn the toggle off and physical keys type their raw characters straight into the field. The keyboard's own layout owns input entirely from there, and correction is the system's business rather than WM Keyboard's.
 
 Two things stay true no matter how this toggle is set:
@@ -38,7 +40,7 @@ One soft-keyboard-only behavior is worth knowing: a bare press of the physical <
 <SettingsPath path="Typing / Physical keyboard / Tool shortcuts list" />
 
 <PhoneFrame side caption="Hotkey badges under the toolbar icons after double-tapping Ctrl.">
-  <Shot id="typing/hardware-tool-picker" alt="The tool-picker overlay after double-tapping Ctrl, showing the bound letters." />
+  <Shot id="typing/hardware-tool-picker" alt="Hotkey badges under the toolbar icons after double-tapping Ctrl." />
 </PhoneFrame>
 
 **Tool shortcuts** (on by default) let you open any tool without touching the screen at all. Double-tap <KeyCap>Ctrl</KeyCap>, a combination nothing else uses, and every button on the keyboard sprouts a small badge under its icon showing the key that operates it. Press that key and the button fires. Press nothing and the badges disappear on their own.
@@ -64,6 +66,8 @@ The badges spell their modifier out, `Ctrl+2` and `Shift+Q`, because those are t
 <SettingsPath path="Typing / Physical keyboard / Ctrl + number opens a toolbar tool" />
 
 The toolbar's numbers also work as a direct chord, so the common tools are one keystroke away rather than three. <KeyCap>Ctrl</KeyCap>+<KeyCap>1</KeyCap> is the toolbox button, <KeyCap>Ctrl</KeyCap>+<KeyCap>2</KeyCap> the first tool after it, and so on to <KeyCap>Ctrl</KeyCap>+<KeyCap>0</KeyCap> for the tenth button. Anything past the tenth stays reachable through the toolbox.
+
+<Shot id="typing/hardware-digit-chord" alt="The setting that lets Ctrl and a number open a toolbar tool." />
 
 That's the one setting here worth a second thought before you leave it on. Browsers and editors use <KeyCap>Ctrl</KeyCap>+number to switch tabs, and while you're writing in a text field the keyboard takes the key first. Turn it off and the same numbers still work after the leader key.
 
@@ -124,6 +128,8 @@ Off by default, and worth turning on for a keyboard built for a Mac. With it on,
 
 Hold <KeyCap>Shift</KeyCap> with any of the moves to select instead. <KeyCap>Ctrl</KeyCap> keeps its usual meaning throughout. On a Mac it's a separate modifier with its own habits, and an app that already handles <KeyCap>Ctrl</KeyCap>+<KeyCap>C</KeyCap> should keep getting it. Every other Command chord (<KeyCap>⌘</KeyCap>+<KeyCap>F</KeyCap>, <KeyCap>⌘</KeyCap>+<KeyCap>S</KeyCap>) goes straight to the app, and some devices let the system claim a few Command chords, which never reach the keyboard to be remapped at all.
 
+<Shot id="typing/hardware-mac-shortcuts" alt="The macOS shortcuts setting on the Physical keyboard page." />
+
 One deliberate difference from the on-screen long-press shortcuts: <KeyCap>⌘</KeyCap>+<KeyCap>C</KeyCap> with nothing selected does nothing, rather than selecting the whole field first. That's what every other keyboard on a Mac does, and quietly copying a half-written message is a poor surprise.
 
 ## Switching language
@@ -147,6 +153,8 @@ Anything pressed with <KeyCap>Ctrl</KeyCap> or <KeyCap>Alt</KeyCap> keeps the ph
 <SettingsPath path="Typing / Physical keyboard / Physical keyboard layout" />
 
 What each key types normally comes from the phone: the physical-keyboard layout chosen in Android's settings. If the right one isn't in that list, choose it here and WM Keyboard reads the keys itself, AltGr and accent keys included. The default is **Set on the phone**.
+
+<Shot id="typing/hardware-physical-layout" alt="The Physical keyboard layout setting, where you say which layout the keyboard was made for." />
 
 **Portuguese (Portugal)** is the layout Windows calls Portuguese, the one printed on keyboards sold in Portugal:
 
@@ -195,9 +203,13 @@ The suggestion strip can't be tapped while you're typing on a physical keyboard,
 
 In practice the strip is what sets the ceiling, not the digits. It draws between two and six chips (<SettingsPath path="Typing / Suggestions" />, **Number of suggestions**, three out of the box), so the numbers only ever run as far as the words you can actually see.
 
+<Shot id="typing/hardware-suggestion-numbers" alt="The Number keys select suggestions setting on the Physical keyboard page." />
+
 <SettingsPath path="Typing / Physical keyboard / Show the suggestion numbers" />
 
 In **Alt + number** mode the strip is the one surface that wears its badges all the time: a small `Alt+1`, `Alt+2`, `Alt+3` under the words, for as long as a physical keyboard is attached. That's on by default, and you can turn it off if you'd rather have the clean strip. **After the shortcut key** has no equivalent, because a bare <KeyCap>1</KeyCap> does nothing until the leader is pressed, so its numbers only appear once it is.
+
+<Shot id="typing/hardware-numbered-suggestions" alt="Suggestions with a number on each while a physical keyboard is connected." />
 
 The numbers count slots, left to right, not the engine's ranking. That matters if you use <SettingsPath path="Typing / Suggestions / Best suggestion in the middle" />, which draws the runner-up first: the strip still reads 1, 2, 3 across, and <KeyCap>Alt</KeyCap>+<KeyCap>1</KeyCap> commits the leftmost word you can see rather than the one the engine ranked first.
 
@@ -206,6 +218,8 @@ The numbers count slots, left to right, not the engine's ranking. That matters i
 <SettingsPath path="Typing / Physical keyboard / Pick mode key" />
 
 Pick mode drops the modifier altogether. Choose a **Pick mode key**, press it once, and the bare number row picks suggestions: <KeyCap>1</KeyCap> takes the leftmost word, <KeyCap>2</KeyCap> the next, and <KeyCap>0</KeyCap> the tenth. To type a number while pick mode is on, hold <KeyCap>Shift</KeyCap> with it. <KeyCap>Shift</KeyCap>+<KeyCap>Alt</KeyCap> with a number types the symbol printed on that key, the one plain <KeyCap>Shift</KeyCap> would normally give you, read from your keyboard's own layout. Press the pick mode key again to turn the mode off. A short message says which way it went, and the strip numbers its words with bare digits for as long as the mode is on.
+
+<Shot id="typing/hardware-pick-mode-key" alt="The Pick mode key setting on the Physical keyboard page." />
 
 The key can be any chord with <KeyCap>Ctrl</KeyCap>, <KeyCap>Alt</KeyCap>, <KeyCap>Shift</KeyCap> or <KeyCap>Meta</KeyCap>, a double-tapped modifier, or <KeyCap>F1</KeyCap> to <KeyCap>F12</KeyCap> or <KeyCap>Insert</KeyCap> on its own. It can't be the shortcut key that opens the tools. There's no pick mode key until you set one.
 
@@ -253,6 +267,8 @@ A related setting lives elsewhere. <SettingsPath path="Appearance / Toolbar / On
 ### Show the keys again
 
 With only the toolbar showing, a keyboard button sits at the far end of the toolbar. Tap it and the on-screen keys come back, for when the physical keyboard is folded away or out of reach. Tap it again (it now shows a hide-keyboard icon) and they go away. On the physical keyboard, the shortcut key and then <KeyCap>Space</KeyCap> does the same thing.
+
+<Shot id="typing/hardware-auto-show" alt="The Show the keyboard for shortcuts setting." />
 
 You don't have to put the keys away yourself. The next key you type on the physical keyboard hides them again, the way Gboard does. Shortcuts, arrow keys and modifiers don't count, only keys that type. If you'd rather keep the keys up until you tap the button, turn off <SettingsPath path="Appearance / Toolbar / Hide the keys when I type on the hardware keyboard" />.
 

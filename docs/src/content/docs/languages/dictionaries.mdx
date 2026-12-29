@@ -11,8 +11,8 @@ import Shot from '@components/Shot.astro';
 
 Most languages ship with no word list at all: suggestions come only from what you type. A downloadable dictionary adds instant completions in your chosen size, and protects its own words from autocorrect, entirely offline once it's on the device. The exception is the common typos a big list contains, such as "thw", which are still corrected (see [Autocorrect](/smart/autocorrect/)).
 
-<PhoneFrame caption="A language's Dictionaries section: the word list, emoji keywords and word pairs, each with a checkbox or a Download button.">
-  <Shot id="languages/dictionary-download-row" alt="A language's Dictionary section: the built-in note, a size tier, and the Download button." />
+<PhoneFrame caption="A language's Dictionaries section, with Download buttons for the word list and the emoji keywords.">
+  <Shot id="languages/dictionary-download-row" alt="A language's Dictionaries section, with Download buttons for the word list and the emoji keywords." />
 </PhoneFrame>
 
 ## What a dictionary changes
@@ -68,6 +68,8 @@ Download on the Word list row opens a dialog that asks how many of the most freq
 
 The source lists are sorted by frequency and downloaded over a streaming connection, so picking a smaller tier doesn't just trim the result: it stops the transfer early. Thai's full list is 4 million words and 41 MB compressed, but downloading Large only pulls the first 300,000 of them, a fraction of the total transfer. **Everything** is the one tier with no cap: it reads to the end of the list, which for a language like Thai means the whole 41 MB.
 
+<Shot id="languages/dictionary-size-dialog" alt="The dialog that downloads the French word list, with its sources and sizes." />
+
 A list keeps fewer words than it has lines, for two deliberate reasons:
 
 - **The one-timers are dropped** (Frequency lists only). The transfer stops at the first word that occurs only once in the source text. Those are overwhelmingly typos, names, and OCR noise, and letting them in would tell autocorrect that every misspelling is a real word.
@@ -110,6 +112,8 @@ The tier you pick here is remembered as the app-wide default, exactly as the fir
 ## Downloading, updating, and deleting
 
 Tap **Download** on the Word list row and choose a size to start it. Progress shows as an indeterminate bar rather than a percentage. A capped download stops before the file's full size, so there's no meaningful total to count up to. To cancel, tap the close icon while the download runs. The partial file is discarded and the row goes back to "Download."
+
+<Shot id="languages/dictionary-custom-screen" alt="The custom dictionaries screen with a word list imported for English." />
 
 Once a dictionary is downloaded, the row has a checkbox, a size button (above) and a delete button. Deleting removes the file for that language. English and Bangla fall back to their built-in list, and every other language falls back to learned words plus any imported custom list.
 

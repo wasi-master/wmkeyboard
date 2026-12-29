@@ -46,6 +46,8 @@ It follows the **Capitals from the word list** switch (see [Autocorrect](/smart/
 
 Turn on **Suggest contact emails** and type the start of an address anywhere in ordinary text. It takes three characters, so a letter or two never dumps the address book onto the strip. The strip offers matching full addresses from your contacts after the two best words. A name or a word you're typing always comes first, so the space bar and autocorrect never write an address in its place, and the address is still a tap away. Before 0.6.9 it took two characters and the address ranked first, so typing a contact's name put their email ahead of the name itself.
 
+<Shot id="smart/contact-email-suggestion" alt="A first name typed, with that contact's email address on the strip." />
+
 **Contact emails in email fields** is a separate toggle for fields the keyboard recognizes as email inputs specifically, and it works whether **Suggest contact emails** is on or off. Turn on only this one to have contact addresses in email fields and nowhere else. Those fields keep no composing buffer the way an ordinary text field does, because letters you type there commit straight to the field one at a time. That leaves the everyday word-completion engine with nothing to work with, independently of <SettingsPath path="Typing / Suggestions / Suggestions in every field" />. This setting makes an exception for contact-email completions only. It reads the address-in-progress straight from the field instead of from a composing buffer, and offers matches once you've typed two characters. It needs the master **Suggestions** switch on, and it stands down in a password field like everything else. Before 0.6.9 it was called **Contact emails in email fields too** and only worked while **Suggest contact emails** was on; if you had that on, this one starts on too.
 
 Tapping a suggested email in an email field commits the whole address with no trailing space, since an address is usually the entire field. It also stays out of your personal dictionary, because an address isn't treated as a word to learn.
@@ -62,6 +64,8 @@ It learns only from fields that call themselves email fields, never from ordinar
 
 Turn on **Suggest email services after @** (since the next version after 0.6.9) and typing a name and `@` puts `@gmail.com`, `@outlook.com`, `@hotmail.com`, `@yahoo.com` and `@icloud.com` on the strip. Going on with the first letters brings up the others: `john@pr` offers `@proton.me` and `@protonmail.com`. Tap one and the address is finished, with no space after it. It works in email fields and in ordinary text.
 
+<Shot id="smart/email-domain-suggestion" alt="An email address typed up to the @, with common email services on the strip." />
+
 While **Remember email addresses you type** is on, the services in the addresses you've typed come first, so an address at your work or school is there too. An `@` with nothing in front of it, as in a mention, offers nothing, and so does one after a service that isn't on the list.
 
 ### App names in the strip
@@ -71,6 +75,8 @@ Turn on **Suggest app names** and installed-app labels complete the same way con
 ### Words from the clipboard and your notes
 
 Since 0.6.8, two more sources work the same way for text you keep near at hand. **Suggest words from the clipboard** reads your 40 most recent text clips, pinned ones included, and **Suggest words from your notes** reads your notes. Both are off by default and need no permission.
+
+<Shot id="smart/clipboard-word-suggestion" alt="The start of a place name, completed from text that was just copied." />
 
 A word from one of them completes after its first two letters, so a name, a book title or an order number you copied a minute ago is one tap away: copy "Read Laxmikant chapter 5", type `la`, and Laxmikant is on the strip. Once you type two words of a copied passage or a note, the word that came next in it shows as the next word, so `Read Laxmikant` offers `chapter`. A word no word list knows chains on after one word, the way a contact's surname follows the first name. A common word like *the* never chains on by itself, or whatever followed it in a note would follow every *the* you type. These words rank above app names and below contact names, and autocorrect never changes one.
 
@@ -92,6 +98,8 @@ Clips marked as sensitive, locked notes and notes in the trash are never read. N
 | Suggest words from your notes | Off | Nothing |
 
 Turning on any of the three contact toggles requests the Contacts permission the first time, if it isn't already granted. Turning a toggle back off never prompts for anything. All three use the same Android permission, so granting it for one covers the others automatically. App-name suggestions need no permission at all. They're covered by the app's existing ability to list installed launcher activities.
+
+<Shot id="smart/contacts-settings" alt="The settings for suggesting contact names, contact emails and addresses you typed." />
 
 Turning any of these three off clears its in-memory index immediately. There's no lingering suggestion from data the keyboard is no longer supposed to be reading.
 

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 A dynamic sticker is a template drawn with the words you type. Type "thank you" and the sticker row can offer a burst of colour with THANK YOU across it, a balloon, a ribbon; type a caption into a meme template and it comes out with your words in its font, sized to fit. Everything is drawn on your phone. Nothing you type is sent anywhere to make them.
 
@@ -17,6 +18,8 @@ They are off by default. Turn on **Dynamic stickers** at the top of that page to
 
 When the whole message before the cursor is short and a template suits it, the sticker row shows that template drawn with your message. Tap one to send it. With **After you send one** set to **Remove the typed text** on the [sticker settings](/emoji/stickers/#stickers-as-you-type), the message leaves the text box once the sticker has gone out. Nothing is taken out until the sticker is drawn, so one that fails leaves your words alone. Text after the cursor means you are not at the end of a message, so nothing is offered then.
 
+<Shot id="emoji/dynamic-while-typing" alt="The While you type settings of dynamic stickers, with what a template may match." />
+
 What counts as suiting the message is yours to choose:
 
 - **Templates for the whole message** are made for exactly what you typed: a "Thank you" template for "thank you", "thanks" or "thx".
@@ -25,6 +28,8 @@ What counts as suiting the message is yours to choose:
 - **Templates for any words** suit any text. **After a match** (the default) adds them to the row only when something above matched first. **Always** offers them for every short message, and **Never** leaves them in the panel.
 
 **Longest message** (6 words by default) and **How many to offer** (8) cap the row. Memes stay out of it unless **Memes in the row too** is on, and a meme with a photo in it never shows there, since it needs a photo first. **Moving in the row** plays the animated templates where they sit instead of showing their still.
+
+<Shot id="emoji/dynamic-while-typing-row" alt="The words &quot;happy birthday&quot; typed in a chat, with stickers that say them above the keyboard." />
 
 **How the row looks** has the same three choices as your own stickers: on the strip beside the words, one chip, or a row of their own over the keys. **Beside your own stickers** decides the order when your own stickers or [emoji mixes](/emoji/mixes/) match too: after them in the same row, first, or only when nothing else matches.
 
@@ -56,9 +61,13 @@ Text in a script a template's font lacks, such as Bengali or Arabic, is drawn wi
 
 The built-in templates are drawn in DynaPuff, and the memes in Anton. Both are free fonts under the SIL Open Font License. They are not part of the app: the **Fonts** group downloads each one once, about 200 KB, into your font library, where every template finds it by name. Until then templates use a bold font of the phone's own.
 
+<Shot id="emoji/dynamic-fonts" alt="The fonts dynamic stickers can use, some still to download." />
+
 ## Packs
 
 Templates come in packs. The **Packs** group lists the built-in pack, the packs you made or imported, and the packs your feeds downloaded, each with a switch. Tap a pack to see its templates, each with its own words, or drawn with any words you type into **Try it with**. Tap a template to switch it off, star it, open it in the builder, or copy it into your own templates. In a pack of your own you can also move templates up, delete them, add templates from a file, rename the pack, export it, or delete it.
+
+<Shot id="emoji/dynamic-packs" alt="The packs of templates that come with the keyboard." />
 
 **Import a file** takes:
 
@@ -73,11 +82,15 @@ A Lottie document with text in it is enough to be a template. Its text layers be
 
 A feed is a link to a list of packs. **Add a feed** takes one link or several, one per line, `https://` only. Two kinds are read: a Dynamic stickers feed, which lists our own packs, and the zip-set manifest some template sets are published with, which names a base address and the zips that make up one set. The keyboard downloads what the feed lists, checks each file against the checksum the feed gives, and installs it. None is added for you.
 
+<Shot id="emoji/dynamic-feeds" alt="The Feeds group, where you add a link that brings new templates." />
+
 Tap a feed to refresh it, open its packs, or remove it along with its packs. A feed's packs are replaced whenever it is refreshed, so make changes to a copy. **Check feeds every week** looks at each feed once it is a week old, on Wi-Fi only. Downloads show in the [network activity log](/privacy/network-activity/) as Dynamic sticker feeds, and wait for your say-so while [data saver](/privacy/data-saver/) holds downloads.
 
 ## The builder
 
 The builder makes a template from layers on a square canvas. The canvas stays at the top of the screen while the settings under it scroll; drag its bottom corners to make it smaller, or double-tap a corner to bring it back to full size. Under it are undo and redo, play and pause, a row with every layer in the list's order, each drawn on its own, and **Save**. Tap a layer in the row to select it, and tap the selected one to jump to its settings.
+
+<Shot id="emoji/dynamic-builder" alt="The sticker builder, open on a new template." />
 
 **Add a layer** opens a list of the kinds of layer, each with a line on what it is for:
 
@@ -103,6 +116,8 @@ Your own packs travel in a [backup](/privacy/backup/) as the **Dynamic sticker t
 ## Settings
 
 Dynamic stickers are part of the **Stickers, GIFs and emoji mixes** bundle on [Extensions](/reference/settings/extensions/).
+
+<Shot id="emoji/dynamic-settings" alt="The Dynamic stickers screen with the feature turned on." />
 
 | Setting | Default | What it does |
 |---|---|---|

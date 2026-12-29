@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The **Remote** tool turns the keyboard into a TV remote. It reaches a TV in one of two ways. Phones with an infrared emitter (many Xiaomi, Redmi and POCO phones, some Honor and Huawei ones, older Samsung and LG flagships) send the TV's own infrared codes, pointed at the TV like the remote that came with it. Every phone can also reach a TV on the same Wi-Fi, over the network protocols Android TV, Google TV, Samsung, LG and Roku build in. Nothing goes to the internet either way.
 
@@ -21,6 +22,8 @@ Open **Remote** from the toolbox. Your remotes are chips along the header; tap o
 
 Hold volume, channel or an arrow and it repeats. A button the remote has no code for is greyed out: a Roku has no input button, and some infrared code sets lack Home or Menu. Infrared files you imported keep their other buttons, and those follow as chips under the pad.
 
+<Shot id="tools/remote-pad" alt="The Remote panel for a TV called Living room TV: power, volume, channel and the arrows around OK." />
+
 A network remote connects when the panel opens on it and lets go when the panel closes, another remote is picked or the keyboard goes away, so the keyboard holds no connection to your TV while you type. A line over the pad says when it is connecting, when the TV isn't answering, or when it has to be paired again, with a button for each.
 
 ### Over an app, or full screen
@@ -30,6 +33,8 @@ Since 0.6.9 the remote also opens in a [floating box](/tools/overview/#tools-in-
 ## Adding a remote
 
 Remotes are added and paired on the tool's page, under <SettingsPath path="Tools / Remote" />, where a pairing code can be typed into a real text box. The page lists your remotes, and a tap on one renames it, changes its codes or pairs it again, or removes it.
+
+<Shot id="tools/remote-page" alt="The Remote tool's page with one remote on its list and the ways to add another." />
 
 ### Infrared
 
@@ -47,6 +52,8 @@ The shipped sets cover the TVs of 43 brands, picked from [Flipper-IRDB](https://
 ### On your Wi-Fi
 
 These rows need the TV and the phone on the same network.
+
+<Shot id="tools/remote-find" alt="The rows that look for a TV on the Wi-Fi or take its address." />
 
 - **Find TVs on this Wi-Fi** searches for a few seconds and lists what answered, with its name and model. Tap one to add it and pair it.
 - **Add by address** is for a TV the search doesn't find, by its address on your network (shown in the TV's network settings) and its kind.

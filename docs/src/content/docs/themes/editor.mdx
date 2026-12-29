@@ -12,7 +12,7 @@ import Shot from '@components/Shot.astro';
 The theme editor is where a single custom theme gets built: every color, the key shape, optional gradients, corner-radius overrides, and a live-animated background if you want one. Every field here applies and saves the instant you touch it. There's no separate save step.
 
 <PhoneFrame caption="The theme editor, with the live preview pinned above the color and shape controls.">
-  ![The theme editor, with the live preview pinned above the color and shape controls.](@assets/screens/themes/editor-live-preview.webp)
+  <Shot id="themes/editor-live-preview" alt="The theme editor, with the live preview pinned above the color and shape controls." />
 </PhoneFrame>
 
 ## Creating a theme
@@ -42,7 +42,7 @@ A theme starts as one look, and the row is just the one chip until you press Add
 At the top of the editor, a **Dark theme** switch and a row of swatches let you regenerate every color at once from a single seed:
 
 <PhoneFrame caption="Start from a color: the Dark theme switch and seed swatch row.">
-  ![Start from a color: the Dark theme switch and seed swatch row.](@assets/screens/themes/editor-seed-swatches.webp)
+  <Shot id="themes/editor-seed-swatches" alt="Start from a color: the Dark theme switch and seed swatch row." />
 </PhoneFrame>
 
 Tapping a swatch, or flipping Dark theme, recomputes the board, key, accent, and popup colors from that seed and shade. It preserves everything that isn't seed-derived, so a reseed doesn't erase work you've done elsewhere in the editor. Your background image and its opacity/blur, both gradients, the key shape, the key border color and width, the gesture-trail color, all three corner-radius overrides, and the animation type and speed all carry over untouched. Anything you hand-picked that *is* seed-derived (a manually recolored key-text or popup color, say) gets overwritten, since there's no way to tell "kept the default" apart from "picked to match."
@@ -118,6 +118,8 @@ The popup rows do nothing to a bubble you have coloured by hand under <SettingsP
 
 ### Board
 
+<Shot id="themes/editor-board-gradient-live" alt="A keyboard whose board runs from purple to orange behind dark keys." />
+
 - **Background** is the board's base color. It supports alpha, which starts to matter once a background image is set. See [Image backgrounds](/themes/backgrounds/) for the image picker, crop, opacity, and blur controls that live in this same section.
 - **Gradient background** is covered under [Gradients](#gradients) below.
 - **Navigation bar** fills the band below the bottom key row, where the phone's own gesture bar or navigation buttons sit. Auto leaves it on the board, the same as the [suggestion strip](#toolbar-strip-and-popups). Only the system's own band is painted. The extra space that **Bottom padding** (under <SettingsPath path="Layout & size / Size and position" />) adds above it belongs to the keyboard and stays on the board. On a phone with hardware navigation keys there is no band at all, so the color has nothing to paint and nothing changes.
@@ -129,6 +131,8 @@ The popup rows do nothing to a bubble you have coloured by hand under <SettingsP
 <SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Glass" />
 
 **Frosted glass** turns the theme's surfaces into see-through panes over a blurred backdrop, with a rim of light and a little grain. The section opens with a **Presets** row (Frosted, Clear, Mica, Smoked, Liquid), **Kind of glass** (Frosted, or Liquid with its **Refraction** and **Color split** sliders), then **Blur behind the keyboard** (Android 12 and later; the app under the keyboard shows through the board blurred), **Blur strength**, **Blur the keys behind popups**, **Board opacity without blur**, a row of **Glass surfaces** chips, **Behind the glass** (Auto, Image, Wallpaper or Nothing) with **Part of the wallpaper** and, on Android 12 and below, a **Use your real wallpaper** permission row, the three backdrop sliders (**Backdrop blur**, **Backdrop saturation**, **Backdrop brightness**), **Rim**, **Rim color** and **Grain**. [Frosted glass](/themes/glass/) explains what each does, what the phone has to support, and how the built-in Frost family uses them.
+
+<Shot id="themes/glass-section" alt="The Glass section of the theme editor, with the presets, the surfaces and the sliders." />
 
 With **Cards** among the glass surfaces, every card-shaped surface in the tool panels is a pane: clips and their boards, notes, calendar events, gallery and file rows, Home Assistant tiles, AI chat picks and the rest. A single key can leave its class's glass or join it with **Frosted glass** under [Single-key styles](#single-key-styles).
 
@@ -150,9 +154,13 @@ With **Cards** among the glass surfaces, every card-shaped surface in the tool p
 
 Keys don't need a separate opacity slider: the colour itself carries it. **Letter keys**, **Modifier keys** and **Enter key** all open the picker with the **Opacity** bar, and the hex field takes eight digits, so `#80303338` is the stock key at half strength. Pull the opacity down and the board shows through the key, gradient, photo or animation included, and the gap between keys stops being a gap. Setting a background image does the first step for you: it drops opaque key and modifier colours to about 62%. A key you can see through casts no [shadow](#key-shadow), whatever Key shadow says.
 
+<Shot id="themes/editor-see-through-keys" alt="See-through keys over a sunset picture." />
+
 That is a translucent face. For no face at all, pick **None** under [Key shape](#no-key-shape): the labels then sit straight on the board, and only a pressed or latched key draws anything behind its label.
 
 ### Key shapes
+
+<Shot id="themes/editor-key-shapes" alt="A keyboard with six-sided keys." />
 
 The picker is a grid of every shape drawn at the size of a real key, with its name under it and the one in use on a filled tile. **None** comes first, then the twelve original shapes in this order. The five simple ones come first, then the seven decorative ones:
 
@@ -184,6 +192,8 @@ After those come thirty shapes from the Material 3 Expressive set, none of which
 
 Each of them stretches over the whole key rather than sitting in its middle, so the space bar gets one long cookie or heart and a letter key a tall one. They're there for the popups, the tool backgrounds and the chips too, since every shape row in the editor opens this same grid. A shape drawn too small to make out, such as a popup in the first frames of opening, is a plain rectangle until it grows.
 
+<Shot id="themes/editor-honeycomb" alt="A keyboard laid out as a honeycomb, each row fitting into the one above." />
+
 The shapes that ignore the slider aren't being lazy about it. Their whole look is a proportion of the key rather than a corner size, so they measure themselves off the key's own width and height. The arch is always half the key's height. The hexagon's points are always a sixth of its width. The scallops count out at roughly the same size whether it's a letter key or a spacebar, up to 64 along a side; a box only a few pixels tall, such as a panel sliding open, is drawn as a plain rectangle until it is big enough for bumps. Wire them to a 0–28dp slider instead and one end of it flattens them into plain rectangles.
 
 Only the drawing changes. Touch targets stay rectangular for every shape, so the gap between two hexagons still belongs to one key or the other, and nothing gets harder to hit.
@@ -198,6 +208,8 @@ Slanted is the one shape that draws slightly outside its key. A parallelogram ke
 
 **Key shadow** lifts every key off the board, 0 to 16 dp. It's drawn by the platform from the key's own outline, so it follows whatever shape you picked.
 
+<Shot id="themes/editor-key-shadow" alt="A light keyboard whose keys cast a shadow on the board." />
+
 **Key shadow colour** shows up once there is a shadow. Unset, it's the usual black; pick any colour, and lower its opacity for a soft glow rather than a hard edge. Themes imported from Gboard and FlorisBoard bring their own. Android 8 and older draw every shadow black whatever this says.
 
 Some shapes stay flat however far you push it. Scallop and Ticket are concave, and so are most of the Material shapes: the cookies, suns, flowers, clovers, stars, the puffy pair, Arrow, Ghost, the two pixel shapes, Bun and Heart. Android tessellates a concave shadow through a path that pins the render thread hard enough for the system to kill the keyboard, so they keep the shape and lose the shadow. That goes for every raised surface wearing one, not only keys: the popups, the menus, a clip card being dragged, and the Cut, Copy and Paste bar over a selection in a tool, which wears the chip shape. A key you can see through at all stays flat too, even at 90% opacity: the shadow fills the key's whole outline, and through a translucent face it reads as a lighter box inset in every key. That's what keeps a borderless theme looking borderless.
@@ -205,6 +217,8 @@ Some shapes stay flat however far you push it. Scallop and Ticket are concave, a
 #### No key shape
 
 **None** takes the shape away completely, which isn't quite the same as a see-through key color. A key at rest draws no fill, no border and no texture, so every label sits straight on the board, Enter and the space bar included. The Enter icon switches to your **Modifier key text** color while it has no fill of its own, since **Enter key icon** is picked to read on the Enter key's fill.
+
+<Shot id="themes/editor-no-key-shape" alt="A keyboard with letters only and nothing drawn behind them." />
 
 The keys still answer your finger. A pressed key flashes a rounded shape at your key corner radius, and an armed or locked modifier still lights up. A key you give its own face color under [Single-key styles](#single-key-styles) keeps that face, so a colored Enter key on an otherwise bare board is one style away. The keypads in the tool panels, like the calculator and the voice and handwriting rails, follow the same rule as the main keys.
 
@@ -220,6 +234,8 @@ Only Rounded, Pill, Cut and Squircle shipped with the first version of the forma
 
 Keys can wear an image instead of a flat color. One picture for the letter keys is enough to theme the whole board. The modifier keys, the enter key, the space bar, the pressed state and the key-preview popup each take an optional image of their own, and each falls back sensibly when you don't set one: space reuses the letter texture, pressed draws the press tint over it, and the popup draws color-only rather than borrowing a key's image.
 
+<Shot id="themes/editor-key-textures" alt="A keyboard with a wooden plate drawn on every key." />
+
 - Each texture row picks an image from your gallery. It's stored downscaled to 512px, so a camera photo won't bloat the theme file. Rows that have an image show it as a small thumbnail, the same way the background and press-effect image rows do.
 - **Crop / Stretch / Tile** decides how the image fits a key. Crop keeps its proportions, stretch fills the key exactly, and tile repeats it at its natural size. Tile is the one you want for pixel-art.
 - **Texture opacity** blends the image over the key color underneath. That color stays the base coat, and it's what high-contrast accessibility falls back to, since textures don't draw there at all.
@@ -233,6 +249,8 @@ To find out how big to draw each texture, open **Image sizes and templates** in 
 ### Single-key styles
 
 One key can carry a style of its own. The quickest way to choose it is **Pick on keyboard**: the preview stops typing, and pressing any key on it opens that key's style. A row of chips above the preview switches it between the letters, the two symbol pages, the Fn page when your layout has one, and every panel that is a grid of keys (text editing, numpad, clipboard, emoji, GIF, sticker, trackpad and handwriting), so a key on any of them can be picked the same way. **Done** or Back returns the preview to typing. **Add a key** still takes a letter typed by hand, or one of the special keys (Enter, Space, Shift, Delete, Symbols…), for a key the preview isn't showing.
+
+<Shot id="themes/editor-single-key-styles" alt="A keyboard with a green W, round purple A, S and D keys, and an orange spacebar." />
 
 A letter's style follows that letter onto every layout that has it. A key that does one particular thing gets a style for that thing alone: each arrow, Home and End on the text-editing pad, each tool key, each page key. That is how the arrows of the text-editing pad go red while Home and End stay dark. Digits and signs picked on the numpad are styled for the numpad alone, so a red 5 there leaves the number row as it was. The `=\<` key on the first symbols page can have its own style apart from `?123`; until it has one it wears the `?123` key's. A style an older theme or an imported one gave the whole family (every text-editing key at once, say) keeps applying to every key that has no style of its own.
 
@@ -259,6 +277,8 @@ An armed or locked modifier still shows the accent or pressed face whatever colo
 <SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Single-key styles / Rule sheet" />
 
 A rule sheet styles many keys at once with a few lines of text instead of one key at a time. It opens in the same code editor as a layout's JSON, and the rules are FlorisBoard's: a rule copied out of a FlorisBoard theme works here unchanged.
+
+<Shot id="themes/editor-rule-sheet" alt="The Rule sheet screen of a theme." />
 
 ```json
 {
@@ -289,15 +309,21 @@ The sheet is applied each time the theme is drawn and is never saved into the th
 
 Up to six images laid over the keys, purely for decoration: typing goes straight through them. Transparent PNGs work best. Each sticker has position, size, rotation and opacity sliders, adjusted over a live miniature preview so what you drag is what the keyboard shows. Stickers travel with the exported theme the same way textures do.
 
+<Shot id="themes/editor-stickers" alt="Two yellow star stickers on the keyboard." />
+
 ### Key press effect
 
 A small particle burst under every key press. Pick **Stars**, **Hearts**, **Sparkle**, **Confetti**, **Emoji** with a field for the emoji to throw (each one becomes its own particle kind), or **Images**, which takes up to six of your own pictures from the gallery, each a particle kind the same way. Transparent PNGs look best. They're stored small and keep their proportions in flight. An **Intensity** slider scales how many particles a press throws.
+
+<Shot id="themes/editor-key-press-effect" alt="Hearts flying out of the G key as it is pressed." />
 
 Six more controls shape every particle at the moment it spawns: a **Colour** picker (Natural, Key text, Accent, Trail, Custom, or Random) and five sliders, **Size**, **Speed**, **Spread**, **Gravity** (how fast particles fall; zero leaves them drifting, and below zero they float upward), and **Duration** (200-2500 ms). The effect never plays under reduce motion or power saving, and high-contrast accessibility drops it with the rest of the decoration.
 
 ### Key material
 
 What the keys look like they're made of. Pick **Key cap** (a raised cap on a darker skirt that sinks when pressed), **Metal**, **Wood**, **Stone**, **Stitched cloth**, **Leather**, **Carbon fibre**, **Paper cut-out**, **Letterpress**, **Neon**, **Holographic**, **Terminal**, **Cartoon**, **Art glass**, **Candy**, **Ceramic**, **Resin**, **Arcade button**, **Typewriter**, **Instrument panel**, **Molten**, **Soft (neumorphic)**, **Pixel block** or **Dot matrix**. **Custom** starts from a flat key.
+
+<Shot id="themes/editor-key-material" alt="Keys with a wood grain and a raised edge, in the theme's own dark colors." />
 
 **Soft (neumorphic)** lifts each key off a board of its own colour with a light shadow on the side the light comes from and a dark one on the other; a press flattens it into the board. **Pixel block** is a game-style button cut from a pixel texture, with hard light and shade bands round its edge that swap sides while it's held, so it reads as pushed in. **Dot matrix** draws every label as a grid of dots, as on a dot-matrix display, and rings the key in dots.
 
@@ -307,9 +333,13 @@ Each material is a preset of the same few parts, and every part has its own cont
 
 A picture shown on the keys themselves rather than behind them. **Picture on the keys** cuts the theme's background image into pieces, one on each key, with the board color between them; an animated picture keeps playing in the pieces. **Theme picture** lets you select the image here and puts it on the keys. It's the same image as **Background image** under **Board**, so changing or removing it in one place changes it in both. While the switch is on, **Keys with the picture** picks which keys show it: all of them, the letter keys only, or the ones you tap on a preview of the keyboard. **Picture for the keys** gives the keys a picture of their own, and the board shows **Theme picture** again. See [Picture on the keys](/themes/backgrounds/#picture-on-the-keys) for what it changes and how to undo it.
 
+<Shot id="themes/editor-key-caps-art" alt="One picture of hills under a low sun, cut into pieces across the keys with the black board between them." />
+
 ### Moving background
 
 Something moving on the board behind the keys: **Snow**, **Rain**, **Code rain**, **Bokeh**, **Stars**, **Warp speed**, **Fireflies**, **Dust**, **Embers**, **Bubbles**, **Confetti**, **Fireworks**, **Aurora**, **Nebula**, **Lava lamp**, **Waves**, **Smoke**, **Dot grid**, **Contour lines**, **Equaliser**, **Scanner**, **Sheen**, **Ripples** or **Colour orbs**, a few big soft pools of colour that drift slowly behind the keys (with **Speed** at 0 they hold still, which is what glass keys over them look best with). **Amount**, **Speed**, **Brightness** and **Size** shape it, and up to four colour pickers set its colours (the accent and the label colour when left on Auto). The third picker appears once the second colour is set, and the fourth once the third is.
+
+<Shot id="themes/editor-moving-background" alt="Snow falling behind the keys." />
 
 With **Colour orbs**, **Place the pools by hand** gives each colour one pool that stays where you put it, instead of pools scattered at random. Each pool then has three sliders: **across** and **down** place its centre (a little past either edge is allowed, so a pool can hang off the board), and **size** sets how big it is. With **Speed** above 0 the pools sway a little round their places.
 
@@ -336,11 +366,15 @@ Splashes are drawn over the keys, so they show on solid keys too, and **Brightne
 
 Light on the keys, the way a backlit keyboard has it. **Steady**, **Breathe**, **Wave**, **Sweep**, **Twinkle** and **Heartbeat** run on their own. **Pressed key**, **Ripple**, **Echo**, **Splash**, **Cross** and **Rain** start from the key you press and go dark again when you stop. Of these, only **Pressed key** stays on the key you touched; the others spread to the keys around it. **Light on** puts it on the key faces, round the key edges, or behind the keys, where it shows in the gaps. **Filled key** colours the whole key with the label showing through, **Two-tone fill** fills it with two colours running corner to corner, and **Glitter** scatters twinkling specks over it. **Rainbow spread** turns the colour across the keyboard (360° shows the whole rainbow), and **Fade time** sets how long a press stays lit. Lighting is off under reduce motion and power saving; **Theme effects with Reduce motion** brings it back under reduce motion.
 
+<Shot id="themes/editor-key-lighting" alt="Coloured light around the keys, changing across the keyboard in a wave." />
+
 **Colour choice** sets where the colour comes from. **Light colour** uses the one colour above. **Bright, each press** and **Pastel, each press** give every press a different colour, bright or soft; on a pattern that runs on its own, each key gets its own colour instead. The sets after them (**Sky**, **Candy**, **Ocean**, **Peach**, **Spring**, **Festival**, **Dusk** and **Lagoon**) do the same with four colours of their own, new after 0.6.9. Their colours show underneath as **Light colour 1** to **4**: tap one to change it, clear it to take it out, or tap **Add a colour** to bring a set back up to four. A set you change becomes **Your own colours**, so you can make a palette of four colours that are all yours. **Pressed key** with **Filled key** and **Bright, each press** colours each key you press in a new colour that fades as you move on. When **Light on** or **Colour choice** opens as a list, each option has a small key beside it that lights up the way your keys will.
 
 ### Touch bloom
 
 The keyboard answers your finger itself. Turn on **Touch bloom** and a soft light spreads out from where you touch, across the background behind the keys, while the keys near your finger sink a little and spring back when you lift, with a small wobble. Keys further away stay still. When you glide, the light and the dip travel with your finger, and the bubble over a pressed key lights up in the same colour.
+
+<Shot id="themes/editor-touch-bloom" alt="A soft light around the finger on the G key, with the keys near it pressed in." />
 
 **Key motion** sets how the keys move. **Sink** is the dip described above, and moves every key near your finger. The others move only the key under your finger: **Grow** makes it larger, **Shrink** makes it smaller, **Rise** lifts it up off the keyboard, **Tilt** tips it toward the side your finger landed on, **Jelly** squashes it flat and wide, **Pop** grows it and hops it up, **Squish** squashes it much wider and flatter and drops it a little, and **Fade** fades it back and shrinks it slightly. When the options open as a list, each one has a small key beside it that plays the motion.
 
@@ -349,6 +383,8 @@ The keyboard answers your finger itself. Turn on **Touch bloom** and a soft ligh
 ### Glide trail
 
 How the glide-typing trail looks, and what a glide does to the keys around it. The trail's single colour is **Gesture trail** under [Accent](#accent) and its width and opacity are under [Layout](#layout); this group adds the rest.
+
+<Shot id="themes/editor-glide-trail" alt="A rainbow glide trail with sparkles behind a finger gliding from E to L." />
 
 **Trail colours** runs the trail through a set of colours, from its tail to your finger. Pick **Rainbow**, **Neon**, **Fire**, **Galaxy**, **Pastel** or **Ocean**, then change any colour in the rows under it, or add more with **Add a colour**, up to six. Clearing a colour takes it out of the set. Once the colours stop matching a palette the choice reads **Your own**, and **One colour** goes back to the single trail colour. **Colour flow** moves the colours along the trail toward your finger, up to two full turns a second. At 0 they stay put. **Glow** draws a soft halo round the line. While [**Trail color**](/typing/glide-typing/) in the glide typing settings is **Rainbow** (since 0.6.8), the trail is a rainbow whatever colours the theme gives it, and the rest of this group still applies.
 
@@ -364,11 +400,15 @@ In the **Trail colours** and **Sparkles** lists, each option has a small tile th
 
 Hand-drawn keys from a file. **Load key art from a file** reads a skin: each kind of key (letters, special keys, enter, space, delete, shift, the mode key, punctuation, emoji, the globe) drawn as layers of vector shapes, plus an optional picture for the board. The colours in it are names of the theme's own colours, such as the key's face or the accent, made lighter, darker or more see-through, so the art takes whatever palette the theme has. Layers can move, fade, grow or turn while a key is held. A key with no drawing of its own uses its group's, then the letter key's. Key art replaces the key colours, material and border on the keys it draws. A file can also draw the popups: the bubble over a pressed key, the alternates and the language list then wear that drawing. A popup drawing that marks no part of itself to stretch stretches through its middle, so it covers a popup wider than a key; up to 0.6.9 it stayed the size of a key and a long-press popup's entries spilled out past it.
 
+<Shot id="themes/editor-key-art" alt="Keys drawn as raised caps, with a coloured spacebar and Enter key." />
+
 The file layout is the one the Kyng keyboard uses for its skins, so a skin document in that layout loads as it is. High contrast drops key art, materials, the moving background, lighting, touch bloom and the trail's colours, glow, sparkles and rings with the rest of the decoration.
 
 ### Font and sound
 
 The theme can bring its own key font and key sound. You pick both from what's on the device: the styles the app ships, plus anything installed from the font and sound libraries. The sound list holds your installed sounds *and* your installed sound packs, each as its own row, so picking one is picking the sound itself rather than a category. The **+** next to the font list's title imports font files, and it stays in reach however far down the list you have scrolled. Pick one or several .ttf or .otf files at once: they go into the same library the Fonts screen fills, and the theme uses the last of them straight away, without leaving the editor. They're referenced by name and never copied into the theme file. If someone imports your theme without that font or sound installed, their keyboard quietly uses their own global choice instead. Someone who has picked a key font of their own under [Keyboard fonts](/themes/fonts/) keeps it too: the theme's font only applies while that setting is left on System default. Picking a font in the editor overrides that setting: the editor sets it back to System default so the font you just chose shows, and the **Key font** row says so. A font picked for one script here does the same to your own font for that script. When an imported theme carries a font your own setting hides, the row tells you, and picking the font again brings it back. Publish the font and sound as their own add-ons and list them under the theme's `requires` in a [repository manifest](/development/addon-repos/repo-format/), so the install screen offers to fetch them together.
+
+<Shot id="themes/editor-theme-font" alt="A keyboard whose letters are in bold Space Grotesk." />
 
 **Key font** covers Latin, Cyrillic and Greek. Every other script keeps its own face, because a Latin-only display font draws a Bengali board as empty boxes.
 
@@ -386,7 +426,11 @@ A theme's sound is only ever a sound it can actually make. A theme whose sound i
 
 A theme on a [variable font](/themes/fonts/#variable-fonts-and-their-axes) can set the font's axes and make the key labels move. The row is greyed out until there's a variable font to work with: the theme's own key font or one of its script fonts, or at least one variable font in your library. A long press on the greyed row says so.
 
+<Shot id="themes/editor-font-screen" alt="The font screen of a theme, with the axes of the Inter font and its motion." />
+
 **Font axes** is the same editor as the Fonts screen's, kept in the theme rather than in your settings: sliders per axis, the font's named styles, and separate values for keys, hints, suggestions and popups. Chips at the top switch between the key font and each script font the theme names. A theme with no key font of its own uses the system font, so a theme can tune Roboto's weight on phones where it's variable. If the theme's font is static, the screen says so and lists the variable fonts in your library, any of which becomes the theme's key font with one tap. Values you set for the same font on the Fonts screen win over the theme's, and the screen tells you when that's the case.
+
+<Shot id="themes/editor-font-motion" alt="Letters near the pressed G key drawn heavier and larger than the rest." />
 
 **Font motion** moves the key labels while you type. A theme holds up to four motions, and each one moves the axes you add to it from where they rest to the value you set:
 
@@ -408,11 +452,15 @@ The built-in **Swell** theme shows it off on the system font: letters under the 
 
 A theme can draw its own icon on the keyboard's own keys: delete, shift in its three states, enter in each wording, the globe, the emoji key and the rest of the Keys group on the [Icons](/themes/icon-packs/#what-you-can-replace) screen. Tap a key's row and pick a picture from [Your icons](/themes/icon-packs/#your-icons), or add one there. The theme keeps its own copy of the picture, so the icon goes with the theme when you export it, and deleting the picture from Your icons later leaves the theme alone. **Remove from the theme** takes it off again.
 
+<Shot id="themes/editor-theme-key-icons" alt="A star drawn as the icon of the shift, delete and Enter keys." />
+
 **Icon set**, the first row, decides who has the last word on these keys. On **Follow settings**, the default, a theme's icon comes last: an icon pack, or an icon you picked for that key on the Icons screen, wins over it, and a row whose key is taken that way says so under its name. Pick **The app's own icons** or one of your installed icon packs instead, and the theme decides its keys itself while it is on. Each key draws the theme's own picture if it has one, and otherwise the icon from the set you picked; the Icons screen's pack and per-key picks no longer reach these keys. That's how a dark theme can wear white outlined glyphs and a light one a filled set, each switching in with its theme. Tool icons and the rest keep following the Icons screen.
 
 The set travels with an exported theme as the pack's id. A phone that has a pack with that id or that name uses it; one that doesn't treats the row as Follow settings, the same way a missing font falls back. Themes imported from Gboard fill the key rows with the glyphs they brought.
 
 ### Accent
+
+<Shot id="themes/editor-accent" alt="An orange accent on the Shift icon while Shift is on." />
 
 - **Accent** paints the Shift icon while Shift or Caps Lock is on, the active-tool color, the buttons across the panels, and the [smart chips](/smart/chips/) on the suggestion strip, the contact chip among them. Those chips stay in Accent rather than the suggestion text color, so they read as answers rather than words.
 - **Gesture trail** is the color of the swipe-typing trail. Auto falls back to Accent, and the field supports alpha. To run the trail through several colours, see [Glide trail](#glide-trail).
@@ -420,6 +468,8 @@ The set travels with an exported theme as the pack's id. A phone that has a pack
 ### Popups
 
 The popups have a section of their own: open it from the **Popups** row under [Toolbar, strip and popups](#toolbar-strip-and-popups), or from the **Popups** chip while picking on the keyboard. At its top is a drawing of the two popups in the theme you are editing, the bubble over a pressed key and the press-and-hold alternates with one lit, on a patch of the board's own fill, so a colour, the shape, the outline and the shadow can be judged without holding a key down. The bubble is left out while key popups are off under <SettingsPath path="Key press" />, since the keyboard never draws it then.
+
+<Shot id="themes/editor-popups" alt="The press-and-hold popup of A in dark blue, with the picked letter in yellow." />
 
 - **Popup background** and **Popup text** color the bubble that appears above a key on press, and the press-and-hold alternates with it: the sheet the alternates sit on is Popup background, and every alternate not under your finger is Popup text. Both support Auto fallbacks, deriving from the board and key colors and from Key text respectively. From 0.6.8, a theme with a background image uses the board color at full opacity for this, so the popups stay solid. A glass theme's popups don't change. Popup background supports alpha. The highlight that follows your finger across the alternates is **Selected highlight** under [Panels & suggestions](#panels--suggestions), and the character on it is **Selected text**, so the gap between that highlight and the sheet's edge is the alternates' spacing, which is <SettingsPath path="Key press / Alternate keys / Alternate key spacing" /> rather than a theme field. See [What's what](#whats-what) for a drawing of each part.
 - **Popup shape** sets the outline of every popup surface the keyboard draws: the character bubble, the long-press alternates, the language list, the panel menus. It's the same picker and the same twelve shapes as Key shape, drawn at this theme's popup radius. The selected highlight inside the alternates, and the chosen layout in the switch strip, take the same shape, unless **Highlight shape** below gives the highlight another. Until you pick one, the theme follows <SettingsPath path="Key press / Key popup / Popup shape" />. With <SettingsPath path="Key press / Key popup / Alternates as separate keys" /> on, the alternates drop the shared sheet and each one is drawn as its own small key in this shape, with the popup background, outline and key material, and the selected highlight fills the key under your finger.
@@ -433,6 +483,8 @@ The popups have a section of their own: open it from the **Popups** row under [T
 ### Toolbar, strip and popups
 
 The bar above the keys is either the toolbar or the suggestion strip, and each has a section of its own rather than a long group on this page, as do the [popups](#popups). Open them from the **Toolbar**, **Suggestion strip** and **Popups** rows in this group, or pick the part itself: with **Tap a part to style it** (the button under the preview), pressing a tool opens the toolbar's section and pressing a suggestion opens the strip's, and the chip row above the preview carries all three as well. The section opens on the page straight under the preview, which stays pinned above it however far you scroll, and while the strip's section is open the preview puts a few words on the strip so there is something to look at. Only one part is open at a time; Back or the × beside its title closes it.
+
+<Shot id="themes/editor-toolbar-colors" alt="A dark blue toolbar with yellow icons." />
 
 The **Toolbar** section:
 
@@ -455,6 +507,8 @@ The **Suggestion strip** section:
 
 ### Panels & suggestions
 
+<Shot id="themes/editor-panels" alt="The clipboard panel with yellow secondary text and orange buttons on its cards." />
+
 - **Cards & search bar** is the `chipBackground` field. It covers suggestion chips and the search-bar surface across the tool panels. Auto falls back to Modifier keys, and the field supports alpha.
 - **Popup shadow** lifts the key preview and the long-press alternates off the board.
 - **Selected highlight** and **Selected text** color the letter your finger is on while you hold a key, and the selected row of the language list. Auto uses the accent, which is what these were before they had rows of their own.
@@ -470,6 +524,8 @@ The **Suggestion strip** section:
 
 Chips are the small tappable surfaces inside the tool panels: style pickers, tab strips, converter controls, dictionary suggestions, search bars, the cards in the clipboard, snippet, weather, calendar, grammar and plugin lists, and the buttons and fields a [plugin](/plugins/overview/) draws. They take the card color above as their background, and this group styles the rest. The panels' own keypads (calculator, numpad, the converters, the text-editing pad, the handwriting and voice rails) count as keys rather than chips. They follow the theme's key shape and key border, so a circle-key theme gets circular calculator keys for free.
 
+<Shot id="themes/editor-chips" alt="The unit converter with dark blue chips outlined in yellow." />
+
 - **Chip text** and **Selected chip** / **Selected chip text** cover the resting label, plus the fill and label of the chip that's currently active. Auto derives all three from the theme, and the selected fill follows the active tool circle.
 - **Chip outline** and its width row draw a border around every chip, off until you pick a color.
 - **Chip shape** and **Chip corner radius** use the same twelve-shape picker as everywhere else. The default is the 12dp soft rectangle chips have always drawn. Circle draws a pill on a chip, so a short word like "Chat" fills its chip the same way a longer one does. A square button is still a circle.
@@ -482,7 +538,7 @@ Any row left on Auto shows an "Automatic" label under its name instead of a fixe
 Both **Board** and **Keys** can carry an optional gradient, painted over their solid color and toggled on with a switch next to each. Turning one on seeds it with a sensible default that you can then reshape. The board gradient starts as a 135° linear blend from Background to Accent, and the key gradient as a subtle 90° white sheen.
 
 <PhoneFrame side caption="A board gradient turned on: type, angle, and color-stop controls.">
-  ![A board gradient turned on: type, angle, and color-stop controls.](@assets/screens/themes/editor-gradient.webp)
+  <Shot id="themes/editor-gradient" alt="A board gradient turned on: type, angle, and color-stop controls." />
 </PhoneFrame>
 
 - **Type**: Linear, Radial, or Sweep.
@@ -493,8 +549,8 @@ Both **Board** and **Keys** can carry an optional gradient, painted over their s
 
 Off by default, so keys everywhere follow the global sliders (two under Appearance, one under Key press). Turning on **Corner radii for this theme** seeds three independent sliders for this theme alone, each starting at whatever its global counterpart is set to, and adds two more for the keys that are not letters:
 
-<PhoneFrame side caption="Corner radii for this theme, with the Key, Popup, and Tool circle sliders.">
-  ![Corner radii for this theme, with the Key, Popup, and Tool circle sliders.](@assets/screens/themes/editor-corners-animation.webp)
+<PhoneFrame side caption="A theme's own corner radii, with sliders for the keys, the function keys, Enter and space, and the popup.">
+  <Shot id="themes/editor-corners-animation" alt="A theme's own corner radii, with sliders for the keys, the function keys, Enter and space, and the popup." />
 </PhoneFrame>
 
 - **Key corner radius**: 0–28dp, seeded from the global Key corner radius slider (default 8dp) when you turn the switch on.
@@ -505,9 +561,13 @@ Off by default, so keys everywhere follow the global sliders (two under Appearan
 
 A key's own corner radius under [Single-key styles](#single-key-styles) still wins over either. Like the key radius, both only change the rounded and cut shapes. Turning the switch off clears all five.
 
+<Shot id="themes/editor-corners-live" alt="A keyboard with strongly rounded keys." />
+
 ### Layout
 
 A second opt-in group, **Layout for this theme**, works the same way: one switch seeds a set of size overrides from your current global settings, and turning it off clears them all again. Tool background width, toolbar height, popup height, key height, key gap, left and right padding, key label size, bold labels, corner hint size, and the gesture trail's width and opacity all live here. Screen-specific sizes from Layout settings (folded, unfolded, landscape) still win over a theme's own.
+
+<Shot id="themes/editor-layout" alt="A keyboard with taller keys, wide gaps and larger letters." />
 
 Popup height is the height of the key-preview bubble. The global slider under <SettingsPath path="Key press" /> keeps one value for the on-key bubble and another for the floating one, and the theme keeps the same pair. The slider here shows and edits the height of the style the theme is drawing, its own placement if it names one and otherwise the global one, and the other style's height stays as it was. An on-key bubble is also never drawn shorter than the key plus its label, whatever height it is given, so it cannot vanish under your finger.
 
@@ -520,6 +580,8 @@ Adds continuous motion to the board while the keyboard is on screen:
 - A **Speed** slider (0.25×–3×, default 1×) appears once animation is on.
 
 Only three built-in themes ship with animation turned on: Sunset drift and Cyberpunk use Flow, Aurora uses Hue cycle. Every other built-in, and every fresh custom theme, starts on None.
+
+<Shot id="themes/editor-animation" alt="A purple, blue and orange gradient moving across the board." />
 
 ## Live preview while you edit
 

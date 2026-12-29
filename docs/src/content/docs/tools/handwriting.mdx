@@ -13,8 +13,8 @@ import Shot from '@components/Shot.astro';
 
 Handwriting turns a full-width canvas into a keyboard. Write a letter or a word with a finger or a stylus, and the keyboard recognizes it on-device and drops it into your text. Three recognisers sit behind it. Google ML Kit's digital ink models read 126 languages <Flavor edition="google" />. [zinnia](#zinnia-for-chinese-and-japanese), an open-source recogniser, reads Chinese and Japanese in every build. [PaddleOCR's text recognisers](#paddleocr-for-other-scripts) read Latin, Cyrillic, Arabic, Devanagari, Tamil, Telugu, Thai, Greek and Korean writing wherever ML Kit has no model for the language, which in F-Droid's build is every language.
 
-<PhoneFrame caption="The handwriting panel: a writing canvas over a row of abc, space, delete and enter keys.">
-  {/* shot: tools/handwriting-panel-writing */}
+<PhoneFrame caption="The handwriting panel: &quot;hi!&quot; written on the canvas, with ABC, space, backspace and enter in a row under it.">
+  <Shot id="tools/handwriting-panel-writing" alt="The handwriting panel: &quot;hi!&quot; written on the canvas, with ABC, space, backspace and enter in a row under it." />
 </PhoneFrame>
 
 ## Opening the panel
@@ -46,6 +46,8 @@ Before this panel became a layout, its four keys sat in a column down the right 
 
 Tap the expand button in the top-right corner of the panel and the canvas leaves the keyboard: it covers the whole screen, see-through, so you write straight over the app and watch each word land in the text field. The keyboard shrinks to a small bar at the bottom with the recogniser's other readings of the last word (tap one to swap it in), and keys for undo stroke, <KeyCap>Delete</KeyCap>, <KeyCap>Space</KeyCap>, <KeyCap>Enter</KeyCap>, a shrink button back to the panel, and a keyboard button that closes handwriting. It works the same with the keyboard floating.
 
+<Shot id="tools/handwriting-full-screen" alt="Handwriting over the whole screen: &quot;hi!&quot; written straight over the app." />
+
 The bar rests at the bottom of the screen and the app ends above it, so a chat's text field stays in view while you write, and the app holds still under your ink from then on. Drag the handle along the bar's top edge to put the bar anywhere else, sideways too where it is narrower than the screen. Away from the bottom it floats over the app, which then has its full height. A tap on the handle sends the bar to the top of the screen, and the next one back to the bottom. It stays where you left it the next time. Up to 0.6.9rc1 the bar could not be moved and lay over a text field at the bottom of the screen.
 
 A see-through canvas has to decide which touches are writing and which are meant for the app. **Full-screen writing** picks how:
@@ -60,6 +62,8 @@ The stylus mode only works with a stylus the screen reports as one (S Pen, a Wac
 <SettingsPath path="Tools / Handwriting / Draw on the screen" />
 
 Turn on **Draw on the screen** (off by default) and the handwriting canvas gets a brush button in its top-right corner, beside the expand button. Tap it and the keyboard goes away: the whole screen is now a canvas over the app, and what you draw stays a drawing. None of it is read as text, so the button is there without a recognition model too.
+
+<Shot id="tools/handwriting-draw-setting" alt="The Draw on the screen switch on the Handwriting tool's page." />
 
 It needs Android's **Display over other apps** permission. The switch asks for it when you turn it on, and so does the button if the permission is missing.
 

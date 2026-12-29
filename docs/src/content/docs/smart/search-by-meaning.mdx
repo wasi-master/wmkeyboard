@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Search by meaning gives the keyboard's search boxes a second opinion. You still get the usual matches for the letters you typed, and under them come the things that mean what you typed: "groceries" finds the note "Buy milk, eggs and bread", "kitten" finds the clip "My cat sleeps on the sofa all day", "skiing" finds your sticker of a skier, and "বিড়াল" or "gato" finds 🐈 with no keyword pack for either language. It works in more than 100 languages, and a query in one language finds things written in another.
 
@@ -22,6 +23,8 @@ Pick one of three:
 - **Text and pictures**, about 375 MB in all. Your own stickers and saved GIFs, pictures in your clipboard history, and the photos in the [gallery](/tools/gallery/#searching-your-photos), are found by what they show as well.
 
 Picking Text or Text and pictures starts the download. On mobile data it asks first, the same way every other model download does (see [Data saver](/privacy/data-saver/)). A banner under the choice shows the progress, says when the model is ready, and offers **Try again** if the download stopped. **Delete the model** removes the files and turns the feature off. The **Search by meaning** row under <SettingsPath path="About / Storage" /> shows the same files with their sizes, and the indexes built from your things beside them; deleting the text model or the indexes there turns the feature off too, and deleting only the pictures model leaves it on Text.
+
+<Shot id="smart/search-by-meaning-setting" alt="The Search by meaning setting on the AI page, with a choice of text, or text and pictures." />
 
 On the GitHub edition the first download also fetches the LiteRT interpreter the model runs on, unless offline voice typing or the background remover already did. The Play Store edition gets the interpreter from Play. The F-Droid edition has no LiteRT interpreter, so it has no search by meaning and the choice is not shown, and the same goes for any edition with <SettingsPath path="Privacy / Google libraries" /> set to **Off**, since LiteRT is Google's.
 

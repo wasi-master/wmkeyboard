@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 When the keyboard or the settings app shares something, it opens a share sheet of its own instead of Android's. The idea comes from Firefox's: the apps you use sit at the top, the rest are one search away, and the things you'd rather do than share (copy it, open the link) are buttons right there.
 
@@ -24,6 +25,8 @@ The sheet opens as a keyboard panel, in the space the keys were in, so the app y
 - **All apps.** Every app that takes this kind of share, by name.
 
 Tap the search box in the header and type to narrow the grid down; the key rows come back under the panel while you type. A search matches an app's name and the name of its share target, so "drive" finds **Save to Drive**, and names that start with what you typed come first.
+
+<Shot id="reference/settings/share-sheet-panel" alt="The share sheet in place of the keys, with Copy and the apps that take the text." />
 
 Hold an app to **Pin** or **Unpin** it, or to **Remove from recent**. The back arrow in the header closes the hold menu first, then the search, then the sheet. A share that started in another panel (the gallery, Notes, Send files) goes back to that panel when you close the sheet with it.
 
@@ -46,6 +49,8 @@ The same sheet slides up from the bottom of the screen, with a search field abov
 | Forget recent apps *(shown only while recent apps are on)* | Action | |
 
 **Use the keyboard's share sheet** off sends every share to Android's sheet, the way the keyboard shared before 0.6.4. On, Android's sheet is still one tap away under **More options**.
+
+<Shot id="reference/settings/share-sheet-settings" alt="The Share sheet settings." />
 
 **Show recent apps** off stops the sheet from remembering where you shared, and forgets the apps it had. Pinned apps stay.
 

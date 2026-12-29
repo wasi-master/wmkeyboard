@@ -16,8 +16,8 @@ import Shot from '@components/Shot.astro';
 Don't confuse this with [Layout & size](/reference/settings/layout/), a different screen (key/row height sliders, number row, split & floating) whose **Your layouts** group is where you open this one from.
 :::
 
-<PhoneFrame caption="The Key layouts screen: your own layouts, the two import rows, and the enabled built-ins.">
-  <Shot id="reference/settings/key-layouts-list" alt="The Key layouts screen: your own layouts, an import row, and the enabled built-ins." />
+<PhoneFrame caption="The Key layouts screen: a layout of your own, the built-in layouts that are on, and the button that adds a layout.">
+  <Shot id="reference/settings/key-layouts-list" alt="The Key layouts screen: a layout of your own, the built-in layouts that are on, and the button that adds a layout." />
 </PhoneFrame>
 
 ## Managing your layouts
@@ -64,11 +64,13 @@ WM Keyboard ships 4,182 layouts in total: 56 compiled built-ins and 4,126 JSON a
 
 Tap any enabled layout's row to open **Edit layout**. The screen's title is the layout's own name, so you can see which one you're in while you edit. The grid is pinned edge to edge under the title and rendered with your actual theme, key shape and font, and through the same pass the keyboard draws a grid through, so it shows the corner hints, the enter key's icon, the spacebar's language name, the press and hold entries your settings add, and the number row, the Symbols fill row and the arrow keys row whenever [Layout & size](/reference/settings/layout/) has them on. What you edit is what you'll type on. It's always drawn left-to-right whatever your locale, since a key's serialized row order has to match "move right" and "move left" consistently. Keys whose action is "switch layout" or "emoji panel" draw the same monochrome icon the keyboard draws rather than the emoji stored as their label, in the grid and in the reorder dialog alike.
 
-<PhoneFrame side caption="The visual layout editor: the Letters layer, a key selected, and its row action bar.">
-  <Shot id="reference/settings/layout-editor-grid" alt="The visual layout editor: the Letters layer, a key selected, and its row action bar." />
+<PhoneFrame side caption="The layout editor's grid with a key selected, and that key's settings under the grid.">
+  <Shot id="reference/settings/layout-editor-grid" alt="The layout editor's grid with a key selected, and that key's settings under the grid." />
 </PhoneFrame>
 
 ### The layout's identity
+
+<Shot id="reference/settings/keymap-identity" alt="The Layout section of the QWERTY layout's editor." />
 
 Four rows sit at the top of **The whole layout**, the group after the layer's rows, and between them they cover everything about the layout that isn't a key. A secondary layout shows only the first two, since it types with the language of whatever layout is under it:
 
@@ -113,6 +115,8 @@ The rows for the layer on screen are in a group headed **This layer: *name***:
 
 The keyboard draws one row above the grid rather than in it: the **number row**. On Letters and Symbols it holds the digits; on Symbols 2 it holds arrows and comparison signs (`← → ↑ ↓ ± ∞ ≈ ≠ ≤ ≥`). While the number row is on, the Symbols layer also gives up its own digit row, which would be a second copy directly under it, and shows `= \ < > [ ] { } | ~` there instead.
 
+<Shot id="reference/settings/keymap-number-row" alt="The editor of the number row." />
+
 With **Arrow keys row** on, the keyboard also draws a row under the grid (or above it, with **Arrow keys on top**), which holds the four arrows in the order the setting gives them.
 
 A layer that has no row of its own draws the keyboard-wide one: **Number row keys** and **Arrow keys row keys** in [Layout & size](/reference/settings/layout/#number-row) set those once for every layout. The preview shows them too, and the first change to a key here copies that row into this layer, which from then on keeps its own.
@@ -123,8 +127,8 @@ A closing caption sits under the whole screen, and which one you get depends on 
 
 ### A key's settings
 
-<PhoneFrame side caption="The key edit sheet: label, output, action, width, and long-press alternates.">
-  <Shot id="reference/settings/key-edit-sheet" alt="The key edit sheet: label, output, action, width, and long-press alternates." />
+<PhoneFrame side caption="The key editor under the layout grid: the label, the output and the letters of the selected key.">
+  <Shot id="reference/settings/key-edit-sheet" alt="The key editor under the layout grid: the label, the output and the letters of the selected key." />
 </PhoneFrame>
 
 Tapping a key opens its settings on the page under the pinned grid, headed "Row *N*, key *M*" (or "Number row, key *M*" and so on for the rows around the grid). A strip under the heading moves the key left, up, down and right, duplicates it, adds a key after it (**Add key after**), deletes it, and closes the settings (×). The settings come in groups: **Label and action**, **Press and hold**, then three folds that open with a press on their heading, **Flicks**, **Size and look** and **More**. **Flicks** is open on a key that already has flicks. In order:

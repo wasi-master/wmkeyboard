@@ -5,6 +5,7 @@ sidebar:
   label: "Pages, timers and places"
   order: 5.03
 ---
+import Shot from '@components/Shot.astro';
 
 This page covers a plugin's life: what runs when the panel opens and closes,
 how to show more than one page, how to run code on a timer, and where the user
@@ -46,6 +47,8 @@ A few values describe where the plugin is running:
 | `plugin.id`, `plugin.version` | from your manifest |
 
 ## Several pages
+
+<Shot id="plugins/pages-pushed-page" alt="A note's own page, with a back arrow in the header." />
 
 `plugin.push(render_fn, title=)` shows another page on top. The keyboard draws
 a back arrow in the header, and pressing it (or the phone's Back) returns to
@@ -93,6 +96,8 @@ def refresh_now():
 ```
 
 Up to three. Each has a label and, if you like, an icon. Icons are [Material Symbols](https://fonts.google.com/icons) names.
+
+<Shot id="plugins/pages-header-button" alt="A plugin with a Refresh button in its header." />
 
 ## Timers
 

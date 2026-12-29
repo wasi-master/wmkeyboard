@@ -53,8 +53,8 @@ Browsing a repository, or even opening a `wmkeyboard://` link from someone else'
 
 ## What a repository can and can't do
 
-<PhoneFrame side caption="A plugin's detail page shows what it can do before you install it. This is the one addon type that isn't pure data.">
-  <Shot id="addons/plugin-trust-preview" alt="A plugin's detail page shows what it can do before you install it. This is the one addon type that isn't pure data." />
+<PhoneFrame side caption="A plugin's page after a tap on Preview: what the plugin can do, listed before you install it.">
+  <Shot id="addons/plugin-trust-preview" alt="A plugin's page after a tap on Preview: what the plugin can do, listed before you install it." />
 </PhoneFrame>
 
 With one exception, every addon type is plain data. No code runs when you install or use one. A theme is colors and shapes, a dictionary is a word list, a sound is an audio file. Nothing in any of those formats can do anything besides be read.
@@ -93,6 +93,8 @@ For the technical side of writing your own (the manifest schema, hosting require
 <SettingsPath path="Tools / Plugins / Allow plugins" />
 
 Plugins have their own subsystem switch, off by default. With it off, no plugin can run, whether you installed it locally or from a repository. Installing a new plugin from a repository is refused outright rather than silently landing disabled. Turn this on before you install your first plugin.
+
+<Shot id="addons/plugins-switch" alt="The Plugins screen with the Allow plugins switch ringed at the top." />
 
 :::caution
 The **Plugins tool** you can add to the toolbar is a separate setting from this switch. It only decides whether a Plugins panel shows up on the toolbar, not whether plugins are allowed to run at all. Turning the subsystem off here doesn't remove the toolbar tool, and adding the toolbar tool doesn't turn plugins on.

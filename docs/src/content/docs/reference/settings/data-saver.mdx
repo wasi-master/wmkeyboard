@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The Data saver screen is three groups: what turns data saving on, the
 fetches the keyboard makes on its own, and the ones you start yourself. The
@@ -35,6 +36,8 @@ panel on screen and nobody there to answer.
 off. It's the answer to a network Android thinks is free and you know isn't,
 such as a phone hotspot.
 
+<Shot id="reference/settings/data-saver-when" alt="The group that decides when data saver is on." />
+
 **Turn on by itself** is one of: *Only when I turn it on*, *On mobile data or
 a metered network*, *Only while roaming*, *Android's Data Saver is on*, or
 *Any of these*. Roaming is the strictest: it needs the connection to be
@@ -63,6 +66,8 @@ the rotation and the pool top-up. **Exchange rates** is the one allowed by
 default: a few hundred bytes, cached for hours, and a converter showing last
 week's rate is worse than the fetch.
 
+<Shot id="reference/settings/data-saver-background" alt="The features that fetch on their own, each with its answer." />
+
 ### Started by you
 
 <SettingsPath path="Advanced / Data saver / Started by you" />
@@ -83,6 +88,8 @@ week's rate is worse than the fetch.
 At **Ask each time**, the panel says why it's empty and carries a **Use
 mobile data** button. Tapping it allows that one feature until the network
 changes or the keyboard restarts. At **Turn off**, nothing is offered.
+
+<Shot id="reference/settings/data-saver-ondemand" alt="The features you start yourself, each with its answer." />
 
 **GIFs and stickers** never touches your own sticker packs, which are files
 on the phone. **Web and image search** is one answer for both, since someone

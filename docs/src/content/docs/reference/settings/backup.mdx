@@ -34,6 +34,8 @@ The status card turns red when the last backup or the last sync failed, and says
 
 ### Locations
 
+<Shot id="reference/settings/backup-locations" alt="A home server in the list of backup locations." />
+
 A location is one place backups can go: a folder, a server, or a cloud account. You can add any number, of any kind, for example two WebDAV servers and a Dropbox. **Add a location** opens a list of the kinds this build can reach:
 
 | Location | What it needs | Notes |
@@ -77,6 +79,8 @@ Each card shows the location's name, what tells it apart (the folder, the server
 
 This page writes a backup on a timer to the locations you tick. It stays inert until at least one ticked location has everything it needs.
 
+<Shot id="reference/settings/backup-automatic" alt="Automatic backup on, with the location it goes to." />
+
 | Setting | Type | Default | Shown when |
 | --- | --- | --- | --- |
 | Back up automatically | Toggle | Off | always (off until a ticked location is usable) |
@@ -103,6 +107,8 @@ Each backup goes to every ticked location. A location you untick keeps its setti
 
 Tap a location under **Back up to**, or pick **Backup settings** in its menu on the Locations card, to open its own page. Each row there reads "Same schedule and contents as this screen" until you change something, then "Own settings:" and what differs.
 
+<Shot id="reference/settings/backup-one-location" alt="The page of one backup location, with its own schedule and contents." />
+
 | Setting | Type | Default | Shown when |
 | --- | --- | --- | --- |
 | Back up here | Toggle | On | always (the same tick as on **Back up to**) |
@@ -125,6 +131,8 @@ Turning **Own schedule** or **Own contents** on copies the automatic backup's cu
 <SettingsPath path="Data / Backup & restore / Sync devices" />
 
 Sync keeps your devices the same. Each device keeps one sync file at the locations you tick. Every device reads the files of the others, and the newest change to each setting wins.
+
+<Shot id="reference/settings/backup-sync" alt="Sync on, with the location it goes through." />
 
 | Setting | Type | Default | Shown when |
 | --- | --- | --- | --- |
@@ -177,6 +185,8 @@ Ticking a location under **Sync through** checks it for other groups. When other
 <SettingsPath path="Data / Backup & restore / Undo and restore points" />
 
 This screen takes settings back to how they were, without a file. It has three groups.
+
+<Shot id="reference/settings/backup-history" alt="A saved restore point and the list of changed settings." />
 
 | Part | What it does |
 | --- | --- |

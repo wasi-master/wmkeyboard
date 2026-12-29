@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 "Instruments" is this site's name for five small utility tools that Settings groups together as "Utilities," alongside [Calendar](/tools/calendar/) and [Plugins](/plugins/overview/): **Flashlight**, **Compass**, **Bubble level**, **Moon phase** and **Weather**. None of them makes you leave the keyboard to check something. Four open as a panel that replaces the key rows. Flashlight is the odd one out, a single tap with no panel at all. The same group also holds [Screenshot](#screenshot) and [Back, Home and Recent apps](#back-home-and-recent-apps), each another single tap.
 
-<PhoneFrame caption="The Utilities group under Settings → Tools: Flashlight, Compass, Bubble level, Calendar, Weather, Moon phase and Plugins.">
-  <Shot id="tools/instruments-settings-utilities-group" alt="The Utilities group under Settings → Tools: Flashlight, Compass, Bubble level, Calendar, Weather and Moon phase." />
+<PhoneFrame caption="The Utilities group under Settings → Tools, from Flashlight and Screenshot to Calendar and Clock, each with its switch.">
+  <Shot id="tools/instruments-settings-utilities-group" alt="The Utilities group under Settings → Tools, from Flashlight and Screenshot to Calendar and Clock, each with its switch." />
 </PhoneFrame>
 
 Open any of the five from the toolbar if you've pinned it, or from the toolbox. None ships pinned by default, and none is in the onboarding wizard's Recommended set, so the first time you want one you'll probably find it in the toolbox. Weather is the one the "show me everything" answer does turn on, next to Calendar. The toolbox doesn't label a "Utilities" section the way Settings does, and it doesn't keep the five together either. Flashlight, Compass, Bubble level and Moon phase sit as a block near the end of the default ranking, after the scanners and the camera and just before the one-tap cursor moves. Weather is much earlier, right after Calendar in the everyday run.
@@ -33,6 +33,8 @@ The toolbox tile mirrors the torch's real state. Flip the torch on from the syst
 ### Options
 
 <SettingsPath path="Tools / Flashlight" />
+
+<Shot id="tools/instruments-flashlight-options" alt="The Flashlight tool's page in the settings app." />
 
 - **Turn off with the keyboard**: on by default. On, closing the keyboard or switching apps switches off a torch you turned on from the keyboard, so it's never left burning in your pocket. A torch you turned on from the quick-settings tile or another app is left alone. Off, the torch stays on until you toggle it again from the tool or the system quick-settings tile.
 
@@ -54,6 +56,8 @@ Once a location is saved, the rose turns to true north rather than magnetic nort
 
 <SettingsPath path="Tools / Compass" />
 
+<Shot id="tools/instruments-compass-options" alt="The Compass tool's page in the settings app." />
+
 - **Degree readout**: on by default. It shows the numeric heading and a 16-point cardinal (N, NNE, NE, … NNW) under the rose. Before the sensor has reported it reads "Calibrating…" instead.
 - **Show the qibla**: off by default. Turn it on before saving a location and the settings screen shows a caution of its own: "No location is saved yet. Set one under Tools → Weather."
 
@@ -68,6 +72,8 @@ Once a location is saved, the rose turns to true north rather than magnetic nort
 ### Options
 
 <SettingsPath path="Tools / Bubble level" />
+
+<Shot id="tools/instruments-level-options" alt="The Bubble level tool's page in the settings app." />
 
 - **Angle readout**: on by default. It shows pitch and roll in degrees below the gauges, colored to match the bullseye's flat/not-flat state.
 
@@ -84,6 +90,8 @@ The panel shows a painted lit/dark disc, one of eight phase names (New moon, Wax
 ### Options
 
 <SettingsPath path="Tools / Moon phase" />
+
+<Shot id="tools/instruments-moon-options" alt="The Moon phase tool's page, with the switch for the southern hemisphere ringed." />
 
 - **Arabic names too** (off): shows each phase's Arabic name as well, under the name in your language and beside each phase in the timetable: محاق, هلال, تربيع أول, أحدب متزايد, بدر, أحدب متناقص, تربيع ثانٍ and هلال متناقص.
 - **Southern hemisphere**: read off your phone's region, so it starts on in Australia, Brazil or South Africa and off in Bangladesh or the UK. It mirrors the lit disc the way the moon actually looks south of the equator. Only the drawing changes, never the phase name, dates or illumination percentage.
@@ -110,8 +118,10 @@ Opened from the weather on a [calendar event](/tools/calendar/#weather-on-events
 
 <SettingsPath path="Tools / Weather" />
 
-<PhoneFrame caption="Weather's settings: a location search or coordinate entry, and the Fahrenheit toggle.">
-  <Shot id="tools/weather-options-location" alt="Weather's settings: a location search or coordinate entry, and the Fahrenheit toggle." />
+<Shot id="tools/instruments-weather-options" alt="The Weather tool's page in the settings app, with its units and its place." />
+
+<PhoneFrame caption="Weather's settings: the Location row, then the Fahrenheit switch.">
+  <Shot id="tools/weather-options-location" alt="Weather's settings: the Location row, then the Fahrenheit switch." />
 </PhoneFrame>
 
 - **Location**: unset by default. It opens a dialog with **Use my location** at the top, a search field backed by Open-Meteo's geocoding API, and manual latitude and longitude fields if you'd rather skip both. The same dialog adds places in the [Location](/tools/location/#saved-places) tool.

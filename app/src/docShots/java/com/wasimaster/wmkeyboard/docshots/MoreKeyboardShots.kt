@@ -47,8 +47,13 @@ internal fun grantInternet(app: Application) {
     com.wasimaster.wmkeyboard.core.netlog.InternetPermission.attach(app)
 }
 
+/** What a seed changed by hand that outlives its shot, each with how to put it back. */
+internal val undoAfterShot = ArrayList<() -> Unit>()
+
 /** Puts back everything a fake changed that outlives one shot in this process. */
 internal fun resetFakes() {
+    undoAfterShot.asReversed().forEach { it() }
+    undoAfterShot.clear()
     FakeApi.stopAll()
     ServiceEndpoints.overridesEverywhere = false
     ServiceEndpoints.update(emptyMap(), emptyMap())
@@ -401,17 +406,17 @@ class FakeCalendar : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<String>?) = 0
 }
 
-private fun Seed.calendarToday() {
+/** Three meetings today, on a 24-hour clock: a card has no room for "9:30 AM – 9:45 AM". */
+internal fun Seed.calendarToday() {
     grant(android.Manifest.permission.READ_CALENDAR)
+    org.robolectric.shadows.ShadowSettings.set24HourTimeFormat(true)
     val day = java.util.Calendar.getInstance().apply {
         set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
         set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
     }.timeInMillis
-    val utcMidnight = (System.currentTimeMillis() / 86_400_000L) * 86_400_000L
     val hour = 3_600_000L
     FakeCalendar.events.clear()
     FakeCalendar.events += listOf(
-        FakeCalendar.Event(1, "Ayesha's birthday", utcMidnight, utcMidnight + 86_400_000L, true, null, 0xFFE67C73.toInt()),
         FakeCalendar.Event(2, "Standup", day + 9 * hour + hour / 2, day + 9 * hour + 3 * hour / 4, false, "Meet", 0xFF4285F4.toInt()),
         FakeCalendar.Event(3, "Lunch with Rafi", day + 13 * hour, day + 14 * hour, false, "Café Mango, Gulshan", 0xFF33B679.toInt()),
         FakeCalendar.Event(4, "Dentist", day + 17 * hour + hour / 2, day + 18 * hour + hour / 2, false, "Green Road Dental", 0xFFF6BF26.toInt()),
@@ -449,9 +454,13 @@ private suspend fun Seed.launcherApps(vararg apps: Pair<String, String>, pinned:
         pm.addResolveInfoForIntent(launcher, info)
         pm.installPackage(android.content.pm.PackageInfo().apply { packageName = pkg; applicationInfo = app; activities = arrayOf(activity) })
         val colors = intArrayOf(0xFF4C8DF6.toInt(), 0xFF10B981.toInt(), 0xFFF59E0B.toInt(), 0xFFEF4444.toInt(), 0xFF8B5CF6.toInt(), 0xFF06B6D4.toInt(), 0xFFEC4899.toInt(), 0xFF84CC16.toInt())
-        val icon = android.graphics.drawable.ShapeDrawable(android.graphics.drawable.shapes.OvalShape()).apply {
-            paint.color = colors[i % colors.size]; intrinsicWidth = 144; intrinsicHeight = 144
-        }
+        // A bitmap and not a ShapeDrawable: two places reading one icon at once would fight over its bounds, and one drew nothing.
+        val picture = android.graphics.Bitmap.createBitmap(144, 144, android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(picture).drawCircle(
+            72f, 72f, 72f,
+            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = colors[i % colors.size] },
+        )
+        val icon = android.graphics.drawable.BitmapDrawable(context.resources, picture)
         pm.setApplicationIcon(pkg, icon)
         runCatching { pm.addActivityIcon(android.content.ComponentName(pkg, "$pkg.Main"), icon) }
     }
@@ -560,6 +569,8 @@ internal val MORE_KB_SHOTS: List<KbShot> = listOf(
         copy("Pick up milk and eggs on the way home")
         panel(PanelMode.CLIPBOARD)
         hold("Pick up milk and eggs on the way home")
+        // The hold opens the clip's actions; when it was copied and its type are behind the (i).
+        tap("Details")
     }),
     KbShot(
         "tools/learn-from-text", kind = "multiline", hint = "Note",
@@ -570,11 +581,13 @@ internal val MORE_KB_SHOTS: List<KbShot> = listOf(
     KbShot("tools/vocabulary-card", hint = "Message", text = "abhor", seed = { vocabulary() }, steps = { panel(PanelMode.VOCABULARY); settle() }),
 
     // ------------------------------------------------------------ panels with no outside world
-    KbShot("tools/trackpad-panel", steps = { panel(PanelMode.TRACKPAD); drag("Drag to move the cursor", 120f, 60f) }),
+    KbShot("tools/trackpad-panel", steps = { panel(PanelMode.TRACKPAD); slide("Drag to move the cursor", 120f, 60f) }),
     KbShot("tools/resize-overlay", steps = { tool(ToolbarTool.RESIZE) }),
     KbShot("tools/typing-test-results", seed = {
         repo.setTypingTestMode(com.wasimaster.wmkeyboard.core.tools.TypingTestMode.WORDS)
         repo.setTypingTestWordCount(10)
+        // The panel is as tall as the keys: room for the graph and Insert score too.
+        repo.setKeyHeightDp(100)
     }, steps = {
         panel(PanelMode.TYPING_TEST)
         val words = (service as ShotKeyboard).uiState.value.typingTest.words
@@ -595,11 +608,14 @@ internal val MORE_KB_SHOTS: List<KbShot> = listOf(
     KbShot("languages/notation-morse-strip", seed = { layout("asset_morse") }, steps = {
         key(Key(label = "·", action = KeyAction.MorseDot))
         key(Key(label = "·", action = KeyAction.MorseDot))
+        settle()
+        // The next letter half way: a sequence commits after a pause shorter than any wait here.
+        typingState { it.copy(morsePending = "−·") }
     }),
     KbShot("languages/cjk-pinyin-candidate-strip", seed = {
         layout("asset_zh_pinyin")
         cjkPack("pinyin", "ni\t你\t900", "ni\t呢\t700", "ni\t泥\t300", "hao\t好\t900", "hao\t号\t600", "nihao\t你好\t800", "nihao\t您好\t400")
-    }, steps = { type("nihao") }),
+    }, steps = { type("nihao"); runCatching { tap("Dismiss") }; settle() }),
     KbShot("languages/cjk-cangjie-keys", seed = {
         layout("asset_zh_cangjie")
         cjkPack("cangjie", "a\t日\t900", "ab\t明\t800", "ab\t昍\t100", "abu\t暭\t50")
@@ -615,18 +631,31 @@ internal val MORE_KB_SHOTS: List<KbShot> = listOf(
 
     // ------------------------------------------------------------ the strip
     KbShot("smart/contact-name-suggestion", seed = { repo.setContactSuggestions(true); contacts("Wasi Mollik", "Wasif Rahman", "Warda Chowdhury") }, steps = { type("Wasi") }),
+    // Two Banglish words behind the caret, and the strongest detection: the third is offered among the English ones.
     KbShot("smart/language-detection-switch", seed = {
+        // A language lends the strip its words only while a layout of its own is on.
+        repo.setEnabledLayoutIds(listOf("builtin_qwerty", "asset_bn_rom"))
         repo.setSecondaryLanguages(mapOf("en" to listOf("bn_rom")))
         dictionary("bn_rom", "ami" to 250, "tomake" to 220, "bhalobashi" to 200, "kemon" to 240, "acho" to 230, "tumi" to 245, "valo" to 235)
-    }, steps = { type("how are you tumi kemon ac") }),
+        repo.setLanguageDetectionStrength(com.wasimaster.wmkeyboard.core.settings.LanguageDetectionStrength.AGGRESSIVE)
+    }, steps = {
+        pause(1500)
+        type("how are you tumi kemon "); typingEcho(); pause(500)
+        type("ac"); pause(1500); settle()
+    }),
     KbShot("typing/octopus-keys", seed = { repo.setOctopusEnabled(true) }, steps = { type("th") }),
 
     // ------------------------------------------------------------ selection
-    KbShot("smart/selection-actions-phone", text = "Call me on +880 1712-345678 after six", seed = {
+    // A number in the format of the shots' own region, or it is not taken for one.
+    KbShot("smart/selection-actions-phone", text = "Call me on +1 212-555-0142 after six", seed = {
         repo.setSelectionMacrosEnabled(true); whatsapp()
-    }, steps = { select("+880 1712-345678") }),
-    KbShot("smart/selection-actions-case", text = "the quick brown fox", seed = { repo.setSelectionMacrosEnabled(true) }, steps = {
-        select("the quick brown fox"); tap("Format")
+    }, steps = { select("+1 212-555-0142") }),
+    KbShot("smart/selection-actions-case", text = "the quick brown fox", seed = {
+        repo.setSelectionMacrosEnabled(true)
+        // First on the bar: with anything on the clipboard, Paste pushes it past the edge, where it is not drawn.
+        repo.setSelectionMacroOrder(listOf(com.wasimaster.wmkeyboard.core.selection.SelectionMacro.FORMAT))
+    }, steps = {
+        select("the quick brown fox"); pause(1000); settle(); tap("Format")
     }),
     KbShot(
         "smart/selection-actions-replace", kind = "multiline",
@@ -637,7 +666,11 @@ internal val MORE_KB_SHOTS: List<KbShot> = listOf(
 
     // ------------------------------------------------------------ gestures
     KbShot("typing/spacebar-cursor-swipe", kind = "multiline", text = "See you at the station at six", steps = { drag("Space", -140f, holdMillis = 700) }),
-    KbShot("typing/backspace-word-swipe", kind = "multiline", text = "See you at the station at six tomorrow", steps = { drag("Delete", -260f) }),
+    KbShot("typing/backspace-word-swipe", kind = "multiline", text = "See you at the station at six tomorrow", steps = {
+        // From the end of the line, far enough for the last three words.
+        keysCaret("See you at the station at six tomorrow".length)
+        drag("Delete", -520f)
+    }),
     KbShot("typing/volume-cursor-control", kind = "multiline", text = "Meet me at the usual place around six tonight.", seed = {
         repo.setVolumeCursor(true); repo.setVolumeCursorMediaAware(false)
     }, steps = { repeat(8) { hardwareKey(KeyEvent.KEYCODE_VOLUME_DOWN) }; settle() }),
@@ -714,13 +747,13 @@ internal val MORE_KB_SHOTS: List<KbShot> = listOf(
         panel(PanelMode.GIF); pause(2000); settle()
     }),
     KbShot("emoji/gif-long-press", mode = "chat", seed = { fakeWeb(); repo.setKlipyApiKey("docs"); repo.setGiphyApiKey("docs") }, steps = {
-        panel(PanelMode.GIF); pause(2000); settle(); holdDescription("gif 2")
+        panel(PanelMode.GIF); pause(2000); settle(); longPress("gif 2")
     }),
     KbShot("emoji/gif-no-rich-media", seed = { fakeWeb(); repo.setKlipyApiKey("docs"); repo.setGiphyApiKey("docs") }, steps = {
         panel(PanelMode.GIF); pause(2000); settle()
     }),
     KbShot("emoji/sticker-long-press-save", mode = "chat", seed = { fakeWeb(); repo.setKlipyApiKey("docs"); repo.setGiphyApiKey("docs") }, steps = {
-        panel(PanelMode.STICKER); pause(2000); settle(); holdDescription("sticker 2")
+        panel(PanelMode.STICKER); pause(2000); settle(); longPress("sticker 2")
     }),
     KbShot("emoji/sticker-panel-unsupported-field", seed = { fakeWeb(); repo.setKlipyApiKey("docs"); repo.setGiphyApiKey("docs") }, steps = {
         panel(PanelMode.STICKER); pause(2000); settle()

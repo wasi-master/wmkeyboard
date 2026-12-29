@@ -24,7 +24,11 @@ Word candidates fill three slots by default. **Number of suggestions** (see [Opt
 
 **Swipe down for more suggestions** (off by default) is for the words that don't fit. Swipe down on the strip while it has words and a grid of up to 24 candidates covers the keys, best first, the strip's own words leading. Between words, the predictions for the next word page the same way. On a phonetic layout such as Avro the grid also carries the word's other readings, the list desktop Avro offers, right after the strip's words, so `kije` offers কিযে beside কিজে even when the strip has room for one reading only. The swipe-up popup gets them too. Tap one to use it as if you'd tapped it on the strip. Swipe the strip again, or tap **Back to the keys** at the top of the grid, to close it. With this on, a downward swipe over suggestions opens the grid rather than hiding the keyboard; over an empty strip it still hides it if that setting is on. With **Swipe down to hide** on as well, swipe down a second time while the grid is open to hide the keyboard, and swipe up to close the grid instead.
 
+<Shot id="smart/suggestions-more-grid" alt="The strip pulled down into a grid of more suggestions for &quot;birthday&quot;." />
+
 After the words the grid has two more groups, each under its own switch below that one. **Emoji in the grid** (on) adds up to 24 emoji that match the word, the same search the emoji panel runs; tapping one works like an emoji on the strip. **Fancy text in the grid** (off) adds the word written in every fancy text style, so you can pick a look by seeing it; tapping one puts it in place of the word, and nothing about it is learned. The fancy group only appears while the Fancy text tool is on, and never in a password field.
+
+<Shot id="smart/suggestions-more-popup" alt="A popup of more words over the strip, opened by swiping up." />
 
 **Swipe up for more suggestions** (off by default) works the way HeliBoard's does. Swipe up on the strip while it has words and up to 12 more candidates open just above it, over the app, without covering the keys. Keep your finger down and slide it onto the word you want; the word under your finger lights up. Lift on it to use it, or lift anywhere away from the words (back down on the strip, say) to close them without picking anything. The best of the extra words sit in the row nearest the strip, so they're the shortest slide away.
 
@@ -109,6 +113,8 @@ Each model has a vocabulary of about twenty thousand words plus four thousand wo
 
 **Larger next-word model** (<SettingsPath path="Typing / Automatic corrections" />, Advanced, off) is experimental. It adds next words from a much larger language model in English. It runs on the phone with llama.cpp, so nothing you type leaves it. It adds to the context model rather than replacing it, and works without it. Its words come a moment after the others. After a swipe they leave the swipe's other readings on the strip alone and show with the next word.
 
+<Shot id="smart/large-next-words-setting" alt="The Larger next-word model setting on the Corrections page." />
+
 Turning it on downloads the model picked under **Next-word model**, unless it is [one of AI chat's](#your-own-model), and, where the build does not already include it, llama.cpp. If [Data saver](/privacy/data-saver/)'s **Downloads** row asks or blocks, it applies here too. Picking another model does not download it: use the button on the row below. That row also stops a download or deletes the model. [Offline imports](/privacy/offline/#larger-next-word-models) covers installing a model from a file.
 
 | Next-word model | Download | Memory in our test | Notes |
@@ -144,6 +150,8 @@ A bigger model needs more memory while you type. Android may close the keyboard 
 
 **Next-word suggestions** (<SettingsPath path="Typing / Suggestions" />, **Words only**) decides what the strip offers after a space, before the first letter of the next word. **Off** leaves the strip empty until you type, so it never guesses ahead of you. **Words only** offers the predictions described above. **Words and punctuation** puts the punctuation marks beside those predictions as well, the marks the [Punctuation chips](#punctuation-chips) row uses, even with that row's own toggle off, so a comma or a full stop after a finished word is one press away. Phrase suggestions and **Words before you type** are their own settings and keep working with this off.
 
+<Shot id="smart/next-words-setting" alt="The How many next words setting on the Suggestions page." />
+
 **How many next words** (Advanced, **Normal**) sets how eagerly those words are guessed. It moves the switches the engine already had and adds no new scoring:
 
 | Level | Guessed from | While you type the next word |
@@ -154,11 +162,17 @@ A bigger model needs more memory while you type. Android may close the keyboard 
 
 Fewer suits someone who finds the strip's guesses distracting until it has learned their phrases. More suits someone who taps predictions often. On the typing harness the word pairs' guesses carried into a typed word were right about one time in eight, which is why Normal keeps only your own.
 
+<Shot id="smart/suggestions-next-words" alt="The strip after &quot;good&quot;, with words that often come next." />
+
 **Next words for each app** (Advanced, off, since 0.6.10) counts your word pairs separately in every app. A pair you've typed twice in an app is offered first there, ahead of everything in the table above, so "good" can lead to "game" in a game and to "morning" in your email. It keeps up to 600 pairs for each of the 40 apps you typed in last. It's off by default because the file puts word pairs next to app names; it stays on the phone, and [Storage](/privacy/data/) can delete it.
 
 ## Before you type
 
 **Words before you type**, under Typing / Suggestions, puts your own words on the strip while nothing is typed. At the start of a sentence they replace the usual openers. After a word, predictions keep their slots, your words fill any left empty, and the rest head the grid behind the strip.
+
+<Shot id="smart/suggestions-rest-words" alt="An empty field with words of your own on the strip." />
+
+<Shot id="smart/rest-words-setting" alt="The Words before you type setting on the Suggestions page." />
 
 In a right-to-left script the best word starts at the right edge. **Right-to-left words start on the right**, in the same place, turned off keeps the strip and its buttons where they are in every other language.
 
@@ -208,13 +222,19 @@ On the previous-words bar the button needs **Recent words** on and the words in 
 
 Turn on **Recent words** (<SettingsPath path="Typing / Suggestions" />, off) and the three words you wrote last sit in a row of their own above the suggestion strip, the newest on the right. Each word is followed by what else it could have been, so fixing it is one tap. It is for the word you notice is wrong only after you have typed on. The strip keeps all its slots, and the keyboard grows by the row only while it has words to show; when they don't fit, the row scrolls, starting at the newest. Under <SettingsPath path="Rows & bars / Recent words" /> you can move the row in the row order, put the words at the start of the strip instead so the keyboard never grows for them, [stack them in the strip itself](#stacked-in-the-strip) the way Nintype did, or have the row keep its height while it's empty so the keyboard doesn't jump between messages.
 
+<Shot id="smart/recent-words-setting" alt="The Recent words setting on the Suggestions page." />
+
 What follows a word is what the keyboard had for it as you wrote it: the suggestions on the strip at that moment, and the other readings of its swipe if you swiped it. A word typed where nothing is suggested, such as a browser's address bar, kept nothing, so it gets the dictionary's corrections instead. Tap one and only that word changes, where it stands. The word you are still typing stays as it is, the cursor stays where it was, and the text after the word moves by the change in length. Your old spelling goes to the front of that word's choices, so the same row changes it back.
+
+<Shot id="smart/suggestions-recent-row" alt="The words typed so far in a row of their own above the strip." />
 
 A word on the row is a place in the text as well as a spelling, so if "form" appears twice, a tap changes the copy it was drawn for and not the other. If the text has changed since the row was drawn, such as an app rewriting it or you editing it by hand, the tap does nothing and the row is read again. The row holds only words you wrote in this field: it starts empty in every new field, and text that was already there never joins it, wherever you put the cursor. It also shows in a browser's address bar, where searches are typed, and never in password fields or while incognito is on. It is kept only while you type, never saved.
 
 ### Stacked in the strip
 
 Choose **Stacked in the strip** under <SettingsPath path="Rows & bars / Recent words" /> and the recent words move into the suggestion strip itself, the way Nintype showed them. Every word you have written in the field is a column: the word in the middle, and two other things it could have been above and below it, smaller. The word you are typing is the last column, on a pill, with the strip's best suggestion in the middle and the next two above and below it. Tapping one of those types it, as a suggestion slot would, and holding one opens its word card. The newest column is on the right, and older words scroll away to the left, up to 40 of them. While the columns don't fill the strip they sit in its middle, so the first word starts at the centre and the row grows out to both sides.
+
+<Shot id="smart/suggestions-recent-stacked" alt="The words typed so far stacked under the suggestions on a taller strip." />
 
 Tap a word above or below one you wrote and only that word changes, where it stands, as on the row. Tap the word itself and it is selected in the text. Its column becomes the live one, on the pill, still with its other readings above and below, and whatever you type, swipe or pick next goes in its place. The words you wrote after it stay on the strip, to the right of the column you are working on, and an arrow appears at the strip's end. Tap the arrow and the cursor goes back to where you were typing: past the last word you wrote, the marks that close up onto it, such as `?` or `.`, and one space. A word you were still typing when you tapped is finished as you typed it first, as moving the cursor would.
 
@@ -289,8 +309,8 @@ While you type in one of a tool's own boxes, a press is about that tool's boxes 
 
 <SettingsPath path="Typing / Suggestions" />
 
-<PhoneFrame side caption="The Suggestions group on the Typing settings screen.">
-  <Shot id="smart/suggestions-settings-group" alt="The Suggestions group on the Typing settings screen." />
+<PhoneFrame side caption="The Suggestions screen under Typing.">
+  <Shot id="smart/suggestions-settings-group" alt="The Suggestions screen under Typing." />
 </PhoneFrame>
 
 | Setting | Default |
@@ -332,6 +352,8 @@ While you type in one of a tool's own boxes, a press is about that tool's boxes 
 | Retype button | Off |
 
 **Suggestions** is the master switch for the whole strip described on this page. Turn it off and completions, correction candidates and next-word prediction all stop. [Autocorrect](/smart/autocorrect/) keeps working: while its own toggle is on, the word you're typing is still underlined as it's composed, and space or Enter still corrects it, fixes a missing apostrophe and learns it. Turn both off and letters go straight into the field with no underline. **Number of suggestions** is how many word slots the strip splits itself into. Three suits a phone; a tablet or a landscape screen has the room for more, at the cost of each candidate getting narrower. **Scroll the suggestions** drops the fixed slots for a row that scrolls sideways, so more candidates cost nothing in legibility (see [What's on the strip](#whats-on-the-strip)). **Suggestions in every field** overrides the handful of apps that ask the keyboard to hide suggestions on an ordinary text field. It also covers a browser's address bar: with it on, the words you type there are completed on the strip, though never autocorrected. Password fields and structured keypads (number, phone, and similar) never show suggestions whatever this is set to. **Space after a suggestion** adds a trailing space when you tap a candidate, the same as finishing a word yourself would. When the word you picked already has a space after it, as it does when you go back and fix a word mid-sentence, no second space is added. The caret moves past the space that's there instead, so the next word you type starts after it rather than running into the one you just picked. The same goes for a chip that replaces a word in the middle of a sentence, with the cursor inside the word or the word highlighted, and for one picked in a browser's address bar. On a web page or in an app built on one, where the keyboard can't be sure the text after the cursor is really there, the cursor stays in front of that space instead of moving past it, and still no second space is added. In front of a mark that closes up onto the word, such as `?`, `,`, `.` or a closing bracket or quote, no space is put in: replace `question` in `A question?` and you get `A questionable?`. The space waits instead, and if you go on typing a word at that spot it goes in first, so `A questionable spa…?` comes out without a press of the spacebar. A mark typed there, or moving the cursor, drops it. **Wait for the next key in address bars** (Advanced, off, under **Space after a suggestion**) does the same in a browser's address bar for every word you pick there, since that bar is a search box and an address box at once. Pick `chrome` and nothing follows it yet. Type `w` or pick `web` and the space goes in first, giving "chrome web". Type `.` and it doesn't, giving "chrome." on the way to an address. A space, Enter, a backspace or moving the cursor also drops it. With the setting off, as in 0.6.8rc2 and earlier, the space goes in at once and a `.` typed next takes it back. **Wait for the next key before a space** (Advanced, off, since 0.6.8) holds the space back the same way in every text field, and for a [glided word](/typing/glide-typing/#the-space-after-a-glided-word) too, the way FUTO Keyboard's delayed space does. Pick `Take` and nothing follows it; type `a` and you get "Take a", and a `.` after "break" gives "Take a break." with no space left at the end. That suits file names and apps that keep a trailing space. A space typed next is the space itself, and Enter, a backspace or moving the cursor drops it. A word typed into the middle of another one, with letters on both sides of the cursor, gets no space at all, since one would split the word in two. Nor does a vowel sign or other mark picked on its own, such as a Bangla ি, wherever it goes in: it belongs to the letter before it. Thai, Lao, Khmer and Burmese put no space between words, so a word picked in one of them goes in bare and ends there: the strip moves on to the next word, and the letters you type next start a new one rather than joining the sentence before them. Before 0.6.8 the pick added a space, and putting the cursor back at the end of such a word took up everything since the last space as one word, so the strip offered the whole phrase. A word picked with no space after it is still finished, even though the cursor stays on its last letter: Enter or the space bar that comes next leaves it as picked, rather than autocorrecting the spelling you chose over the correction. Each language also has its own **Space after a suggestion** switch, under Languages & layouts / your language / Spacing, on by default. Turn it off for one language and picks made while typing it go in bare, while every other language keeps the space. That suits Bangla written with endings run straight onto the picked word, such as a case marker, postposition or suffix. Bangla started with this off in 0.6.5, so a kar picked in the middle of a word wouldn't split it. Since 0.6.7 that case gets no space in any language, and Bangla has the space back by default; a switch you set yourself keeps your choice. The main switch still rules every language, and the per-language rows are greyed out while it's off.
+
+<Shot id="smart/suggestion-strip-settings" alt="The settings for how many suggestions the strip shows and how they fit." />
 
 None of these reach a conversion keyboard. Chinese, Cantonese and Japanese put the composer's own character candidates on the strip, and that list is how the language is typed rather than a guess about it, so it survives **Suggestions** being off, a field that asks for a silent strip, and a password box alike. See [Chinese, Japanese & Korean](/languages/cjk/).
 

@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 Typing never needs the internet. Layouts, prediction, autocorrect, gesture typing, learning, the clipboard, snippets and every tool that works on the device run the same with the phone in airplane mode. What the internet is for is fetching things: word lists and word pairs, emoji names, voice and AI models, text recognition data, GIFs. This page is about getting those onto a phone that can't fetch them itself, whether it is offline for now or running the [build with no internet permission](/development/building/#a-build-with-no-internet-permission) that every GitHub release carries.
 
@@ -31,6 +32,8 @@ A standard build whose network access the phone has switched off is not the offl
 
 Pick a language under **App language**. If its file isn't on the phone yet, a message names the exact file to get, and the app stays in English for now. Download that file from the release page of the version you have installed (a pack only fits the version it was cut from), move it to the phone, and import it under <SettingsPath path="About / Storage / Import downloaded files" />. **Get the files** on that row opens the release page. Once the pack is in, pick the language again and the screens switch.
 
+<Shot id="privacy/offline-app-language" alt="The App language list." />
+
 The import accepts a pack only if it is signed with the same key as the app and carries this version's number, so a pack from another release, or from anyone else, is refused.
 
 Language packs need Android 11 or later, which added the way for an app to load another APK's text. **On Android 7 to 10 the offline build shows English only.** For those phones each release also has an **offline, all languages** build, `full-intl-nointernet-universal.apk`, with all 49 languages built in. It is the same app otherwise, it takes feature libraries the same way, and it installs over the offline build and back without losing a setting. Take it on Android 11 and later too if you would rather not import a language.
@@ -40,6 +43,8 @@ Language packs need Android 11 or later, which added the way for an app to load 
 <SettingsPath path="About / Feature libraries" />
 
 **About / Feature libraries** lists every library your phone can use on one page, with its files, its size and whether it is on the phone. It is also on the Storage screen and under Privacy / Downloads. It leaves out what your phone could never run, such as another chip's NPU files. Press a row to open the settings of its feature. On a build that can download, each missing row has **Download**, and **Download all missing** fetches them one after another and keeps going if you leave the page. It skips the NPU runtime until you accept Qualcomm's licence on that row. On the Play edition the two ML Kit and LiteRT-LM modules behind Translate and on-device AI are not listed, and still download from their own screens.
+
+<Shot id="privacy/offline-feature-libraries" alt="The Feature libraries page, with each library and its size." />
 
 A feature whose model runs on a library that is not on the phone yet fetches the library with its first model download. Its download row says so before you press it: handwriting, the sticker generator, search by meaning, the text scanner's packs and neural phonetic suggestions add **Also downloads the library that runs it**, with the library's size where the build knows it, and **Downloading the library that runs it** with that file's own bytes while it comes in. Handwriting goes further and numbers the two steps.
 

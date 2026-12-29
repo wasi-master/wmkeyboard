@@ -6,12 +6,15 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Burmese ships three layouts. **မြန်မာ (Burmese)** is the standard Myanmar3 arrangement and is what you get when you add Burmese. **မြန်မာ (Myanmar, letters row)** gives the consonants a row of their own, and **T9 (မြန်မာ)** is the keypad (see [Ambiguous layouts](/languages/ambiguous/#t9-in-other-languages)). All three type Unicode. The key beside the spacebar types the section mark ။, with `.` first on its long-press, and the digit keys can type Burmese digits (see [Digits](/languages/overview/)).
 
 ## Typing order
 
 You can type a syllable in the order it's drawn or in the order Unicode stores it, and either way it lands in Unicode. ေ and medial ra (ြ) are drawn to the left of their consonant, so many people type them first. Type ေ and then န and you get နေ, not a ေ with a dotted circle in front of န. A medial typed after that goes in front of the ေ too, so ေ, မ, ြ gives မြေ, and ေ, က, ျ gives ကျေ.
+
+<Shot id="languages/burmese-layout" alt="The Burmese layout, with the vowel signs drawn on their keys." />
 
 Until the consonant arrives the ေ stands on its own, so it shows a dotted circle for that one keystroke. Converted [Keyman](/languages/keyman/) layouts keep their own ordering rules.
 
@@ -20,6 +23,10 @@ Until the consonant arrives the ေ stands on its own, so it shows a dotted circ
 <SettingsPath path="Languages & layouts / မြန်မာ · Burmese / Layouts" />
 
 Add Burmese and the standard layout is on. Turn on the other two cards on the same screen if you want them in the switch ring.
+
+<Shot id="languages/burmese-letter-row" alt="The Burmese layout with an extra row of letters." />
+
+<Shot id="languages/burmese-screen" alt="The Burmese page, with its layouts." />
 
 ## Zawgyi and Unicode
 
@@ -30,6 +37,8 @@ The keyboard always suggests and corrects in Unicode, and its layouts type Unico
 ## Writing Zawgyi
 
 Turn on **Allow Zawgyi output** on Burmese's own screen (see [Options](#options)) and every Burmese layout gets a **Zawgyi** button beside the suggestions. Tap it and what you type goes into the text box as Zawgyi, whether you typed it, picked it from the strip or pasted it from the clipboard panel. The button stays lit while it's on. Tap it again to go back to Unicode.
+
+<Shot id="languages/burmese-zawgyi-settings" alt="The Zawgyi settings on the Burmese page, with Zawgyi output allowed." />
 
 - The word you're typing stays in Unicode while it's still being composed, and turns into Zawgyi when you finish it. Zawgyi puts some signs in front of the consonant they belong to, so a syllable only converts right once it's whole. In an app whose font is Zawgyi, the word therefore looks wrong until you finish it.
 - A layout that types letter by letter rewrites the last few letters each time you add one, so ေ moves in front of its consonant as soon as the consonant arrives.

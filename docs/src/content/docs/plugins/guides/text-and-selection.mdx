@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 A keyboard plugin is mostly about text: text the user gives it, and text it
 gives back. This page goes from the ways that need no permission to the ones
@@ -113,6 +114,8 @@ def render():
 
 ## Buttons over selected text
 
+<Shot id="plugins/selection-action-result" alt="A line of text after the Title Case button was pressed." />
+
 A **selection action** adds your button to the bar that appears over selected
 text. The user selects text, presses your button, and what your function
 returns replaces the selection. Undo on the bar takes it back.
@@ -160,6 +163,8 @@ built-in ones:
 
 The [action fields](/plugins/api-reference/#selection-actions) are listed in
 the classic API reference; they are the same in API 5.
+
+<Shot id="plugins/plugin-selection-actions" alt="The selection actions listed on a plugin's page." />
 
 ## Keywords
 

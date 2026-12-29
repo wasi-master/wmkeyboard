@@ -14,8 +14,8 @@ The Permissions screen is an inventory, not a setup wizard. Every feature that n
 
 This page is the field reference. For what each permission is used for, and what refusing costs you, see [Permissions](/privacy/permissions/).
 
-<PhoneFrame caption="The Permissions screen: runtime permissions, special access, and the ones that come with the install.">
-  <Shot id="reference/settings/permissions-screen" alt="The Permissions screen: runtime permissions, special access, and the ones that come with the install." />
+<PhoneFrame caption="The Permissions screen, with each permission, what it is for and whether it is granted.">
+  <Shot id="reference/settings/permissions-screen" alt="The Permissions screen, with each permission, what it is for and whether it is granted." />
 </PhoneFrame>
 
 ## Options
@@ -52,6 +52,8 @@ Tap a row that isn't granted and you get that permission's own explanation, then
 
 The grants Android won't prompt for. Each one is a switch on a system screen, so all the app can do is explain itself and then take you there. The **Granted** and **Not granted** labels work the same way here.
 
+<Shot id="reference/settings/permissions-special" alt="The Special access group on the Permissions screen." />
+
 | Row | Subtitle | Where it sends you |
 |---|---|---|
 | Notification access | Media controls on the keyboard, and one-time codes from your notifications | Android's full notification-listener list, where you find WM Keyboard yourself |
@@ -85,6 +87,8 @@ Switching hides the old entries and shows the new ones, and Android keeps a gran
 
 Only in the F-Droid and GitHub builds. The Play Store build has no such group. Everything below the first switch stays hidden until you turn that switch on, and each row needs Shizuku running with the keyboard allowed, or **Use root** on. A row that changes something shows **Granted** once Android says it is done. If Android turns it down, a message gives its reason, which is the line to put in a bug report. If Shizuku or Sui allows the keyboard but never runs the command, the message says that instead. A copy of the keyboard in a work profile or a second user asks for its own grants there. With both, Shizuku is used first; if its service won't start and **Use root** is on, the row goes through root instead. Each grant lands where Android normally keeps it, so you take it back there the usual way.
 
+<Shot id="reference/settings/permissions-shell" alt="The Shizuku or root group on the Permissions screen." />
+
 | Row | What it does |
 |---|---|
 | Use Shizuku or root for keyboard features | The master switch. Off by default |
@@ -107,6 +111,8 @@ These switches aren't part of a settings backup. A Shizuku or root grant belongs
 <SettingsPath path="Privacy / Permissions / Included with the app" />
 
 Five permissions the app holds from the moment you install it. They can't be asked for and they can't be given back, so these rows do nothing when tapped. They read **Automatic** on the right rather than a grant state.
+
+<Shot id="reference/settings/permissions-install" alt="The permissions that come with the app." />
 
 | Row | Subtitle |
 |---|---|

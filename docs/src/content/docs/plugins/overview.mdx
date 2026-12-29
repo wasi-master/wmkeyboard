@@ -8,6 +8,7 @@ sidebar:
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 A plugin is a small Python program that adds a tool to the keyboard. It draws
 a panel, reacts when the user presses things, and can type into the app the
@@ -130,6 +131,8 @@ otherwise. Then install one from the Addons screen, or open a `.wmplugin` file:
 
 ## Using your plugins
 
+<Shot id="plugins/plugins-list" alt="The Plugins tool with a list of installed plugins." />
+
 The **Plugins** tool lists every plugin that has a panel. Tap one to open it.
 The tool takes the whole keyboard, the toolbar's rows included, and so does
 any plugin whose author made it tall, such as a planner or a form; the back
@@ -146,6 +149,8 @@ A plugin's page in settings also lists, under **Files**, the file types it
 shows in the [file manager](/tools/files/#previews-from-plugins) (and whether
 it draws their pictures in the grid) and the ones whose text it colours.
 
+<Shot id="plugins/plugin-options" alt="The options of a plugin, opened under its row." />
+
 The same list in settings works the same way, except that a hold there
 starts picking and the **⋮** holds the options. Its options also include
 **Edit the code**, **Delete the stored data** and **Uninstall**, and a swipe
@@ -155,6 +160,8 @@ ones into one zip of `.wmplugin` files (their code, assets and translations,
 not their stored data) or uninstalls them all. **Install from a file** takes
 that zip too: each plugin in it is checked, shows its own permissions and asks
 before it goes in.
+
+<Shot id="plugins/manage-plugins" alt="The installed plugins in settings." />
 
 ### A plugin as a tool of its own
 
@@ -170,6 +177,10 @@ on.
 These buttons are [custom buttons](/tools/custom-buttons/) of the plugin
 kind, so you can reorder or remove them there too. Uninstalling a plugin
 removes its button.
+
+<Shot id="plugins/plugin-show-as-tool" alt="The Show as a tool choice on a plugin's page." />
+
+<Shot id="plugins/plugin-on-toolbar" alt="A plugin's own button on the toolbar." />
 
 ## Lua plugins were retired
 

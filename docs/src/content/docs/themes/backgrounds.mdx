@@ -7,6 +7,7 @@ sidebar:
 
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Any keyboard theme can carry a photo behind its keys instead of a flat color or gradient. You crop it to the keyboard's shape, dial in opacity and blur so keys stay readable, and optionally swap in a different image for landscape.
 
@@ -72,6 +73,8 @@ A photo behind your keys can easily fight with legibility, so three sliders sit 
 
 The board's own background color also draws as a layer on top of the image, so raising that color's opacity tints the photo toward that color. It's the same **Background** color row you'd use for a solid-color theme. A soft blur plus a translucent board color is usually enough to keep key labels legible over a busy photo.
 
+<Shot id="themes/background-dimmed" alt="A picture of green hills behind the keys, darkened with Image brightness." />
+
 :::note
 Turning on **High contrast keys** in accessibility settings strips background images (and gradients and animation) from every theme while it's active, since a photo behind the keys works against the contrast that setting is trying to guarantee.
 :::
@@ -81,6 +84,8 @@ Turning on **High contrast keys** in accessibility settings strips background im
 <SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Key caps art" />
 
 **Picture on the keys** cuts the image up across the keys instead of laying it behind them. From 0.6.8 it has a section of its own in the theme editor, **Key caps art**, next to **Key material**; until then it sat under **Image blur**. You don't need to set a background image first: press **Theme picture** above the switch and select one, and it goes straight on the keys. The same choices are there as under **Board**, including animations, online photos and your photo collection. If the theme already has an image, just turn on the switch. Each key shows the piece of the photo that sits under it, and the board between the keys is a plain color, so the picture reads as one image seen through a grid of windows. Before this switch, getting that look meant slicing a photo into one texture per key with a script.
+
+<Shot id="themes/background-picture-on-keys" alt="A sunset picture drawn on the keys, with a plain dark board between them." />
 
 A theme has one picture, so **Theme picture** and **Background image** under **Board** are the same one, and changing or removing it in one place changes it in both. A picture you select under **Theme picture** always goes on the keys. One you select under **Board** goes on the board, unless the switch is already on. **Landscape background image** stays under **Board**. If you set one, it's the picture on the keys in landscape. To have one picture on the board and a different one on the keys, give the keys [a picture of their own](#a-picture-of-their-own-for-the-keys).
 
@@ -147,6 +152,8 @@ The sizes are measured from the keyboard itself, so they are right for your layo
 - **Tablet**: a 1600 pixel wide tablet or an open foldable, with the default sizes.
 
 The picture under the selector is the board template: every key's outline over the background area, the toolbar band at the top, and the band under the navigation bar at the bottom. The background runs on under the navigation bar on Android 15 and later only, so keep that band plain.
+
+<Shot id="themes/background-sizes" alt="The Image sizes page of a theme, listing the size each picture should have." />
 
 **Save board image** saves that template as a PNG. **Save all templates** saves a ZIP with the board template, one template each for the letter key, function key, Enter key, space bar and popup (with a dashed box where the label sits), and a `README.txt` with every size. The templates are transparent with white lines. Put one on the top layer of your drawing, and hide it before you export.
 

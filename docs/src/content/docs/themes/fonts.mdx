@@ -11,13 +11,15 @@ import Shot from '@components/Shot.astro';
 
 The keyboard doesn't have to draw its key labels in the system font. Pick from a curated set of Google Fonts (20 for Latin, a handful for each other script), import your own `.ttf`/`.otf` file, or install one from an addon repository, and do it separately for Latin keys, Bengali keys, and each other script your enabled languages use.
 
-<PhoneFrame caption="The Keyboard font screen: curated Google Fonts, each row previewed in its own face.">
-  <Shot id="themes/font-picker-english" alt="The Keyboard font screen: curated Google Fonts, each row previewed in its own face." />
+<PhoneFrame caption="The English font list: the fonts you installed, each shown in its own face, then the system font. This phone has no Google Play services, so the Google fonts are not listed.">
+  <Shot id="themes/font-picker-english" alt="The English font list: the fonts you installed, each shown in its own face, then the system font. This phone has no Google Play services, so the Google fonts are not listed." />
 </PhoneFrame>
 
 ## Choosing a Google Font
 
 Every picker is a scrollable list of `SettingsGroup` rows, and every row renders its own label live in the face it names: nothing to imagine from a font name alone. Fonts are fetched once through the Google Play Services downloadable-fonts provider and cached on-device after that, so the second time you pick one there's no download at all.
+
+<Shot id="themes/font-on-keys" alt="A keyboard with its letters in Space Grotesk." />
 
 On a device with no Play Services (a de-Googled ROM, most commonly), the Google Font rows don't appear at all. Picking one there would resolve to the system face and change nothing on screen. Rather than a list of rows that all look identical, you get one paragraph at the top of the screen: Play Services supplies those fonts, and the lists below hold the system font, your imports, and anything you installed from the store. The theme editor's own font picker drops its Google list on the same devices, for the same reason.
 
@@ -60,13 +62,15 @@ A font can declare which languages it covers. That claim is what keeps a Latin-o
 
 The filter only curates which fonts a picker *offers*. It isn't what keeps keys from going blank. Rendering falls back per glyph to the system font automatically, whatever a font claims, so an exotic display face never leaves a key empty.
 
-<PhoneFrame caption="A script-specific picker (Devanagari): the automatic Noto face, a short curated list, and any installed fonts that cover the script.">
-  <Shot id="themes/font-picker-script" alt="A script-specific picker (Devanagari): the automatic Noto face, a short curated list, and any installed fonts that declare coverage for the script." />
+<PhoneFrame caption="The font list for one script, Devanagari: a font you installed, then the automatic Noto face. This phone has no Google Play services, so the Google fonts are not listed.">
+  <Shot id="themes/font-picker-script" alt="The font list for one script, Devanagari: a font you installed, then the automatic Noto face. This phone has no Google Play services, so the Google fonts are not listed." />
 </PhoneFrame>
 
 ## Variable fonts and their axes
 
 A variable font carries a whole range of styles in one file, along named axes: weight, width, slant, optical size, and whatever else its designer added (Roboto Flex has grade and the counter and stroke widths, Recursive has casual and monospace). When the font a section has selected is variable, a **Font axes** row appears at the top of that section, and every variable font in the lists gets a tune button beside it. Static fonts show neither, so nothing changes for a font with no axes.
+
+<Shot id="themes/font-weight-on-keys" alt="A keyboard in Manrope at a heavy weight." />
 
 The axes screen has one slider per axis, each running over the range the font itself sets and showing its default alongside. A preview line at the top draws the sample in the font at exactly the values the sliders hold, and follows a slider while you drag it. The keyboard takes the new value when you let go. If the font names its own styles (Bold Condensed, Light Italic), they sit above the sliders as chips, and a tap moves every axis to that style. Axes the font marks as for experts are kept in a **More axes** fold rather than hidden outright. **Reset to the font defaults** clears every value.
 

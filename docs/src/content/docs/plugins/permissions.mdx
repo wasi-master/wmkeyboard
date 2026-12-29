@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 A plugin lists what it needs in its manifest:
 
@@ -134,6 +135,10 @@ user answers. **Allow** turns the permission on for your plugin (and the
 risky-permissions switch, when it was off, which the dialog says), and your
 plugin's next call goes through; nothing is retried for you. The same switches
 stay on the plugin's page, where the user can turn them off again.
+
+<Shot id="plugins/plugin-permissions" alt="The Permissions group on a plugin's page, with the internet off." />
+
+<Shot id="plugins/risky-permissions-confirm" alt="The dialog that asks before risky permissions are turned on." />
 
 | Permission | Gives you | Warning the user reads |
 |---|---|---|

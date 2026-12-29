@@ -76,7 +76,11 @@ Every other tool holds to its own settings page, which opens while your finger i
 
 All of it is yours to change. Open any tool's own page and the **Press and hold on the toolbar** row picks another tool for its hold to run: hold Text edit to open the clipboard, say. The row shows what a hold does right now. The picker's first row, **Default**, says what the tool does untouched. **Settings page** gets the settings page back on a tool that has a pair, and **Does nothing** is for a tool whose hold you would rather have do nothing at all: it still buzzes, and nothing opens. On a tool that can [float over other apps](#tools-in-a-floating-box), **In a floating box** opens the tool itself in a box over the app. When a hold on the toolbar runs another tool or one of your buttons, the name of what it runs pops up over the button the moment the hold counts, the way a key's long-press shows its popup, so you know you've held long enough before you let go. If you'd rather see the icon of what it runs than its name, turn on **Icons in hold bubbles** under <SettingsPath path="Appearance / Toolbar" /> (from the next version after 0.6.9). A tool you keep beside the suggestions holds the same way there as on the toolbar. The toolbox button has a hold of its own too: it opens the toolbox settings, and **Press and hold the toolbox button** under <SettingsPath path="Appearance / Toolbox" /> picks another tool, one of your buttons or nothing at all.
 
+<Shot id="tools/overview-hold-row" alt="The Press and hold on the toolbar row on the Text editing tool's page." />
+
 The picker fills the screen. The tools sit in the same groups as on the Tools page, with a search field over them that matches a tool's name or its description. Tap a group's heading to fold it away; a folded heading still shows how many tools it holds. The key and swipe action picker in the layout editor works the same way. Each picker opens again with the groups folded and scrolled the way you left them, until the app is closed. The first time, it opens on the current choice.
+
+<Shot id="tools/overview-hold-picker" alt="The full-screen picker for what a press and hold does, its tools in groups under a search field." />
 
 How long a press has to last before it counts as a hold is **Press and hold delay**, under <SettingsPath path="Appearance / Toolbar" />. At **System** it follows the touch and hold delay in your phone's accessibility settings; slide it up to 1.5 seconds if holds keep firing when you meant to tap, or down to 100 ms for a quicker hold. It applies to every hold on a tool, in the toolbox as well as on the bar.
 
@@ -96,6 +100,8 @@ The third gesture is optional too. **Rearrange by dragging**, under <SettingsPat
 Each tool's page also has **Swipe up on the toolbar** and **Swipe down on the toolbar**, for two more actions on the same button. They use the same picker as the hold: another tool, one of your own buttons, the tool's settings page, **In a floating box** on a tool that floats, or **Does nothing**. A short flick straight up or down on the button runs it, the moment the finger has gone far enough. As the swipe sets off, a bubble over the button names what it will run, with an arrow for the direction. A sideways move still scrolls a scrolling bar, and a hold still holds.
 
 Both start at **Default**, which keeps the swipe as it was. Up opens a tool that floats in its box while **Swipe up to float** is on, and does nothing on any other tool. Down is left to the bar, which hides the keyboard while **Swipe down to hide** is on. A swipe you set takes that direction on that one button only; the rest of the bar keeps its swipes. The swipes work on the toolbar and the second toolbar, not in the toolbox, the column of tools beside the keys in landscape, or the buttons beside the suggestions.
+
+<Shot id="tools/overview-swipe-row" alt="The Swipe up on the toolbar row on the Calculator tool's page." />
 
 ## Tools in a floating box
 
@@ -141,6 +147,8 @@ The other tools that float work like this in the box:
 
 <SettingsPath path="Tools / Floating box gestures instead of buttons" />
 
+<Shot id="tools/overview-floating-options" alt="The switches for floating boxes on the Tools screen, with gestures instead of buttons ringed." />
+
 To give the tool more room, turn on **Floating box gestures instead of buttons**. The tuck, keyboard and close buttons leave the title bar (the see-through drop stays), the bar along the bottom gives way to a small grip in the corner, and throws do their jobs instead: throw the box up and it flies off the top of the screen and closes, throw it down and the tool moves into the keyboard, and throw it to either side to tuck it there. A slow drag on the title bar still just moves it, so only a quick flick counts as a throw, and the grip in the corner only resizes the box: dragging it never moves the box. Pinching with two fingers resizes it too. Wherever you threw it from, it opens next time where it was before the throw. With TalkBack, the three buttons' jobs are in the title bar's actions menu. The setting is off by default.
 
 While it's on, two more switches can strip the box down further. **Hide the title bar** takes the bar off the top, so the tool fills the whole box. Move it by dragging any part of the tool that doesn't scroll, with two fingers, or by holding it if **Hold a floating box to move it** is on; throws still close, tuck and dock it. The see-through button and the double tap that rolls the box up go with the bar, and TalkBack finds every job in the box's own actions menu. **Hide the outline and grip** takes off the thin line round the box and the grip in its corner; pinch the box with two fingers to resize it. Both are off by default.
@@ -177,6 +185,8 @@ Each tool opens as its own entry in Recents, under the tool's name, so you can s
 
 Launchers with their own shortcut list, a secondary launcher for one, offer **WM Keyboard tool** there and add any tool with its own icon. The icon goes to the launcher as a picture, since some launchers that build shortcuts this way drew a blank where an app-list icon was named. A search field at the top of that list finds a tool by name, and its two chips order the list: **As on Tools** or **A to Z**. The same list starts with the four settings pages. Add those from there in a launcher that isn't your default home app: such a launcher can't open the app icon's menu, and a line copied from that menu opens the app's home page instead.
 
+<Shot id="tools/overview-shortcuts" alt="The Shortcuts to tools screen, with the ways to open a tool from outside the keyboard." />
+
 :::note[Icons from the old menu]
 Before 0.6.8 the app icon's menu was fixed. If you dragged one of its four lines onto your home screen back then, that icon now shows as disabled: Android keeps a copy of a fixed line once the app drops it, and won't let the app touch it again. Remove it and drag the line back from the new menu.
 :::
@@ -196,6 +206,10 @@ Inside a tool's panel, most buttons are bare icons: the clipboard's filter and l
 
 Two settings apply to pills only. **Pills per row** goes from 1 to 3: one gives every name the full width, and three really only fits in landscape. **Fill pills with the tool color** paints the whole pill in the tool's accent color and flips the icon and name to white, or to near-black where the accent is too pale for white to read on. It needs **Colorful tool icons** (under <SettingsPath path="Tools" />) on, since that's where the colors come from. A filled pill is its tool's color whether the tool is on or off, so a tool that is on, such as **Flashlight** while the light burns, gets a ring around its pill and a dot before the arrow instead.
 
+<Shot id="tools/overview-pills" alt="The toolbox drawn as pills, each tool's icon beside its name." />
+
+<Shot id="tools/toolbox-pills" alt="The toolbox in the pill layout, two to a row, each pill filled with its tool's color." />
+
 Either layout still drags the same way: hold a tool to pick it up, drop it on the toolbar to pin it or elsewhere in the grid to reorder. The tool that follows your finger is drawn in the shape it will land in, and changes between them as you move: a full-width pill with its name over a pill toolbox, narrowing into the toolbar's circle as you carry it up to the bar, and widening again on the way back down. The grid closes up behind it as you go, and the drop keeps whatever arrangement you were looking at. The tool stays where you let go of it rather than flicking home and back.
 
 ## Most used or recently used first
@@ -203,6 +217,8 @@ Either layout still drags the same way: hold a tool to pick it up, drop it on th
 The grid follows the order you drag it into until you change **Toolbox order** under <SettingsPath path="Appearance / Toolbox" />. **Most used** puts the tools you open most often first; **Recently used** puts the one you opened last first; **A to Z** sorts them by name, in the keyboard's language. Every way of running a tool counts: a tap on the toolbar or in the toolbox, a search, a key bound to the tool, a hardware shortcut. Tools you have never opened come after the rest, in your own order, so a fresh install looks the same either way.
 
 The grid sorts itself each time the toolbox opens and holds still while it is open. Tap Flashlight in the toolbox and it stays where it was until the next time you open it. A folder sits where its first tool falls, and the tools inside it keep the folder's own order. Dragging still works, but while the grid is sorted by use a drop rearranges your own order rather than the grid you see; **Your order** brings that arrangement back.
+
+<Shot id="tools/overview-order" alt="The Toolbox order row on the Toolbox page of the settings." />
 
 The search has its own **Search order before typing** on the same screen. It decides how the search lists every tool before you type anything, so set it to **Recently used** and the tool you want is often waiting at the top. Once you type, the names that start with what you typed come first, as before.
 
@@ -213,6 +229,8 @@ By default the toolbox is one grid that scrolls up and down. Turn on **Swipe the
 The trade is muscle memory against reach. Paging keeps every tool at the same spot on the same page every time, so you learn where things are instead of hunting for them mid-scroll. Scrolling gets you to the far end faster. Paging works with both layouts.
 
 Pick a page size that's a multiple of your row size and every page comes out with full rows. Ask for more tools than fit the panel's height and the page will scroll as well as swipe, which rather defeats the point.
+
+<Shot id="tools/overview-pages" alt="The toolbox split into pages, with the dots under the tools showing the first page." />
 
 ## Folders
 
@@ -228,17 +246,23 @@ A new folder is called **Folder**. Tap it to open it in the toolbox, and the hea
 
 The toolbox animates all of this. A folder opens by growing out of its cell and settles back into that spot when you leave it. A tool held over another makes that one swell to meet it, and the tool in your hand shrinks a little as if about to drop in. A new folder pops into place, and one that takes a tool gives a small bounce. **Reduce motion** under <SettingsPath path="Accessibility" /> turns every one of these off.
 
+<Shot id="tools/overview-folder" alt="The toolbox with a folder called Writing among its tools." />
+
 On the toolbar a pinned folder takes its place among your tools like any of them. Hold it and drag it along the bar to move it, or drag it down onto the open toolbox to unpin it. A folder pinned by an earlier version starts out where that version drew it, after your tools.
 
 A folder on the toolbar takes tools too. Drag a tool, a custom button or a plugin over the middle of the folder's button until it swells, and let go: the tool goes into that folder, off the toolbar if it was pinned there. This works from the toolbar, the second toolbar, the toolbox and another folder. While the toolbox is open, holding a toolbar button opens its settings page only when you let go, as in the toolbox, so a pause before you start dragging doesn't take you to the settings. The same **Settings** bubble shows while you hold.
 
 Hold a folder and drag it to move the whole folder around the grid. Back, the arrow in the header, or the system back gesture leaves the folder before it closes the toolbox. A folder left with a single tool is no longer a folder, and that last tool goes back to a cell of its own. Folders are saved with your settings, so a backup and restore brings them back. One set of folders is shared by every [keyboard mode](/typing/modes/); a mode with its own tool order just moves each folder to where its first tool falls.
 
+<Shot id="tools/overview-folder-open" alt="The Writing folder open in the toolbox, with its three tools and the header's buttons." />
+
 ## Searching the toolbox
 
 While the toolbox is open, the toolbar shows a magnifier at its far end, after your pinned tools. With the tools on a row of their own (**Where the tools go** set to **A button**) and that row closed, the magnifier sits beside the strip's toolbox button instead. Tap it and the search takes over the whole keyboard, the toolbar included, with a back button of its own at the left of the search box. The keys come back underneath, and you type the name with the keyboard itself. Every tool that matches is listed, including the ones inside folders, with names that start with what you typed first. Tap one to use it, or press Enter to open the first match. Results fade in one after another, and slide to their new places as you keep typing. Close the search with its back button, its X button or the system back gesture, and the toolbox is the way you left it. To take the magnifier off the toolbar, turn off **Toolbox search** under <SettingsPath path="Appearance / Toolbox" />. To have it next to the back button instead, turn off **Search button at the far end** on the same screen.
 
 The names holding another [form of a word](#other-forms-of-a-word) you typed come last: *translating* finds Translate.
+
+<Shot id="tools/overview-search" alt="A search for &quot;note&quot; in the toolbox, with the tools it found over the keys." />
 
 ## Other forms of a word
 
@@ -309,6 +333,8 @@ A tool that takes the keyboard's place (AI, AI reply, translate, the converters,
 
 To give each tool a height of its own instead, turn on **Each tool keeps its own height** under <SettingsPath path="Tools" />. Making the search panel taller then leaves the emoji panel as it was, and Snippets can stay at the keyboard's height while AI opens taller. A tool you haven't dragged yet opens at the shared height (the **Tool height** slider, for these tools), and **Reset tool heights** under the switch puts every tool back on it. The switch covers all four bars: these tools, the panels over the keys, the clipboard, and the emoji, GIF and sticker panels. It's off by default.
 
+<Shot id="tools/overview-tool-heights" alt="The switch on the Tools screen that gives each tool a height of its own." />
+
 ### Making a panel over the keys taller
 
 A panel that shrinks so the keys fit under it has a short bar across its top edge: the clipboard while it's [stacked over the keys](/tools/clipboard/#clipboard-and-keys-together) or searched, a [snippet search](/tools/snippets/#opening-the-panel), the dictionary's, the emoji, kaomoji, GIF, sticker and emoji mix searches, the web search, the toolbox's search, a note being written and the rest. The bar stays with the keys put down, and the panel keeps its height then, taking the keys' room. A search in the emoji, GIF, sticker or emoji mix panel is different: with the keys down, its bar sets the **Panel height** those panels share, and [an emoji or kaomoji search](/emoji/picker/#searching-with-the-keys-down) has one only while there is room to drag it. Drag the bar up and the panel grows over the app, so more results fit above the keys; the keys stay where they are. Drag it down to go back to the panel's own compact height. Where you let go is kept, and it's one height for every such panel, so the keys sit at the same place whichever one is up, unless **Each tool keeps its own height** is on. The same 80% ceiling applies, and with no room to grow the bar isn't drawn. The height is also a slider, **Height over the keys**, under <SettingsPath path="Clipboard" />. With TalkBack on, the bar offers **Make the panel taller** and **Make the panel shorter** as actions.
@@ -329,6 +355,8 @@ To back out of any open panel:
 ## Coming back to a tool
 
 <SettingsPath path="Appearance / Toolbar / Keep a tool open when you switch apps" />
+
+<Shot id="tools/overview-keep-open" alt="The switch that keeps a tool open while you go to another app." />
 
 Leave an app with a tool open, say to look something up or to change a setting, and the tool is still open when you come back to that app within 3 minutes. Set how long it waits, from 10 seconds to an hour, with **How long a tool stays open** under the same switch. Under a minute it goes in steps of 10 seconds (since 0.6.8), then a minute at a time. What you were doing in it comes back too:
 
@@ -358,6 +386,8 @@ Since 0.6.8, small icons at the far end of the toolbar, beside the power-saving 
 - **A task that is due.** Close the [to-do](/tools/todo/) chip of a due task, or keep that chip off, and a list icon stays while the task is still due. Tap it to open your list with each task's time.
 
 The chips only take the strip while no words are on offer; start typing and your suggestions come back. Each icon has its own switch, all on by default, and **Show a chip first** (on) can be turned off to go straight to the icons and leave the strip alone.
+
+<Shot id="tools/overview-status-icons" alt="A running timer as a small hourglass at the far end of the toolbar." />
 
 ## Which tools work before you unlock your phone
 
@@ -420,6 +450,3 @@ The leader is one switch in a broader hardware-keyboard group. Arrow-key navigat
 - With paging on, a drag reorders within the page you're holding it over. The pages don't flip under your finger, so moving a tool to another page means dragging it onto the toolbar first, then off again on the page you want. Dragging up onto the toolbar to pin works from any page.
 - The pill layout's arrow follows what the tool actually does, not what kind of tool it is. **Document scanner** gets one because it opens a full-screen scanner, and **Settings** gets one because it opens the settings app, even though neither is a keyboard panel.
 - Tool icon colors apply in the toolbox and the settings list, and on the toolbar too with **Color the pinned tools** on, and only when **Colorful tool icons** is on. With it off, those icons use the theme's plain foreground color, whatever per-tool override you've set.
-
-{/* shot: tools/toolbox-drag-reorder is an anim candidate for a future pass; the still above covers the reduced-motion case. */}
-{/* shot: tools/toolbox-pills (plain and colour-filled, side by side) and tools/toolbox-pages (dots visible) are both pending. */}

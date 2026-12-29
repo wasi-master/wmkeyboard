@@ -47,12 +47,11 @@ class HelpShots(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{3}")
         fun frames(): List<Array<Any>> {
-            val only = System.getProperty("wmkb.helpShots.only")?.takeIf { it.isNotBlank() }?.toRegex()
-                ?: return emptyList()
+            val only = shotFilter("wmkb.helpShots.only") ?: return emptyList()
             val keys = HashSet<String>()
-            for (shot in HELP_SHOTS + HELP_SHOTS_2) require(keys.add(shot.key)) { "two help visuals for ${shot.key}" }
-            return (HELP_SHOTS + HELP_SHOTS_2)
-                .filter { only.containsMatchIn(it.key) }
+            for (shot in ALL_HELP_SHOTS) require(keys.add(shot.key)) { "two help visuals for ${shot.key}" }
+            val all: List<Array<Any>> = ALL_HELP_SHOTS
+                .filter { only(it.key) }
                 .flatMap { visual ->
                     visual.frames.indices.flatMap { index ->
                         shotModes().map { dark ->
@@ -60,22 +59,22 @@ class HelpShots(
                         }
                     }
                 }
+            return shotsToRun(all) { (visual, index, dark) -> frameBase((visual as HelpShot).key, index as Int, dark as Boolean) }
         }
     }
 
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private val out = File(System.getProperty("wmkb.helpShots.out") ?: "build/helpshots")
-
     @Test
     fun capture() {
-        val dir = File(out, "${visual.key}/${if (dark) "dark" else "light"}")
+        val dir = frameBase(visual.key, index, dark).parentFile!!
         dir.mkdirs()
         // A frame from an earlier run must not outlive a clip that got shorter.
         dir.listFiles { file -> file.name.startsWith("$index.") }?.forEach { it.delete() }
         val frame = visual.frames[index]
         val base = File(dir, "$index")
+        claim(base)
         val durations = ArrayList<Long>()
         withKeyboard(
             compose, frame.shot, dark, base,
@@ -107,6 +106,10 @@ class HelpShots(
     }
 }
 
+/** Where frame [index] of the visual [key] is written, without its extension. */
+internal fun frameBase(key: String, index: Int, dark: Boolean) =
+    File(System.getProperty("wmkb.helpShots.out") ?: "build/helpshots", "$key/${if (dark) "dark" else "light"}/$index")
+
 /** How a help picture is cut out of the screen it was taken from; build.py does the cutting. */
 enum class HelpCrop(val id: String) {
     /** The keyboard, edge to edge, and nothing above it. */
@@ -128,6 +131,12 @@ enum class HelpCrop(val id: String) {
 
     /** The whole screen. */
     SCREEN("screen"),
+
+    /**
+     * The rows a settings screen's steps ringed, edge to edge ([HelpScreens]
+     * only): one group or card out of a long screen.
+     */
+    ROWS("rows"),
 }
 
 /** One picture of a visual: the label it is shown under, and the keyboard state it is a picture of. */

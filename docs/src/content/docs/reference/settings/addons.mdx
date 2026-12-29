@@ -33,8 +33,8 @@ The first time you ever open this screen, it seeds the two repositories the app 
 
 Tapping a loaded repository opens its catalogue. At the top is a **Search** field matching name, description, author and tags case-insensitively, then a row of type filter chips: **All**, plus one chip per addon type the manifest actually contains. Results render as a two-column card grid. Each card shows the addon's first screenshot, or a centered type glyph if it has none, then its name, type, and a "vX.Y · size · author" line. A status badge in the corner doubles as the install button: a download arrow when not installed, a check when installed, an "Update" chip when a newer version exists, a spinner while downloading, or an X on failure. Tapping the badge installs directly from the grid without opening the addon's own page. An empty result set says nothing matches your search. A repository that can't be read at all tells you so, and points you at Refresh on the Addons screen.
 
-<PhoneFrame side caption="An addon's detail page: previews, description, licence, and the install action.">
-  <Shot id="reference/settings/addon-detail-page" alt="An addon's detail page: previews, description, licence, and the install action." />
+<PhoneFrame side caption="An add-on's page, with its preview, description, tags and details.">
+  <Shot id="reference/settings/addon-detail-page" alt="An add-on's page, with its preview, description, tags and details." />
 </PhoneFrame>
 
 Tapping a card opens its detail page, which shows, top to bottom:
@@ -74,8 +74,8 @@ A repository manifest can declare an "Unknown" type too, but the app filters tho
 
 ## Managing sticker packs
 
-<PhoneFrame side caption="Sticker packs: your own packs, plus New pack and Import a pack.">
-  <Shot id="reference/settings/sticker-packs-list" alt="Sticker packs: your own packs, plus New pack and Import a pack." />
+<PhoneFrame side caption="The Sticker packs screen: a pack of your own, the rows that make or bring in stickers, and the button that adds a pack.">
+  <Shot id="reference/settings/sticker-packs-list" alt="The Sticker packs screen: a pack of your own, the rows that make or bring in stickers, and the button that adds a pack." />
 </PhoneFrame>
 
 The **Sticker packs** screen opens with a caption. These are your own stickers, sent from the "My stickers" tab of the sticker tool. Still images become 512×512 WebP files, so WhatsApp receives them as real stickers. Animated GIFs are kept as they are and send as images.
@@ -108,8 +108,8 @@ Turning Allow plugins on the first time also fetches the library that runs plugi
 
 After the update to 0.6.6, which retired Lua plugins, the screen says once which of yours were removed. The data they saved stays listed here, each entry with a button to delete it, until a Python plugin with the same id is installed and takes it back or 90 days pass. See [Lua plugins were retired](/plugins/overview/#lua-plugins-were-retired).
 
-<PhoneFrame side caption="A plugin's own screen: enabled switch, capabilities, stored data, and the log.">
-  <Shot id="reference/settings/plugin-detail-screen" alt="A plugin's own screen: enabled switch, capabilities, stored data, and the log." />
+<PhoneFrame side caption="A plugin's own screen: its version and author, the switch that turns it on, where its tool shows, and what it may do.">
+  <Shot id="reference/settings/plugin-detail-screen" alt="A plugin's own screen: its version and author, the switch that turns it on, where its tool shows, and what it may do." />
 </PhoneFrame>
 
 Opening a plugin (route `plugin/{pluginId}`, title "Plugin") shows its name, description, version and author, then:

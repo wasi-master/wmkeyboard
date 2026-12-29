@@ -31,6 +31,8 @@ Email addresses work the same way. In an email field the strip offers addresses 
 
 A pattern blocks every word of one shape at once, where a word entry blocks one spelling. `lol`, `lool` and `loooool` are three words to the blacklist, while the pattern `/lo+l/` covers all of them and any longer one you type next week.
 
+<Shot id="smart/blacklist-pattern-dialog" alt="The dialog that adds a word to the blacklist, with a pattern typed between slashes." />
+
 Turn on **Pattern (regular expression)** in the Add dialog and write the expression in the field, or leave the switch off and write it between two slashes; either way it is stored as `/lo+l/` and the row says **Pattern** under it. The syntax is Java's regular expressions, the same one [pattern snippets](/tools/snippets/) use. Two rules decide what a pattern hides:
 
 - **It has to match the whole word.** `/lo+l/` hides "lool" but not "lolly". To hide anything that contains a piece, put `.*` on the side that is open: `/.*ing/` hides every word ending in "ing".
@@ -78,10 +80,12 @@ Importing only adds; it never removes anything already on the list. When it fini
 <SettingsPath path="Typing / Suggestions / Suggestion blacklist / Blocked from the keyboard" />
 
 <PhoneFrame side caption="Adding a word to the blacklist from the Add word dialog.">
-  ![Adding a word to the blacklist from the Add word dialog.](@assets/screens/smart/blacklist-add-dialog.webp)
+  <Shot id="smart/blacklist-add-dialog" alt="Adding a word to the blacklist from the Add word dialog." />
 </PhoneFrame>
 
 A word can be a nuisance in one language and perfectly good in another: a French word the English strip keeps guessing, say. Blocking it for all languages would take it away from French too, so the blacklist keeps two kinds of entry. A word blocked for **All languages** is never suggested, whatever you are typing in. A word blocked for one language is kept out of the strip only while that language's keyboard is active, and offered as usual everywhere else.
+
+<Shot id="smart/blacklist-one-language" alt="Blocked words, one of them blocked in English only." />
 
 The Add dialog asks which you want each time. The keyboard's own **Never suggest** cannot ask, since it is one item on a hold menu, so **Blocked from the keyboard** at the top of the editor decides for it: **All languages** (the default, and how the menu has always behaved) or **Current language**, which blocks the word for the language you were typing when you held it. Deleting a word that only a downloaded word list still knows follows the same setting, since that deletion works by blacklisting.
 
@@ -103,6 +107,8 @@ A blacklisted word is matched case-insensitively, and in scripts such as Bangla 
 - **Autocorrect targets**: a blacklisted word is never chosen as the word autocorrect replaces your typo with, even if it would otherwise be the best-scoring candidate. The same holds for the two halves of a missing-space split correction.
 
 The blacklist never touches the word itself as text. Typing it, editing it, and sending it all work exactly as normal. Blacklisting only removes a word from being offered, which makes it a suggestion filter rather than a content filter.
+
+<Shot id="smart/blacklist-scope" alt="The Blocked from the keyboard setting above the list of blocked words." />
 
 :::note
 "Block offensive words," a separate toggle under <SettingsPath path="Typing / Automatic corrections / Block offensive words" />, uses this exact same filtering mechanism. It runs against a bundled list of profanity and slurs instead of words you typed in yourself. English's list holds only words whose main use is profane, a slur or vulgar slang, so everyday words that share letters or a topic with one, such as *bigger*, *cocktail* or *church*, stay on the strip. The Czech, Danish, Dutch, French, German, Italian, Norwegian, Polish, Portuguese, Romanian, Russian, Spanish, Swedish and Turkish lists had the everyday words among their most common ones taken out the same way (Spanish *es* and *bien*, French *faire*, Swedish *fan*). Each of your languages has its own list, and one language's list doesn't hide a plain word of another: English's list flags `wel`, `nog` and `ging`, which are everyday Dutch, so they stay on the strip when Dutch is in your mix. A word flagged by a language whose list the keyboard can't check against, or one no language of your mix knows, stays hidden. A word you added to your personal dictionary by hand is never hidden by this filter. It's on by default, but it only shows up in the Typing screen while autocorrect is turned on, even though (like the blacklist) it also affects plain suggestions. See [Autocorrect](/smart/autocorrect/) for the rest of the automatic-corrections settings.

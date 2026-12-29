@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 Somebody asks what is playing, or you want to tell them. **Music ID** listens for ten seconds, names the song, and puts it into the box you're typing in as text, or as a picture with the cover on it. It works the way Shazam does, without leaving the chat. The keyboard carries no recognition service of its own: you add one with a key of yours, or point it at a server you run, and the clip goes there.
 
@@ -17,6 +18,8 @@ Open **Music ID** from the toolbox, or type `shazam` and tap the chip that appea
 Tap the big button and hold the phone towards the music. The ring around the button follows what the microphone hears, and the count under it says how long is left; ten seconds by default, which is what the services work best with. Tap again to ask early once four seconds are in. The keyboard records only while the panel listens, and never keeps the recording.
 
 Before it listens, the tool looks at what the phone itself is playing. With [notification access](/tools/media/#granting-notification-access) granted and a player running, the song comes straight from the player, with its cover, and no recording is made at all; **Listen anyway** records regardless, for the song playing in the room rather than in your headphones. Turn **Check what the phone plays first** off to skip this.
+
+<Shot id="tools/music-id-listening" alt="The Listen tab with the microphone open, counting the seconds of the clip." />
 
 Then the clip is asked about: the recognisers on the tool's list, one after the other, until one names the song. The clip goes up compressed as Opus (about 25 KB) where the keyboard has that library, as a 16 kHz WAV (about 320 KB) otherwise. With no recogniser on, the panel says so and opens the settings.
 
@@ -32,15 +35,21 @@ The song's cover, title, artist, album and year, and who named it. Under it:
 
 A song that came without a cover or links (ACRCloud and AudioTag answer with the names alone) is looked up by its title and artist on the iTunes Search API and, failing that, Deezer, both without a key, to fetch the cover and a store link. The lookup sends the title and artist and nothing else, and only when data saving allows online recognition outright; see below.
 
+<Shot id="tools/music-id-result" alt="A recognised song with its cover, artist, album and year, and the ways to insert it." />
+
 ## History
 
 Every song recognised is kept in the **History** tab, newest first, on this phone only, up to 200. Tap one to have it back on the Listen tab with its inserts; the bin on a row forgets it. The same list is under <SettingsPath path="Tools / Music ID / Recognised songs" />, where each row shows what it would type. **Keep a history** off keeps nothing new.
+
+<Shot id="tools/music-id-history" alt="The History tab with three songs, the newest first." />
 
 ## Recognisers
 
 <SettingsPath path="Tools / Music ID / Song recognisers" />
 
 A [provider list](/tools/providers/). Every kind is listed but off until you give it a key and switch it on, since each is sent the clip; the tool stays off the toolbar until one is.
+
+<Shot id="tools/music-id-recognisers" alt="The list of recognisers on the Music ID tool's page, each with its switch." />
 
 | Recogniser | Needs | Cost | What it is sent |
 |---|---|---|---|
@@ -76,6 +85,8 @@ See [Network policy](/privacy/network/) and [Permissions](/privacy/permissions/)
 ## Options
 
 <SettingsPath path="Tools / Music ID" />
+
+<Shot id="tools/music-id-options" alt="The Music ID tool's options, with the text a song is inserted as ringed." />
 
 - **Song recognisers**: the list above.
 - **Insert as**: Title – Artist. What **Insert** types.

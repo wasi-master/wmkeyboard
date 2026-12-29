@@ -7,13 +7,14 @@ sidebar:
 
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Typing a verification code normally means pulling down the shade, reading six digits, going back to the app and hoping you remembered them. WM Keyboard can skip that: when a code arrives in a notification, a chip appears above the keys with the code and the name of the app that sent it, and one tap types it.
 
 This is off by default and it needs notification access, which is a broad grant. The rest of this page is what the keyboard does with it, and what it deliberately doesn't.
 
 <PhoneFrame caption="A code chip above the keys: the code, the app that sent it, and an ✕ to dismiss.">
-  {/* shot: smart/otp-notification-chip */}
+  <Shot id="smart/otp-notification-chip" alt="A code chip above the keys: the code, the app that sent it, and an ✕ to dismiss." />
 </PhoneFrame>
 
 ## Turning it on
@@ -21,6 +22,8 @@ This is off by default and it needs notification access, which is a broad grant.
 <SettingsPath path="Typing / One-time codes / Codes from notifications" />
 
 Turn the switch on. A plain-language disclosure explains what the feature reads and why. The system's notification-listener screen opens next, where you grant the access. If you back out without granting it, an **Allow notification access** row appears under the switch as the way back. That row disappears once access is there.
+
+<Shot id="smart/otp-settings" alt="The Codes page, with Codes from notifications turned on." />
 
 The grant is the same notification-listener permission the [media control tool](/tools/media/) uses, but the two features are asked for separately, because they read very different things. Media control reads no notification content at all; the code chip reads notification text to find a code. Granting one doesn't turn the other on.
 
