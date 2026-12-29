@@ -28,6 +28,7 @@ class KeypadSumTest {
         assertTrue(KeypadSum.startsSum("*"))
         assertTrue(KeypadSum.startsSum("-"))
         assertTrue(KeypadSum.startsSum("÷"))
+        assertTrue(KeypadSum.startsSum("!"))
         assertFalse(KeypadSum.startsSum("%"))
         assertFalse(KeypadSum.startsSum("5"))
         assertFalse(KeypadSum.startsSum("."))
@@ -38,6 +39,8 @@ class KeypadSumTest {
         assertEquals("360", KeypadSum("120", "*").append("3")!!.insert())
         assertEquals("2", KeypadSum("-5", "+").append("7")!!.insert())
         assertEquals("220", KeypadSum("200", "+10%").insert())
+        assertEquals("5040", KeypadSum("7", "!").insert())
+        assertEquals("5! + 3", KeypadSum("5", "!").append("+")!!.append("3")!!.display)
     }
 
     @Test

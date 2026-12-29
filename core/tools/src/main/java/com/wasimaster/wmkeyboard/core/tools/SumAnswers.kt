@@ -105,7 +105,7 @@ data class SumAnswers(
             val head = lead.trimEnd(' ')
             if (head.isEmpty() || head.last() !in OPERATORS) return false
             val operand = head.dropLast(1).trimEnd(' ').lastOrNull() ?: return false
-            return operand.isLetterOrDigit() || operand == ')'
+            return operand.isLetterOrDigit() || operand == ')' || operand == '!'
         }
     }
 }

@@ -705,6 +705,43 @@ class SmartSuggestTest {
     }
 
     @Test
+    fun aFactorialIsOffered() {
+        // #1536
+        assertEquals("5040", hit("7!")?.result)
+        assertEquals("7!".length, hit("7!")?.replaceSpan)
+        assertEquals("7! ".length, hit("7! ")?.replaceSpan)
+        assertEquals("5040", hit("the kids\n7!")?.result)
+        assertEquals("20", hit("5!/3!")?.result)
+        assertEquals("9", hit("3!+3")?.result)
+        assertEquals("5040", hit("(3+4)!")?.result)
+        // After another sum, not after words.
+        assertEquals("6", hit("7!=5040 3!")?.result)
+        // Other operators, or a second factorial, say it is a sum in a sentence too.
+        assertEquals("9", hit("so it is 3!+3")?.result)
+        assertEquals("20", hit("so it is 5!/3!")?.result)
+    }
+
+    @Test
+    fun anExclamationMarkAfterANumberIsNotAFactorial() {
+        assertNull(hit("I am 7!"))
+        assertNull(hit("I am 7! "))
+        assertNull(hit("we won (3!)"))
+        assertNull(hit("only $7!"))
+        assertNull(hit("$7!"))
+        assertNull(hit("it is 2+2!"))
+        assertNull(hit("7!!"))
+        assertNull(hit("wow!"))
+        assertNull(hit("1,000!"))
+        assertNull(hit("12/04/2025!"))
+        assertNull(hit("12/04!"))
+        assertNull(hit("555-1234!"))
+        // Unless the user asks outright.
+        val asked = hit("I am 7!=")
+        assertEquals("5040", asked?.result)
+        assertEquals(0, asked?.replaceSpan)
+    }
+
+    @Test
     fun aStrayLetterBesideANumberIsNotACount() {
         // The letters only count glued between two digits.
         assertNull(hit("page 5 c 2"))

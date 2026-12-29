@@ -33,10 +33,10 @@ class SmartSuggestSkipsTest {
 
     @Test
     fun `only text that ends in a sum's characters can be a sum`() {
-        for (sum in listOf("12*4", "√9", "√(", "2π", "5p3", "(1+2)", "2 × 3 =", "it is ৫", "x $boldFive", "5 e")) {
+        for (sum in listOf("12*4", "√9", "√(", "2π", "5p3", "(1+2)", "2 × 3 =", "it is ৫", "x $boldFive", "5 e", "7!")) {
             assertTrue(sum, endsInSum(sum))
         }
-        for (prose in listOf("", "=", "()", "cc", "5 apples", "5 pm", "5\n", "$boldFive a", "5\u00A0", "5 😀")) {
+        for (prose in listOf("", "=", "()", "cc", "wow!", "5 apples", "5 pm", "5\n", "$boldFive a", "5\u00A0", "5 😀")) {
             assertFalse(prose, endsInSum(prose))
         }
     }

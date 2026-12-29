@@ -33,7 +33,7 @@ internal data class KeypadSum(val operand: String, val tail: String) {
                 val prev = raw.getOrNull(i - 1)
                 // A sign after a number is an operator; at the start, or after
                 // another operator, it belongs to the number that follows.
-                val binary = prev != null && (prev.isDigit() || prev in ").,%")
+                val binary = prev != null && (prev.isDigit() || prev in ").,%!")
                 when {
                     c == '*' || c == '×' -> append(" × ")
                     c == '/' || c == '÷' -> append(" ÷ ")
@@ -135,13 +135,15 @@ internal data class KeypadSum(val operand: String, val tail: String) {
         private const val TRAILING = "+-*/×÷−^.,( "
 
         /**
-         * Whether [output], typed straight after a number, starts a sum.
+         * Whether [output], typed straight after a number, starts a sum: an
+         * operator, or the "!" of a factorial (#1536), which a number field
+         * cannot hold either.
          * Percent is left out: "50%" alone is not a sum anyone means, and a
          * field that took it would keep it.
          */
-        fun startsSum(output: String): Boolean = output.length == 1 && output[0] in BINARY
+        fun startsSum(output: String): Boolean = output.length == 1 && (output[0] in BINARY || output[0] == '!')
 
-        private fun belongs(c: Char): Boolean = c.isDigit() || c in "+-*/×÷−^%.,()"
+        private fun belongs(c: Char): Boolean = c.isDigit() || c in "+-*/×÷−^%!.,()"
 
         /**
          * The number that ends [before], the text in front of the caret, with

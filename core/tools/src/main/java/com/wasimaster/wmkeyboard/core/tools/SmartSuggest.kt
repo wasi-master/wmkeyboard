@@ -1557,8 +1557,10 @@ object SmartSuggest {
 
     // ---- arithmetic ----
 
-    private val CALC_TAIL by releasable { Regex("""(?<![\w.])([\d.,()+\-*/^%×÷−√πePpCc ]{2,40}?)(=?)\z""") }
-    private const val CALC_OPERATORS = "+-*/^%×÷−√"
+    private val CALC_TAIL by releasable { Regex("""(?<![\w.])([\d.,()+\-*/^%×÷−√πePpCc! ]{2,40}?)(=?)\z""") }
+    private const val CALC_OPERATORS = "+-*/^%×÷−√!"
+    /** What may stand in front of a lone "7!" on its line, next to digits: the parts of other sums. */
+    private const val SUM_SIGNS = ".,()+-*/^%×÷−√π!= "
     /** nPr and nCr, the only letters the strip reads as operators. */
     private const val CHOOSE_OPS = "pPcC"
     /** A written date: "12/04/2025", "2025-01-02", "3.4.26". */
@@ -1588,9 +1590,9 @@ object SmartSuggest {
             val match = CALC_TAIL.find(tail, from) ?: return null
             val start = offset + match.range.first
             if (!insideLink(text, start)) {
-                val hit = calcHit(match, ctx)
                 // The match may open with the space before the sum.
                 val sum = start + match.value.indexOfFirst { it != ' ' }
+                val hit = calcHit(match, ctx, inProse = '!' in match.value && !standsAlone(text, sum))
                 if (hit != null && !SplitNumbers.cutBefore(text, sum)) return hit
             }
             from = match.range.first + 1
@@ -1619,14 +1621,30 @@ object SmartSuggest {
         return wordStart < start && LINK_PREFIX.containsMatchIn(text.substring(wordStart, start))
     }
 
-    private fun calcHit(match: MatchResult, ctx: Context): SmartHit? {
+    /**
+     * Whether a sum at [at] of [text] stands by itself: nothing but numbers
+     * and signs before it on its line, and none of them right up against it,
+     * since the "04!" of "12/04!" is only the end of something else.
+     */
+    private fun standsAlone(text: String, at: Int): Boolean {
+        var i = at - 1
+        if (i >= 0 && !text[i].isWhitespace() && text[i] != '(' && text[i] != '=') return false
+        while (i >= 0 && !breaksLine(text[i])) {
+            if (!text[i].isDigit() && text[i] !in SUM_SIGNS) return false
+            i--
+        }
+        return true
+    }
+
+    /** [inProse] is whether the sum does not [standsAlone], where its "!" may end a sentence. */
+    private fun calcHit(match: MatchResult, ctx: Context, inProse: Boolean): SmartHit? {
         val explicit = match.groupValues[2] == "="
         val raw = match.groupValues[1]
         val expression = raw.trim()
-        // Three characters is the shortest real sum ("1+1"); a root is the
-        // one shape that says what it is in two ("√9").
-        if (expression.length < 3 && '√' !in expression) return null
-        if (!looksLikeArithmetic(expression, explicit)) return null
+        // Three characters is the shortest real sum ("1+1"); a root and a
+        // factorial say what they are in two ("√9", "7!").
+        if (expression.length < 3 && '√' !in expression && '!' !in expression) return null
+        if (!looksLikeArithmetic(expression, explicit, inProse)) return null
 
         val value = runCatching { CalcEngine.evaluate(expression, ctx.degrees) }.getOrNull() ?: return null
         if (value.isNaN() || value.isInfinite()) return null
@@ -1836,12 +1854,12 @@ object SmartSuggest {
     /**
      * Filters the many number-and-punctuation runs that are not sums.
      * A trailing "=" is taken as the user explicitly asking, and skips the
-     * ambiguity checks below.
+     * ambiguity checks below. [inProse] is as for [calcHit].
      */
-    private fun looksLikeArithmetic(expression: String, explicit: Boolean): Boolean {
+    private fun looksLikeArithmetic(expression: String, explicit: Boolean, inProse: Boolean): Boolean {
         val compact = expression.replace(" ", "")
         if (compact.isEmpty()) return false
-        if (!compact.last().let { it.isDigit() || it == ')' || it == '%' || it == 'π' || it == 'e' }) {
+        if (!compact.last().let { it.isDigit() || it == ')' || it == '%' || it == '!' || it == 'π' || it == 'e' }) {
             return false
         }
         if (!compact.first().let { it.isDigit() || it == '(' || it == '-' || it == '√' || it == 'π' }) {
@@ -1864,8 +1882,16 @@ object SmartSuggest {
             c in CHOOSE_OPS || c in CALC_OPERATORS && (index > 0 || c == '√')
         }
         if (operators.isEmpty()) return false
-        if (compact.count { it.isDigit() } < 2 && '√' !in compact && 'π' !in compact) return false
+        if (compact.count { it.isDigit() } < 2 && compact.none { it in "√π!" }) return false
         if (explicit) return true
+
+        // A "!" is a factorial in "7!" and the end of a sentence in "I am
+        // 7!" (#1536). Where it could be either, words on the line before it
+        // say it is the sentence. Two at the end are only ever for emphasis.
+        val bangs = compact.length - compact.trimEnd('!').length
+        val calm = compact.dropLast(bangs)
+        if (bangs > 1) return false
+        if (inProse && (operators.all { it == '!' } || bangs == 1 && '!' !in calm)) return false
 
         // "100%" is how people write a percentage, not a request to divide
         // it by a hundred. Infix "%" still counts, as does "50%+10".
@@ -1874,13 +1900,14 @@ object SmartSuggest {
         // A whole date is never a sum, and neither is the zero-padded half of
         // one: "12/04" is December. A plain "1/2" is a half, though, so an
         // unpadded pair earns its chip.
-        if (DATE_LIKE.matches(compact)) return false
-        if (PADDED_PAIR.matches(compact)) return false
+        if (DATE_LIKE.matches(calm)) return false
+        if (PADDED_PAIR.matches(calm)) return false
 
         // Plain numbers with nothing but dashes between them are often not a
         // subtraction at all.
-        if (operators.all { it == '-' }) {
-            val parts = compact.split('-')
+        val joins = operators.trimEnd('!')
+        if (joins.isNotEmpty() && joins.all { it == '-' }) {
+            val parts = calm.split('-')
             if (parts.all { it.isNotEmpty() && it.all(Char::isDigit) }) {
                 val spaced = SPACED_DASH.findAll(expression).count() == parts.size - 1
                 if (dashedNumbers(parts, spaced)) return false
@@ -3036,7 +3063,7 @@ internal fun endsInSum(text: CharSequence): Boolean {
         val cp = Character.codePointBefore(text, i)
         val c = text[i - 1]
         if (Character.isDigit(cp) || c == '√' || c == 'π') return true
-        if (c !in ".,()+-*/^%×÷−ePpCc =") return false
+        if (c !in ".,()+-*/^%×÷−ePpCc! =") return false
         i -= Character.charCount(cp)
     }
     return false

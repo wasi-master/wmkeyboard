@@ -13,7 +13,7 @@ internal object SplitNumbers {
     private const val OPERATORS = "+-*/^%×÷−·"
 
     /** What else may be part of a sum, or of a unit in one. */
-    private const val SUM_MARKS = ".√²³°"
+    private const val SUM_MARKS = ".√²³°!"
 
     /** What else the arguments of a call hold, spreadsheet ranges included. */
     private const val CALL_MARKS = ".,;:\$√_"
