@@ -3799,6 +3799,7 @@ internal fun TypingSpacebarSettings(
     }
     val manyLayouts = settings.watch { it.enabledLayoutIds.size > 2 }
     val spaceAccelerate = settings.watch { it.textEditing.spaceCursorAccelerate }
+    val spaceCursor2d = settings.watch { it.layoutBehavior.spaceCursor2d }
     val cursorMotion = settings.watch { it.textEditing.spaceCursorMotion }
     val spaceMagnifier = settings.watch { it.textEditing.spaceCursorMagnifier }
     val spaceWholeKeyboard = settings.watch { it.textEditing.spaceCursorWholeKeyboard }
@@ -3906,11 +3907,7 @@ internal fun TypingSpacebarSettings(
                 ) { scope.launch { repository.setSpaceCursorMotion(it) } }
             }
             // Up and down are the touchpad's alone.
-            item(
-                visible = settings.watch { it.layoutBehavior.spaceCursor2d },
-                key = "space_cursor_edge_stay",
-                level = SettingLevel.ADVANCED,
-            ) {
+            item(visible = spaceCursor2d, key = "space_cursor_edge_stay", level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_space_cursor_edge_stay_title,
                     stringResource(R.string.typing_space_cursor_edge_stay_subtitle),
