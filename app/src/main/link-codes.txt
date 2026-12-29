@@ -2576,3 +2576,10 @@ k layout
 k snippets
 k settings
 s backup share_settings_row_title
+s typing/gestures/spacebar typing_only_shift_lock_selects_title
+s typing/gestures/flicks typing_lowercase_flick_title
+s typing/gestures/spacebar typing_space_cursor_edge_stay_title
+s typing/gestures/flicks typing_shake_sensitivity_title
+s keypress/shortcuts keypress_no_symbols_title
+s tools tools_set_title
+s custom_buttons custombuttons_add_keyboard_title
