@@ -23,7 +23,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
         "forward_delete_swipe", "gesture_", "grammar_", "hug_punctuation", "hw_", "hardware_keyboard_input",
         "imported_only_langs", "inline_autofill", "large_next_words", "learn_", "learned_", "letter_swipe_action",
         "lexicon_version", "lm_strength", "mistype_tolerance", "neural_", "new_word_sightings", "next_word_",
-        "no_letter_accents", "number_prediction", "octopus_", "offer_near_miss_corrections", "otp_",
+        "no_letter_accents", "no_letter_symbols", "number_prediction", "octopus_", "offer_near_miss_corrections", "otp_",
         "password_manager_chip", "phrase_completion", "punctuation_", "recapitalize_", "recase_",
         "recent_word_", "register_priors", "remember_punctuation_pick", "rest_words", "retype_button",
         "revert_autocorrect_", "shift_", "show_suggestions_all_fields", "skip_typed_word", "slip_fixes", "smart_",

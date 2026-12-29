@@ -1644,6 +1644,15 @@ internal fun KeyPressShortcutsSettings(
                 default = SettingsDefaults.layoutBehavior.noLetterAccents,
             ) { scope.launch { repository.setNoLetterAccents(it) } }
         }
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.keypress_no_symbols_title,
+                stringResource(R.string.keypress_no_symbols_subtitle),
+                settings.watch { it.layoutBehavior.noLetterSymbols },
+                info = stringResource(R.string.keypress_no_symbols_info),
+                default = SettingsDefaults.layoutBehavior.noLetterSymbols,
+            ) { scope.launch { repository.setNoLetterSymbols(it) } }
+        }
         item(level = SettingLevel.STANDARD) {
             // Issue #672: the digits on Q-P, decided apart from the number row.
             ChoiceSetting(

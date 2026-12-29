@@ -805,6 +805,7 @@ import com.wasimaster.wmkeyboard.core.layout.labelOf
 import com.wasimaster.wmkeyboard.core.layout.blankCharacterName
 import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
 import com.wasimaster.wmkeyboard.core.layout.withTextLabel
+import com.wasimaster.wmkeyboard.core.layout.withoutHoldSymbols
 import com.wasimaster.wmkeyboard.core.layout.holdRepeats
 import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
 import com.wasimaster.wmkeyboard.core.layout.canHoldAction
@@ -30205,6 +30206,8 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     val noAccents = state.settings.layoutBehavior.noLetterAccents
     val allAccents = state.settings.layoutBehavior.showAllPopupKeys && !noAccents &&
         state.layoutMode == LayoutMode.LETTERS && !state.composer.isClusterShaping
+    // The symbols out of every letter's popup, the reverse of noAccents.
+    val noSymbols = lettersLayer && state.settings.layoutBehavior.noLetterSymbols
     // Discussion #382: the language's own letters ahead of the digit or symbol
     // hint, so a hold on u types ü on German. Empty — and so a no-op — for a
     // language whose alphabet is a-z, and off the letters layer.
@@ -30344,7 +30347,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     if (!commaAsEmoji && !globeAsEmoji && !stripDigits && !digitSymbols && holdSymbols.isEmpty() &&
         punctuationPicks.isEmpty() && smartMark == null &&
         clipboardKeys.isEmpty() && addressField == null &&
-        currencyKeys.isEmpty() && !allAccents && !noAccents && !shiftedKeys && fullStop == null &&
+        currencyKeys.isEmpty() && !allAccents && !noAccents && !noSymbols && !shiftedKeys && fullStop == null &&
         !newlineAlternate && !emojiAlternate && holdActions.isEmpty() && spaceHoldKeys.isEmpty() &&
         punctuationAlternates.isEmpty() && !kanaVariantKeys && nativeLetters.isEmpty() && !scriptLettersFirst &&
         languageLetters.isEmpty() &&
@@ -30487,6 +30490,11 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             // key keeps to itself (#1612): one place, where a check in each
             // pass would be one to forget in the next.
             val keptHold = if (rowKey.holdAsLaidOut || addressHold?.holdAsLaidOut == true) mapped else null
+            // First of the passes on the hold, so it takes out only what the
+            // layout put there: the symbols the user asked for, in Your hold
+            // symbols or on the top row, go in after it. A popup the user
+            // wrote in the layout editor is theirs as well.
+            if (noSymbols && rowKey !in state.layouts.authoredHolds) mapped = mapped.withoutHoldSymbols()
             // A copy of a shipped layout counts as written by the user, all of
             // it, but the `$` on its d is still the one it was copied with.
             if (currencyOnHolds != null && mapped.action == KeyAction.Text &&

@@ -2713,6 +2713,7 @@ internal object SettingsRowIcons {
         put(R.string.keypress_word_stops_digits_title) { Icons.Outlined.Numbers }
         put(R.string.keypress_word_whole_addresses_title) { Icons.Outlined.Link }
         put(R.string.keypress_no_accents_title) { Icons.Outlined.Block }
+        put(R.string.keypress_no_symbols_title) { Icons.Outlined.Block }
         put(R.string.appearance_toolbar_hold_delay_title) { Icons.Outlined.Timer }
         put(R.string.appearance_toolbar_hold_icons_title) { Icons.Outlined.Interests }
         put(R.string.layout_editor_bottom_row_laid_out_title) { Icons.Outlined.PushPin }

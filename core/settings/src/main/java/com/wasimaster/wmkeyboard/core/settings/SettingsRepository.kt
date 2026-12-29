@@ -13004,6 +13004,13 @@ data class LayoutBehaviorSettings(
      * by default; wins over [showAllPopupKeys] when both are on.
      */
     val noLetterAccents: Boolean = false,
+    /**
+     * Takes the symbols a layout puts on its letters' holds (`@` on a, `#` on
+     * s) out of their popups, and out of the corner hints with them, leaving
+     * accents, digits and shortcuts. [holdSymbols], [topRowHolds] and a popup
+     * written in the layout editor are the user's own and stay. Off by default.
+     */
+    val noLetterSymbols: Boolean = false,
     /** What the digit holds on the letters become. See [TopRowHolds]. */
     val topRowHolds: TopRowHolds = TopRowHolds.AUTO,
     /**
@@ -19108,6 +19115,7 @@ class SettingsRepository(private val context: Context) {
             shiftCapsLockMs = p[SHIFT_CAPS_LOCK_MS] ?: defaults.layoutBehavior.shiftCapsLockMs,
             showAllPopupKeys = p[SHOW_ALL_POPUP_KEYS] ?: defaults.layoutBehavior.showAllPopupKeys,
             noLetterAccents = p[NO_LETTER_ACCENTS] ?: defaults.layoutBehavior.noLetterAccents,
+            noLetterSymbols = LetterHoldPrefs.noSymbols(p) ?: defaults.layoutBehavior.noLetterSymbols,
             topRowHolds = p[TOP_ROW_HOLDS]
                 ?.let { runCatching { TopRowHolds.valueOf(it) }.getOrNull() }
                 ?: defaults.layoutBehavior.topRowHolds,
@@ -28382,6 +28390,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setNoLetterAccents(value: Boolean) =
         editPrefs { it[NO_LETTER_ACCENTS] = value }
+
+    suspend fun setNoLetterSymbols(value: Boolean) =
+        editPrefs { LetterHoldPrefs.setNoSymbols(it, value) }
 
     suspend fun setTopRowHolds(value: TopRowHolds) =
         editPrefs { it[TOP_ROW_HOLDS] = value.name }
