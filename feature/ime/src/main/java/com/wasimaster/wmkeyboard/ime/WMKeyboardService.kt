@@ -43756,6 +43756,8 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         val ic = currentInputConnection ?: return
+        // No line that way: nothing moves, so nothing is felt either.
+        if (caretStaysOnEdgeLine(ic, delta)) return
         caretStepFeedback()
         lastCaretScrubMs = SystemClock.uptimeMillis()
         endCompositionForCaretKey(ic)
@@ -43767,6 +43769,61 @@ open class WMKeyboardService : InputMethodService() {
             if (delta < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN,
             shift = _uiState.value.caretExtendsSelection,
         )
+    }
+
+    /** Where the app drew the lines around the caret, for the spacebar drag under way; null until it says. */
+    private var caretDrawnLines: CaretEdgeLine.Drawn? = null
+
+    /** Counts the questions behind [caretDrawnLines], so an answer to an old one is dropped. */
+    private var caretDrawnLinesAsk = 0
+
+    /**
+     * Whether a touchpad step up or down has no line to go to and is to leave
+     * the caret alone ([TextEditingSettings.spaceCursorStaysAtEdge]). A line
+     * the app wrapped is told apart by where it drew its lines. While it has
+     * not said, the arrow goes out as before: held back on a guess, the caret
+     * could not get out of the middle of a long paragraph.
+     */
+    private fun caretStaysOnEdgeLine(ic: InputConnection, delta: Int): Boolean {
+        val state = _uiState.value
+        if (!state.settings.textEditing.spaceCursorStaysAtEdge || state.caretExtendsSelection) return false
+        val up = delta < 0
+        val rest = (
+            if (up) ic.getTextBeforeCursor(DIRECT_CARET_EDGE_REACH, 0) else ic.getTextAfterCursor(DIRECT_CARET_EDGE_REACH, 0)
+            ) ?: return false
+        if (rest.hasLineBreak()) return false
+        // A one-line box would send the caret to its start or end (#1944).
+        if (rest.isEmpty() || isOneLineField()) return true
+        if (rest.length >= DIRECT_CARET_EDGE_REACH) return false
+        val caret = liveCollapsedCaret(ic) ?: return false
+        val stays = CaretEdgeLine.onEdge(caretDrawnLines, caret, rest.length, up)
+        // Scrolled since it was asked, or never answered: ready for the next step.
+        if (stays == null) requestCaretDrawnLines(ic)
+        return stays == true
+    }
+
+    /** Asks the app where it drew the lines on screen, as [requestDeleteSwipeWraps] does. */
+    private fun requestCaretDrawnLines(ic: InputConnection) {
+        val ask = ++caretDrawnLinesAsk
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        val metrics = resources.displayMetrics
+        val screen = android.graphics.RectF(0f, 0f, metrics.widthPixels.toFloat(), metrics.heightPixels.toFloat())
+        runCatching {
+            ic.requestTextBoundsInfo(screen, mainExecutor) { result ->
+                val info = result.textBoundsInfo
+                if (ask != caretDrawnLinesAsk || info == null ||
+                    result.resultCode != android.view.inputmethod.TextBoundsInfoResult.CODE_SUCCESS
+                ) {
+                    return@requestTextBoundsInfo
+                }
+                val from = info.startIndex
+                val starts = drawnLineStarts(info, from, info.endIndex - from).map { it + from }
+                // Cut short, the list says nothing about the lines past it.
+                if (starts.size < MAX_DRAWN_LINES) {
+                    caretDrawnLines = CaretEdgeLine.Drawn(from, info.endIndex, starts)
+                }
+            }
+        }
     }
 
     /**
@@ -69170,11 +69227,19 @@ open class WMKeyboardService : InputMethodService() {
     fun onCaretDrag(source: CaretDragSource, down: Boolean) {
         if (down) caretDragsDown.add(source) else caretDragsDown.remove(source)
         if (source == CaretDragSource.SPACEBAR) measureCaretPace(down)
+        // The text may be another one by the next drag.
+        caretDrawnLines = null
+        caretDrawnLinesAsk++
         if (!down) {
             caretMagnifier.end(source)
             return
         }
         val state = _uiState.value
+        if (source == CaretDragSource.SPACEBAR && state.settings.textEditing.spaceCursorStaysAtEdge &&
+            state.settings.layoutBehavior.spaceCursor2d && state.captureTarget() == null
+        ) {
+            currentInputConnection?.let(::requestCaretDrawnLines)
+        }
         val enabled = when (source) {
             CaretDragSource.TRACKPAD -> state.settings.trackpad.magnifier
             CaretDragSource.SPACEBAR -> state.settings.textEditing.spaceCursorMagnifier

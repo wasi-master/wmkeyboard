@@ -1247,6 +1247,9 @@
     <string name="typing_space_cursor_2d_title">2-D cursor touchpad</string>
     <string name="typing_space_cursor_2d_subtitle">The cursor swipe also moves up and down</string>
     <string name="typing_space_cursor_2d_info">This setting changes the spacebar cursor swipe into a touchpad. The cursor moves left and right, and a swipe up or down moves the cursor between lines. This applies only to the swipe actions set to \"Cursor\" above.</string>
+    <string name="typing_space_cursor_edge_stay_title">Stay on the first and last line</string>
+    <string name="typing_space_cursor_edge_stay_subtitle">Up and down don\'t jump to the start or end of the text</string>
+    <string name="typing_space_cursor_edge_stay_info">With no line below the cursor, a swipe down on the spacebar touchpad normally sends it to the end of the text, and with no line above, a swipe up sends it to the start. With this on, the cursor stays where it is. In a box with several lines this needs Android 14 or later and an app that says where it drew its lines; otherwise the cursor jumps as before. While you\'re selecting text, a swipe past the edge still selects to the start or the end. This setting is off by default.</string>
 
     <!-- One line under each option in the pickers for a swipe on the spacebar. -->
     <string name="typing_space_swipe_none_desc">The swipe does nothing</string>
