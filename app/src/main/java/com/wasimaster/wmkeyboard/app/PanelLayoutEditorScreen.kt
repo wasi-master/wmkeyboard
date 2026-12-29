@@ -494,6 +494,9 @@ internal fun panelPreview(
         appearance = LayoutAppearance(
             fontId = appearance?.fontId,
             fontScale = grid.fontScale ?: appearance?.fontScale,
+            // A panel is as wide as the board it opens over.
+            sidePadLeftScale = appearance?.sidePadLeftScale,
+            sidePadRightScale = appearance?.sidePadRightScale,
         ).takeUnless { it.isEmpty },
         themeId = themeId,
     )

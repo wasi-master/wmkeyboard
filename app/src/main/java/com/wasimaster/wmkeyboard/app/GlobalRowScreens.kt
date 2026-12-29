@@ -120,6 +120,8 @@ internal fun GlobalRowEditorScreen(
         selection = selected?.let { KeyRef(0, it) },
         showShift = false,
         actualSize = false,
+        // The digits move in with the letters; the arrows keep the whole width.
+        bottomRow = if (row == GlobalRow.ARROW) 0 else -1,
         onSelect = { ref -> selected = ref.col.takeIf { it >= 0 } },
         onKeyDragged = { from, to ->
             edit { current -> moveKeyIn(listOf(current), from, to).flatten() }

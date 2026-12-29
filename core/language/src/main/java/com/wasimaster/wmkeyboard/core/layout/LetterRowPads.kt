@@ -28,5 +28,18 @@ fun letterPadWeights(row: List<Key>, contentWeight: Float, pads: LetterRowPads):
     return whole * left to whole * right
 }
 
+/**
+ * [letterPadWeights] for [rows] joined by a key that covers two of them, each
+ * in the order it is drawn. They share one width, so they move in together, and
+ * only where every one of them ends in a character on that side.
+ */
+fun bandPadWeights(rows: List<List<Key>>, contentWeight: Float, pads: LetterRowPads): Pair<Float, Float> {
+    fun edge(end: (List<Key>) -> Key?): Key? {
+        val ends = rows.mapNotNull(end)
+        return ends.firstOrNull { it.action != KeyAction.Text } ?: ends.firstOrNull()
+    }
+    return letterPadWeights(listOfNotNull(edge { it.firstOrNull() }, edge { it.lastOrNull() }), contentWeight, pads)
+}
+
 /** The most of the width one end gives up, the side padding sliders' own top. */
 private const val MaxLetterPad = 0.3f

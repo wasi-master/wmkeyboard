@@ -308,6 +308,9 @@ import com.wasimaster.wmkeyboard.core.layout.withKhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.isShippedLayoutId
 import com.wasimaster.wmkeyboard.core.layout.shippedLayoutRank
 import com.wasimaster.wmkeyboard.core.layout.sidePadFor
+import com.wasimaster.wmkeyboard.core.layout.LetterRowPads
+import com.wasimaster.wmkeyboard.core.layout.bandPadWeights
+import com.wasimaster.wmkeyboard.core.layout.letterPadWeights
 import com.wasimaster.wmkeyboard.core.layout.spanBands
 import com.wasimaster.wmkeyboard.core.layout.HexGridKind
 import com.wasimaster.wmkeyboard.core.layout.hexBoard
@@ -3178,6 +3181,7 @@ internal fun KeyLayoutEditorScreen(
                             rowHeightsDp = panelPreviewPair?.second,
                             // A panel's grid keeps its widths on the keyboard too.
                             fillRows = panelKind == null && (edited.watch { it.appearance?.fillRows } ?: fillRows),
+                            bottomRow = topOffset + drawnRows.lastIndex,
                             // A press and hold is the popup's in the Popups view.
                             onKeyDragged = onKeyDragged.takeUnless { popups },
                             popup = popupTarget?.let { target ->
@@ -5133,6 +5137,12 @@ internal fun EditorGrid(
     popup: (@Composable () -> Unit)? = null,
     /** Short rows widened to the board's width, as the keyboard draws them with that setting on (#1839). */
     fillRows: Boolean = false,
+    /**
+     * Which row is the bottom row, whose keys keep the whole width while Side
+     * padding on letters only moves the others in (#1943). None for a grid that
+     * is one of the other rows.
+     */
+    bottomRow: Int = layout.rows.lastIndex,
 ) {
     // Where each cell was last drawn, in the coordinates of the composition
     // root. A plain map on purpose: it is written from onGloballyPositioned,
@@ -5343,6 +5353,8 @@ internal fun EditorGrid(
                 // went and typed something. Read here rather than inside the
                 // grid because the key in the air is drawn with it too.
                 val fontScale = layout.appearance.drawnFontScale()
+                // Only a panel comes with its rows' heights worked out.
+                val pads = watchEditorSidePads(settings, layout, panel = rowHeightsDp != null)
                 // The corner hints, under the same switch the keyboard
                 // draws them under (issue #769): the preview drew none,
                 // so a grid full of them on the board looked bare here.
@@ -5373,6 +5385,7 @@ internal fun EditorGrid(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(kb.board)
+                            .sidePads(pads.board)
                             .padding(horizontal = 4.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -5435,6 +5448,7 @@ internal fun EditorGrid(
                             )
                         }
                         for (band in if (layout.hex) emptyList() else spanBands(layout.rows)) {
+                            val letterPads = if (band.last == bottomRow) LetterRowPads.None else pads.letters
                             if (band.first != band.last) {
                                 EditorBand(
                                     slots = slots.filter { it.row in band },
@@ -5451,6 +5465,7 @@ internal fun EditorGrid(
                                     glideActive = glideActive,
                                     face = face,
                                     popup = popup,
+                                    letterPads = letterPads,
                                 )
                                 continue
                             }
@@ -5467,7 +5482,14 @@ internal fun EditorGrid(
                                 ) { onSelect(KeyRef(r, -1)) }
                                 continue
                             }
-                            val sidePad = sidePadFor(row, rowWeightFor(row, gridWeight, fillRows))
+                            val sidePad = sidePadFor(row, rowWeightFor(row, gridWeight, fillRows)).coerceAtLeast(0f)
+                            val (padStart, padEnd) = letterPadWeights(
+                                row,
+                                row.sumOf { it.width.toDouble() }.toFloat() + sidePad * 2f,
+                                letterPads,
+                            )
+                            val startGap = sidePad + padStart
+                            val endGap = sidePad + padEnd
                             // No spacing between the cells: each takes half the
                             // 3dp gap on either side as an inset instead, as the
                             // keyboard and EditorBand do (#846). Spaced, a row's
@@ -5476,7 +5498,7 @@ internal fun EditorGrid(
                             // their 11 gaps, and rows of different counts did
                             // not line up.
                             Row {
-                                if (sidePad > 0.01f) Spacer(Modifier.weight(sidePad))
+                                if (startGap > 0.01f) Spacer(Modifier.weight(startGap))
                                 row.forEachIndexed { c, cellKey ->
                                     // Keyed on the key, not its seat, so a key a
                                     // drop pushed along is the same cell in its new
@@ -5499,7 +5521,7 @@ internal fun EditorGrid(
                                         ) { onSelect(KeyRef(r, c)) }
                                     }
                                 }
-                                if (sidePad > 0.01f) Spacer(Modifier.weight(sidePad))
+                                if (endGap > 0.01f) Spacer(Modifier.weight(endGap))
                             }
                         }
                     }
@@ -5947,8 +5969,16 @@ internal fun EditorBand(
     face: KeyFace = KeyFace(),
     /** The selected key's popup, drawn over it; see [EditorGrid]. */
     popup: (@Composable () -> Unit)? = null,
+    /** Side padding on the characters alone, as the keyboard's own band takes it (#1943). */
+    letterPads: LetterRowPads = LetterRowPads.None,
 ) {
-    val weight = maxOf(gridWeight, slots.maxOfOrNull { it.end } ?: 0f)
+    val content = maxOf(gridWeight, slots.maxOfOrNull { it.end } ?: 0f)
+    val (padStart, padEnd) = bandPadWeights(
+        band.map { r -> slots.filter { it.row == r }.sortedBy { it.x }.map { it.key } },
+        content,
+        letterPads,
+    )
+    val weight = content + padStart + padEnd
     val gap = with(LocalDensity.current) { 4.dp.roundToPx() }
     val pitch = with(LocalDensity.current) { heights.map { it.dp.roundToPx() + gap } }
     val tops = IntArray(pitch.size + 1).also {
@@ -5987,8 +6017,8 @@ internal fun EditorBand(
         val placeables = measurables.mapIndexed { index, measurable ->
             val slot = slots[index]
             val row = slot.row - band.first
-            val left = (unit * slot.x).roundToInt()
-            val right = (unit * slot.end).roundToInt()
+            val left = (unit * (padStart + slot.x)).roundToInt()
+            val right = (unit * (padStart + slot.end)).roundToInt()
             lefts[index] = left
             measurable.measure(
                 Constraints.fixed(

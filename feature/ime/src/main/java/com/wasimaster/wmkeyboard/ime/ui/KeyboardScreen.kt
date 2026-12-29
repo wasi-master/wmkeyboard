@@ -819,6 +819,7 @@ import com.wasimaster.wmkeyboard.core.layout.HexBoard
 import com.wasimaster.wmkeyboard.core.layout.hexBoard
 import com.wasimaster.wmkeyboard.core.layout.KeySlot
 import com.wasimaster.wmkeyboard.core.layout.LetterRowPads
+import com.wasimaster.wmkeyboard.core.layout.bandPadWeights
 import com.wasimaster.wmkeyboard.core.layout.letterPadWeights
 import com.wasimaster.wmkeyboard.core.layout.roleIn
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
@@ -23474,16 +23475,7 @@ private fun keyBandVisual(
     // One width for the whole band, so its rows move in together, and only
     // where every one of them ends in a character on that side (#1943).
     val rows = band.map { r -> inBand.filter { it.row == r }.sortedBy { it.x }.map { it.key } }
-    val (padStart, padEnd) = letterPadWeights(
-        listOfNotNull(
-            rows.firstNotNullOfOrNull { row -> row.firstOrNull()?.takeIf { it.action != KeyAction.Text } }
-                ?: rows.firstNotNullOfOrNull { it.firstOrNull() },
-            rows.firstNotNullOfOrNull { row -> row.lastOrNull()?.takeIf { it.action != KeyAction.Text } }
-                ?: rows.firstNotNullOfOrNull { it.lastOrNull() },
-        ),
-        content,
-        letterPads,
-    )
+    val (padStart, padEnd) = bandPadWeights(rows, content, letterPads)
     val weight = content + padStart + padEnd
     return KeyBandVisual(
         slots = inBand.map { slot ->

@@ -30,4 +30,13 @@ class LetterRowPadsTest {
         assertEquals(0f to 0f, letterPadWeights(letters, 10f, LetterRowPads.None))
         assertEquals(0f to 0f, letterPadWeights(emptyList(), 0f, pads))
     }
+
+    @Test
+    fun `joined rows move in only where each of them ends in a character`() {
+        assertEquals(letterPadWeights(letters, 10f, pads), bandPadWeights(listOf(letters, letters), 10f, pads))
+        val shifted = listOf(Key("", action = KeyAction.Shift)) + letters.drop(1)
+        val (left, right) = bandPadWeights(listOf(letters, shifted), 10f, pads)
+        assertEquals(0f, left, 0f)
+        assertEquals(0.1f, right / (10f + right), 1e-4f)
+    }
 }
