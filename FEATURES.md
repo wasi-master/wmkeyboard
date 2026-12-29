@@ -534,6 +534,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Takes the whole touch — First grid handler on the Initial pass; after the claim it consumes everything (keys drop their presses) and FingerSwipeGate stops glide, two-thumb glide, chord, layer peek, octopus flick and handwriting from acting at their lift
   - A trail per finger — Four extra GlideTrails, drawn from where each finger landed with the glide trail's colour, width and length
   - Two-thumb rule — Two-finger swipes stand aside while two-thumb glide runs; three and four still work
+- **Shake the phone** `RARE` — A shake while the keyboard is on screen runs a bound action (#1429); nothing by default, and the accelerometer is only read once one is set
+  - There and back, not any two bumps (#2024) — ShakeReading counts jolts that go against the one before (50–400 ms apart) with gravity taken out, so putting the phone down on a desk is one jolt however hard it lands
+  - Shake sensitivity — gesture.shakeSensitivity: Low (4 jolts of 3.2 g), Medium (3 of 2.2 g, the default), High (3 of 1.5 g); the settings app's shake to send feedback reads the same way at Medium
 - **Backspace behaviour** — Tap, hold-repeat and word-swipe are one state machine on the key
   - Grapheme-correct deletion — 64-character lookback so multi-codepoint emoji go in one press
     - ZWJ and tag sequences — 👨‍👩‍👧, 👍🏽, ☠️ delete whole rather than shedding a piece per press

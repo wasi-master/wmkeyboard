@@ -478,7 +478,19 @@ It stands aside on the [floating keyboard](/typing/size-position/#floating-the-k
 
 Shake the phone while the keyboard is on screen and it runs an action of your choice. Tap **Shake the phone** to pick it from the same list a [multi-finger swipe](#swiping-with-several-fingers) uses: a piece of text, a tool or panel, a text-editing step such as undo or select all, a layer, a layout, another keyboard app, or a broadcast for an automation app. **No action** turns it off again.
 
-It does nothing out of the box. Until you pick an action the keyboard doesn't listen to the motion sensor at all, and once you have, it listens only while the keyboard is showing, so a hidden keyboard costs no battery for it. A shake is two firm jolts within about 0.7&nbsp;s, the same reading the settings app's [shake to send feedback](/reference/settings/about/) uses; after one, the next 1.5&nbsp;s are ignored so the phone settling in your hand doesn't run it twice. It never runs during a typing test.
+It does nothing out of the box. Until you pick an action the keyboard doesn't listen to the motion sensor at all, and once you have, it listens only while the keyboard is showing, so a hidden keyboard costs no battery for it. After a shake, the next 1.5&nbsp;s are ignored so the phone settling in your hand doesn't run it twice. It never runs during a typing test.
+
+A shake is a quick movement there and back: at least three jolts, each against the one before it and within 0.4&nbsp;s of it. One bump never counts, however hard it is, and neither do the small bounces after it, because they all push the phone the same way. In 0.6.9 and earlier any two strong readings within 0.7&nbsp;s were a shake, so putting the phone down on a desk could run the action. The settings app's [shake to send feedback](/reference/settings/about/) reads the sensor the same way.
+
+**Shake sensitivity** (since 0.6.10) appears once you've picked an action. It sets how hard the jolts have to be, with gravity left out:
+
+| Setting | Each jolt | Jolts in a row |
+| --- | --- | --- |
+| Low | 3.2&nbsp;g | 4 |
+| Medium (default) | 2.2&nbsp;g | 3 |
+| High | 1.5&nbsp;g | 3 |
+
+Choose **Low** if the action still runs when you didn't mean it to, and **High** if you have to shake the phone too hard.
 
 If you also have **Shake to send feedback** on and the keyboard is up over the settings app, the shake runs the keyboard's action and the feedback form stays closed. With the keyboard down, or with no shake action set, a shake in the settings app opens the form as before.
 
@@ -674,6 +686,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Pinch and stretch | On |
 | Stretch / Pinch | Split the keyboard / Merge the keyboard |
 | Shake the phone | Nothing |
+| Shake sensitivity | Medium |
 | One-finger swipes *(glide typing off only)* | Off |
 | Swipe up / down / left / right | Shift / Hide the keyboard / Delete a word / Next language |
 | Swipe left to delete as you go | Off |

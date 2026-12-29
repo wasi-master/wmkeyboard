@@ -1805,6 +1805,15 @@
     <string name="typing_group_shake_title">Shake the phone</string>
     <string name="typing_shake_action_title">Shake the phone</string>
     <string name="typing_shake_action_subtitle">Runs an action while the keyboard is on screen</string>
+    <string name="typing_shake_sensitivity_title">Shake sensitivity</string>
+    <string name="typing_shake_sensitivity_subtitle">How hard you have to shake the phone</string>
+    <string name="typing_shake_sensitivity_info">A shake is a quick movement there and back. A bump in one direction, such as putting the phone down on a desk, never counts, however hard it is. Choose Low if the action still runs when you did not mean it to, for example while you walk. Choose High if you have to shake too hard. The default is Medium.</string>
+    <string name="typing_shake_sensitivity_low">Low</string>
+    <string name="typing_shake_sensitivity_low_desc">A hard shake, there and back twice</string>
+    <string name="typing_shake_sensitivity_medium">Medium</string>
+    <string name="typing_shake_sensitivity_medium_desc">A firm shake, there and back</string>
+    <string name="typing_shake_sensitivity_high">High</string>
+    <string name="typing_shake_sensitivity_high_desc">A light shake, there and back</string>
     <string name="typing_group_one_finger_title">One-finger swipes</string>
     <string name="typing_one_finger_swipes_title">One-finger swipes</string>
     <string name="typing_one_finger_swipes_subtitle">Swipe one finger across the letters to run an action</string>

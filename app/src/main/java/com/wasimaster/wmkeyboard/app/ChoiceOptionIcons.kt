@@ -160,6 +160,7 @@ import com.wasimaster.wmkeyboard.core.settings.PowerSavingTrigger
 import com.wasimaster.wmkeyboard.core.settings.RotationInterval
 import com.wasimaster.wmkeyboard.core.settings.ScreenReaderMode
 import com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling
+import com.wasimaster.wmkeyboard.core.settings.ShakeSensitivity
 import com.wasimaster.wmkeyboard.core.settings.LanguagePickerStyle
 import com.wasimaster.wmkeyboard.core.settings.SwitcherExtraStop
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction
@@ -281,6 +282,10 @@ internal object ChoiceOptionIcons {
         put(RotationInterval.DAILY) { Icons.Outlined.Today }
         put(RotationInterval.WEEKLY) { Icons.Outlined.DateRange }
         put(RotationInterval.MANUAL) { Icons.Outlined.TouchApp }
+
+        put(ShakeSensitivity.LOW) { Icons.Outlined.SignalCellularAlt1Bar }
+        put(ShakeSensitivity.MEDIUM) { Icons.Outlined.SignalCellularAlt2Bar }
+        put(ShakeSensitivity.HIGH) { Icons.Outlined.SignalCellularAlt }
 
         // ---- Vocabulary ----
         put(VocabChipTap.OPEN) { Icons.Outlined.OpenInNew }

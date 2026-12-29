@@ -194,9 +194,9 @@ Both fingers land within about 0.3&nbsp;s, the gap changes by 40&nbsp;dp and a q
 
 | Gesture | Where | What it does | Setting |
 | --- | --- | --- | --- |
-| Shake the phone | Anywhere, while the keyboard is on screen | Runs the action you picked; over the settings app it wins over shake to send feedback | Shake the phone (Nothing); bindable |
+| Shake the phone | Anywhere, while the keyboard is on screen | Runs the action you picked; over the settings app it wins over shake to send feedback | Shake the phone (Nothing); bindable. Shake sensitivity (Medium), since 0.6.10 |
 
-Two jolts within about 0.7&nbsp;s make a shake, and the next 1.5&nbsp;s are ignored. The motion sensor is only read while the keyboard is showing and an action is set.
+A shake is three jolts of 2.2&nbsp;g without gravity, each against the last and within 0.4&nbsp;s of it (1.5&nbsp;g on High; four of 3.2&nbsp;g on Low). The next 1.5&nbsp;s are ignored. A single bump never counts. The motion sensor is only read while the keyboard is showing and an action is set.
 
 <Shot id="reference/gestures-shake" alt="The Shake the phone settings." />
 
@@ -302,6 +302,7 @@ Every default on this page, gathered in one place. "Where" is the settings scree
 | Multi-finger swipes | Typing → Gestures | On |
 | Pinch and stretch | Typing → Gestures | On |
 | Shake the phone | Typing → Gestures | Nothing |
+| Shake sensitivity | Typing → Gestures | Medium |
 | One-finger swipes | Typing → Gestures | Off (works only with glide typing off) |
 | Chords with a held key | Typing → Gestures | On |
 | Swipes on keys | Typing → Gestures | On, with no keys set |

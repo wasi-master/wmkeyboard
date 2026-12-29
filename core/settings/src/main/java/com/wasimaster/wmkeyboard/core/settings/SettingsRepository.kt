@@ -11609,6 +11609,8 @@ data class GestureSettings(
      * this action rather than opening the feedback form.
      */
     val shakeAction: KeyAlternate? = null,
+    /** How hard the phone has to be shaken for [shakeAction] (#2024). */
+    val shakeSensitivity: ShakeSensitivity = ShakeSensitivity.MEDIUM,
     /**
      * Whether [keySwipes] are put on the keys. On by default, which changes
      * nothing until a key has arms; off keeps them stored and out of the way.
@@ -18059,6 +18061,7 @@ class SettingsRepository(private val context: Context) {
             symbolChords = p[GESTURE_SYMBOL_CHORDS] ?: defaults.gesture.symbolChords,
             chords = p[GESTURE_CHORDS]?.let(SymbolChordCodec::decode) ?: defaults.gesture.chords,
             shakeAction = p[GESTURE_SHAKE_ACTION]?.let(ShakeActionCodec::decode) ?: defaults.gesture.shakeAction,
+            shakeSensitivity = ShakePrefs.sensitivity(p) ?: defaults.gesture.shakeSensitivity,
             keySwipesOn = p[GESTURE_KEY_SWIPES_ON] ?: defaults.gesture.keySwipesOn,
             keySwipes = p[GESTURE_KEY_SWIPES]?.let(KeySwipeCodec::decode) ?: defaults.gesture.keySwipes,
             swipeContinuesTyped = p[GESTURE_SWIPE_CONTINUES_TYPED] ?: defaults.gesture.swipeContinuesTyped,
@@ -28866,6 +28869,9 @@ class SettingsRepository(private val context: Context) {
             if (kept == null) prefs.remove(GESTURE_SHAKE_ACTION)
             else prefs[GESTURE_SHAKE_ACTION] = ShakeActionCodec.encode(kept)
         }
+
+    suspend fun setShakeSensitivity(value: ShakeSensitivity) =
+        editPrefs { ShakePrefs.setSensitivity(it, value) }
 
     /**
      * Binds the chord named [token] (`l` for `?123`+L, `shift+l` for Shift+L)

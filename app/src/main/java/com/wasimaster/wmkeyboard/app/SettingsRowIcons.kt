@@ -3369,6 +3369,7 @@ internal object SettingsRowIcons {
         put(R.string.theme_board_effect_palette_title) { Icons.Outlined.Palette }
         put(R.string.theme_board_effect_keycap_wash_title) { Icons.Outlined.WaterDrop }
         put(R.string.theme_board_effect_keycap_wash_intensity_title) { Icons.Outlined.Tune }
+        put(R.string.typing_shake_sensitivity_title) { Icons.Outlined.Sensors }
         put(R.string.layout_split_unit_title) { Icons.Outlined.Straighten }
         put(R.string.layout_split_left_dp_title) { Icons.Outlined.Straighten }
         put(R.string.layout_split_right_dp_title) { Icons.Outlined.Straighten }

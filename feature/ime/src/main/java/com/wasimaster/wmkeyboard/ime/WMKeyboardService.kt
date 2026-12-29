@@ -1418,7 +1418,7 @@ open class WMKeyboardService : InputMethodService() {
         val wanted = windowOnScreen && settings.gesture.shakeAction != null
         if (!wanted && shakeDetector == null) return
         val detector = shakeDetector ?: ShakeDetector(this) { onShake() }.also { shakeDetector = it }
-        detector.setListening(wanted)
+        detector.setListening(wanted, settings.gesture.shakeSensitivity)
     }
 
     /**

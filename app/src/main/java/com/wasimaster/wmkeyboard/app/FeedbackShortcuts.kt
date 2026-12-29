@@ -16,7 +16,6 @@ import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.provider.MediaStore
 import android.view.PixelCopy
 import com.wasimaster.wmkeyboard.core.ui.stringResource
@@ -67,12 +66,13 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.settings.TelegramFeedbackRoute
 import com.wasimaster.wmkeyboard.core.support.Support
 import com.wasimaster.wmkeyboard.ime.KeyboardControls
+import com.wasimaster.wmkeyboard.ime.ShakeReading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URLEncoder
-import kotlin.math.sqrt
+import java.util.concurrent.TimeUnit
 
 /**
  * The settings app's feedback form (#1242): what kind of report, a few words,
@@ -108,12 +108,6 @@ internal enum class FeedbackKind(
     QUESTION(R.string.feedback_kind_question, topicId = 8, hashtag = "#question"),
 }
 
-/** Above this many g, a jolt counts towards a shake. */
-private const val SHAKE_G = 2.6f
-
-/** Two jolts this close together make a shake. */
-private const val SHAKE_WINDOW_MS = 700L
-
 /** After a shake opened the form, the next is ignored for this long. */
 private const val SHAKE_COOLDOWN_MS = 3_000L
 
@@ -134,25 +128,16 @@ internal fun FeedbackFormHost(settings: LiveSettings) {
         DisposableEffect(activity, lifecycle) {
             val sensors = activity.getSystemService(SensorManager::class.java)
             val accel = sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-            var lastJolt = 0L
-            var lastShake = 0L
+            // What the keyboard's own shake action reads with (#1429), at its
+            // middle sensitivity, so one shake means the same in both places.
+            val reading = ShakeReading(SHAKE_COOLDOWN_MS)
             val listener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
                     // The keyboard is up over this app with a shake action of
                     // its own (#1429): that action takes the shake.
                     if (KeyboardControls.shakeClaimed) return
-                    val (x, y, z) = Triple(event.values[0], event.values[1], event.values[2])
-                    val g = sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH
-                    if (g < SHAKE_G) return
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastShake < SHAKE_COOLDOWN_MS) return
-                    if (now - lastJolt <= SHAKE_WINDOW_MS) {
-                        lastShake = now
-                        lastJolt = 0L
-                        openOverScreen(activity)
-                    } else {
-                        lastJolt = now
-                    }
+                    val at = TimeUnit.NANOSECONDS.toMillis(event.timestamp)
+                    if (reading.add(event.values[0], event.values[1], event.values[2], at)) openOverScreen(activity)
                 }
 
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -162,8 +147,11 @@ internal fun FeedbackFormHost(settings: LiveSettings) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_RESUME ->
-                        accel?.let { sensors?.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
-                    Lifecycle.Event.ON_PAUSE -> sensors?.unregisterListener(listener)
+                        accel?.let { sensors?.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME) }
+                    Lifecycle.Event.ON_PAUSE -> {
+                        sensors?.unregisterListener(listener)
+                        reading.reset()
+                    }
                     else -> Unit
                 }
             }
