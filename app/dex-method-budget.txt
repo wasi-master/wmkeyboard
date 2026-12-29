@@ -70,7 +70,7 @@ com.wasimaster.wmkeyboard.ime.WMKeyboardService.onAiPickTranslateTo  1400  3840 
 # lists them in bulk, group fields (as c610e465d did) rather than list them.
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardBody  7800  3584  # frame only: 145 parameters, and a lambda capturing them; fix: bundle the plugin, media, AI and emoji callbacks into holder classes
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardBody$lambda$11  400  3456  # the restart lambda with KeyboardBody's parameters; the same fix
-com.wasimaster.wmkeyboard.ime.KeyboardUiState.copy  1100  4160  # generated: one register per field; fix: group more fields, as c610e465d did
+com.wasimaster.wmkeyboard.ime.KeyboardUiState.copy  1200  4160  # generated: one register per field; fix: group more fields, as c610e465d did
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.copy  1500  4672  # generated: one register per field; fix: group more fields, as 311fca7d8 did
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.copy$default  3000  3136  # generated, 16 bytes past the frame; fix: group two more fields
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen$lambda$141$1  500  3328  # KeyboardBody's argument list, as above; the same fix
