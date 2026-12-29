@@ -26345,6 +26345,60 @@ open class WMKeyboardService : InputMethodService() {
         return covered
     }
 
+    /**
+     * The preview of a backspace swipe that goes up and sideways together:
+     * selects from [lines] lines straight above the cursor, [units] units
+     * further along, to the cursor. Like [onDeleteSwipeSelectLines] it waits a
+     * moment for the editor to say where it drew the text, but only once a
+     * line is asked for. Null where there is no preview to be had: a box of
+     * the keyboard's own, a selection already up, a word a composer is still
+     * converting, an editor that will not say where its cursor is.
+     */
+    fun onDeleteSwipeSelectAbove(lines: Int, units: Int, byWord: Boolean): DeletePadReach? {
+        if (_uiState.value.captureTarget() != null || backspaceEditsBuffer()) return null
+        val ic = currentInputConnection ?: return null
+        val asked = DeleteSwipeAbove(lines, units, byWord)
+        if (!deleteSwipeActive) {
+            if (composing.isNotEmpty() && _uiState.value.composer.isTransliterating) return null
+            if (hasSelection(ic) || !beginDeleteSwipe(ic, forward = false)) return null
+            deleteSwipeText = ic.getTextBeforeCursor(DELETE_LINE_LOOKBACK, 0) ?: ""
+            deleteSwipeAbove = asked
+            deleteSwipeWrapsPending = requestDeleteSwipeWraps(ic, forward = false)
+            if (deleteSwipeWrapsPending) {
+                val ask = deleteSwipeWrapsAsk
+                deleteSwipeWrapsWait = serviceScope.launch {
+                    delay(DELETE_SWIPE_WRAPS_WAIT_MS)
+                    if (ask == deleteSwipeWrapsAsk && deleteSwipeWrapsPending) settleDeleteSwipeWraps(emptyList(), forward = false)
+                }
+            }
+        }
+        deleteSwipeAbove = asked
+        val breaks = deleteWordBreaks()
+        val reach = DeletePadText.reach(
+            text = deleteSwipeText,
+            lines = lines,
+            units = units,
+            wraps = deleteSwipeWraps,
+            edges = deleteSwipeEdges,
+            back = { if (byWord) WordDelete.lengthBefore(it, breaks) else charDeleteLength(it) },
+            ahead = { if (byWord) WordDelete.lengthAfter(it, breaks) else Graphemes.firstLength(it) },
+            grapheme = { Graphemes.firstLength(it.subSequence(0, minOf(it.length, DELETE_PAD_GRAPHEME_WINDOW))) },
+        )
+        // Marks the preview as one the lift has something to do for.
+        deleteSwipeUnits = if (reach.length > 0) 1 else 0
+        if (lines > 0 && deleteSwipeWrapsPending) {
+            // What was asked for, not what hard lines hold: the answer may
+            // find more lines than those.
+            deleteSwipeUnits = 1
+            return DeletePadReach(lines, units, reach.length)
+        }
+        val start = (deleteSwipeBase - reach.length).coerceAtLeast(0)
+        ic.setSelection(start, deleteSwipeEnd)
+        expectedSelStart = start
+        expectedSelEnd = deleteSwipeEnd
+        return reach
+    }
+
     private fun onDeleteWord(held: Boolean = false) {
         // A panel search owns the backspace key while it is open; word-deleting
         // the real field behind it would edit text the user cannot see. The
@@ -26699,6 +26753,14 @@ open class WMKeyboardService : InputMethodService() {
     private var deleteSwipeWrapsPending = false
     private var deleteSwipeWrapsWait: Job? = null
 
+    /** Where the editor drew each character of [deleteSwipeText], when it said. */
+    private var deleteSwipeEdges: CharacterEdges? = null
+
+    /** What [onDeleteSwipeSelectAbove] was last asked for; null while the swipe is another kind. */
+    private var deleteSwipeAbove: DeleteSwipeAbove? = null
+
+    private data class DeleteSwipeAbove(val lines: Int, val units: Int, val byWord: Boolean)
+
     /**
      * Asks the editor where it drew the lines on screen (Android 14's
      * `requestTextBoundsInfo`) and, when it answers, reads the line starts
@@ -26729,6 +26791,7 @@ open class WMKeyboardService : InputMethodService() {
                 val wraps = if (result.resultCode == android.view.inputmethod.TextBoundsInfoResult.CODE_SUCCESS &&
                     info != null
                 ) {
+                    deleteSwipeEdges = if (deleteSwipeAbove != null) drawnEdges(info, textStart, length) else null
                     drawnLineStarts(info, textStart, length)
                 } else {
                     emptyList()
@@ -26750,6 +26813,10 @@ open class WMKeyboardService : InputMethodService() {
         deleteSwipeWrapsWait?.cancel()
         deleteSwipeWrapsWait = null
         if (wraps.isNotEmpty()) deleteSwipeWraps = wraps
+        deleteSwipeAbove?.let {
+            if (waited || wraps.isNotEmpty()) onDeleteSwipeSelectAbove(it.lines, it.units, it.byWord)
+            return
+        }
         val shown = deleteSwipeUnits
         if (shown > 0 && (waited || wraps.isNotEmpty())) {
             deleteSwipeUnits = -1
@@ -26768,6 +26835,25 @@ open class WMKeyboardService : InputMethodService() {
             at = finder.nextStartBoundary(at)
         }
         return out
+    }
+
+    /**
+     * The left and right edges [info] reports for the [length] characters from
+     * [textStart], relative to it. Text drawn right to left is left out, and
+     * its lines go by the character count.
+     */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun drawnEdges(info: android.view.inputmethod.TextBoundsInfo, textStart: Int, length: Int): CharacterEdges {
+        val left = FloatArray(length) { Float.NaN }
+        val right = FloatArray(length) { Float.NaN }
+        val bounds = android.graphics.RectF()
+        for (at in maxOf(textStart, info.startIndex) until minOf(textStart + length, info.endIndex)) {
+            if (info.getCharacterBidiLevel(at) % 2 != 0) continue
+            info.getCharacterBounds(at, bounds)
+            left[at - textStart] = bounds.left
+            right[at - textStart] = bounds.right
+        }
+        return CharacterEdges(left, right)
     }
 
     /**
@@ -27064,6 +27150,8 @@ open class WMKeyboardService : InputMethodService() {
             resetDeleteSwipe()
             return
         }
+        // A lift before the editor said where it drew the text, as in the commit.
+        if (deleteSwipeWrapsPending) settleDeleteSwipeWraps(emptyList(), deleteSwipeForward)
         val kept = deleteSwipeActive && deleteSwipeUnits > 0
         resetDeleteSwipe()
         // The editor's echo of the selection may have come while the swipe
@@ -27220,6 +27308,8 @@ open class WMKeyboardService : InputMethodService() {
         deleteSwipeText = ""
         deleteSwipeSteps.clear()
         deleteSwipeWraps = emptyList()
+        deleteSwipeEdges = null
+        deleteSwipeAbove = null
         deleteSwipeWrapsAsk++
         deleteSwipeWrapsPending = false
         deleteSwipeWrapsWait?.cancel()
@@ -57155,6 +57245,7 @@ open class WMKeyboardService : InputMethodService() {
             onSelect = ::onDeleteSwipeSelect,
             onSelectAll = ::onDeleteSwipeSelectAll,
             onSelectLines = ::onDeleteSwipeSelectLines,
+            onSelectAbove = ::onDeleteSwipeSelectAbove,
             onCommit = ::onDeleteSwipeCommit,
             onKeep = ::onDeleteSwipeKeep,
             onCancel = ::onDeleteSwipeCancel,
@@ -82334,6 +82425,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How far back or ahead one line delete reads (#1162): a paragraph, not a document. */
         private const val DELETE_LINE_LOOKBACK = 4096
+
+        /** How much text [DeletePadText] hands over to find where one character ends. */
+        private const val DELETE_PAD_GRAPHEME_WINDOW = 64
 
         /**
          * How much text a word cursor move the keyboard measures reads in the

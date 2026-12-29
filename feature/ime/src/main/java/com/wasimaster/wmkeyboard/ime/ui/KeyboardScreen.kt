@@ -1141,6 +1141,9 @@ private const val DELETE_LINE_PACE_MIN_MS = 400
  */
 private const val DELETE_LINE_STEP_DP = 32
 
+/** How long a piece of travel [DeletePad] reads at a time, in dp. */
+private const val DELETE_PAD_PIECE_DP = 4
+
 /**
  * Whether a finger lifting under two-thumb typing was resting (#737): it never
  * left its key's slop, another finger produced input (a tap that typed, a
@@ -38249,7 +38252,8 @@ private fun Modifier.pointerInputKey(
             @Suppress("NAME_SHADOWING")
             val key = if (key.action.deletesBackward() && textEditing.deleteLineSwipes) {
                 key.withDeleteLineArms(
-                    up = textEditing.deleteLineSwipeUp && !textEditing.backspaceSwipeUpClears,
+                    up = textEditing.deleteLineSwipeUp && !textEditing.backspaceSwipeUpClears &&
+                        !(backspaceSwipeDelete && textEditing.backspaceSwipeAnyWay),
                     down = textEditing.deleteLineSwipeDown,
                 )
             } else {
@@ -38296,6 +38300,12 @@ private fun Modifier.pointerInputKey(
             // deletes it; back down past half of that gives it all back.
             val clearUp = !forward && textEditing.backspaceSwipeUpClears &&
                 !hasArm(FlickDirection.UP)
+            // Up and sideways in one swipe. It selects as it goes, so it needs
+            // the preview, and it has the way up to itself: neither the swipe
+            // that clears the field nor the one that takes lines runs with it.
+            // An arm the layout put up or on the left keeps its direction.
+            val anyWay = !forward && swipeOn && textEditing.backspaceSwipeAnyWay &&
+                (textEditing.backspaceSwipePreview || selectsOnly) && deleteSideFree && !hasArm(FlickDirection.UP)
             val clearUpPx = textEditing.backspaceWordStepDp.dp.toPx()
             fun canDeleteHere(): Boolean = if (forward) canForwardDelete() else canDelete()
             // The repeat clears whole words instead of characters (issue #216),
@@ -38361,6 +38371,12 @@ private fun Modifier.pointerInputKey(
                 // X the next step is measured from: the press point until the
                 // first unit goes, then walked one step at a time.
                 var anchorX = down.position.x
+                // Up and sideways together, once the finger is past the slop,
+                // and whether anything is selected for it. Given up for the
+                // sideways swipe in a field that cannot show it.
+                var pad: DeletePad? = null
+                var padShown = 0
+                var padRefused = false
                 var longPressFired = false
                 // The arm the finger is on, and whether one was ever reached:
                 // once it has, this press is a flick and never a swipe.
@@ -38515,7 +38531,28 @@ private fun Modifier.pointerInputKey(
                                 continue
                             }
                         }
-                        if (clearUp && !swiping && !clearing && !longPressFired) {
+                        if (anyWay && !padRefused && !longPressFired) {
+                            val offset = change.position - down.position
+                            if (pad == null && (offset.x < -swipeSlopPx || offset.y < -swipeSlopPx)) {
+                                pad = DeletePad(DELETE_PAD_PIECE_DP.dp.toPx(), DELETE_LINE_STEP_DP.dp.toPx(), ::stepPx)
+                                repeat.cancel()
+                            }
+                            val live = pad
+                            if (live != null) {
+                                change.consume()
+                                if (!live.move(offset.x, offset.y)) continue
+                                val reach = deleteSwipe.onSelectAbove(live.lines, live.units, byWord)
+                                if (reach != null) {
+                                    live.limitTo(reach)
+                                    if (reach.length != padShown) stepFeedback()
+                                    padShown = reach.length
+                                    continue
+                                }
+                                pad = null
+                                padRefused = true
+                            }
+                        }
+                        if (clearUp && !anyWay && !swiping && !clearing && !longPressFired) {
                             val rise = down.position.y - change.position.y
                             // Steeper than it is wide, so a leftward word swipe
                             // that drifts up a little stays a word swipe.
@@ -38612,7 +38649,7 @@ private fun Modifier.pointerInputKey(
                     if (!lifted) {
                         repeat.cancel()
                         armRepeat?.cancel()
-                        if (clearArmed || linesShown > 0) deleteSwipe.onCancel()
+                        if (clearArmed || linesShown > 0 || pad != null) deleteSwipe.onCancel()
                         if (flicked) setFlickDirection(null)
                         setPressed(false)
                     }
@@ -38632,6 +38669,9 @@ private fun Modifier.pointerInputKey(
                     // Out to an arm and back inside the flick distance: the
                     // cancel it is on every flick key.
                     flicked -> Unit
+                    pad != null && padShown == 0 -> deleteSwipe.onCancel()
+                    pad != null && selectsOnly -> deleteSwipe.onKeep()
+                    pad != null -> deleteSwipe.onCommit()
                     clearArmed -> deleteSwipe.onCommit()
                     // Up and back down, or up in a field that cannot be
                     // selected whole: nothing happens.

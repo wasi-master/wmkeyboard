@@ -330,6 +330,14 @@ Turn the setting off to get the older behaviour, where each word or character go
 
 <Shot id="typing/backspace-swipe-selects" alt="Words selected by a swipe left from backspace, still in the text." />
 
+### Swiping up and sideways together
+
+**Swipe up and sideways together** (off by default, since 0.6.10) lets one swipe on <KeyCap>⌫</KeyCap> cover both directions. A swipe up selects back to the place straight above the cursor, one line for each 32&nbsp;dp, the way an up arrow moves. Without lifting, move left to take more words or characters from there, or right to give some back; moving down gives the lines back. The lift deletes what is selected, or leaves it selected with **Swipe selects instead of deleting** on.
+
+On Android 14 and later the keyboard asks the app where it drew each character. In an app that doesn't answer, a line runs to its line break and the place above is found by counting characters. With no line above, a swipe up reaches the start of the text. In the keyboard's own text boxes, over text that is already selected and in a word that is still being converted, the swipe stays a sideways one.
+
+It needs **Show what you will delete** or **Swipe selects instead of deleting**. While it's on, **Swipe up to clear all** and **Swipe up deletes lines** do nothing; **Swipe down deletes lines** still works.
+
 ### Swiping up to clear everything
 
 **Swipe up to clear all** (off by default) empties the whole text box from a swipe straight up on <KeyCap>⌫</KeyCap>. Once your finger has gone as far up as the first word of a sideways swipe costs (the **Word delete distance**, 72&nbsp;dp by default), every bit of text in the box is selected, and lifting deletes it. Bring your finger back down below halfway before you lift and the selection goes away with nothing deleted. The text is always selected first, whatever **Show what you will delete** is set to, because a whole message is a lot to lose to a stray flick.
@@ -675,6 +683,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Swipe deletes | Words |
 | Show what you will delete | On |
 | Swipe selects instead of deleting | Off |
+| Swipe up and sideways together | Off |
 | Word delete distance | 72&nbsp;dp (32–120&nbsp;dp) |
 | Character delete distance | 20&nbsp;dp (8–48&nbsp;dp) |
 | Swipe on forward delete | On |

@@ -517,6 +517,7 @@ internal fun KeyPressDeleteSettings(
     val lineSwipes = settings.watch { it.textEditing.deleteLineSwipes }
     val upClears = settings.watch { it.textEditing.backspaceSwipeUpClears }
     val swipeUnit = settings.watch { it.textEditing.backspaceSwipeUnit }
+    val swipeShows = settings.watch { it.textEditing.backspaceSwipePreview || it.textEditing.backspaceSwipeSelects }
     // Moved here from Typing (#136): a swipe on the backspace key is a thing a
     // key does, and this is the screen for what keys do. The string names
     // keep their typing_ prefix so nothing that links to them by name breaks.
@@ -574,6 +575,17 @@ internal fun KeyPressDeleteSettings(
                     info = stringResource(R.string.typing_backspace_selects_info),
                     default = SettingsDefaults.textEditing.backspaceSwipeSelects,
                 ) { scope.launch { repository.setBackspaceSwipeSelects(it) } }
+            }
+            if (swipeShows) {
+                item(level = SettingLevel.ADVANCED) {
+                    ToggleSetting(
+                        R.string.typing_backspace_any_way_title,
+                        stringResource(R.string.typing_backspace_any_way_subtitle),
+                        settings.watch { it.textEditing.backspaceSwipeAnyWay },
+                        info = stringResource(R.string.typing_backspace_any_way_info),
+                        default = SettingsDefaults.textEditing.backspaceSwipeAnyWay,
+                    ) { scope.launch { repository.setBackspaceSwipeAnyWay(it) } }
+                }
             }
             if (swipeUnit == BackspaceSwipeUnit.WORD) {
                 item(level = SettingLevel.ADVANCED) {

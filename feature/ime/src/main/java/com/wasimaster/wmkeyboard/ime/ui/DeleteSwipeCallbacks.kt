@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import androidx.compose.runtime.Immutable
+import com.wasimaster.wmkeyboard.ime.DeletePadReach
 
 /**
  * Everything a sideways drag on a delete key can ask of the service
@@ -56,6 +57,14 @@ class DeleteSwipeCallbacks(
      * always did. [onCommit] and [onCancel] end it as they end any preview.
      */
     val onSelectLines: (lines: Int, forward: Boolean) -> Int = { _, _ -> -1 },
+    /**
+     * Select from the place [lines] lines straight above the cursor, and
+     * [units] units further along from there, to the cursor. Returns what the
+     * text had of that, or null when no preview can be shown and the swipe
+     * should go on as a sideways one. [onCommit], [onKeep] and [onCancel] end
+     * it as they end any preview.
+     */
+    val onSelectAbove: (lines: Int, units: Int, byWord: Boolean) -> DeletePadReach? = { _, _, _ -> null },
     /** The finger lifted with a preview up: delete what it selected. */
     val onCommit: () -> Unit = {},
     /**
