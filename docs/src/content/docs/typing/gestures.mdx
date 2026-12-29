@@ -62,6 +62,10 @@ Speed up long cursor swipes shows only with Steps.
 
 **Shift selects as you swipe** (on by default) is what makes a swipe with shift on select the text it passes over, like Shift and an arrow key on a computer, and the volume keys' cursor moves do the same. Turn it off if you tend to swipe with shift still on from a capital and want the cursor to move instead. Selection mode selects either way.
 
+<SettingsPath path="Typing / Gestures / Only locked Shift selects" />
+
+**Only locked Shift selects** (off by default, since 0.6.10) is for a Shift you tapped for a capital and then forgot. With it on, moving the cursor after a single Shift tap only moves it, and selecting takes a locked Shift. Unlike the setting above, it covers every way to move the cursor: the spacebar, the volume keys, the arrow keys on the keyboard, the trackpad and the [cursor tools](/tools/text-editing/#hold-shift-to-select), in apps and in the tools' own text boxes.
+
 **Keep moving while held** (off by default) is for the line that outruns the spacebar. The cursor keeps going by itself, about eight characters a second, in two cases: at once when your finger is past either end of the spacebar, and after a pause of about half a second when you hold your finger still at least a fifth of the spacebar's width away from where the swipe began. Lift your finger and it stops. A short swipe, or settling the finger near where you started, never sets it off.
 
 Once the cursor is going by itself, the drag works like a joystick. Draw your finger back towards where the swipe began and the cursor slows down instead of stepping back, down to about a sixth of its speed close to the start; move out again and it speeds back up. It stops while your finger is back over the starting point, and turns round only once you cross it and go out on the other side.
@@ -642,6 +646,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Speed up long cursor swipes | Off |
 | Move the cursor directly | Off |
 | Shift selects as you swipe | On |
+| Only locked Shift selects | Off |
 | Keep moving while held | Off |
 | Whole keyboard as touchpad | Off |
 | 5-zone touchpad | Off |

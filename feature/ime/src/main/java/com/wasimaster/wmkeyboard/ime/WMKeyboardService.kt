@@ -19859,6 +19859,10 @@ open class WMKeyboardService : InputMethodService() {
             CaptureSelectionAction.SELECT_ALL -> captureCaretTo(before.selectedAll())
             CaptureSelectionAction.COPY, CaptureSelectionAction.CUT -> {
                 if (!before.hasSelection) return
+                // The shift that dragged the selection out is done with, as it
+                // is after a copy or a cut in the app's own text (#679).
+                releaseUserShift()
+                _uiState.update { it.copy(textEditSelecting = false) }
                 KeyboardClipboard.copy(this, before.selectedText)
                 if (action == CaptureSelectionAction.CUT) {
                     captureWrite(target, before, before.withoutSelection())
@@ -19976,6 +19980,7 @@ open class WMKeyboardService : InputMethodService() {
         // The typing test's run is the keys, not a clip.
         if (!target.movableCaret) return false
         if (!isClipboardAccessible()) return true
+        releaseUserShift()
         val clip = captureClipText()
         if (clip.isNotEmpty()) captureTyped(clip)
         return true
@@ -22977,14 +22982,17 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Puts down a shift the user put up, the lock included (#613): after a cut
-     * or a paste, and on the way from the letters to the symbols or the number
-     * pad, the way a physical keyboard's shift is let go of once the shortcut
-     * is done. Left up, it kept every caret move after it a selection.
-     * A shift the field armed by itself is not the user's, and stays; the
+     * Puts down a shift the user put up, the lock included (#613): after a copy
+     * (#679), a cut or a paste, and on the way from the letters to the symbols
+     * or the number pad, the way a physical keyboard's shift is let go of once
+     * the shortcut is done. Left up, it kept every caret move after it a
+     * selection. A shift the field armed by itself is not the user's, and stays; the
      * caret update after a paste re-arms auto-capitalize where it belongs.
      */
     private fun releaseUserShift() {
+        // A shift a re-case put up goes too, and with it what that shift stood for.
+        shiftFromRecase = null
+        recaseSpan = null
         _uiState.update {
             if (it.shiftPressedByUser && it.shiftState != ShiftState.OFF) {
                 it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
@@ -72046,6 +72054,8 @@ open class WMKeyboardService : InputMethodService() {
                 // Unless that is switched off (#1753).
                 copySelection(ic, cut = false, wholeIfEmpty = copyCutTakesWhole())
                 _uiState.update { it.copy(textEditSelecting = false) }
+                // As after a cut: left up, it took the next caret move for a selection (#679).
+                releaseUserShift()
             }
             TextEditAction.PASTE -> {
                 if (!isClipboardAccessible()) return
@@ -72634,6 +72644,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (refuseNullFieldCopy()) return
                 copySelection(ic, cut = false, wholeIfEmpty = wholeIfEmpty)
                 _uiState.update { it.copy(textEditSelecting = false) }
+                releaseUserShift()
             }
             ClipboardKeyAction.CUT -> {
                 copySelection(ic, cut = true, wholeIfEmpty = wholeIfEmpty)

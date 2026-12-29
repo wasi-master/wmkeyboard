@@ -5264,15 +5264,22 @@ data class KeyboardUiState(
      *
      * Both shift layers count, the one-shot and the lock: the user asked for
      * either by pressing a key, and holding a lock to drag out a long selection
-     * is the whole point of the lock. What does *not* count is a shift the
-     * keyboard armed by itself — auto-capitalize at a sentence start, or a field
-     * flagged all-caps, both of which leave [shiftPressedByUser] false. Those are
+     * is the whole point of the lock. With
+     * [TextEditingSettings.onlyShiftLockSelects] on, only the lock does (#679).
+     *
+     * What does *not* count is a shift the keyboard armed by itself —
+     * auto-capitalize at a sentence start, or a field flagged all-caps, both of
+     * which leave [shiftPressedByUser] false. Those are
      * statements about the next letter's case, not about the caret, and acting on
      * them would turn an ordinary cursor tap into a silent selection that the
      * next keystroke overwrites.
      */
     val shiftSelectsText: Boolean
-        get() = shiftState != ShiftState.OFF && shiftPressedByUser
+        get() = shiftPressedByUser && when (shiftState) {
+            ShiftState.OFF -> false
+            ShiftState.ON -> !settings.textEditing.onlyShiftLockSelects
+            ShiftState.CAPS_LOCK -> true
+        }
 
     /**
      * Whether a swipe down on the toolbar hides the keyboard right now: the

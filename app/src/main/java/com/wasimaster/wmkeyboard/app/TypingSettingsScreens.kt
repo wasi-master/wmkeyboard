@@ -3967,6 +3967,16 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.textEditing.spaceCursorShiftSelects,
                 ) { scope.launch { repository.setSpaceCursorShiftSelects(it) } }
             }
+            // Issue #679: a shift tapped for a capital selects on every other cursor route too.
+            item(level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.typing_only_shift_lock_selects_title,
+                    stringResource(R.string.typing_only_shift_lock_selects_subtitle),
+                    settings.watch { it.textEditing.onlyShiftLockSelects },
+                    info = stringResource(R.string.typing_only_shift_lock_selects_info),
+                    default = SettingsDefaults.textEditing.onlyShiftLockSelects,
+                ) { scope.launch { repository.setOnlyShiftLockSelects(it) } }
+            }
             // Issue #505: the drag goes on past the end of the spacebar.
             item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(

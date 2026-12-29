@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime
 
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.TextEditingSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,6 +27,14 @@ class ShiftSelectsTextTest {
         // Unlike Shift+Enter: dragging a long selection out is exactly what a
         // lock is for, so this one reads the lock as well as the one-shot.
         assertTrue(state(ShiftState.CAPS_LOCK, byUser = true).shiftSelectsText)
+    }
+
+    @Test
+    fun `with only the lock set to select, a one-shot shift does not`() {
+        // #679: a shift tapped for a capital, then the caret moved first.
+        val settings = KeyboardSettings(textEditing = TextEditingSettings(onlyShiftLockSelects = true))
+        assertFalse(state(ShiftState.ON, byUser = true).copy(settings = settings).shiftSelectsText)
+        assertTrue(state(ShiftState.CAPS_LOCK, byUser = true).copy(settings = settings).shiftSelectsText)
     }
 
     @Test

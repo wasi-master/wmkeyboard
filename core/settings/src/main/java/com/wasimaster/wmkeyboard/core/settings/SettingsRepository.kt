@@ -9119,6 +9119,14 @@ data class TextEditingSettings(
      */
     val spaceCursorShiftSelects: Boolean = true,
     /**
+     * Whether only a locked shift makes a cursor move select, on every route
+     * there is: the spacebar, the volume keys, the arrow keys and the cursor
+     * tools. Off by default, as a tapped shift has counted since the cursor
+     * tools read one; on for the people who tap it for a capital and then
+     * move the caret first (#679). Selection mode still selects.
+     */
+    val onlyShiftLockSelects: Boolean = false,
+    /**
      * A cursor drag parked past either end of the spacebar keeps the caret
      * moving that way, a step at a time, until the finger comes back or
      * lifts (#505). The spacebar runs out before a long line does; this is
@@ -19778,6 +19786,7 @@ class SettingsRepository(private val context: Context) {
             spaceCursorDirect = p[SPACE_CURSOR_DIRECT] ?: defaults.textEditing.spaceCursorDirect,
             spaceCursorStaysAtEdge = BoardMotionPrefs.cursorStaysAtEdge(p) ?: defaults.textEditing.spaceCursorStaysAtEdge,
             spaceCursorShiftSelects = p[SPACE_CURSOR_SHIFT_SELECTS] ?: defaults.textEditing.spaceCursorShiftSelects,
+            onlyShiftLockSelects = BoardMotionPrefs.onlyShiftLockSelects(p) ?: defaults.textEditing.onlyShiftLockSelects,
             spaceCursorEdgeRepeat = p[SPACE_CURSOR_EDGE_REPEAT] ?: defaults.textEditing.spaceCursorEdgeRepeat,
             spaceCursorWholeKeyboard = p[SPACE_CURSOR_WHOLE_KEYBOARD]
                 ?: defaults.textEditing.spaceCursorWholeKeyboard,
@@ -22082,6 +22091,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSpaceCursorShiftSelects(value: Boolean) =
         editPrefs { it[SPACE_CURSOR_SHIFT_SELECTS] = value }
+
+    suspend fun setOnlyShiftLockSelects(value: Boolean) =
+        editPrefs { BoardMotionPrefs.setOnlyShiftLockSelects(it, value) }
 
     suspend fun setSpaceCursorEdgeRepeat(value: Boolean) =
         editPrefs { it[SPACE_CURSOR_EDGE_REPEAT] = value }

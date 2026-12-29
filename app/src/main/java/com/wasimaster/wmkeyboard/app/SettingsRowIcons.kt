@@ -3354,6 +3354,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_side_padding_letters_title) { Icons.Outlined.Straighten }
         put(R.string.typing_space_cursor_motion_title) { Icons.Outlined.OpenWith }
         put(R.string.typing_space_cursor_five_zone_title) { Icons.Outlined.ControlCamera }
+        put(R.string.typing_only_shift_lock_selects_title) { Icons.Outlined.KeyboardCapslock }
         put(R.string.typing_auto_close_before_text_title) { Icons.Outlined.DataArray }
         put(R.string.typing_backspace_empty_pair_title) { Icons.AutoMirrored.Outlined.Backspace }
         put(R.string.languages_bengali_vowel_no_glide_title) { Icons.Outlined.TouchApp }
