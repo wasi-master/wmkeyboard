@@ -40,9 +40,56 @@ class TrackpadAxis(stepPx: Float) {
         return steps
     }
 
+    /** Lets half the fraction carried so far go: the finger is travelling the other way across. */
+    fun fade() {
+        carry *= 0.5f
+    }
+
     /** Forgets the fraction of a step carried so far. */
     fun reset() {
         carry = 0f
+    }
+}
+
+/**
+ * One finger's drag on the trackpad as character steps ([stepsX]) and line
+ * steps ([stepsY]), at [stepXPx] and [stepYPx] of travel each.
+ *
+ * Only the way the finger is mostly going counts (#2028). A thumb stretched up
+ * past the edge of the pad swings sideways as it goes, and every bit of that
+ * used to add up to a character. An axis with less than [MAIN_SHARE] of the
+ * other's travel gets nothing and loses what it had saved up, so a straight
+ * diagonal still moves both ways and an arc does not. The spacebar's touchpad
+ * weighs up and down the same way.
+ */
+class TrackpadDrag(stepXPx: Float, stepYPx: Float) {
+    private val x = TrackpadAxis(stepXPx)
+    private val y = TrackpadAxis(stepYPx)
+
+    /** Whole characters the last [advance] moved, negative to the left. */
+    var stepsX = 0
+        private set
+
+    /** Whole lines the last [advance] moved, negative upwards. */
+    var stepsY = 0
+        private set
+
+    /** Feeds in [dx] and [dy] more pixels of travel. */
+    fun advance(dx: Float, dy: Float) {
+        stepsX = if (abs(dx) >= abs(dy) * MAIN_SHARE) x.advance(dx) else 0.also { x.fade() }
+        stepsY = if (abs(dy) >= abs(dx) * MAIN_SHARE) y.advance(dy) else 0.also { y.fade() }
+    }
+
+    /** Forgets the fractions of a step carried so far, at the start of a gesture. */
+    fun reset() {
+        x.reset()
+        y.reset()
+        stepsX = 0
+        stepsY = 0
+    }
+
+    private companion object {
+        const val MAIN_SHARE = 0.75f
     }
 }
 

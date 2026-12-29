@@ -74,6 +74,29 @@ class TrackpadTest {
         assertEquals(5, axis.advance(5f))
     }
 
+    /** #2028: a thumb stretched up past the pad swings sideways as it goes. */
+    @Test
+    fun `an upward drag that leans sideways moves lines only`() {
+        val drag = TrackpadDrag(stepXPx = 10f, stepYPx = 20f)
+        var across = 0
+        var up = 0
+        repeat(20) {
+            drag.advance(5f, -10f)
+            across += drag.stepsX
+            up += drag.stepsY
+        }
+        assertEquals(0, across)
+        assertEquals(-10, up)
+    }
+
+    @Test
+    fun `a straight diagonal moves both ways`() {
+        val drag = TrackpadDrag(stepXPx = 10f, stepYPx = 20f)
+        drag.advance(20f, 20f)
+        assertEquals(2, drag.stepsX)
+        assertEquals(1, drag.stepsY)
+    }
+
     @Test
     fun `taps in the window and in place climb the ladder`() {
         val taps = TrackpadTapCounter(windowMs = 300, slopPx = 20f)

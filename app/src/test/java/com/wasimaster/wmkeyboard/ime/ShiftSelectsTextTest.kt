@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +26,14 @@ class ShiftSelectsTextTest {
         // Unlike Shift+Enter: dragging a long selection out is exactly what a
         // lock is for, so this one reads the lock as well as the one-shot.
         assertTrue(state(ShiftState.CAPS_LOCK, byUser = true).shiftSelectsText)
+    }
+
+    @Test
+    fun `a swipe down on the toolbar does not hide the keyboard over the trackpad`() {
+        val on = KeyboardSettings().let { it.copy(toolbarBehavior = it.toolbarBehavior.copy(swipeDownHide = true)) }
+        assertTrue(KeyboardUiState(settings = on).swipeDownHides)
+        assertFalse(KeyboardUiState(settings = on, panel = PanelMode.TRACKPAD).swipeDownHides)
+        assertFalse(KeyboardUiState().swipeDownHides)
     }
 
     @Test

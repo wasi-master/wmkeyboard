@@ -19615,9 +19615,8 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * The caret moved by [delta] characters, or put at [index] when one is
-     * given — a tap in the middle of the text, which is what a real field does
-     * and none of these could (#161).
+     * The caret moved by [delta] characters, to the left when negative,
+     * whichever way the text there runs (#1944, [caretMovedOnScreen]).
      */
     fun onCaptureCaretMove(delta: Int, extend: Boolean = false): Boolean {
         val state = _uiState.value
@@ -19635,11 +19634,12 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (!target.movableCaret) return true
         if (target == CaptureTarget.WORD_SPELL) {
-            wordSpellEdit { it.caretMoved(delta, extend) }
+            // A single word, so all of it runs one way.
+            wordSpellEdit { it.caretMoved(if (it.draft.runsRightToLeft()) -delta else delta, extend) }
             return true
         }
         val before = state.captureCaretText() ?: return false
-        captureCaretTo(before.caretMoved(delta, extend))
+        captureCaretTo(before.caretMovedOnScreen(delta, extend))
         return true
     }
 
@@ -43511,6 +43511,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onCursorMove(delta: Int) {
         if (delta == 0) return
+        // The thumb that just swiped up or down to an end of a one-line box has
+        // drifted sideways on the way, and is not asking to leave it again.
+        if (CaretDragSource.SPACEBAR in caretDragsDown && heldAtEdge()) return
         // A keyboard-owned field's own caret, asked before the field's is: a
         // scrub meant for a search query or a spelling draft used to walk the
         // app's caret behind the keyboard (#204, #161).
@@ -43542,9 +43545,12 @@ open class WMKeyboardService : InputMethodService() {
         if (asked || isOneLineField()) {
             if (_uiState.value.caretExtendsSelection) {
                 if (asked) while (left > 0 && extendSelectionDirectly(ic, dir)) left--
-            } else if (moveCaretDirectly(ic, delta, rightToLeft = asked)) {
+            } else if (moveCaretDirectly(ic, delta)) {
                 left = 0
             }
+        }
+        if (left > 0 && CaretDragSource.SPACEBAR in caretDragsDown && !_uiState.value.caretExtendsSelection) {
+            left = openDragSteps(ic, if (dir < 0) DragWay.LEFT else DragWay.RIGHT, left)
         }
         repeat(left) {
             sendEditorKey(
@@ -43568,35 +43574,195 @@ open class WMKeyboardService : InputMethodService() {
      * emoji. Right after a step of its own, an offset that is not where that
      * step left it is asked for again.
      *
-     * Without [rightToLeft], text beside the caret that runs right to left is
-     * left to the arrow key too: there Left is not back, and only the app
-     * knows which way it goes.
+     * Right is right on the screen, as it is for the arrow: [caretWalk] goes
+     * by the direction of the text around the caret (#1944). Counted as
+     * characters further on, a swipe to the right in Arabic went left.
      */
-    private fun moveCaretDirectly(ic: InputConnection, delta: Int, rightToLeft: Boolean = true): Boolean {
+    private fun moveCaretDirectly(ic: InputConnection, delta: Int): Boolean {
         if (expectedSelStart < 0 || expectedSelStart != expectedSelEnd) return false
         val steps = kotlin.math.abs(delta)
         if (steps == 0) return true
-        val doubtful = directCaretAt >= 0 && directCaretAt != expectedSelStart &&
-            SystemClock.uptimeMillis() - directCaretMs < FIELD_CATCH_UP_MS
-        val from = if (doubtful) liveCollapsedCaret(ic) ?: expectedSelStart else expectedSelStart
+        val from = caretForDirectStep(ic)
         val reach = (steps * 2 + SELECTION_STEP_REACH).coerceAtMost(DIRECT_CARET_STEP_REACH)
-        val chars = if (delta < 0) {
-            val before = ic.getTextBeforeCursor(reach, 0) ?: return false
-            if (!rightToLeft && before.runsRightToLeft()) return false
-            caretStepChars(before, steps, backward = true)
-        } else {
-            val after = ic.getTextAfterCursor(reach, 0) ?: return false
-            if (!rightToLeft && after.runsRightToLeft()) return false
-            caretStepChars(after, steps, backward = false)
-        }
+        val (before, after) = textBesideCaret(ic, reach) ?: return false
+        val chars = caretWalk(before, after, delta, stopAtBreak = heldOnLine()).chars
         if (chars == 0) return true
-        val to = (if (delta < 0) from - chars else from + chars).coerceAtLeast(0)
+        return setCaretDirectly(ic, (from + chars).coerceAtLeast(0))
+    }
+
+    /** Puts the caret at [to] and notes it for the step after; see [caretForDirectStep]. */
+    private fun setCaretDirectly(ic: InputConnection, to: Int): Boolean {
         if (!ic.setSelection(to, to)) return false
         expectedSelStart = to
         expectedSelEnd = to
         directCaretAt = to
         directCaretMs = SystemClock.uptimeMillis()
+        if (caretDragsDown.isNotEmpty()) directDragMoved = true
         return true
+    }
+
+    /**
+     * The offset a direct step starts from: the one the editor last reported,
+     * unless a report from before the drag's own last step has put it behind
+     * (#1857), or an arrow key of this drag has moved the caret since. Then
+     * the editor is asked, after a read that has it finish the key first.
+     */
+    private fun caretForDirectStep(ic: InputConnection): Int {
+        val now = SystemClock.uptimeMillis()
+        val overtaken = directCaretAt >= 0 && directCaretAt != expectedSelStart && now - directCaretMs < FIELD_CATCH_UP_MS
+        val keyed = now - dragLineStepMs < FIELD_CATCH_UP_MS
+        if (!overtaken && !keyed) return expectedSelStart
+        if (keyed) ic.getTextBeforeCursor(1, 0)
+        return liveCollapsedCaret(ic) ?: expectedSelStart
+    }
+
+    /**
+     * The text either side of the caret or selection, [reach] characters each
+     * way, or null when the field gives none. Where right-to-left text stands
+     * the text before goes further back, since the start of its line is what
+     * says which way the line runs.
+     */
+    private fun textBesideCaret(ic: InputConnection, reach: Int): Pair<CharSequence, CharSequence>? {
+        val before = ic.getTextBeforeCursor(reach, 0) ?: return null
+        val after = ic.getTextAfterCursor(reach, 0) ?: return null
+        if (before.length < reach || reach >= DIRECT_CARET_STEP_REACH) return before to after
+        if (!before.runsRightToLeft() && !after.runsRightToLeft()) return before to after
+        return (ic.getTextBeforeCursor(DIRECT_CARET_STEP_REACH, 0) ?: return null) to after
+    }
+
+    /** When a drag last stepped the caret up or down, and when such a step last threw it to an end of a one-line box. */
+    private var dragLineStepMs = 0L
+    private var dragEdgeJumpMs = 0L
+
+    /** Whether the drag under way moved the caret by setting it, which a web page doesn't scroll for; see [showCaretAfterDrag]. */
+    private var directDragMoved = false
+
+    /**
+     * How many arrow keys the last [openDragSteps] let through. The app may
+     * not have got round to them when it is next asked for its text.
+     */
+    private var dragKeysSent = 0
+
+    /** Whether a drag has just gone up or down, so its sideways steps stay on the line it reached (#2028). */
+    private fun heldOnLine(): Boolean =
+        caretDragsDown.isNotEmpty() && SystemClock.uptimeMillis() - dragLineStepMs < DRAG_LINE_HOLD_MS
+
+    /** Whether a drag has just thrown the caret to an end of a one-line box, where its sideways steps wait (#679). */
+    private fun heldAtEdge(): Boolean =
+        caretDragsDown.isNotEmpty() && SystemClock.uptimeMillis() - dragEdgeJumpMs < DRAG_LINE_HOLD_MS
+
+    /**
+     * How many of [steps] arrow keys of a caret drag have somewhere to go, by
+     * [dragStepsOpen]. The first read may show the text as it was before the
+     * drag's last keys; asking makes the app finish them, so where that could
+     * matter the second read is the one that counts.
+     *
+     * A web page is only held to its line: one that keeps each paragraph in a
+     * box of its own shows the keyboard that paragraph alone, and an arrow out
+     * of it is how the caret gets to the next. A terminal shows nothing at all.
+     */
+    private fun openDragSteps(ic: InputConnection, way: DragWay, steps: Int = 1): Int {
+        if (isNullField() || expectedSelStart != expectedSelEnd) return steps
+        val web = isWebEditField()
+        val sideways = way == DragWay.LEFT || way == DragWay.RIGHT
+        val holdLine = sideways && heldOnLine()
+        if (web && !holdLine) return steps
+        val reach = if (sideways) {
+            ((steps + dragKeysSent) * 2 + SELECTION_STEP_REACH).coerceAtMost(DIRECT_CARET_STEP_REACH)
+        } else {
+            DRAG_LINE_REACH
+        }
+        var open = DRAG_LOOK_AGAIN
+        var sure = false
+        while (open == DRAG_LOOK_AGAIN) {
+            val (before, after) = textBesideCaret(ic, reach) ?: return steps
+            if (sure && before.isEmpty() && after.isEmpty()) {
+                // An empty box, or one that tells the keyboard nothing.
+                if (web || ic.getExtractedText(ExtractedTextRequest(), 0)?.text == null) return steps
+            }
+            open = dragStepsOpen(before, after, way, steps, holdLine, dragKeysSent, sure)
+            if (web && sure && open < steps) {
+                val free = caretWalk(before, after, if (way == DragWay.LEFT) -steps else steps).steps
+                if (free == open) return steps
+            }
+            sure = true
+        }
+        dragKeysSent = open
+        return open
+    }
+
+    /**
+     * Whether a step of the trackpad goes to the app as its arrow key, or is
+     * spent on nothing: past either end of the text, or sideways off a line it
+     * has only just reached (#2028). A step that selects always goes.
+     */
+    private fun trackpadStepGoes(ic: InputConnection, action: TextEditAction, selecting: Boolean): Boolean {
+        val way = when (action) {
+            TextEditAction.LEFT -> DragWay.LEFT
+            TextEditAction.RIGHT -> DragWay.RIGHT
+            TextEditAction.UP -> DragWay.UP
+            TextEditAction.DOWN -> DragWay.DOWN
+            // Measured by the keyboard, a word move stops at the ends by itself.
+            TextEditAction.WORD_LEFT -> if (cursorWordBreaks() == null) DragWay.WORD_BACK else return true
+            TextEditAction.WORD_RIGHT -> if (cursorWordBreaks() == null) DragWay.WORD_ON else return true
+            else -> return true
+        }
+        val upOrDown = way == DragWay.UP || way == DragWay.DOWN
+        if (!upOrDown && heldAtEdge()) return false
+        val goes = selecting || openDragSteps(ic, way) > 0
+        if (upOrDown) {
+            dragLineStepMs = SystemClock.uptimeMillis()
+            if (isOneLineField()) dragEdgeJumpMs = dragLineStepMs
+        }
+        return goes
+    }
+
+    /**
+     * Shows the caret where a spacebar drag left it in a web page (#679). A
+     * page scrolls to a caret that a key moved and not to one that was set, so
+     * a swipe up to the start of a long search left the box scrolled to its
+     * end, the caret out of sight until the next move. Asked of the page
+     * first, since a caret in plain view needs nothing.
+     */
+    private fun showCaretAfterDrag() {
+        if (!isWebEditField()) return
+        val info = currentInputEditorInfo
+        val at = expectedSelStart
+        val endedAt = SystemClock.uptimeMillis()
+        fun moved() = currentInputEditorInfo !== info || caretDragsDown.isNotEmpty() || lastTypedKeyAt >= endedAt ||
+            lastCaretScrubMs > endedAt || expectedSelStart != at || expectedSelEnd != at
+        if (at < 0) return
+        serviceScope.launch {
+            delay(DRAG_REVEAL_DELAY_MS)
+            val ic = currentInputConnection ?: return@launch
+            if (moved() || caretOutOfSight(ic) == false || moved()) return@launch
+            nudgeCaretIntoView(ic, at)
+        }
+    }
+
+    /**
+     * One arrow aside and back, the move a page scrolls for ([revealCaret]).
+     * At the ends of the text Home and End are the way back, which cannot
+     * leave the caret a character short.
+     */
+    private fun nudgeCaretIntoView(ic: InputConnection, at: Int) {
+        val (before, after) = textBesideCaret(ic, SELECTION_STEP_REACH) ?: return
+        val toStart = before.isEmpty()
+        if (toStart && after.isEmpty()) return
+        if (!toStart && after.isNotEmpty()) {
+            revealCaret()
+            return
+        }
+        if (!caretStillAt(ic, at)) return
+        val aside = if (toStart) at + caretStepChars(after, 1, backward = false) else at - caretStepChars(before, 1, backward = true)
+        revealDetourStart = aside
+        revealDetourEnd = aside
+        revealDetourAt = SystemClock.uptimeMillis()
+        val right = toStart != lineReadsRightToLeft(before, after)
+        runCatching {
+            sendDownUpKeyEvents(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+            sendDownUpKeyEvents(if (toStart) KeyEvent.KEYCODE_MOVE_HOME else KeyEvent.KEYCODE_MOVE_END)
+        }
     }
 
     /** Where [moveCaretDirectly] last put the caret, or -1, and when. */
@@ -43605,31 +43771,41 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The shifted form of [moveCaretDirectly] (#613): the selection's moving
-     * end goes one character the way [delta] points and its anchor stays put.
-     * False when the field has not said where its selection is, or the
-     * selection is too long to read the character beside its moving end, so
-     * the Shift+arrow path runs instead.
+     * end goes one character the way [delta] points on the screen and its
+     * anchor stays put. False when the field has not said where its selection
+     * is, or the selection is too long to read the character beside its moving
+     * end, so the Shift+arrow path runs instead.
      */
     private fun extendSelectionDirectly(ic: InputConnection, delta: Int): Boolean {
         val start = expectedSelStart
         val end = expectedSelEnd
         if (start < 0 || end < start) return false
-        val anchor = anchorFor(start, end, delta)
-        val focus = if (anchor == start) end else start
-        // The text the moving end steps over: outside the selection when it
-        // grows, its own first or last part when it shrinks.
-        val near = when {
-            delta < 0 && focus == start -> ic.getTextBeforeCursor(SELECTION_STEP_REACH, 0)
-            delta > 0 && focus == end -> ic.getTextAfterCursor(SELECTION_STEP_REACH, 0)
+        val (before, after) = textBesideCaret(ic, SELECTION_STEP_REACH) ?: return false
+        // Null in a selection too long to read, or one the app keeps to
+        // itself. Its ends can then only be moved outwards, and only where
+        // left is surely back.
+        val inside = when {
+            start == end -> ""
             end - start > DIRECT_SELECTION_READ_CAP -> null
-            else -> ic.getSelectedText(0)?.let {
-                if (delta < 0) it.takeLast(SELECTION_STEP_REACH) else it.take(SELECTION_STEP_REACH)
+            else -> ic.getSelectedText(0)?.toString()
+        }
+        if (inside == null && (before.runsRightToLeft() || after.runsRightToLeft())) return false
+        val back = (delta < 0) != lineReadsRightToLeft(before, "${inside.orEmpty()}$after")
+        val anchor = anchorFor(start, end, if (back) -1 else 1)
+        val focus = if (anchor == start) end else start
+        // The text either side of the moving end, the selection's own included.
+        val walk = when {
+            focus == end && start != end -> {
+                if (inside == null && back) return false
+                caretWalk("$before${inside.orEmpty()}", after, delta)
             }
-        } ?: return false
-        if (near.isEmpty()) return true
-        val step = caretStepChars(near, 1, backward = delta < 0)
-        val to = (if (delta < 0) focus - step else focus + step).coerceAtLeast(0)
-        return setStretchedSelection(ic, anchor, to)
+            else -> {
+                if (inside == null && !back) return false
+                caretWalk(before, "${inside.orEmpty()}$after", delta)
+            }
+        }
+        if (walk.chars == 0) return true
+        return setStretchedSelection(ic, anchor, (focus + walk.chars).coerceAtLeast(0))
     }
 
     /**
@@ -43650,7 +43826,8 @@ open class WMKeyboardService : InputMethodService() {
         val to = if (up) {
             val before = ic.getTextBeforeCursor(DIRECT_CARET_EDGE_REACH, 0) ?: return false
             if (before.hasLineBreak()) return false
-            (start - before.length).coerceAtLeast(0)
+            // All of the text before it, so the start is 0 whatever offset was last reported.
+            if (before.length < DIRECT_CARET_EDGE_REACH) 0 else (start - before.length).coerceAtLeast(0)
         } else {
             val after = ic.getTextAfterCursor(DIRECT_CARET_EDGE_REACH, 0) ?: return false
             if (after.hasLineBreak()) return false
@@ -43890,19 +44067,27 @@ open class WMKeyboardService : InputMethodService() {
         // A one-line buffer: up is its start, down its end.
         if (_uiState.value.captureTarget() != null) {
             caretStepFeedback()
+            dragEdgeJumpMs = SystemClock.uptimeMillis()
             onCaptureCaretToEdge(end = delta >= 0, extend = _uiState.value.caretExtendsSelection)
             return
         }
         val ic = currentInputConnection ?: return
         // No line that way: nothing moves, so nothing is felt either.
         if (caretStaysOnEdgeLine(ic, delta)) return
+        val way = if (delta < 0) DragWay.UP else DragWay.DOWN
+        val goes = _uiState.value.caretExtendsSelection || isOneLineField() || openDragSteps(ic, way) > 0
+        // Noted after the look, which this step has not changed anything for yet.
+        dragLineStepMs = SystemClock.uptimeMillis()
+        if (!goes) return
         caretStepFeedback()
         lastCaretScrubMs = SystemClock.uptimeMillis()
         endCompositionForCaretKey(ic)
         lastGestureWord = null
         // Whatever the setting says, for the reason in [onCursorMove] (#1944):
         // an up or down arrow in a one-line box is never a line move.
+        if (isOneLineField()) dragEdgeJumpMs = dragLineStepMs
         if (!_uiState.value.caretExtendsSelection && moveCaretToEdgeDirectly(ic, delta)) return
+        if (!_uiState.value.caretExtendsSelection && isOneLineField() && openDragSteps(ic, way) == 0) return
         sendEditorKey(
             if (delta < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN,
             shift = _uiState.value.caretExtendsSelection,
@@ -43976,20 +44161,21 @@ open class WMKeyboardService : InputMethodService() {
     private fun moveCaretToEdgeDirectly(ic: InputConnection, delta: Int): Boolean {
         if (!isOneLineField()) return false
         if (expectedSelStart < 0 || expectedSelStart != expectedSelEnd) return false
+        val from = caretForDirectStep(ic)
         val to = if (delta < 0) {
             val before = ic.getTextBeforeCursor(DIRECT_CARET_EDGE_REACH, 0) ?: return false
             if (before.hasLineBreak()) return false
-            (expectedSelStart - before.length).coerceAtLeast(0)
+            // All of the text before the caret, so the start is 0. Counted back
+            // from the last reported offset, which a sideways step of the same
+            // swipe had put a character off, it was `s|tart` (#679).
+            if (before.length < DIRECT_CARET_EDGE_REACH) 0 else (from - before.length).coerceAtLeast(0)
         } else {
             val after = ic.getTextAfterCursor(DIRECT_CARET_EDGE_REACH, 0) ?: return false
             if (after.hasLineBreak()) return false
-            expectedSelStart + after.length
+            from + after.length
         }
-        if (to == expectedSelStart) return true
-        if (!ic.setSelection(to, to)) return false
-        expectedSelStart = to
-        expectedSelEnd = to
-        return true
+        if (to == from) return true
+        return setCaretDirectly(ic, to)
     }
 
     // ---- gesture typing ----
@@ -69367,6 +69553,15 @@ open class WMKeyboardService : InputMethodService() {
     fun onCaretDrag(source: CaretDragSource, down: Boolean) {
         if (down) caretDragsDown.add(source) else caretDragsDown.remove(source)
         if (source == CaretDragSource.SPACEBAR) measureCaretPace(down)
+        dragKeysSent = 0
+        if (down) {
+            dragLineStepMs = 0L
+            dragEdgeJumpMs = 0L
+            directDragMoved = false
+        } else if (directDragMoved) {
+            directDragMoved = false
+            showCaretAfterDrag()
+        }
         // The text may be another one by the next drag.
         caretDrawnLines = null
         caretDrawnLinesAsk++
@@ -69983,8 +70178,12 @@ open class WMKeyboardService : InputMethodService() {
         revealDetourAt = SystemClock.uptimeMillis()
         runCatching {
             if (web) {
-                sendDownUpKeyEvents(if (back) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT)
-                sendDownUpKeyEvents(if (back) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+                // Back is to the right in right-to-left text; the wrong arrow
+                // at the end of it goes nowhere, and the one back then moves.
+                val right = textBesideCaret(ic, SELECTION_STEP_REACH)?.let { lineReadsRightToLeft(it.first, it.second) } == true
+                val left = back != right
+                sendDownUpKeyEvents(if (left) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT)
+                sendDownUpKeyEvents(if (left) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
             } else {
                 // A Compose field can drop the step back (#1363); see [undoRevealBounce].
                 revealBounceAside = aside
@@ -71796,6 +71995,7 @@ open class WMKeyboardService : InputMethodService() {
         endCompositionForCaretKey(ic)
         lastGestureWord = null
         val selecting = extendSelection || _uiState.value.selectingText
+        if (CaretDragSource.TRACKPAD in caretDragsDown && !trackpadStepGoes(ic, action, selecting)) return
         if (action in CARET_EDIT_ACTIONS) lastCaretScrubMs = SystemClock.uptimeMillis()
         when (action) {
             TextEditAction.LEFT -> sendEditorKey(KeyEvent.KEYCODE_DPAD_LEFT, selecting)
@@ -71812,11 +72012,11 @@ open class WMKeyboardService : InputMethodService() {
             // ends (#662); the key event is the fallback for a field that will
             // not say where its caret is.
             TextEditAction.WORD_LEFT ->
-                if (!moveByWordDirectly(ic, back = true, selecting = selecting)) {
+                if (!moveByWordDirectly(ic, left = true, selecting = selecting)) {
                     sendEditorKey(KeyEvent.KEYCODE_DPAD_LEFT, selecting, ctrl = true)
                 }
             TextEditAction.WORD_RIGHT ->
-                if (!moveByWordDirectly(ic, back = false, selecting = selecting)) {
+                if (!moveByWordDirectly(ic, left = false, selecting = selecting)) {
                     sendEditorKey(KeyEvent.KEYCODE_DPAD_RIGHT, selecting, ctrl = true)
                 }
             TextEditAction.SELECT_WORD -> selectWordAtCursor(ic)
@@ -72194,8 +72394,8 @@ open class WMKeyboardService : InputMethodService() {
             TextEditAction.PAGE_DOWN, TextEditAction.DOC_END,
             -> onCaptureCaretToEdge(end = true, extend = extend)
             // A word at a time (#612), by the rule a held delete measures words with.
-            TextEditAction.WORD_LEFT -> captureWordStep(back = true, extend = extend)
-            TextEditAction.WORD_RIGHT -> captureWordStep(back = false, extend = extend)
+            TextEditAction.WORD_LEFT -> captureWordStep(left = true, extend = extend)
+            TextEditAction.WORD_RIGHT -> captureWordStep(left = false, extend = extend)
             TextEditAction.BACKSPACE -> captureBackspace()
             TextEditAction.PASTE, TextEditAction.TYPE_CLIPBOARD -> capturePaste()
             // The selection keys and their flicks and holds (#612): Select
@@ -72309,14 +72509,18 @@ open class WMKeyboardService : InputMethodService() {
         return true
     }
 
-    /** The caret a word back or on in the focused keyboard-owned field (#612). */
-    private fun captureWordStep(back: Boolean, extend: Boolean): Boolean {
+    /** The caret a word to the left or right in the focused keyboard-owned field (#612). */
+    private fun captureWordStep(left: Boolean, extend: Boolean): Boolean {
         val state = _uiState.value
         val target = state.captureTarget() ?: return false
         if (!target.movableCaret) return true
-        if (target == CaptureTarget.WORD_SPELL) return onCaptureCaretToEdge(end = !back, extend = extend)
+        if (target == CaptureTarget.WORD_SPELL) {
+            val back = left != (state.wordSpell?.draft?.runsRightToLeft() == true)
+            return onCaptureCaretToEdge(end = !back, extend = extend)
+        }
         val before = state.captureCaretText() ?: return false
         val at = before.at
+        val back = left != lineReadsRightToLeft(before.text.substring(0, at), before.text.substring(at))
         // Word left and Word right have stops of their own here too, not the
         // delete keys' (#1296). "As the app decides" has no app to ask: an
         // address is then one word, as most apps make it.
@@ -72725,11 +72929,14 @@ open class WMKeyboardService : InputMethodService() {
      * as a shifted step does. False, so the key event runs, under
      * [CursorWordSteps.APP] and when the field has not said where its caret is.
      */
-    private fun moveByWordDirectly(ic: InputConnection, back: Boolean, selecting: Boolean): Boolean {
+    private fun moveByWordDirectly(ic: InputConnection, left: Boolean, selecting: Boolean): Boolean {
         val breaks = cursorWordBreaks() ?: return false
         val start = expectedSelStart
         val end = expectedSelEnd
         if (start < 0 || end < start) return false
+        // In a line that runs right to left the word on the left is the next one (#1944).
+        val (head, tail) = textBesideCaret(ic, SELECTION_STEP_REACH) ?: return false
+        val back = left != lineReadsRightToLeft(head, tail)
         if (selecting) noteSelectionAnchor()
         val anchor = if (selecting) anchorFor(start, end, if (back) -1 else 1) else -1
         // Without a selection being stretched, a word move from a range starts
@@ -83220,6 +83427,15 @@ private const val DIRECT_CARET_STEP_REACH = 2_000
 
 /** How long after an edit of the keyboard's own an app may still answer with the text or caret from before it. */
 private const val FIELD_CATCH_UP_MS = 300L
+
+/**
+ * How long after a drag's step up or down its sideways steps are held to the
+ * line it reached, or, after a jump to an end of a one-line box, wait there.
+ */
+private const val DRAG_LINE_HOLD_MS = 350L
+
+/** How long after a drag a web page gets to put the caret where it was set, before it is asked whether it shows. */
+private const val DRAG_REVEAL_DELAY_MS = 80L
 
 /**
  * The longest selection a direct shifted step reads to find the character

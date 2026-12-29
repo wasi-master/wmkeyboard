@@ -5486,12 +5486,16 @@ private fun TopBar(
                     // was installed: whether there are words to page through
                     // changes with every keystroke (#385).
                     val wordsToPage = state.suggestions.isNotEmpty() && !state.composer.isConversion
-                    val pages = rememberUpdatedState(state.settings.suggestionStrip.swipeForMore && wordsToPage)
+                    // Not over the trackpad, whose place the pages would take
+                    // under a finger that overshot its top edge (#2028).
+                    val pages = rememberUpdatedState(
+                        state.settings.suggestionStrip.swipeForMore && wordsToPage && state.panel != PanelMode.TRACKPAD,
+                    )
                     val more = rememberUpdatedState(
                         state.settings.suggestionStrip.swipeUpForMore && wordsToPage && state.panel == PanelMode.NONE,
                     )
                     val pagesOpen = rememberUpdatedState(state.panel == PanelMode.CANDIDATES)
-                    val hide = rememberUpdatedState(state.settings.toolbarBehavior.swipeDownHide)
+                    val hide = rememberUpdatedState(state.swipeDownHides)
                     val toolsUp = rememberUpdatedState(
                         swipeTools && !stripButtonSwipes && state.panel == PanelMode.NONE &&
                             !(if (toolsOwnRow) toolsRowOpen else wantToolbar),
@@ -5774,7 +5778,7 @@ private fun TopBar(
                 // button never hid the keyboard.
                 onToolboxSwipeDown = {
                     if (!toolbarOverride && state.settings.toolbarBehavior.swipeDownHide) {
-                        onSwipeDownHide()
+                        if (state.swipeDownHides) onSwipeDownHide()
                     } else {
                         onPinnedTools(false)
                     }
@@ -14784,7 +14788,7 @@ private fun ToolsRow(
                 // Swipe down to hide covers this row too, not only the strip:
                 // with the strip given up for it, it was the toolbar there
                 // was, and a swipe down on it did nothing.
-                .toolbarHideSwipe(state.settings.toolbarBehavior.swipeDownHide)
+                .toolbarHideSwipe(state.swipeDownHides)
                 .toolbarPadding(state.settings),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -14848,7 +14852,7 @@ private fun SecondToolbarRow(
                 // Outside the scroll, so it is the visible row: the whole of
                 // it is where a drop lands, the cells' centres say where.
                 .onGloballyPositioned { drag.secondBounds = it.boundsInRoot() }
-                .toolbarHideSwipe(behavior.swipeDownHide)
+                .toolbarHideSwipe(state.swipeDownHides)
                 // The toolbar's padding, whether or not the toolbar is on: a
                 // negative one only shortened the row's height above.
                 .padding(

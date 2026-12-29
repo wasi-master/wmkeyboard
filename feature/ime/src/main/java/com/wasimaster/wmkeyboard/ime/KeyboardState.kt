@@ -5275,6 +5275,15 @@ data class KeyboardUiState(
         get() = shiftState != ShiftState.OFF && shiftPressedByUser
 
     /**
+     * Whether a swipe down on the toolbar hides the keyboard right now: the
+     * setting, except over the trackpad (#2028). The toolbar is right above
+     * the pad there, and a finger dragging the caret down from a little too
+     * high put the whole keyboard away in the middle of the move.
+     */
+    val swipeDownHides: Boolean
+        get() = settings.toolbarBehavior.swipeDownHide && panel != PanelMode.TRACKPAD
+
+    /**
      * Whether a caret move right now extends the selection instead of collapsing
      * it, from any of the three places that can ask for it: the text-editing
      * panel's own toggle, the toolbar's Selection mode, and a hold on that tool.

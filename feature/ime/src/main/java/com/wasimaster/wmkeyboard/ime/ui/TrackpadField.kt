@@ -47,6 +47,7 @@ import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.MouseRelease
 import com.wasimaster.wmkeyboard.ime.PointerMotion
 import com.wasimaster.wmkeyboard.ime.TrackpadAxis
+import com.wasimaster.wmkeyboard.ime.TrackpadDrag
 import com.wasimaster.wmkeyboard.ime.TrackpadRelease
 import com.wasimaster.wmkeyboard.ime.TrackpadTapCounter
 import com.wasimaster.wmkeyboard.ime.classifyMouseRelease
@@ -142,8 +143,7 @@ private fun TrackpadCaretSurface(settings: TrackpadSettings, callbacks: Trackpad
             // built once per KeyboardBody and a new object mid-gesture would
             // restart this handler under the finger.
             .pointerInput(stepXPx, stepYPx, settings.multiTap, settings.haptics, settings.trail) {
-                val xAxis = TrackpadAxis(stepXPx)
-                val yAxis = TrackpadAxis(stepYPx)
+                val drag = TrackpadDrag(stepXPx, stepYPx)
                 // Words are bigger jumps, so a word costs twice a character's travel.
                 val wordAxis = TrackpadAxis(stepXPx * 2)
                 val slop = viewConfiguration.touchSlop
@@ -158,8 +158,7 @@ private fun TrackpadCaretSurface(settings: TrackpadSettings, callbacks: Trackpad
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
-                    xAxis.reset()
-                    yAxis.reset()
+                    drag.reset()
                     wordAxis.reset()
                     val downPos = down.position
                     var lastCentroid = downPos
@@ -218,8 +217,7 @@ private fun TrackpadCaretSurface(settings: TrackpadSettings, callbacks: Trackpad
                                 // that jump is not travel. Re-anchor and carry on.
                                 lastFingers = fingers
                                 lastCentroid = Offset(cx, cy)
-                                xAxis.reset()
-                                yAxis.reset()
+                                drag.reset()
                                 wordAxis.reset()
                                 // Two fingers are never a hold.
                                 if (fingers >= 2 && !longPressed) timer.cancel()
@@ -241,8 +239,9 @@ private fun TrackpadCaretSurface(settings: TrackpadSettings, callbacks: Trackpad
                             if (maxFingers >= 2) {
                                 step(wordAxis.advance(dx), TextEditAction.WORD_LEFT, TextEditAction.WORD_RIGHT)
                             } else {
-                                step(xAxis.advance(dx), TextEditAction.LEFT, TextEditAction.RIGHT)
-                                step(yAxis.advance(dy), TextEditAction.UP, TextEditAction.DOWN)
+                                drag.advance(dx, dy)
+                                step(drag.stepsX, TextEditAction.LEFT, TextEditAction.RIGHT)
+                                step(drag.stepsY, TextEditAction.UP, TextEditAction.DOWN)
                             }
                         }
                     } finally {
