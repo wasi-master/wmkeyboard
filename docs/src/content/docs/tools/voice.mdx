@@ -386,7 +386,7 @@ On Android 12 and up the system recognizer prefers to run fully on-device, once 
 
 The screen you talk to stays WM Keyboard's own, with that app listening behind it. An app that is also a voice keyboard, as Marmalade is, can open its own screen instead. Turn its keyboard on in Android's keyboard settings first.
 
-From the toolbar's mic (new after 0.6.9): make an **Another keyboard** button for that app under <SettingsPath path="Tools / Custom buttons" />. Then open Voice typing's own page under Tools and pick the button for **Press and hold on the toolbar**. A tap on the mic dictates here, and a hold opens the other app.
+From the toolbar's mic (new after 0.6.9): make an **Another keyboard** button for that app under <SettingsPath path="Tools / Custom buttons" />. On Voice typing's own page under Tools, turn off **Hold the tool to pick a mode**, which has the hold until then, and leave **Engine for press and hold** on **Same as a tap**. Then pick the button for **Press and hold on the toolbar**. A tap on the mic dictates here, and a hold opens the other app.
 
 From a key: open your layout under <SettingsPath path="Layout & size / Key layouts" /> and tap the key you want, or add one with **Open a tool** and Voice typing as its action for a microphone key. Under **Press and hold**, set **Action on press and hold** to **Switch to a specific keyboard** and pick the app. Holding the key then opens that app's voice screen, and Marmalade brings WM Keyboard back when it is done.
 
