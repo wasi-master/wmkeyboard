@@ -41684,7 +41684,9 @@ internal fun ClipInfoPopup(
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.EDIT -> onEdit?.let {
                                             ClipTextActionIcon(
                                                 Icons.Outlined.Edit,
-                                                stringResource(if (item.takesCaption) R.string.ime_clip_caption else R.string.ime_clip_edit),
+                                                stringResource(
+                                                    if (item.takesCaption) R.string.ime_clip_caption else R.string.ime_clip_edit,
+                                                ),
                                                 tint,
                                                 it,
                                             )

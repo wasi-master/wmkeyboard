@@ -32,7 +32,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
         "synonym_sources", "system_smart_replies", "text_edit_", "timing_signal_strength", "typed_",
         "undo_", "use_system_dictionary", "volume_cursor", "word_", "wrap_selection_with_pair", "top_row_holds",
         "tool_keyword", "swipe_only_", "hide_composing_underline", "selection_m",
-        "next_words_", "email_domain_suggestions", "one_language_per_swipe",
+        "next_words_", "email_domain_suggestions", "one_language_per_swipe", "only_shift_lock_selects",
     ),
 
     /** What one key press does and feels like: vibration, sound, popups, timing. */
