@@ -368,6 +368,8 @@ data class ClipboardPanelActions(
     /** The tag chips dragged into a new order, in the filter row or under the tags editor (#612). */
     val onTagOrder: (List<String>) -> Unit = {},
     val onFilterOrder: (List<String>) -> Unit = {},
+    /** The filter button in the search pill (#612): the filter row open, or shut. */
+    val onFiltersOpen: (Boolean) -> Unit = {},
     /**
      * The + beside the search (#1900): the editor, empty, for a clip typed or
      * pasted in, which is saved pinned.
@@ -921,8 +923,8 @@ internal class ClipboardPanelSession(
     val active: ClipFilters = filters.value,
     /** The history oldest first (#612). */
     val oldest: MutableState<Boolean> = mutableStateOf(false),
-    /** The filter row is open under the search. */
-    val filtersOpen: MutableState<Boolean> = mutableStateOf(false),
+    /** The filter row is open under the search, from the last press of its button (#612). */
+    val filtersOpen: Boolean = false,
     /** The `.*` menu of kept patterns is open (#612). */
     val patternsOpen: MutableState<Boolean> = mutableStateOf(false),
     /**
@@ -1127,7 +1129,6 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val jumpTo = remember { mutableStateOf(askedClip?.id) }
     // Combine's own rows (#1354) last for the panel's visit.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ClipCombined.clear() } }
-    val filtersOpen = remember { mutableStateOf(false) }
     val patternsOpen = remember { mutableStateOf(false) }
     val selection = remember { mutableStateOf<List<Long>?>(null) }
     val reordering = remember { mutableStateOf(false) }
@@ -1412,7 +1413,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
             filters = filters,
             active = active,
             oldest = oldest,
-            filtersOpen = filtersOpen,
+            filtersOpen = state.settings.clipboard.filtersOpen,
             patternsOpen = patternsOpen,
             selection = selection,
             reordering = reordering,
@@ -1597,8 +1598,8 @@ private fun ClipboardSearchFieldCell(
             ClipboardSearchField(
                 state = state,
                 onToggle = callbacks.onSearchToggle,
-                filterOn = session.filtersOpen.value || session.filtered,
-                onFilter = { session.filtersOpen.value = !session.filtersOpen.value },
+                filterOn = session.filtersOpen || session.filtered,
+                onFilter = { callbacks.actions.onFiltersOpen(!session.filtersOpen) },
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 4.dp)
@@ -2437,7 +2438,7 @@ private fun ClipboardListField(
                     })
                 }
             }
-            val filtersShown = !reordering && (session.filtersOpen.value || session.filtered)
+            val filtersShown = !reordering && (session.filtersOpen || session.filtered)
             if (filtersShown) ClipFilterRow(session, state.settings.clipboard.filterOrder, callbacks.actions)
             // These rows keep a gap under them. The history's own scrolls away,
             // so clips ran up against the chips (#1656). The tabs and the
@@ -3978,8 +3979,8 @@ internal fun ClipboardSearchPanel(
             ClipboardSearchField(
                 state = state,
                 onToggle = callbacks.onSearchToggle,
-                filterOn = session.filtersOpen.value || session.filtered,
-                onFilter = { session.filtersOpen.value = !session.filtersOpen.value },
+                filterOn = session.filtersOpen || session.filtered,
+                onFilter = { callbacks.actions.onFiltersOpen(!session.filtersOpen) },
                 showClose = false,
                 modifier = panelHeaderField()
                     .focusRing(focused == 0, LocalKbTheme.current.cardShape()),
@@ -4126,7 +4127,7 @@ private class ClipHold(
 )
 
 /**
- * Show in history (#612): the search closes, every filter with it, and the
+ * Show in history (#612): the search closes, every filter set with it, and the
  * history page scrolls to [item] on its tab, so the clips copied around it
  * are in view, the way a chat app's Go to message works.
  */
@@ -4138,7 +4139,6 @@ private fun clipJumpTo(
     trail: Boolean = true,
 ) {
     session.filters.value = ClipFilters()
-    session.filtersOpen.value = false
     session.oldest.value = false
     session.tab.value = if (item.pinned) ClipTab.PINNED else ClipTab.UNPINNED
     session.jumpTo.value = item.id

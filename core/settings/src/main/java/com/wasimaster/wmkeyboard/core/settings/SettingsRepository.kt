@@ -10893,6 +10893,12 @@ data class ClipboardSettings(
      */
     val filterOrder: List<String> = emptyList(),
     /**
+     * The filter row under the panel's search is open (#612), as its button
+     * was last left. Kept, like the `.*` beside it: the row used to shut
+     * itself each time the panel closed. Off by default.
+     */
+    val filtersOpen: Boolean = false,
+    /**
      * The user's named clipboards (#1542), beside the main one every copy
      * lands in. Empty, the default, is the clipboard as it always was: no
      * switcher in the panel and no Move to in a clip's hold.
@@ -18511,6 +18517,7 @@ class SettingsRepository(private val context: Context) {
             openLinksInApp = p[CLIPBOARD_OPEN_LINKS_IN_APP] ?: defaults.clipboard.openLinksInApp,
             tagOrder = p[CLIPBOARD_TAG_ORDER]?.let(::decodeTrackerNames) ?: defaults.clipboard.tagOrder,
             filterOrder = ClipFilterPrefs.order(p)?.let(::decodeTrackerNames) ?: defaults.clipboard.filterOrder,
+            filtersOpen = ClipFilterPrefs.open(p) ?: defaults.clipboard.filtersOpen,
             clipboards = p[CLIPBOARD_NAMED]?.let(::decodeNamedClipboards) ?: defaults.clipboard.clipboards,
             droppedClipboards = p[CLIPBOARD_NAMED_DROPPED]
                 ?.split('\n')?.map { it.trim() }?.filterTo(LinkedHashSet()) { it.isNotEmpty() }
@@ -30543,6 +30550,10 @@ class SettingsRepository(private val context: Context) {
     /** The filter chips' dragged order (#612), one filter's name a line. */
     suspend fun setClipboardFilterOrder(order: List<String>) =
         editPrefs { ClipFilterPrefs.setOrder(it, order) }
+
+    /** Whether the panel's filter row stays open (#612). */
+    suspend fun setClipboardFiltersOpen(open: Boolean) =
+        editPrefs { ClipFilterPrefs.setOpen(it, open) }
 
     suspend fun setClipboardSearchNotes(value: Boolean) =
         editPrefs { it[CLIPBOARD_SEARCH_NOTES] = value }
