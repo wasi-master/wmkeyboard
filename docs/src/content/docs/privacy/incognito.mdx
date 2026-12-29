@@ -237,8 +237,9 @@ or a copied link, is left alone. Since 0.6.10 so is a name made of words and
 numbers, such as `LAFY_123`.
 
 <SettingsPath path="Clipboard / Sensitive clips" /> decides what
-happens to a flagged clip: keep it like any other (the default), hide it and
-delete it quickly, or never save it at all. A hidden clip renders as a row
+happens to a flagged clip: keep it like any other, hide it and delete it
+quickly, or never save it at all. A new install starts on never saving it, and
+an install from before 0.6.6 stays on keeping it. A hidden clip renders as a row
 of dots behind a lock icon, with a character count under them. Tap it and
 it pastes straight into the field, the same as any other clip, so there's no
 reveal-in-place. Pinning one overrides all of that, because pinning is an
@@ -357,8 +358,9 @@ incognito or secure fields at all.
 - **Forget after you paste a password** (default **off**). Deletes a clip from
   history and from the system clipboard the moment it's pasted into a
   password field.
-- **Sensitive clips** (default **Keep it like any other clip**). The other
-  options are "Hide it and delete it quickly" and "Never save it".
+- **Sensitive clips** (default **Never save it**, or **Keep it like any other
+  clip** on an install from before 0.6.6). The third option is "Hide it and
+  delete it quickly".
 - **Let the keyboard find them** (default **on**). Only shown once Sensitive
   clips isn't set to "Keep it like any other clip". Extends the app's own
   sensitive-clip flag with an on-device shape check.
