@@ -247,7 +247,7 @@
     <string name="netlog_sent_music_clip">The clip the microphone recorded when you pressed Listen, about ten seconds, and your key for the service. Nothing else about you.</string>
     <string name="netlog_sent_music_metadata">The title and artist of a song already recognised, to fetch its cover and a store link. Never the clip.</string>
     <string name="netlog_sent_speed_test">Random test data, downloaded from and uploaded to the server you picked to measure the line. Nothing of yours.</string>
-    <string name="netlog_sent_wikipedia">Your search words or the title of the article.</string>
+    <string name="netlog_sent_wikipedia">Your search words, the title of the article, or the topic that you picked in Explore.</string>
     <string name="netlog_sent_notes">The address of the page you shared to Save to notes. Nothing of yours goes with it.</string>
     <string name="netlog_sent_dictionary">One word: your selection, or the word at the cursor.</string>
     <string name="netlog_sent_vocabulary">The word on the card, or the name of a word pack.</string>

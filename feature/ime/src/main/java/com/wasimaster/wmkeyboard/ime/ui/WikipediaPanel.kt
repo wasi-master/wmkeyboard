@@ -22,6 +22,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,9 +52,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.OpenInNew
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.VolumeUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CloseFullscreen
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Explore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInFull
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Stop
 import androidx.compose.ui.platform.LocalConfiguration
@@ -77,11 +80,15 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.settings.WikiPlace
+import com.wasimaster.wmkeyboard.core.tools.WikiProject
+import com.wasimaster.wmkeyboard.core.tools.WikiTopic
 import com.wasimaster.wmkeyboard.core.tools.WikipediaClient
 import com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary
 import com.wasimaster.wmkeyboard.ime.WikiActions
 import com.wasimaster.wmkeyboard.ime.WikiUi
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
 
 /** Tabs on an open Wikipedia article. */
@@ -125,6 +132,7 @@ internal fun WikipediaPanelHost(
                 activePlaceholder = stringResource(R.string.ime_wiki_search_active_hint),
                 onQueryTap = onQueryTap,
             )
+            WikiExploreButton(actions)
         },
     ) {
         WikipediaPanel(
@@ -160,6 +168,7 @@ internal fun WikipediaBoxPanel(
                 activePlaceholder = stringResource(R.string.ime_wiki_search_active_hint),
                 onQueryTap = onQueryTap,
             )
+            WikiExploreButton(actions)
         }
         androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             WikipediaPanel(
@@ -196,7 +205,10 @@ private fun WikipediaPanel(
         if (state.mediaSearchActive) return@Column
 
         when (val wiki = state.wiki) {
-            WikiUi.Idle -> WikiMessage(wikiIdleText(state))
+            WikiUi.Idle -> WikiMessage(wikiIdleText(state)) {
+                ToolPanelChip(stringResource(R.string.ime_wiki_explore_action)) { actions.onExplore() }
+            }
+            is WikiUi.Explore -> WikiExplorePage(wiki, state.focusedIndex(), actions)
             WikiUi.Loading -> WikiMessage(stringResource(CommonR.string.common_loading))
             is WikiUi.Error -> Column(
                 Modifier.fillMaxSize(),
@@ -214,6 +226,7 @@ private fun WikipediaPanel(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ToolPanelChip(stringResource(CommonR.string.common_retry)) { onRetry() }
                     wiki.other?.let { WikiPlaceChip(it, actions.onSearchIn) }
+                    if (wiki.exploring) ToolPanelChip(stringResource(R.string.ime_wiki_topics_action)) { actions.onBack() }
                 }
             }
             is WikiUi.SearchResults -> {
@@ -384,11 +397,12 @@ private fun WikiArticle(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (wiki.canGoBack) {
-                IconHint(stringResource(R.string.ime_wiki_back_desc)) {
+                val back = stringResource(if (wiki.exploring) R.string.ime_wiki_back_topics_desc else R.string.ime_wiki_back_desc)
+                IconHint(back) {
                     IconButton(onClick = actions.onBack, modifier = Modifier.size(30.dp)) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.ime_wiki_back_desc),
+                            contentDescription = back,
                             tint = kb.toolbarIcon,
                             modifier = Modifier.size(18.dp),
                         )
@@ -473,6 +487,11 @@ private fun WikiArticle(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // First, where it is in view however narrow the keyboard is (#2023).
+            if (wiki.exploring) {
+                ToolPanelChip(stringResource(R.string.ime_wiki_another_action)) { actions.onAnother() }
+                Spacer(Modifier.width(8.dp))
+            }
             for (wikiTab in WikiTab.entries) {
                 ToolPanelChip(stringResource(wikiTab.labelRes), selected = tab == wikiTab) { select(wikiTab) }
             }
@@ -839,6 +858,100 @@ private object ZimPictures {
 
 /** Lets go of the offline pictures read so far, once the panel is gone; the next look reads them from the file again. */
 internal fun trimWikipediaPictures() = ZimPictures.clear()
+
+/** What [project] is called. */
+@StringRes
+internal fun wikiProjectLabel(project: WikiProject): Int = when (project) {
+    WikiProject.WIKIPEDIA -> R.string.ime_wiki_project_wikipedia
+    WikiProject.WIKISOURCE -> R.string.ime_wiki_project_wikisource
+    WikiProject.WIKIBOOKS -> R.string.ime_wiki_project_wikibooks
+    WikiProject.WIKTIONARY -> R.string.ime_wiki_project_wiktionary
+}
+
+@StringRes
+private fun wikiTopicLabel(topic: WikiTopic): Int = when (topic) {
+    WikiTopic.ANY -> R.string.ime_wiki_topic_any
+    WikiTopic.POETRY -> R.string.ime_wiki_topic_poetry
+    WikiTopic.LOVE_POEMS -> R.string.ime_wiki_topic_love_poems
+    WikiTopic.TALES -> R.string.ime_wiki_topic_tales
+    WikiTopic.HISTORY -> R.string.ime_wiki_topic_history
+    WikiTopic.SCIENCE -> R.string.ime_wiki_topic_science
+    WikiTopic.PHILOSOPHY -> R.string.ime_wiki_topic_philosophy
+    WikiTopic.MYTHOLOGY -> R.string.ime_wiki_topic_mythology
+    WikiTopic.BOOKS -> R.string.ime_wiki_topic_books
+    WikiTopic.ART -> R.string.ime_wiki_topic_art
+}
+
+/** The header's way into Explore (#2023), beside the search box. */
+@Composable
+private fun WikiExploreButton(actions: WikiActions) {
+    PanelHeaderGap()
+    PanelHeaderButton(Icons.Outlined.Explore, stringResource(R.string.ime_wiki_explore_desc)) { actions.onExplore() }
+}
+
+/**
+ * Explore (#2023): what to pick from along the top, and under it the topics
+ * that wiki or file can be asked for. A tap on one opens a page at random.
+ */
+@Composable
+private fun WikiExplorePage(page: WikiUi.Explore, focused: Int?, actions: WikiActions) {
+    if (page.collection == null) {
+        WikiMessage(stringResource(R.string.ime_wiki_idle_no_files_info))
+        return
+    }
+    PanelFocusTarget(
+        panel = PanelMode.WIKIPEDIA,
+        count = page.topics.size,
+        columns = 1,
+        onActivate = { index -> page.topics.getOrNull(index)?.let(actions.onTopic) },
+    )
+    val shape = LocalKbTheme.current.chipShape()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 10.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (collection in page.collections) {
+                val label = collection.project?.let { stringResource(wikiProjectLabel(it)) } ?: collection.name
+                ToolPanelChip(label, selected = collection == page.collection) { actions.onCollection(collection) }
+            }
+        }
+        Text(
+            stringResource(R.string.ime_wiki_explore_info),
+            color = LocalKbTheme.current.secondaryText,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 6.dp),
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            page.topics.forEachIndexed { index, topic ->
+                ToolPanelChip(
+                    stringResource(wikiTopicLabel(topic)),
+                    modifier = Modifier.focusRing(index == focused, shape),
+                ) { actions.onTopic(topic) }
+            }
+        }
+        // Only what the collection can answer is offered, so say why that is so little.
+        if (page.topics.size == 1 && !page.looking) {
+            Text(
+                stringResource(
+                    if (page.collection.file != null) R.string.ime_wiki_explore_file_no_topics else R.string.ime_wiki_explore_no_topics,
+                ),
+                color = LocalKbTheme.current.secondaryText,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
 
 /** What the panel says before a search: where one will look (#1589). */
 @Composable

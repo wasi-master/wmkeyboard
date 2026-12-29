@@ -138,6 +138,19 @@ Wikipedia counts requests by network address, so on a mobile network or a VPN, w
 
 Once you've opened an article from a results list, a back arrow appears and returns you to those results instead of a blank search. The idle screen puts it simply, with `en` swapped for whichever language you've set below: "Search for a subject on en.wikipedia.org. Read the summary, open the links, and insert text or the address of the article."
 
+### Exploring at random
+
+Since 0.6.10 the tool can also pick something for you to read. Press the compass button beside the search box, choose where the page should come from, then tap a topic. A page about it opens at random, in the same three tabs as any other article. **Another one**, at the start of the row of tabs, picks the next from the same place and about the same topic, for as long as you like. The arrow beside the title goes back to the topics.
+
+- **Where from**: **Wikipedia**, **Wikisource** (poems, stories and old books, in full), **Wikibooks** (textbooks) and **Wiktionary** (words), all in the tool's **Wikipedia language**. A wiki that doesn't exist in that language isn't listed. Each of your [offline files](#reading-wikipedia-offline) that's switched on is listed too. **Where to search** decides whether the wikis, the files or both are there, and which come first.
+- **Topics**: **Poetry**, **Love poems**, **Tales and novels**, **History**, **Science**, **Philosophy**, **Mythology**, **Books** and **Art and culture**. **Anything** picks from the whole wiki. Each place shows only the topics it can answer, so Wiktionary has fewer than Wikisource.
+
+For poems to read, choose Wikisource: Wikipedia has articles *about* poems and poets, while Wikisource has the poems. On Wikipedia a topic comes from Wikimedia's own sorting of its articles by subject. On the other three it's the wiki's category for that topic, with the categories under it, so now and then a page is only loosely about it.
+
+In an offline file, **Anything** works with every file and uses no connection. Topics need a file that includes the wiki's category pages, which Kiwix's newer files can have. A file without them shows **Anything** alone and says why. Kiwix's smaller files on one subject, such as history or medicine, are another way to stay on a topic: add one, choose it here and tap **Anything**.
+
+If the tool uses [a wiki of your own](/reference/settings/servers/) in place of Wikipedia, that wiki is the only one listed online, with **Anything**.
+
 ### Reading Wikipedia offline
 
 The tool can also read Wikipedia with no connection, from a ZIM file. ZIM is the format the free [Kiwix](https://kiwix.org) project publishes Wikipedia in, along with Wiktionary, Wikivoyage and many other sites. You download a file once, in your browser, and the keyboard reads it. You don't need the Kiwix app.
@@ -187,12 +200,12 @@ To ask about one part, long-press a word in the summary or in a paragraph of the
 - **Turn on**: already on.
 - **Icon colour**: only shown if colorful tool icons are on globally.
 - **Where to search**: **Wikipedia only**, **Wikipedia, then offline files** (the default), **Offline files, then Wikipedia** or **Offline files only**. With two places, the second is searched when the first can't be reached or finds nothing. Until you add an [offline file](#reading-wikipedia-offline), the first three all search Wikipedia. **Offline files only** never goes online, with or without a file. The offline build doesn't show this row or **Wikipedia language**.
-- **Wikipedia language**: a free-text subdomain code (`en`, `bn`, `de`, `fr`, `es`…), defaulting to **`en`**. It changes which language's Wikipedia every request in the tool reads from. Search, summaries, links, and the full article all follow it. An offline file is in the language of the file.
+- **Wikipedia language**: a free-text subdomain code (`en`, `bn`, `de`, `fr`, `es`…), defaulting to **`en`**. It changes which language's Wikipedia every request in the tool reads from. Search, summaries, links, the full article and the wikis under [Explore](#exploring-at-random) all follow it. An offline file is in the language of the file.
 - **Markdown links**: off by default. Turn it on to insert links as `[Title](url)` instead of a bare URL, in both the Summary tab's "Insert link" chip and every Links-tab chip.
 - **Links per article**: how many outgoing links the Links tab lists, from 50 to 500 and defaulting to **200**. A long article can have hundreds, and anything past your number is cut.
 - **Offline files**: your ZIM files, and where to add them. See [Reading Wikipedia offline](#reading-wikipedia-offline).
 
-The settings page's caption: "The searches and the article text come from the free APIs of wikipedia.org, only while you use the tool, or from your own offline files. A search in the offline files uses no connection." No API key is needed anywhere in this tool. It calls Wikipedia's free public REST and MediaWiki APIs directly.
+The settings page's caption: "The searches and the article text come from the free APIs of Wikipedia, only while you use the tool, or from your own offline files. Explore also reads Wikisource, Wikibooks and Wiktionary when you pick them. The offline files use no connection." No API key is needed anywhere in this tool. It calls Wikipedia's free public REST and MediaWiki APIs directly.
 
 ## Looking up definitions
 

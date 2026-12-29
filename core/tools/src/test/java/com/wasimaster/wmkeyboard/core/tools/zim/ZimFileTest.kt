@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools.zim
 
+import com.wasimaster.wmkeyboard.core.tools.WikiTopic
 import java.io.IOException
 import java.util.Random
 import org.junit.Assert.assertEquals
@@ -269,6 +270,56 @@ class ZimFileTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun `an article at random is an article, in every layout`() {
+        val all = setOf("Cat", "Catalonia", "IPhone", "New_York_City", "New_Zealand", "Élan")
+        val random = kotlin.random.Random(2023)
+        for (listing in TestZim.Listing.entries) {
+            val zim = TestZim.open(wiki(listing = listing).build())
+            val drawn = List(200) { zim.random(random) { true } }.toSet()
+            assertEquals("$listing", all, drawn)
+            assertEquals("$listing", setOf("Cat"), List(20) { zim.random(random) { it == "Cat" } }.toSet())
+            assertNull(zim.random(random) { false })
+        }
+    }
+
+    private fun library(name: String) = TestZim()
+        .note("Name", name)
+        .article("Verso")
+        .article("Soneto")
+        .article("Tratado")
+        .article("Categoría:Poesías", html = "<a href=\"./Categor%C3%ADa%3ASonetos\">Sonetos</a> <a href=\"./Verso\">Verso</a> <a href=\"./Ayuda:Uno\">?</a>")
+        .article("Categoría:Sonetos", html = "<a href=\"./Soneto\">Soneto</a>")
+
+    @Test
+    fun `a topic is drawn from the file's own category pages`() {
+        val random = kotlin.random.Random(2023)
+        val explore = ZimExplore(TestZim.open(library("wikisource_es_all").build()))
+        assertEquals(listOf(WikiTopic.ANY, WikiTopic.POETRY), explore.topics())
+        assertEquals(setOf<String?>("Verso", "Soneto"), List(60) { explore.random(WikiTopic.POETRY, random) }.toSet())
+        assertEquals(setOf<String?>("Verso", "Soneto", "Tratado"), List(100) { explore.random(WikiTopic.ANY, random) }.toSet())
+        assertNull(explore.random(WikiTopic.SCIENCE, random))
+    }
+
+    @Test
+    fun `a long category is drawn from all its parts`() {
+        val zim = library("wikisource_es_all")
+        for (part in 1..3) {
+            zim.article("Parte_$part")
+            zim.article("_categories_partials_/Categoría:Poesías_pages_$part", html = "<a href=\"../Parte_$part\">x</a>")
+        }
+        val explore = ZimExplore(TestZim.open(zim.build()))
+        val random = kotlin.random.Random(2023)
+        assertEquals(setOf<String?>("Parte_1", "Parte_2", "Parte_3"), List(100) { explore.random(WikiTopic.POETRY, random) }.toSet())
+    }
+
+    @Test
+    fun `a file that says nothing of topics is offered none`() {
+        for (name in listOf("gutenberg_es_all", "wikisource_en_all", "", "wikisource")) {
+            assertEquals(name, listOf(WikiTopic.ANY), ZimExplore(TestZim.open(library(name).build())).topics())
         }
     }
 

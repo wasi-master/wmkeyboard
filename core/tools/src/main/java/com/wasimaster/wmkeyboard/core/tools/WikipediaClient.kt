@@ -37,7 +37,7 @@ object WikipediaClient {
      * in Retry-After is asked again once after it; one that still fails says
      * what happened in Wikimedia's terms rather than as an API key's quota.
      */
-    private fun fetch(url: String, route: String): String {
+    internal fun fetch(url: String, route: String): String {
         try {
             return ToolHttp.getWithHeaders(url, wantHeaders = setOf(RETRY_AFTER), source = NetSource.WIKIPEDIA, route = route).body
         } catch (e: ToolHttpException) {

@@ -2025,18 +2025,48 @@ data class WikiTarget(
     val url: String,
     val description: String = "",
     val saved: com.wasimaster.wmkeyboard.core.tools.zim.ZimArticleRef? = null,
+    /** The wiki [title] is on, when it is not in a file: another than Wikipedia for a link of a page Explore opened (#2023). */
+    val project: com.wasimaster.wmkeyboard.core.tools.WikiProject = com.wasimaster.wmkeyboard.core.tools.WikiProject.WIKIPEDIA,
+)
+
+/** What Explore picks from (#2023): a wiki on the web, or the offline file with the id [file], called [name]. */
+data class WikiCollection(
+    val project: com.wasimaster.wmkeyboard.core.tools.WikiProject?,
+    val file: String? = null,
+    val name: String = "",
 )
 
 /** Wikipedia panel state, owned by the service (it does the fetching). */
 sealed interface WikiUi {
+    /** There is something to read or pick from, so the panel opens on it rather than into its search box. */
+    val hasPage: Boolean get() = this is Article || this is SearchResults || this is Explore
+
     /** Nothing searched yet — the panel opens into its search box. */
     data object Idle : WikiUi
     data object Loading : WikiUi
 
-    /** [other] is the place the same search can be tried in instead, or null (#1589). */
+    /**
+     * [other] is the place the same search can be tried in instead, or null
+     * (#1589). [exploring]: it was a page picked at random that failed, so
+     * trying again picks another, and there are topics to go back to.
+     */
     data class Error(
         val message: String,
         val other: com.wasimaster.wmkeyboard.core.settings.WikiPlace? = null,
+        val exploring: Boolean = false,
+    ) : WikiUi
+
+    /**
+     * The page to pick a topic on (#2023): [topics] is what [collection] can
+     * be asked for. [looking] while an offline file is read to find out. No
+     * [collection] when there is nothing to pick from: no file, and the tool
+     * kept off the web.
+     */
+    data class Explore(
+        val collections: List<WikiCollection>,
+        val collection: WikiCollection?,
+        val topics: List<com.wasimaster.wmkeyboard.core.tools.WikiTopic>,
+        val looking: Boolean = false,
     ) : WikiUi
 
     /** [place] is where [results] are from, and [other] as in [Error]. */
@@ -2050,7 +2080,8 @@ sealed interface WikiUi {
      * One article: summary always present; [links] and [fullText] load
      * lazily when their tab is first opened. [canGoBack] returns to the
      * search results this article came from. An article of an offline file
-     * has all three from the start, and [source] names the file.
+     * has all three from the start, and [source] names the file; so has a page
+     * of a wiki other than Wikipedia, and [source] names the wiki.
      */
     data class Article(
         val summary: com.wasimaster.wmkeyboard.core.tools.WikipediaClient.Summary,
@@ -2070,6 +2101,8 @@ sealed interface WikiUi {
         val language: String = "",
         /** The article is being read aloud. */
         val reading: Boolean = false,
+        /** Picked by Explore (#2023), or reached from one that was: another can be picked, and back leads to the topics. */
+        val exploring: Boolean = false,
     ) : WikiUi
 }
 
@@ -2087,6 +2120,13 @@ class WikiActions(
     val onReadAloud: (String) -> Unit = {},
     /** The article left the screen: a reading of it ends. */
     val onStopReading: () -> Unit = {},
+    /** Opens the page to pick a topic on (#2023). */
+    val onExplore: () -> Unit = {},
+    val onCollection: (WikiCollection) -> Unit = {},
+    /** Opens a page about a topic, at random. */
+    val onTopic: (com.wasimaster.wmkeyboard.core.tools.WikiTopic) -> Unit = {},
+    /** Opens another about the same. */
+    val onAnother: () -> Unit = {},
 )
 
 /** Currency converter state; rates are cross-computed from one USD table. */

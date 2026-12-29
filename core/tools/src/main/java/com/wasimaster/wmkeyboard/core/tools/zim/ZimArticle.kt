@@ -611,7 +611,7 @@ private class ZimHtmlReader(
         /** What wikis call the parts around an article: boxes, notes, contents, edit links, pictures. */
         val SKIPPED_CLASSES = setOf(
             "infobox", "infobox_v2", "infobox_v3", "navbox", "vertical-navbox", "navbox-styles", "sidebar", "sistersitebox",
-            "ambox", "mbox-small", "metadata", "noprint", "hatnote", "shortdescription", "toc", "thumb", "gallery",
+            "ambox", "mbox-small", "metadata", "noprint", "ws-noexport", "hatnote", "shortdescription", "toc", "thumb", "gallery",
             "reference", "references", "reflist", "refbegin", "mw-references-wrap", "mw-editsection", "mw-empty-elt",
             "mw-cite-backlink", "catlinks", "printfooter", "mw-jump-link", "portalbox", "geo-nondefault", "Z3988",
         )

@@ -859,6 +859,9 @@ import com.wasimaster.wmkeyboard.core.tools.settledKeystrokes
 import com.wasimaster.wmkeyboard.core.tools.typingConfigKey
 import com.wasimaster.wmkeyboard.core.tools.typingConfigLabel
 import com.wasimaster.wmkeyboard.core.settings.WikiPlace
+import com.wasimaster.wmkeyboard.core.tools.WikiExplore
+import com.wasimaster.wmkeyboard.core.tools.WikiProject
+import com.wasimaster.wmkeyboard.core.tools.WikiTopic
 import com.wasimaster.wmkeyboard.core.tools.WikipediaClient
 import com.wasimaster.wmkeyboard.core.tools.zim.ZimArticleRef
 import com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary
@@ -1065,6 +1068,7 @@ import com.wasimaster.wmkeyboard.ime.ui.MediaTabPanels
 import com.wasimaster.wmkeyboard.ime.ui.macroOpenIntents
 import com.wasimaster.wmkeyboard.ime.ui.mediaOpenerTarget
 import com.wasimaster.wmkeyboard.ime.ui.navigationBarWantsDarkIcons
+import com.wasimaster.wmkeyboard.ime.ui.wikiProjectLabel
 import com.wasimaster.wmkeyboard.ime.ui.withoutTypingFields
 import android.inputmethodservice.InputMethodService
 import java.io.ByteArrayOutputStream
@@ -11479,7 +11483,7 @@ open class WMKeyboardService : InputMethodService() {
         // with results or an article to read, those first.
         val wantsBox = when (panel) {
             PanelMode.WEB_SEARCH -> keptSearchQuery(now) == null
-            PanelMode.WIKIPEDIA -> now.wiki !is WikiUi.Article && now.wiki !is WikiUi.SearchResults
+            PanelMode.WIKIPEDIA -> !now.wiki.hasPage
             else -> true
         }
         _uiState.update {
@@ -49459,7 +49463,7 @@ open class WMKeyboardService : InputMethodService() {
                 // previous article/results if it has one.
                 mediaSearchActive = next == PanelMode.TRANSLATE || next == PanelMode.QR_GEN ||
                     (next == PanelMode.WEB_SEARCH && keptSearchQuery(it) == null && it.toolPrefill !is ToolPrefill.Lookup) ||
-                    (next == PanelMode.WIKIPEDIA && it.wiki !is WikiUi.Article && it.wiki !is WikiUi.SearchResults),
+                    (next == PanelMode.WIKIPEDIA && !it.wiki.hasPage),
                 mediaDownload = it.mediaDownload.stopped(keepQueue = true),
                 stickerPacks = stickerPackStore.packs(),
                 stickerPackId = null,
@@ -55762,11 +55766,15 @@ open class WMKeyboardService : InputMethodService() {
             onLoadFull = ::onWikiLoadFull,
             onReadAloud = ::onWikiReadAloud,
             onStopReading = ::stopWikiReading,
+            onExplore = ::onWikiExplore,
+            onCollection = ::onWikiCollection,
+            onTopic = ::onWikiTopic,
+            onAnother = ::onWikiAnother,
         )
     }
 
-    /** The results an open article came from, for the back arrow. */
-    private var wikiLastResults: WikiUi.SearchResults? = null
+    /** What an open article came from, for the back arrow: the results, or Explore's topics (#2023). */
+    private var wikiCameFrom: WikiUi? = null
 
     /**
      * The line a panel shows when a tool request fails. A [ToolHttpException]
@@ -55878,27 +55886,27 @@ open class WMKeyboardService : InputMethodService() {
     /** Search result or article link tapped: load that article's summary. */
     fun onWikiOpen(target: WikiTarget) {
         vibrate()
-        (_uiState.value.wiki as? WikiUi.SearchResults)?.let { wikiLastResults = it }
+        (_uiState.value.wiki as? WikiUi.SearchResults)?.let { wikiCameFrom = it }
         wikiJob?.cancel()
         _uiState.update { it.copy(wiki = WikiUi.Loading) }
         wikiJob = serviceScope.launch {
             val settings = _uiState.value.settings
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    target.saved?.let { savedWikiArticle(it, settings.toolLimits.wikiLinkLimit) }
-                        ?: WikiUi.Article(
-                            WikipediaClient.summary(target.title, settings.webSearch.wikiLanguage),
-                            language = settings.webSearch.wikiLanguage,
-                        )
+                    val maxLinks = settings.toolLimits.wikiLinkLimit
+                    target.saved?.let { savedWikiArticle(it, maxLinks) }
+                        ?: onlineWikiArticle(target.project, target.title, settings.webSearch.wikiLanguage, maxLinks)
                 }
             }
+            val exploring = wikiCameFrom is WikiUi.Explore
             _uiState.update {
                 it.copy(
                     wiki = result.fold(
-                        onSuccess = { article -> article.copy(canGoBack = wikiLastResults != null) },
+                        onSuccess = { article -> article.copy(canGoBack = wikiCameFrom != null, exploring = exploring) },
                         onFailure = { e ->
                             WikiUi.Error(
                                 wikiErrorText(e, R.string.ime_service_wiki_article_error),
+                                exploring = exploring,
                             )
                         },
                     ),
@@ -55909,7 +55917,148 @@ open class WMKeyboardService : InputMethodService() {
 
     fun onWikiBack() {
         vibrate()
-        _uiState.update { it.copy(wiki = wikiLastResults ?: WikiUi.Idle) }
+        wikiJob?.cancel()
+        _uiState.update { it.copy(wiki = wikiCameFrom ?: WikiUi.Idle) }
+    }
+
+    /**
+     * An article on the web: Wikipedia's summary, whose links and text come
+     * when they are asked for, or a page of one of the other wikis, read whole.
+     */
+    private fun onlineWikiArticle(project: WikiProject, title: String, lang: String, maxLinks: Int): WikiUi.Article {
+        if (project == WikiProject.WIKIPEDIA) return WikiUi.Article(WikipediaClient.summary(title, lang), language = lang)
+        val page = WikiExplore.read(project, lang, title, maxLinks)
+        val source = safeString(wikiProjectLabel(project))
+        return WikiUi.Article(
+            summary = WikipediaClient.Summary(page.title, source, WikipediaClient.plainMath(page.lead), page.url),
+            source = source,
+            links = page.links.map { WikiTarget(it, WikiExplore.url(project, lang, it), project = project) },
+            fullText = page.text,
+            language = lang,
+        )
+    }
+
+    // ---- wikipedia tool: explore (#2023) ----
+
+    /** What "Another one" picks from, and the titles the last question brought that are not read yet. */
+    private data class WikiDraw(
+        val collection: WikiCollection,
+        val topic: WikiTopic,
+        val lang: String,
+        val titles: List<String> = emptyList(),
+    )
+
+    private var wikiDraw: WikiDraw? = null
+
+    /** The collection picked last, to open on again. */
+    private var wikiCollection: WikiCollection? = null
+
+    /** The wikis and files there are to pick from, in the order a search would ask them. */
+    private fun wikiCollections(): List<WikiCollection> {
+        val search = _uiState.value.settings.webSearch
+        val files = ZimLibrary.files(this).filter { it.enabled }
+        return search.wikiSource.places(hasFiles = files.isNotEmpty(), offlineBuild = OfflineBuild.isThisBuild).flatMap { place ->
+            when (place) {
+                WikiPlace.ONLINE -> WikiExplore.projects(search.wikiLanguage).map { WikiCollection(it) }
+                WikiPlace.FILES -> files.map { WikiCollection(null, it.id, it.source) }
+            }
+        }
+    }
+
+    private fun onWikiExplore() {
+        vibrate()
+        showWikiExplore(wikiCollection)
+    }
+
+    private fun onWikiCollection(collection: WikiCollection) {
+        vibrate()
+        showWikiExplore(collection)
+    }
+
+    /** The topics of [wanted], or of the first collection when it is not there any more. */
+    private fun showWikiExplore(wanted: WikiCollection?) {
+        wikiJob?.cancel()
+        val collections = wikiCollections()
+        val chosen = collections.firstOrNull { it == wanted } ?: collections.firstOrNull()
+        wikiCollection = chosen
+        val project = chosen?.project
+        val file = chosen?.file
+        val topics = when {
+            chosen == null -> emptyList()
+            project != null -> WikiExplore.topics(project, _uiState.value.settings.webSearch.wikiLanguage)
+            else -> listOf(WikiTopic.ANY)
+        }
+        val page = WikiUi.Explore(collections, chosen, topics, looking = file != null)
+        _uiState.update { it.copy(wiki = page, mediaSearchActive = false) }
+        if (file == null) return
+        wikiJob = serviceScope.launch {
+            // A file that cannot be read says so when something is picked from it.
+            val found = withContext(Dispatchers.IO) {
+                runCatching { ZimLibrary.topics(this@WMKeyboardService, file) }.getOrDefault(topics)
+            }
+            _uiState.update { if (it.wiki == page) it.copy(wiki = page.copy(topics = found, looking = false)) else it }
+        }
+    }
+
+    private fun onWikiTopic(topic: WikiTopic) {
+        vibrate()
+        val page = _uiState.value.wiki as? WikiUi.Explore ?: return
+        wikiCameFrom = page.copy(looking = false)
+        wikiDraw = WikiDraw(page.collection ?: return, topic, _uiState.value.settings.webSearch.wikiLanguage)
+        drawWiki()
+    }
+
+    private fun onWikiAnother() {
+        vibrate()
+        drawWiki()
+    }
+
+    /** Opens a page picked at random from what [wikiDraw] says. */
+    private fun drawWiki() {
+        val draw = wikiDraw ?: return
+        // A file taken off the list, or the web switched off, since the topics were shown.
+        if (draw.collection !in wikiCollections()) return showWikiExplore(null)
+        wikiJob?.cancel()
+        _uiState.update { it.copy(wiki = WikiUi.Loading) }
+        wikiJob = serviceScope.launch {
+            val maxLinks = _uiState.value.settings.toolLimits.wikiLinkLimit
+            val result = withContext(Dispatchers.IO) { runCatching { drawnWikiArticle(draw, maxLinks) } }
+            result.onSuccess { (_, left) -> wikiDraw = draw.copy(titles = left) }
+            _uiState.update {
+                it.copy(
+                    wiki = result.fold(
+                        onSuccess = { (article, _) -> article.copy(canGoBack = true, exploring = true) },
+                        onFailure = { e ->
+                            val message = if (e is WikiExplore.NothingException) {
+                                getString(R.string.ime_wiki_explore_nothing_error)
+                            } else {
+                                wikiErrorText(e, R.string.ime_service_wiki_article_error)
+                            }
+                            WikiUi.Error(message, exploring = true)
+                        },
+                    ),
+                )
+            }
+        }
+    }
+
+    /** A page with something on it to read, and the titles left for the next one. */
+    private fun drawnWikiArticle(draw: WikiDraw, maxLinks: Int): Pair<WikiUi.Article, List<String>> {
+        var titles = draw.titles
+        repeat(WIKI_DRAWS) {
+            val file = draw.collection.file
+            val article = if (file != null) {
+                savedWikiArticle(ZimLibrary.random(this, file, draw.topic), maxLinks)
+            } else {
+                val project = draw.collection.project ?: throw WikiExplore.NothingException()
+                if (titles.isEmpty()) titles = WikiExplore.draw(project, draw.lang, draw.topic)
+                val title = titles.firstOrNull() ?: throw WikiExplore.NothingException()
+                titles = titles.drop(1)
+                onlineWikiArticle(project, title, draw.lang, maxLinks)
+            }
+            if (article.summary.extract.isNotBlank()) return article to titles
+        }
+        throw WikiExplore.NothingException()
     }
 
     /** Links tab opened for the first time: fetch the article's links. */
@@ -63014,7 +63163,8 @@ open class WMKeyboardService : InputMethodService() {
             PanelMode.WEB_SEARCH -> runSearch(_uiState.value.searchTab, _uiState.value.mediaQuery.trim())
             PanelMode.WIKIPEDIA -> {
                 val query = _uiState.value.mediaQuery.trim()
-                if (query.isNotEmpty()) runWikiSearch(query)
+                if ((_uiState.value.wiki as? WikiUi.Error)?.exploring == true) drawWiki()
+                else if (query.isNotEmpty()) runWikiSearch(query)
                 else _uiState.update { it.copy(wiki = WikiUi.Idle, mediaSearchActive = true) }
             }
             PanelMode.TRANSLATE -> scheduleTranslate(immediate = true, explicit = true)
@@ -83856,6 +84006,9 @@ private const val READING_ECHOES_MAX = 16
 
 /** How many words' synonyms are kept for the sheet to reopen with (#321). */
 private const val SYNONYMS_CACHE_SIZE = 32
+
+/** How many pages Explore opens before it says that nothing came up: one can be empty, or all picture (#2023). */
+private const val WIKI_DRAWS = 4
 
 /** The last code point of Latin Extended-B: a word past it is in a script the synonym sources do not cover. */
 private const val LATIN_EXTENDED_END = 0x24F

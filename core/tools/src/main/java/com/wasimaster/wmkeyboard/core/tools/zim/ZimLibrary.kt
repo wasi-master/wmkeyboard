@@ -10,6 +10,8 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.annotation.StringRes
 import androidx.core.content.edit
+import com.wasimaster.wmkeyboard.core.tools.WikiExplore
+import com.wasimaster.wmkeyboard.core.tools.WikiTopic
 import com.wasimaster.wmkeyboard.tools.R
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -293,6 +295,19 @@ object ZimLibrary {
             val page = zim.page(ref.path)
             Opened(ZimArticleRef(file.id, page.path), ZimArticle.read(page, zim.linksNameNamespace, maxLinks), file.source, file.language)
         }
+    }
+
+    /** What the file [id] can be asked for in Explore (#2023). */
+    fun topics(context: Context, id: String): List<WikiTopic> {
+        val file = files(context).firstOrNull { it.id == id } ?: throw UnavailableException()
+        return reading(context, Uri.parse(file.uri)) { zim, _ -> ZimExplore(zim).topics() }
+    }
+
+    /** An article of the file [id] at random, about [topic]. */
+    fun random(context: Context, id: String, topic: WikiTopic): ZimArticleRef {
+        val file = files(context).firstOrNull { it.id == id } ?: throw UnavailableException()
+        val path = reading(context, Uri.parse(file.uri)) { zim, _ -> ZimExplore(zim).random(topic) }
+        return ZimArticleRef(id, path ?: throw WikiExplore.NothingException())
     }
 
     /** The bytes of the picture at [path] in the file [file], for an article's pictures (#1775). */

@@ -2204,6 +2204,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Per-language subdomain — Free-text code, default en; drives search, summary, links and article
     - Markdown link insertion — Off by default; [Title](url) instead of a bare URL
     - Back arrow returns to the results list — Not to a blank search
+    - Explore: a page at random by topic `RARE` — From Wikipedia, Wikisource, Wikibooks, Wiktionary or an offline file; nine topics from poetry to science, each offered only where the place can answer it, and Another one to keep going (#2023)
+      - Topics — Wikimedia's own subject classifier on Wikipedia, the wiki's categories elsewhere, a file's category pages offline
     - Speaker on an open article — Reads the summary, or the whole text in the Full article tab, with Read back's voices in the article's language (#1793)
     - Offline files `RARE` — Reads Kiwix's ZIM files where they were saved, through a lasting read grant; nothing copied, no library needed (#1589)
       - Own reader in Kotlin — Formats 5 and 6 in all their title lists (header list, titleOrdered v0 and v1, or paths alone), zstd, xz and plain clusters, 64-bit offsets; no GPL code, so no libzim and no Xapian full-text search

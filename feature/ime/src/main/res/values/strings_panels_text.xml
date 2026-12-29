@@ -32,6 +32,33 @@
     <string name="ime_wiki_links_progress">Loading links…</string>
     <string name="ime_wiki_full_progress">Loading the full article…</string>
     <string name="ime_wiki_back_desc">Back to the results</string>
+    <!-- Explore: opens a page at random, from a wiki or an offline file that the user picks, about a topic that the user picks. -->
+    <string name="ime_wiki_explore_action">Explore</string>
+    <string name="ime_wiki_explore_desc">Explore: open a page at random</string>
+    <string name="ime_wiki_explore_info">Pick a topic to open a page about it at random.</string>
+    <!-- On an open page that was picked at random: picks another one from the same place, about the same topic. -->
+    <string name="ime_wiki_another_action">Another one</string>
+    <!-- After a page picked at random did not open: goes back to the list of topics. -->
+    <string name="ime_wiki_topics_action">Topics</string>
+    <string name="ime_wiki_back_topics_desc">Back to the topics</string>
+    <string name="ime_wiki_explore_nothing_error">Nothing to read came up. Try again, or pick another topic.</string>
+    <string name="ime_wiki_explore_file_no_topics">This file has no category pages, so it cannot be asked for a topic.</string>
+    <string name="ime_wiki_explore_no_topics">This wiki cannot be asked for a topic in the language that you set.</string>
+    <!-- The names of Wikimedia's wikis, as they are called in your language. -->
+    <string name="ime_wiki_project_wikipedia">Wikipedia</string>
+    <string name="ime_wiki_project_wikisource">Wikisource</string>
+    <string name="ime_wiki_project_wikibooks">Wikibooks</string>
+    <string name="ime_wiki_project_wiktionary">Wiktionary</string>
+    <string name="ime_wiki_topic_any">Anything</string>
+    <string name="ime_wiki_topic_poetry">Poetry</string>
+    <string name="ime_wiki_topic_love_poems">Love poems</string>
+    <string name="ime_wiki_topic_tales">Tales and novels</string>
+    <string name="ime_wiki_topic_history">History</string>
+    <string name="ime_wiki_topic_science">Science</string>
+    <string name="ime_wiki_topic_philosophy">Philosophy</string>
+    <string name="ime_wiki_topic_mythology">Mythology</string>
+    <string name="ime_wiki_topic_books">Books</string>
+    <string name="ime_wiki_topic_art">Art and culture</string>
     <!-- #348: the article panel grown up the screen, and back. -->
     <string name="ime_wiki_expand_desc">Make the article taller</string>
     <string name="ime_wiki_shrink_desc">Make the article the keyboard\'s height again</string>

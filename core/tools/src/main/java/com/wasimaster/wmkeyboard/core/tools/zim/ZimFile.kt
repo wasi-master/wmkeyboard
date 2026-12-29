@@ -6,6 +6,7 @@ import java.io.Closeable
 import java.io.IOException
 import java.io.OutputStream
 import java.util.Locale
+import kotlin.random.Random
 
 /**
  * A ZIM file, the format Kiwix publishes Wikipedia and other sites in for
@@ -176,6 +177,28 @@ class ZimFile private constructor(
         if (!isArticle(target)) throw ZimNotFoundException("Not an article")
         val html = content(target, MAX_ARTICLE)
         return Page(target.pathText, target.titleText, String(html, Charsets.UTF_8))
+    }
+
+    /** Whether there is an article at [path], or a redirect. */
+    @Synchronized
+    fun has(path: String): Boolean = find(articleNamespace, path) != null
+
+    /**
+     * The path of an article picked at random among those whose path
+     * [accept] takes, or null when none came up. A redirect is passed over
+     * rather than followed: an article with many names would come up more.
+     */
+    @Synchronized
+    fun random(random: Random, accept: (String) -> Boolean): String? {
+        val titles = articleListing ?: fullListing
+        val count = titles?.count ?: entryCount
+        repeat(MAX_DRAWS) {
+            val index = random.nextLong(count)
+            val entry = readEntry(if (titles != null) titles[index] else index)
+            val article = entry.namespace == articleNamespace && !entry.isRedirect && isArticle(entry)
+            if (article && accept(entry.pathText)) return entry.pathText
+        }
+        return null
     }
 
     /**
@@ -606,6 +629,9 @@ class ZimFile private constructor(
 
         private const val MAX_QUERY = 100
         private const val MAX_LOOKUPS = 4000
+
+        /** An older file's list has its pictures, styles and redirects in it too. */
+        private const val MAX_DRAWS = 500
         private const val SPARE = 3
         private const val SCAN = 24L
         private const val SCAN_MAX = 400L
