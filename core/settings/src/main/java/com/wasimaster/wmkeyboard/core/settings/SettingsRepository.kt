@@ -9233,6 +9233,14 @@ data class TextEditingSettings(
      */
     val backspaceSwipeSelects: Boolean = false,
     /**
+     * One backspace swipe goes up as well as sideways: up to the place straight
+     * above the cursor, a line at a time, and left or right from there. Needs
+     * [backspaceSwipePreview] or [backspaceSwipeSelects], since it shows what
+     * it has reached by selecting it. While it is on it has the swipe up, ahead
+     * of [backspaceSwipeUpClears] and [deleteLineSwipeUp]. Off by default.
+     */
+    val backspaceSwipeAnyWay: Boolean = false,
+    /**
      * How far a backspace swipe drags per character, when
      * [backspaceSwipeUnit] is [BackspaceSwipeUnit.CHARACTER].
      *
@@ -19806,6 +19814,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.textEditing.backspaceSwipePreview,
             backspaceSwipeSelects = p[BACKSPACE_SWIPE_SELECTS]
                 ?: defaults.textEditing.backspaceSwipeSelects,
+            backspaceSwipeAnyWay = DeleteSwipePrefs.anyWay(p) ?: defaults.textEditing.backspaceSwipeAnyWay,
             backspaceCharStepDp = p[BACKSPACE_CHAR_STEP_DP]
                 ?: defaults.textEditing.backspaceCharStepDp,
             deleteHoldDeletesWords = p[DELETE_HOLD_DELETES_WORDS]
@@ -22145,6 +22154,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setBackspaceSwipeSelects(value: Boolean) =
         editPrefs { it[BACKSPACE_SWIPE_SELECTS] = value }
+
+    suspend fun setBackspaceSwipeAnyWay(value: Boolean) =
+        editPrefs { DeleteSwipePrefs.setAnyWay(it, value) }
 
     suspend fun setDeleteHoldDeletesWords(value: Boolean) =
         editPrefs { it[DELETE_HOLD_DELETES_WORDS] = value }
