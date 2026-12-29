@@ -38,6 +38,13 @@ object ClipSensitivity {
     /** The separators people type between the words of a name, not a generator's symbols. */
     private const val NAME_SEPARATORS = "_.-"
 
+    /** How long a name's runs of letters or digits are on average; see [readsAsWords]. */
+    private const val WORDS_MEAN_RUN = 3.3
+    private const val SEPARATED_WORDS_MEAN_RUN = 3.0
+
+    /** `hubXaq-7mytgo-cyvbuw`: the password Apple's keychain makes up, which reads as words by its runs. */
+    private val APPLE_PASSWORD = Regex("""[A-Za-z0-9]{6}(-[A-Za-z0-9]{6}){2,}""")
+
     /**
      * Whether [text] should be treated as sensitive.
      *
@@ -94,9 +101,9 @@ object ClipSensitivity {
 
     /**
      * A single token long enough and mixed enough to be machine-generated:
-     * three of the four character classes, or two classes with a symbol in
-     * them. An all-lowercase word of any length never qualifies, so a copied
-     * URL slug or a long compound word is left alone.
+     * three of the four character classes, and not words and numbers put
+     * together ([looksLikeAName]). An all-lowercase word of any length never
+     * qualifies, so a copied URL slug or a long compound word is left alone.
      */
     private fun isGeneratedSecret(token: String): Boolean {
         if (token.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH) return false
@@ -121,10 +128,53 @@ object ClipSensitivity {
      * or `john_doe42`, `my-file-2024`, `john.doe42` with no capital letter.
      * Each scored three classes on its separator alone, so "Never save it"
      * kept every one out of the history.
+     *
+     * With capitals too, when it reads as words (#2027): `LAFY_123`,
+     * `John_Smith99`, `IMG_20261228`, `WhatsApp2024`.
      */
     private fun looksLikeAName(token: String): Boolean {
         if (HANDLE.matches(token)) return true
-        return token.none { it.isUpperCase() } &&
-            token.all { it.isLetterOrDigit() || it in NAME_SEPARATORS }
+        if (token.any { !it.isLetterOrDigit() && it !in NAME_SEPARATORS }) return false
+        return token.none { it.isUpperCase() } || readsAsWords(token)
     }
+
+    /**
+     * Whether [token] is words and numbers put together rather than characters
+     * drawn at random. A word is a run of small letters with or without a
+     * capital in front, or a run of capitals, and a number is a run of digits.
+     * Someone's name for a thing is a few long runs; a random string changes
+     * kind at every second character. Of random strings 12 to 16 characters
+     * long, up to 1 in 100 made of letters and digits passes, and up to 1 in
+     * 50 with a separator among them. One with any other symbol in it never
+     * gets here.
+     */
+    private fun readsAsWords(token: String): Boolean {
+        if (APPLE_PASSWORD.matches(token)) return false
+        var runs = 0
+        var characters = 0
+        var separated = false
+        var previous = Kind.SEPARATOR
+        // Capitals in the run so far: one of them starts a word, more are a run of their own.
+        var capitals = 0
+        for (char in token) {
+            val kind = when {
+                char.isDigit() -> Kind.DIGIT
+                char.isUpperCase() -> Kind.CAPITAL
+                char.isLetter() -> Kind.SMALL
+                else -> Kind.SEPARATOR
+            }
+            if (kind == Kind.SEPARATOR) {
+                separated = true
+            } else {
+                characters++
+                val startsWithCapital = kind == Kind.SMALL && previous == Kind.CAPITAL && capitals == 1
+                if (kind != previous && !startsWithCapital) runs++
+            }
+            capitals = if (kind == Kind.CAPITAL) capitals + 1 else 0
+            previous = kind
+        }
+        return characters >= runs * (if (separated) SEPARATED_WORDS_MEAN_RUN else WORDS_MEAN_RUN)
+    }
+
+    private enum class Kind { SMALL, CAPITAL, DIGIT, SEPARATOR }
 }

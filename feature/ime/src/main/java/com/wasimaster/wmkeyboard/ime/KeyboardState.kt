@@ -3411,6 +3411,16 @@ data class ClipCombineDraft(
 data class ClipUndo(val items: List<ClipItem>)
 
 /**
+ * The last copy was left out of the history by "Never save it" (#2027), which
+ * the clipboard panel says, with a button to keep it after all. The copy
+ * itself is not held here: [stamp] is the time Android put on it, by which
+ * the button knows the system clipboard still holds that one. 0 on Android 7,
+ * which has no such time. [byApp] when the app it came from marked it
+ * sensitive, rather than the keyboard finding it looks like a password.
+ */
+data class ClipLeftOut(val stamp: Long, val byApp: Boolean)
+
+/**
  * The word card's spelling editor (#138): the word being respelled, and what
  * the keys have made of it so far.
  *
@@ -4681,6 +4691,8 @@ data class KeyboardUiState(
     val clipCombine: ClipCombineDraft? = null,
     /** The clipboard panel's Undo bar, while a delete can still be taken back. */
     val clipboardUndo: ClipUndo? = null,
+    /** The last copy, while "Never save it" has just left it out of the history (#2027). */
+    val clipLeftOut: ClipLeftOut? = null,
     /**
      * Most recently copied text, offered as a paste chip on the suggestion strip
      * (Gboard style). Null when nothing recent, the chip expired, was dismissed,

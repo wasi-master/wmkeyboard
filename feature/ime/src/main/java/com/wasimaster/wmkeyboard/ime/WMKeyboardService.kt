@@ -5476,7 +5476,7 @@ open class WMKeyboardService : InputMethodService() {
         // else in the system acts on it, so honoring it is entirely up to us —
         // and under KEEP the user has said not to, so the flag is dropped here
         // rather than at each of the places that would otherwise act on it.
-        val handling = state.settings.clipboard.sensitiveHandling
+        val handling = if (keepingLeftOut) SensitiveClipHandling.KEEP else state.settings.clipboard.sensitiveHandling
         // Unless the user stopped going by the app's mark (#612): some apps
         // mark plain chat text, which then never reached the history.
         val flaggedSensitive = secureMasked ||
@@ -5485,6 +5485,7 @@ open class WMKeyboardService : InputMethodService() {
             ClipboardDiagnostics.onSensitiveDrop()
             // A code copied from a notification's Copy button comes marked (#612).
             if (!secureKept) offerUnsavedCode(item.text?.toString())
+            noteCopyLeftOut(byApp = true)
             return@OnPrimaryClipChangedListener
         }
         // A secret only the app that copied it may wipe (see [forgetClearedSecret]):
@@ -5592,6 +5593,7 @@ open class WMKeyboardService : InputMethodService() {
         if (sensitive && handling == SensitiveClipHandling.NEVER_SAVE) {
             ClipboardDiagnostics.onSensitiveDrop()
             if (!secureKept) offerUnsavedCode(text)
+            noteCopyLeftOut(byApp = false)
             return@OnPrimaryClipChangedListener
         }
         // Collecting into a clip (#1312): this copy goes onto its end and makes no clip.
@@ -5636,6 +5638,56 @@ open class WMKeyboardService : InputMethodService() {
             maybeShowCopiedCodeSuggestion()
         }
         if (added?.kind == ClipKind.LINK) fetchLinkPreviews()
+    }
+
+    /** Set while [onClipLeftOutKeep] hands the listener a copy "Never save it" left out. */
+    private var keepingLeftOut = false
+
+    /**
+     * The panel says the copy just made was left out (#2027). Left out without
+     * a word, it looked as if copying had stopped working: a game name with
+     * capitals and digits in it was taken for a password, and nothing anywhere
+     * said so.
+     */
+    private fun noteCopyLeftOut(byApp: Boolean) {
+        _uiState.update { it.copy(clipLeftOut = ClipLeftOut(systemCopyStamp(), byApp)) }
+    }
+
+    /** The time Android stamped on what the system clipboard holds, or 0 with none to read. */
+    private fun systemCopyStamp(): Long {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return 0L
+        return runCatching {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClipDescription?.timestamp
+        }.getOrNull() ?: 0L
+    }
+
+    /**
+     * Keep it, on the panel's word about a copy left out (#2027): that copy
+     * goes into the history like any other, read again from the system
+     * clipboard as a copy caught up on is. The other devices it goes to have
+     * heard of it already.
+     */
+    fun onClipLeftOutKeep() {
+        val left = _uiState.value.clipLeftOut ?: return
+        vibrate()
+        _uiState.update { it.copy(clipLeftOut = null) }
+        if (systemCopyStamp() != left.stamp) {
+            toast(R.string.ime_clip_left_out_gone)
+            return
+        }
+        keepingLeftOut = true
+        missedCopyAt = left.stamp.takeIf { it != 0L } ?: System.currentTimeMillis()
+        try {
+            clipboardListener.onPrimaryClipChanged()
+        } finally {
+            keepingLeftOut = false
+            missedCopyAt = null
+        }
+    }
+
+    /** The ✕ on the same line. */
+    fun onClipLeftOutDismiss() {
+        _uiState.update { it.copy(clipLeftOut = null) }
     }
 
     /**
@@ -76653,6 +76705,8 @@ open class WMKeyboardService : InputMethodService() {
         onViewToggle = ::onClipboardViewToggle,
         onUndoDelete = ::onClipboardUndoDelete,
         onUndoDismiss = ::onClipboardUndoDismiss,
+        onLeftOutKeep = ::onClipLeftOutKeep,
+        onLeftOutDismiss = ::onClipLeftOutDismiss,
         onClearUnpinned = ::onClipboardClearUnpinned,
         onOpenLink = ::onClipboardOpenLink,
         onComposeEmail = ::onClipboardComposeEmail,

@@ -215,6 +215,7 @@ import com.wasimaster.wmkeyboard.ime.AiChatAction
 import com.wasimaster.wmkeyboard.ime.floating.rememberFloatingAppIcon
 import com.wasimaster.wmkeyboard.ime.ClipCombineField
 import com.wasimaster.wmkeyboard.ime.ClipEdit
+import com.wasimaster.wmkeyboard.ime.ClipLeftOut
 import com.wasimaster.wmkeyboard.ime.ClipUndo
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -258,6 +259,10 @@ data class ClipboardPanelActions(
     val onUndoDelete: () -> Unit = {},
     /** The Undo bar swiped away: the delete is final now, not at the timeout (#371). */
     val onUndoDismiss: () -> Unit = {},
+    /** Keep it, for a copy "Never save it" left out of the history (#2027). */
+    val onLeftOutKeep: () -> Unit = {},
+    /** The ✕ on that line. */
+    val onLeftOutDismiss: () -> Unit = {},
     /** The clear button's question answered Delete: every unpinned clip goes (#371). */
     val onClearUnpinned: () -> Unit = {},
     /** A link clip's Open link: the address in the browser (#371). */
@@ -2417,6 +2422,9 @@ private fun ClipboardListField(
                 val boardUi by board.state.collectAsState()
                 boardShown = boardUi.configured
                 ClipBoardEntryRow(boardUi, board.onAction)
+                state.clipLeftOut?.let { left ->
+                    ClipLeftOutRow(left, callbacks.actions.onLeftOutKeep, callbacks.actions.onLeftOutDismiss)
+                }
             }
             if (!reordering && selection == null) {
                 if (session.inFolder) {
@@ -3185,6 +3193,46 @@ private fun ClipClearQuestion(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * "The last copy wasn't saved", with Keep it, over the history (#2027): why a
+ * copy just made is not the first clip. In the panel's flow rather than over
+ * the clips, since it stays until the next copy or its ✕.
+ */
+@Composable
+private fun ClipLeftOutRow(left: ClipLeftOut, onKeep: () -> Unit, onDismiss: () -> Unit) {
+    val kb = LocalKbTheme.current
+    val shape = kb.cardShape()
+    val dismiss = stringResource(R.string.ime_clip_undo_dismiss)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 2.dp)
+            .clip(shape)
+            .frostGlass(kb, shape, FrostSurface.CARDS)
+            .background(kb.chip)
+            .chipBorder(kb, shape)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(start = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(if (left.byApp) R.string.ime_clip_left_out_app else R.string.ime_clip_left_out),
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            color = kb.suggestionText,
+            modifier = Modifier.weight(1f).padding(vertical = 6.dp),
+        )
+        TextButton(onClick = onKeep) {
+            Text(stringResource(R.string.ime_clip_left_out_keep), fontWeight = FontWeight.SemiBold)
+        }
+        IconHint(dismiss) {
+            IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Outlined.Close, contentDescription = dismiss, modifier = Modifier.size(16.dp), tint = kb.secondaryText)
             }
         }
     }

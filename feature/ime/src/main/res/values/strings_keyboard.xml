@@ -1201,6 +1201,13 @@
     <string name="ime_clip_undo_delete">Undo</string>
     <!-- Spoken action on the Undo bar: it can also be swiped away, which ends the Undo at once. -->
     <string name="ime_clip_undo_dismiss">Dismiss</string>
+    <!-- A line over the clips when the last copy was left out of the history. The first when the keyboard took it for a password, the second when the app it was copied from marked it sensitive. -->
+    <string name="ime_clip_left_out">The last copy isn\'t here because it looks like a password</string>
+    <string name="ime_clip_left_out_app">The last copy isn\'t here because the app marked it as sensitive</string>
+    <!-- The button on that line: puts the copy into the history. -->
+    <string name="ime_clip_left_out_keep">Keep it</string>
+    <!-- Toast after pressing it once something else is on the clipboard. -->
+    <string name="ime_clip_left_out_gone">That copy is no longer on the clipboard</string>
     <!-- Actions in the press-and-hold popup of a clip. -->
     <string name="ime_clip_open_link">Open link</string>
     <string name="ime_clip_compose_email">Compose email</string>

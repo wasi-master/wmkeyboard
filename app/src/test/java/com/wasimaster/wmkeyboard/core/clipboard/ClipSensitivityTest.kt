@@ -44,9 +44,26 @@ class ClipSensitivityTest {
         assertFalse(ClipSensitivity.looksSecretToKeepOut("john_doe_42"))
         assertFalse(ClipSensitivity.looksSecretToKeepOut("my-file-2024"))
         assertFalse(ClipSensitivity.looksSecretToKeepOut("john.doe42"))
-        // A capital letter or another symbol still reads as generated.
+        // Capitals and digits in turn, or another symbol, still read as generated.
         assertTrue(ClipSensitivity.looksSecretToKeepOut("xK9_mQ2pLw"))
         assertTrue(ClipSensitivity.looksSecretToKeepOut("@Tr0ub4dor&3"))
+    }
+
+    @Test fun namesWithCapitalsStayInTheHistory() {
+        // #2027: a game name copied out of Telegram never reached the history.
+        val names = listOf(
+            "LAFY_123", "John_Smith99", "IMG_20261228", "IMG_20261228_143005", "WhatsApp2024",
+            "MyPhoto123", "Report.Final.2024", "Screenshot_2026-12-28", "Galaxy-S24-Ultra", "INV-2024-00123",
+        )
+        for (name in names) assertFalse(name, ClipSensitivity.looksSecretToKeepOut(name))
+    }
+
+    @Test fun randomStringsAreStillKeptOut() {
+        val secrets = listOf(
+            "aB3dE5gH8jK2", "Xk29fLqP7w", "xK9_mQ2pLw", "gT4-kW9_xZ2v", "ghp_16C7e42F292c6912E7710c838347Ae178B4a",
+            "hubXaq-7mytgo-cyvbuw", "LAFY#123", "John_Smith99!",
+        )
+        for (secret in secrets) assertTrue(secret, ClipSensitivity.looksSecretToKeepOut(secret))
     }
 
     @Test fun yearsAreNotCodes() {
