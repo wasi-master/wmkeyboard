@@ -13,8 +13,8 @@ import Shot from '@components/Shot.astro';
 
 The Typing screen is a hub. Seven of its groups are pages of their own (Automatic corrections, Capitals, punctuation and spacing, Suggestions, Smart chips, One-time codes, Gestures, Physical keyboard) and two short groups stay on the hub: Enter key and Volume keys. Gestures is a hub in its own right, with three pages under it: Glide typing, Spacebar, and Flicks and swipes. The Delete keys group used to sit here too; it lives on [Key press](/reference/settings/keypress/#delete-keys) now, with the rest of what a key does under your finger. The tool-shortcuts letter list is one tap deeper still. Most of what's here has its own task-focused guide too, linked from each group below. This page is the field-by-field reference, for checking a default or finding a setting by name.
 
-<PhoneFrame caption="The Typing settings screen, scrolled to the Automatic corrections group.">
-  <Shot id="reference/settings/typing-overview" alt="The Typing settings screen, scrolled to the Automatic corrections group." />
+<PhoneFrame caption="The Typing settings screen: a row for each group of settings.">
+  <Shot id="reference/settings/typing-overview" alt="The Typing settings screen: a row for each group of settings." />
 </PhoneFrame>
 
 ## Automatic corrections
@@ -103,6 +103,8 @@ Full writeup: [Autocorrect](/smart/autocorrect/) covers the confidence math, wha
 <SettingsPath path="Typing / Capitals, punctuation and spacing" />
 
 Reached from the Typing hub and from the bottom of Automatic corrections. Three groups: Capitals, Punctuation and spacing, and Brackets and lists. Nothing here corrects a word; every row adds or removes something as you type. Each row keeps the default it had on Automatic corrections.
+
+<Shot id="reference/settings/typing-writing" alt="The Capitals group on the Capitals, punctuation and spacing page." />
 
 | Setting | Type | Default | Shown when |
 | --- | --- | --- | --- |
@@ -226,8 +228,8 @@ What the strip suggests is set here; how it looks (the text size, the spacing be
 | Adjust rank changes | Choice | Both | always |
 | Delete edits imported lists | Toggle | On | always |
 
-<PhoneFrame side caption="The Suggestions group, including the three dictionary and blacklist navigation rows.">
-  <Shot id="reference/settings/typing-suggestions-group" alt="The Suggestions group, including the three dictionary and blacklist navigation rows." />
+<PhoneFrame side caption="The end of the Suggestions screen: the rows that open the personal dictionary, the custom dictionaries and the suggestion blacklist.">
+  <Shot id="reference/settings/typing-suggestions-group" alt="The end of the Suggestions screen: the rows that open the personal dictionary, the custom dictionaries and the suggestion blacklist." />
 </PhoneFrame>
 
 **Suggestions** is the master switch for the whole strip: word completions, typo corrections offered as candidates, and next-word prediction. **Punctuation marks** sets which marks the punctuation chips offer, one per character, in the order you want them. Leave it blank and it falls back to the shipped `.,?!'`. **Number of suggestions** splits the strip evenly, so raising it on a narrow screen buys candidates at the cost of reading each one. **More slots for short words** adds up to three slots past that number while the words are short enough to fit them at full size. **Swipe down for more suggestions** opens a grid of up to 24 words over the keys; **Swipe up for more suggestions** opens up to 12 just above the strip, where you keep your finger down, slide onto a word and lift to use it. **More suggestions in a grid** lines either set up in one column per suggestion slot. See [Suggestions](/smart/suggestions/). **Scroll the suggestions** lifts that trade: each word keeps its natural size and the strip scrolls sideways when they overrun it, so five or six candidates read fine on a narrow phone. Short words still fill the strip exactly as before. Turn on **More suggestions arrow** as well and an arrow at the end of the strip opens the rest of the ranked words in a grid over the keys; a swipe down opens the same grid either way. **Shorten long words** picks where a word that still overruns its slot is cut: in the middle, so both its start and its ending stay readable (`Punct…tion`), or at the end (`Punctuat…`). The colors the strip paints a correction in, and a word it has not learned yet, live with the rest of its looks, under [Look & feel / Toolbar](/reference/settings/appearance/).
@@ -253,6 +255,8 @@ Full writeup: [Suggestions & prediction](/smart/suggestions/) for the strip itse
 ### Learning on this device
 
 On the Suggestions page since 0.6.6, beside the personal dictionary; it was on the Privacy screen before.
+
+<Shot id="reference/settings/typing-learned-corrections" alt="The corrections the keyboard has learned, with the slips behind them." />
 
 <SettingsPath path="Typing / Suggestions / Learning on this device" />
 
@@ -288,6 +292,8 @@ Incognito mode, which pauses this learning, is on [Privacy](/reference/settings/
 
 **Strength** is how far a favoured letter reaches over the key next to it. At 1 only a tap on the exact edge changes hands; at 10 an expected letter claims most of the space between itself and a letter the word list isn't expecting, and from 11 to 20 it pushes further still until the reach limit stops it. No letter ever reaches more than about one key width from its own centre, whatever the slider says, and a press in the middle of a key is never reassigned at any strength.
 
+<Shot id="reference/settings/typing-autopilot" alt="The Autopilot page." />
+
 The other rows make the invisible visible. **Show the effect** draws each expected letter over the board at the size its touch area has grown to, so you can watch the strength setting work while you type. At most three letters are drawn at once, and they're the three the word list expects most, ranked by likelihood rather than by how much room each one won: on a crowded row the likeliest letter can be hemmed in by its neighbours and grow the least of the lot, and it's still the one you're looking for. What each one is drawn with is the ground the bias won it, measured against where the boundary would have sat with nothing favoured at all. On a layout whose keys differ in width that is not the same as the key you see, since the halfway line between a wide key and a narrow one already falls inside the wide one. The keys themselves never move. **Outline the touch areas** draws a thin line around the same edge, which is what your press is judged against. Both are off by default, since the point of the feature is that you don't notice it.
 
 **Animate the touch areas** (off by default) makes that drawing move smoothly: each letter grows or shrinks to its new size instead of jumping on every keystroke, and fades in or out as it gains or loses favour. Only the drawing animates. The areas your presses are judged against change at once, exactly as before. Reduce motion turns it off.
@@ -315,6 +321,8 @@ The drawing follows your typing and nothing else. It disappears for the length o
 | Long-press characters too | Toggle | Off | Words on the keys on |
 
 **Words on the keys** floats a predicted word over the key that would type it next: with `hel` typed, `hello` sits over <KeyCap>L</KeyCap> and `help` over <KeyCap>P</KeyCap>. It only adds to the suggestion strip, never replaces it, and ships off. **Where the words sit** chooses the geometry: above the key without growing the keyboard, in a lane of its own with more room and a taller board, or inside the key sharing its small box with the letter. **How many words** trades quiet for coverage. Low values show only the words the keyboard is confident about and often leave the board empty; high values fill nearly every key that can carry one, and a key too narrow for its word stays bare rather than showing it cramped. **What may appear** limits the kinds of guess allowed on the keys: completions continue the word you're typing, corrections fix it and draw in a different color where the match breaks down, and next words appear over their first letters after a space, before you've typed anything.
+
+<Shot id="reference/settings/typing-words-on-keys" alt="The Words on the keys page." />
 
 **While gliding** asks the same question about a stroke, and it has its own answer because the two surfaces want different things. **Nothing**, the default, leaves the keys bare until you lift. **Other readings** floats the alternatives the decoder is still holding, each over the key that reaches it, so you can steer mid-swipe. **The next word** offers what would follow the word you're drawing, over the key it starts with, so a glide typist can flick it the moment the swipe ends. None of the three changes what appears at the lift: a finished glide always puts the next-word offer on the keys. See [Words on the keys](/typing/words-on-the-keys/#during-a-glide).
 
@@ -358,7 +366,7 @@ Two gestures take a floating word. **Flick up to pick** reads a straight, mostly
 **Convert currencies**' own subtitle ends with your live target currency code instead of describing the setting, so out of the box it reads "…offers the amount in BDT". It updates the moment you change that currency inside the Currency converter tool. The same three calculate/currency/unit toggles are mirrored inside each tool's own Options screen. See [Smart chips](/smart/chips/#options) for where. **Two chips for a sum** swaps a sum's one chip for two: after `2+4`, `=6` adds the answer and `→6` replaces the sum. See [Two chips for a sum](/smart/chips/#two-chips-for-a-sum). Five of the rows above are the phrase-triggered chips: "next friday" offers a date, "will it rain" the forecast, "define serendipity" a dictionary lookup, "in spanish" the translator, and "happy birthday" a GIF search. **Group long numbers** offers a typed run of digits back grouped, so `1234567` gets a chip reading `1,234,567`, and one press types the grouped form; **Grouping style** picks where the separators fall, following the language you're typing in when it's Automatic. **Call or text a contact** turns a typed contact name into a chip that opens the dialer or your messages app for that person; it asks for the contacts permission when you switch it on. **Lines from your notes** offers a line of a note once you type its first words, ten characters and two words at least, and then the line after it. **More line options** can add your clips of two lines or more, list the lines so you can pick one, and let one word or eight characters be enough. See [Lines from your notes](/smart/chips/#lines-from-your-notes). **Repeated text** offers the [Text repeat](/tools/utilities/#repeating-text) tool once the same text has been typed in a row **Chip after this many repeats** times, opened on that text with the count set; the tool's own page decides whether its Insert replaces the typed copies or adds to them. **Keep the text when a chip opens its tool** stops a chip's settings button from removing what you typed (`150 usd`, `calculator`) when it opens the tool. With it off, the first backspace after the tool closes puts that text back, as long as nothing was typed in between.
 
 <PhoneFrame caption="The Smart chips group: the master switch and its per-family toggles.">
-  <Shot id="reference/settings/typing-smart-chips-group" alt="The Smart chips group: the master switch and its four per-family toggles." />
+  <Shot id="reference/settings/typing-smart-chips-group" alt="The Smart chips group: the master switch and its per-family toggles." />
 </PhoneFrame>
 
 Full writeup: [Smart chips](/smart/chips/).
@@ -378,6 +386,8 @@ Full writeup: [Smart chips](/smart/chips/).
 
 **Codes from notifications** is the only row here that needs a grant. Turn it on and you get a disclosure, then the system's notification-listener screen. The **Allow notification access** row is the way back to that screen, and it disappears once access is granted. Turn the toggle off and the keyboard stops reading notifications at once, dropping any code it was holding.
 
+<Shot id="reference/settings/typing-codes" alt="The One-time codes page." />
+
 **Type codes one character at a time** sits outside the enabled block on purpose. It governs how every code is typed, including one tapped from a clipboard chip, which needs no notification access at all.
 
 Full writeup: [One-time codes](/smart/one-time-codes/), and [Permissions](/privacy/permissions/) for the grant itself.
@@ -388,8 +398,8 @@ Full writeup: [One-time codes](/smart/one-time-codes/), and [Permissions](/priva
 
 Gestures is a hub of three pages. Its own list is three rows: **Glide typing**, which carries the glide master switch on the row itself and opens the page of the same name, **Spacebar** and **Flicks and swipes**. Everything that used to sit on one screen of sixty-nine rows is on one of the three.
 
-<PhoneFrame side caption="The Gestures group: the spacebar's Quick swipe and Hold + swipe pickers.">
-  <Shot id="reference/settings/typing-gestures-group" alt="The Gestures group: the spacebar's Quick swipe and Hold + swipe pickers." />
+<PhoneFrame side caption="The Spacebar page: the quick swipe and the press and hold swipe pickers.">
+  <Shot id="reference/settings/typing-gestures-group" alt="The Spacebar page: the quick swipe and the press and hold swipe pickers." />
 </PhoneFrame>
 
 ### Glide typing
@@ -464,6 +474,8 @@ Gestures is a hub of three pages. Its own list is three rows: **Glide typing**, 
 
 While **Two-thumb typing** is on, Glide across the spacebar, Glide over Shift to capitalize, What a pass over Shift capitalizes, Ask when a glide is unclear and its five sub-settings, Pause to pick a letter, Letters to offer and Hold to pick the first letter say "Off while two-thumb typing is on" in place of their usual line. Each of them reads one swipe as a whole word, which two-thumb typing does not do. They stay editable, and the values you set take effect again once two-thumb typing is off. The hint and capital flicks work with both thumbs, so their rows carry no such note.
 
+<Shot id="reference/settings/typing-glide" alt="The Glide typing page, with glide typing on." />
+
 **What a swipe does** is a picker rather than a toggle. It decides what a letter-area swipe means. Its Handwrite option needs the ML Kit handwriting model, so the F-Droid build leaves it out. **Slide to a key** turns a swipe into a way to aim a single key: the key under your finger lights up and shows its preview bubble, the keys you pass over type nothing, and only the key you lift on is typed. Lift outside the keys to type nothing. The glide-only rows (and the trail rows) hide while it is selected. **Extra time for a dot or a cross** is the mirror image of **Delay after typing**. One guards against reading a tap as the start of a glide, the other against reading a tap as a handwriting dot. Only one of the pair is ever on screen, since they hang off different `What a swipe does` choices.
 
 **Ask when a glide is unclear** covers the strokes that have no single right answer. Hold your finger still at the end of one and the closest words appear just above your fingertip. Slide onto one and lift to take it. Lift without choosing and you get the best guess, as before. Sliding to a word does not redraw the stroke, and sliding down away from the words and lifting types nothing at all. Sliding sideways more than a key, touching no word, puts the words away and carries on gliding the same word. A word and its double-letter twin, such as "to" and "too", always count as unclear. It matters most on a fixed Bangla layout, where ক and খ share a key, so a word and its aspirated twin are drawn identically. The five rows under it set **When to ask** (how close a call a stroke has to be, from Near ties to Every pause), **Time to hold still** (the pause before the words appear), **Hold longer to always ask** (a confident stroke still asks after twice the pause), **Words to choose from** (two to five) and **Pick a word and keep gliding** (off by default). With that last one on, sliding onto a word and back down picks it without lifting. Your next word starts where you then stop on a letter. See [When a swipe is a genuine toss-up](/typing/glide-typing/#when-a-swipe-is-a-genuine-toss-up).
@@ -479,6 +491,8 @@ Full writeup: [Glide typing](/typing/glide-typing/) for the glide sub-settings, 
 #### Advanced tuning
 
 A fold further down the Glide typing page, closed until you open it. Every row in it is a weight the glide decoder reads a stroke with, and the whole group is hidden unless glide typing is on and the swipe mode is Type words. Each row keeps its own reset, so nothing here is a one-way door.
+
+<Shot id="reference/settings/typing-glide-tuning" alt="The Advanced tuning sliders of glide typing." />
 
 | Setting | Type | Default | Shown when |
 | --- | --- | --- | --- |
@@ -518,6 +532,8 @@ Full writeup: [Marking a letter as you glide](/typing/glide-typing/#marking-a-le
 | Start over | Action, with a confirm | | always |
 
 The check-up fits **Words a glide can produce** and the decoder's frequency weight to your own swipes. The frequency weight has no row of its own anywhere else: it is set per language, the check-up may lay a fitted value over the language's, and this screen is where that value is shown and reset. Measuring keeps only words, never strokes, and stops at 200 records.
+
+<Shot id="reference/settings/typing-glide-checkup" alt="The Glide check-up page." />
 
 Full writeup: [The glide check-up](/typing/glide-typing/#the-glide-check-up).
 
@@ -566,6 +582,8 @@ Full writeup: [Gestures](/typing/gestures/) for the spacebar drags and the langu
 <SettingsPath path="Typing / Gestures / Flicks and swipes" />
 
 Two groups of its own, Flicks and Other swipes, followed by the groups of gestures you lay over the keys yourself: Multi-finger swipes, Pinch and stretch, Shake the phone, One-finger swipes, Chords with a held key and Swipes on keys.
+
+<Shot id="reference/settings/typing-flicks" alt="The Flicks group on the Flicks and swipes page." />
 
 | Setting | Type | Default | Shown when |
 | --- | --- | --- | --- |
@@ -617,6 +635,8 @@ Full writeup: [Gestures](/typing/gestures/) for the flicks, the edge swipe and t
 | Hold Enter for a new line | Toggle | On |
 
 With this on, holding <KeyCap>Shift</KeyCap> (or pressing it first on a physical keyboard) makes <KeyCap>Enter</KeyCap> insert a line break instead of triggering the field's Send/Go/Search action. Only a shift you pressed yourself counts: auto-capitalize's own shift doesn't arm it, and caps lock is ignored.
+
+<Shot id="reference/settings/typing-enter-key" alt="The Enter key group on the Typing screen." />
 
 It also puts a small second glyph in the Enter key's top right corner, holding whichever of the two the key isn't currently doing: the newline symbol next to a Send icon, and the Send icon next to the newline symbol once Shift is up. The two trade places on the shift rather than one replacing the other. The long press trades with them: with Shift up, holding <KeyCap>Enter</KeyCap> offers the field's action (Send, Go, Search) where it would otherwise offer the line break, and choosing it puts Shift back down.
 

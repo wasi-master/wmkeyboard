@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 Every height, width and gap on WM Keyboard is a slider rather than a fixed number. Shrink the keyboard toward one thumb, split it down the middle for a wide screen, or detach it into a floating panel. Sizing you set for portrait carries to the unfolded shapes by default, landscape starts from its own shorter board, and all three can override any of it, right down to scaling the whole keyboard at once.
 
-<PhoneFrame caption="The Size & position group: key height, key spacing, width and position sliders.">
-  <Shot id="typing/size-position-settings-overview" alt="The Size & position group: key height, key spacing, width and position sliders." />
+<PhoneFrame caption="The Size and position group: resizing by dragging, then the key height, key spacing and bottom padding sliders.">
+  <Shot id="typing/size-position-settings-overview" alt="The Size and position group: resizing by dragging, then the key height, key spacing and bottom padding sliders." />
 </PhoneFrame>
 
 ## Sizing the keys
@@ -22,9 +22,13 @@ Every height, width and gap on WM Keyboard is a slider rather than a fixed numbe
 
 **Resize by dragging**, the first row of the group, skips the sliders altogether. Its **Resize** button opens the test field with the keyboard under it already in [resize mode](/tools/resize/): drag the top edge for height, the middle to raise it off the bottom, the sides for margins, the **Toolbar** chip for the toolbar's own height, and press **Done**. It needs the keyboard test button, so the row is hidden while that button is switched off.
 
+<Shot id="typing/size-spacing-settings" alt="The key height, number row height, bottom row height and toolbar height sliders on the Size and position page." />
+
 <SettingsPath path="Layout & size / Size and position / Key height" />
 
 **Key height** sets the height of every key row and, with it, the overall input height. It's a slider from 24dp to 100dp, default 48dp. The floor was 32dp until 0.6.8; with **Space between rows** turned down as well, the lower floor gets the keyboard as compact as the short boards people bring over from other keyboards. The emoji, clipboard and snippet panels scale with this value too, so a taller keyboard means taller panels.
+
+<Shot id="typing/size-resize-mode" alt="The keyboard in resize mode, with handles on its edges." />
 
 **Bottom row height** gives the spacebar and <KeyCap>Enter</KeyCap> row its own height, independent of the letter rows: a slider from 0dp to 96dp. At 0, the default, it shows "Follow keys" and matches the letter rows. Raise it for an easier-to-hit spacebar without growing the whole keyboard. A custom layout that sets its own row heights ignores this slider.
 
@@ -52,7 +56,11 @@ The size of the labels printed on the keys is a separate slider, **Key label fon
 
 **Keyboard width** shrinks the keyboard horizontally instead of spanning the full screen, from 50% to 100%, default 100%. Below 100%, a **Keyboard position** choice appears (Left, Centre, or Right, with Centre the default) to pick which edge the narrowed keyboard hugs. This is a permanent dock. The slider's own info text calls [one-handed mode](#one-handed-mode) "a quick preset" that "replaces this value while it is on", and it leaves the stored width and position alone.
 
+<Shot id="typing/size-width-settings" alt="The Keyboard width slider set to 80%, with the Keyboard position choice of Left, Centre or Right below it." />
+
 **Left padding** and **Right padding** narrow the keys toward the middle for thumb reach, without docking to one side the way one-handed mode does. Each is a slider from 0% to 30%, default 0%, and both stack on top of keyboard width: the keyboard ends up at width × (1 − left − right) of the screen.
+
+<Shot id="typing/size-position-narrow" alt="A keyboard narrowed to four fifths of the screen." />
 
 Two sliders rather than one so the margins don't have to match. Set them equal for an even margin; set only the left one and the keys slide toward your right thumb without the keyboard docking to that edge.
 
@@ -78,8 +86,8 @@ Each padding is claimed at its own edge before **Keyboard position** gets a say,
 
 <SettingsPath path="Layout & size / Size and position / Per screen" />
 
-<PhoneFrame side caption="Per-screen sizing: Landscape expanded, showing the Keyboard scale slider.">
-  <Shot id="typing/size-position-per-screen" alt="Per-screen sizing: Landscape expanded, showing the Keyboard scale slider." />
+<PhoneFrame side caption="The Landscape page of per-screen sizing, with the Keyboard scale slider at the top.">
+  <Shot id="typing/size-position-per-screen" alt="The Landscape page of per-screen sizing, with the Keyboard scale slider at the top." />
 </PhoneFrame>
 
 Portrait is the base size: everything in the two sections above. Three other screen shapes can each override any of it, namely **Landscape**, **Portrait, unfolded** and **Landscape, unfolded**. Whatever you leave untouched on an override follows portrait, so tuning one shape never means setting up the rest.
@@ -207,7 +215,11 @@ Both of these are shared rules. For a finer answer, each shape under [per-screen
 
 **Floating keyboard** detaches the keyboard from the bottom of the screen into a small, movable panel that hovers over whatever app is open. It's off by default.
 
+<Shot id="typing/floating-settings" alt="The floating keyboard settings, with the handle position and the dock button." />
+
 Portrait and landscape each remember their own answer, the way Gboard does. **Floating keyboard** is the portrait switch and **Floating in landscape** the sideways one, so you can float the keyboard sideways and keep it docked upright: turn the phone and it changes on its own. The **Floating** tool on the toolbar and the panel's dock button change only the orientation the phone is held in. Until you change either one, landscape follows the portrait switch, so a keyboard that already floated before this setting existed still floats both ways.
+
+<Shot id="typing/size-position-halves" alt="The two halves of a split keyboard floating apart from each other." />
 
 Sideways on a phone, Android normally swaps the app for a large text box with a **Done** button while you type, since the keyboard leaves the app so little room. Turn off **Full-screen typing in landscape** to keep the app in view above the keyboard instead, the way it is in portrait. It's on by default, which is what Android does on its own. Some apps turn that text box off themselves, and tablets and unfolded phones never get it. A keyboard the app opened by itself, as some games do, comes up without it too. Since 0.6.10 that keyboard opens at all: before, a game such as Minecraft could only bring it up with the phone upright. **Full-screen typing upright** does the opposite for portrait: Android never uses the text box there, and with this on, every field is typed into it with the phone upright too. It's off by default.
 
@@ -220,6 +232,8 @@ With either one on, two sliders appear: **Floating keyboard width**, 240dp to 50
 - **Resize grip**, drawn as two short diagonal lines rather than a diagonal-arrows icon, deliberately, so it doesn't read as another fullscreen button. Dragging it resizes width and height together, and width tracks your finger directly. With the bar under the keys, drag down to make the panel taller and up to shrink it. With the bar above the keys it runs the other way: drag up to grow the panel and down to shrink it. The panel's top-left corner stays put while you resize, so the panel grows and shrinks from there instead of wandering across the screen.
 
 Making the panel narrower than its default 320dp, or shorter than 100%, shrinks everything in it, not only the keys: the letters and symbols on them, their corner hints and flick hints, key icons such as the arrows, the toolbar's tools and the toolbox. It follows whichever of the two you squeezed more, down to 60%. A panel wider or taller than the default keeps them at their normal size.
+
+<Shot id="typing/size-position-floating-resize" alt="The floating panel at its smallest width: the keys, their letters and the toolbar have all shrunk with it." />
 
 **Move the halves separately** shows up once **Split keyboard** is on as well, and is off by default. With it on, the panel comes apart into its two halves. The handle bar is divided with them: the dock button and a drag pill on the left half, another pill and the resize grip on the right one. Each pill moves its own half, to a different height if you like, and both halves' places are saved and survive rotation. They start out together, where the panel is, so drag either pill to pull them apart.
 
@@ -249,6 +263,8 @@ Touches outside the panel pass straight through to the app underneath, and the k
 <SettingsPath path="Layout & size / One-handed, split and floating / Keep the keyboard on screen" />
 
 **Keep the keyboard on screen** stops the keyboard from closing when the text field goes away. Off by default. With it on, the keyboard stays up after a field loses focus, over screens that have no text field at all, and across app switches, until you close it yourself. It works the same docked or floating: the switch decides whether the keyboard stays, not where it sits.
+
+<Shot id="typing/persistent-setting" alt="The Keep the keyboard on screen setting." />
 
 The point of it is apps that read keys without a text field. A notes app that asks you to press a hotkey combination, a terminal, a game with keyboard controls: normally the keyboard vanishes the moment you leave the text box, so there's no way to send Ctrl+Shift+P from the screen. With this on, the keyboard stays and every key, modifier chords included, reaches the app as a key event. Letters and backspace arrive as key presses too, so plain typing into a fieldless screen works.
 

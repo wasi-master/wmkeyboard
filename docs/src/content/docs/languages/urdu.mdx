@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Urdu ships five layouts. **اردو** is the phonetic *key* arrangement (Urdu letters sitting where the roman letter that sounds like them would be), and it is what you get when you add Urdu. **Urdu phonetic** is the new one (issue [#496](https://github.com/wasi-master/wmkeyboard/issues/496)): a QWERTY grid that turns roman Urdu into the Urdu script as you type, so `aap kaise ho` commits آپ کیسے ہو. **کلیدی تختہ (NLA)** is the national standard keymap, **اردو (four rows)** spreads the letters over four rows, and **اردو T9** is the keypad. This page is mostly about the phonetic one, because it is the one with moving parts.
 
@@ -15,9 +16,13 @@ Urdu ships five layouts. **اردو** is the phonetic *key* arrangement (Urdu le
 
 Add Urdu, open its screen, and tap the **Urdu phonetic** card under **Layouts** to turn it on. Tap the اردو card on the same screen to turn that one off if you don't want both. Then do the one thing that makes the biggest difference: download the Urdu word list from the **Dictionary** row on that screen. Urdu ships no word list inside the app, and the next two sections explain why this layout cares about that more than most.
 
+<Shot id="languages/urdu-screen" alt="The Urdu page, with Urdu phonetic turned on among its layouts." />
+
 ## How it reads what you type
 
 Every key is where it is on the English layout. What you type shows up in the Urdu script in the composing text straight away, with no separate conversion step, and the space commits it. The keys stay left-to-right while the text runs right to left, which is how every roman-key method for an RTL script works.
+
+<Shot id="languages/urdu-phonetic-typing" alt="The word &quot;shukriya&quot; typed on Urdu phonetic, read as Urdu." />
 
 | You type | You get | Why |
 |---|---|---|
@@ -101,6 +106,8 @@ Swiping over this layout draws a romanization, not an Urdu word, so the stroke i
 Backspace inside a word you're still typing removes one roman letter per press, and the Urdu redraws. Over text that's already committed it removes one code point, which on an Urdu word is one letter.
 
 ## Options
+
+<Shot id="languages/urdu-options" alt="The key hints setting on the Urdu page." />
 
 <SettingsPath path="Languages & layouts / اردو · Urdu" />
 

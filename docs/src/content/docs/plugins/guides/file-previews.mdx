@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The keyboard's [file manager](/tools/files/) shows pictures, videos, recordings,
 text, code, PDFs, app packages and zips itself. A plugin can show the rest: a
@@ -26,6 +27,8 @@ One plugin can cover as many file types as it likes: a preview lists every
 extension it reads, and a plugin can declare up to 16 previews and 16 grammars.
 
 ## Declaring a preview
+
+<Shot id="plugins/plugin-file-types" alt="The file types a plugin previews, on its page." />
 
 List each preview in `plugin.json` with the file types it reads, ask for the
 `previews` permission, and draw the file with `@plugin.preview(id)`:

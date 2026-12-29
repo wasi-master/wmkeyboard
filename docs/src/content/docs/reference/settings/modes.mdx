@@ -59,8 +59,8 @@ Every override here defaults to **Inherit** (unset, so the mode falls through to
 | Custom toolbox order | Off, or a toolbox order of its own |
 | Custom symbol sets | Off, or a symbol-set list of its own |
 
-<PhoneFrame side caption="A mode's Custom pinned tools turned on, with its own tool chips and reorder option.">
-  <Shot id="reference/settings/mode-editor-custom-tools" alt="A mode's Custom pinned tools turned on, with its own tool chips and reorder option." />
+<PhoneFrame side caption="A mode's Custom pinned tools turned on, with a chip for each tool under it.">
+  <Shot id="reference/settings/mode-editor-custom-tools" alt="A mode's Custom pinned tools turned on, with a chip for each tool under it." />
 </PhoneFrame>
 
 **Autocorrect**, **Automatic capitals**, **Suggestions**, **Automatic spaces**, **Glide typing** and **Two-thumb typing** are the six typing overrides, and they're why a Coding mode is worth having: a mode that only redressed the keyboard would still correct your identifiers into English words.
@@ -85,8 +85,8 @@ The symbol row itself can switch **Symbol row** to Off for the mode it's showing
 
 ### Activate automatically for
 
-<PhoneFrame side caption="Field-type chips, the field-hint list and the bound app list at the bottom of the mode editor.">
-  <Shot id="reference/settings/mode-editor-activation" alt="Field-type chips and the bound app list at the bottom of the mode editor." />
+<PhoneFrame side caption="What turns a mode on, in the mode editor: the field types, the field hints, and the start of the list of apps.">
+  <Shot id="reference/settings/mode-editor-activation" alt="What turns a mode on, in the mode editor: the field types, the field hints, and the start of the list of apps." />
 </PhoneFrame>
 
 **Field types** is a row of chips for the ten kinds a mode can match: Password, Email, URL, Number, Phone, Text, Notification replies, Multi-line text, Single-line text, No suggestions.
@@ -148,6 +148,8 @@ This choice sits at the top of the modes list screen and covers every mode at on
 <SettingsPath path="Advanced / Keyboard modes / Rearrange tools / Drags edit the active mode" />
 
 This toggle sits in the **Rearrange tools** group at the foot of the modes list screen rather than inside an editor. It governs what happens when you drag a tool on the keyboard itself while a mode with its own pinned tools or toolbox order is active. The whole group is absent from the screen while **Use modes** is off, since no mode is active to receive the drag.
+
+<Shot id="reference/settings/modes-rearrange" alt="The Rearrange tools group on the Keyboard modes screen." />
 
 **Drags edit the active mode** is on by default. It sends that drag into the currently active mode, so the rearrangement sticks for apps that resolve to that mode, and every other app keeps its own arrangement. Turn it off and drags edit the global tool order instead. If the active mode still prescribes its own list, that list keeps winning on screen, since a mode's fixed list applies on every redraw. A mode with no pinned tools or toolbox order of its own is unaffected either way, because there's nothing for it to own.
 

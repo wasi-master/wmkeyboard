@@ -27,6 +27,8 @@ The same actions, with translation and the AI actions beside them, are also in t
 
 Turn on **Selection actions**. Select some text in any app. The bar appears while the selection is live and goes away when you clear it.
 
+<Shot id="smart/selection-actions-screen" alt="The Selection actions screen, with where the bar appears and what it shows." />
+
 To switch it on and off without opening settings, add the **Selection actions** tool to your toolbar. One tap flips the same switch, and a message says which way it went. Text that is already selected gets its bar straight away.
 
 ## In any app's selection menu
@@ -69,6 +71,8 @@ The group **In other apps' selection menus** has a switch for each entry the key
 | Look up | Look up in the selection menu | On |
 
 Ask AI and Look up are the same switches as on the [AI tool](/tools/ai/#options) and [Look up](/tools/look-up/#options) pages, repeated here so all four sit in one place. Turning a switch off takes its entry out of every app's menu. Turning off the Translate or AI tool takes their entries out too. These switches do not depend on **Selection actions** at the top of the screen, which is the keyboard's own bar.
+
+<Shot id="smart/selection-actions-list" alt="The list of selection actions, grouped, each with a switch." />
 
 ### Choosing the buttons on the sheet
 
@@ -182,7 +186,11 @@ Three toggles: **Aa** matches case, **[ab]** matches whole words only (in any sc
 
 With two or more lines selected, four chips appear. **Sort** puts them in order, digits compared as numbers so `item2` comes before `item10`; sort a list that is already in order and it turns the other way round. **Unique** drops repeated lines. **Number** puts `1.`, `2.`, `3.` in front of each line, and **Bullets** a bullet. **Check boxes** puts `☐` in front of each line, a list to tick off. All three are toggles: a list that already has the prefix on every line loses it, and any one converts into the others, so a bulleted list becomes a numbered one in a tap. A ticked box (`☑`, `✅`) and a Markdown task box (`- [ ]`, `[x]`) count as boxes already.
 
+<Shot id="smart/selection-actions-lines" alt="The actions that work on lines in the list of selection actions." />
+
 **Move up** and **Move down** swap the lines your selection touches with the line above or below, and the selection goes with them, so pressing again keeps moving them. They work on one line as well as several, which is how a single item in a list changes places with its neighbour. Both are off to start with; turn them on under Actions.
+
+<Shot id="smart/selection-actions-lines-bar" alt="Three selected lines, with the actions that sort and tidy lines on the bar." />
 
 ## Format
 
@@ -270,6 +278,8 @@ A plugin's script sees the selected text only when you tap its button, and never
 
 **Own row** is the default. The bar gets a row of its own above the keys, which arrives with the selection and leaves with it. The keyboard is one row taller while it is there, and the app is asked to scroll the selected line back into view as the row opens, so the text you are working on does not end up behind the keyboard. That row is reorderable like any other under [Rows & bars](/reference/settings/rows/), so you can put it above or below the suggestion strip. While a panel such as Clipboard or Emoji is open, the row stays away: text selected under an open panel no longer makes the keyboard grow, and the row arrives when the panel closes.
 
+<Shot id="smart/selection-actions-strip" alt="A selected word, with its actions on the suggestion strip." />
+
 **Suggestion strip** puts the actions over the strip instead, which costs no height at all. There are no word suggestions to show while text is selected, so the strip has nothing to give up. With a panel open the strip goes back to the toolbar, because the arrow on that row is how you get out of the panel.
 
 ## Options
@@ -293,6 +303,8 @@ A plugin's script sees the selected text only when you tap its button, and never
 | WM Translate in the selection menu | Toggle | Off |
 
 **Indic script converter** and **Plain letters are read as** (since 0.6.8) are listed while Convert script is on. The first shows whether vidyut-lipi's library is on the phone and has **Download** while it is not. The second picks the romanisation a selection of plain letters is read as on the Sanskrit keyboard: ITRANS (the default), Harvard-Kyoto, SLP1, Velthuis, WX or Baraha.
+
+<Shot id="smart/selection-actions-icons" alt="The Icon only screen, where a button on the bar can lose its name." />
 
 **Show how much is selected** (since 0.6.8) puts the number of characters you selected, spaces included, at the start of the bar, so you can see how long a piece of text is without copying it to count. An emoji counts as one.
 

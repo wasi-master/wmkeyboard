@@ -30,6 +30,8 @@ Your layouts and Import and export are on the hub itself. Under them is one grou
 
 One row per layout you've made or installed yourself, each subtitled with the dictionary it types with, for example "Types with the English · QWERTY dictionary". The switch on a row turns the layout on or off; a tap anywhere else on the row opens it in the [layout editor](/reference/settings/keymaps/#editing-a-layout). A layout installed from an add-on repository is the exception: its row is a switch only, since the next update of the add-on would throw an edit away. It's your own layouts specifically: an edited copy of a shipped layout stays attached to its original language instead of showing here twice, and a secondary layout is left out too, since it can't be switched on at all. Turning one on is gated on it validating; switching one off never is. On a fresh install, with nothing of your own yet, the group isn't shown.
 
+<Shot id="reference/settings/layout-your-layouts" alt="The Your layouts group on the Layout & size screen." />
+
 Under the group, in a group of its own so the rows don't read as parts of the layout above them, a **Key layouts** row opens <SettingsPath path="Layout & size / Key layouts" />, documented in full on [Custom layouts & the layout editor](/languages/custom-layouts/). Its subtitle reads "Make your own key grid, or start from a built-in one" before you've built anything, and "Edit, add and delete layouts" after. **Panel layouts** opens <SettingsPath path="Layout & size / Panel layouts" />, the shared grids of the emoji, clipboard, text editing and other panels (see [Panel layouts](/languages/custom-layouts/#panel-layouts)). A **Download more** row comes last. It opens the add-on screen filtered to layouts, which lists the add-on repositories and the community repository together, so layouts other people shared are found there too.
 
 :::note[Two "Your layouts" groups]
@@ -66,6 +68,8 @@ What each import asks before it adds anything is described on [Key layouts](/ref
 
 **Number row** adds a dedicated 1–0 row above the letters, so digits don't need a long-press. It's on out of the box on every device, phones included. Turning it on drops the top row's digit long-press alternate, which is redundant once the row exists. The sub-settings only appear once Number row is on. **Number row height** sizes the digit row independently of the letter keys. **Hints on the number row** turns off the small corner symbols on the digit keys alone, for a cleaner row, and leaves the hints on every other key as **Press and hold hints** has them. **Symbols on shift** swaps the row to `= \ < > [ ] { } | ~` while <KeyCap>Shift</KeyCap> is held, instead of showing digits. A tap of Shift, or the automatic capital at a sentence start, leaves the digits in place. **Number row in symbols** keeps the digit row on the ?123 layer too, and turning it off shrinks the keyboard by a row there. **Symbol row on number pads** keeps that same row over the keypad you get in a number, phone, date or time field, where it carries symbols rather than a second set of digits: `+ * # , ; ( ) - / .` on a phone field, `+ - * / = ( ) % : .` on the others. Turn it off for the bare keypad, one row shorter; the digit row over the letters is untouched either way.
 
+<Shot id="reference/settings/layout-number-row" alt="The Number row settings, with the row on." />
+
 **Number row keys** sets the row's keys once, for every layout and every language. It opens the row drawn as keys: tap one to change it with the same settings a key in the [layout editor](/reference/settings/keymaps/#the-rows-around-the-grid) has, hold and drag one to move it, and use **Add a key to this row** for more. **Edit as JSON** shows the row as a list of keys, in the same format a layout's `numberRow` takes, so a row copied out of a layout's JSON pastes straight in. **Use the built-in row** puts the digits back. Every change saves as you make it, and changes made quickly one after another all stick. The row stands in for the digits above the letters, the symbols and an authored Fn layer; the second symbols page keeps its arrows and comparison signs. A layout that has its own number row (set in its layout editor, or brought in by an imported file) keeps that one, so the keyboard-wide row fills in only where a layout has none. Symbols on shift and the symbol row on number pads still take the row's place when they apply.
 
 The tablet heights in the table are what you get until you touch the slider. Set it yourself and your value applies on every device. See [On a tablet](/typing/size-position/#on-a-tablet). If you want the digit row on some screen shapes but not others (landscape is the usual one), Per-screen sizing below has its own **Number row** toggle per shape.
@@ -86,6 +90,8 @@ See [Number row and numerals](/typing/basics/#number-row-and-numerals) for the f
 
 **Arrow keys row** adds a row of four arrow keys under the spacebar, so you can move the cursor without a toolbar tool or a drag on the spacebar. Each key sends a real arrow key press, and holding one keeps moving the cursor. The row shows on every layer except a secondary layout, which stays exactly as its author built it. It takes the height of the number row (the **Number row height** slider above, or a screen shape's own override), so the resize handle and one-handed mode scale it with the rest of the keyboard, and the keyboard grows by that much. **Arrow row height** gives the row a fixed height of its own instead, shorter or taller than the number row; slide it back to the bottom stop, **Same as number row**, to have it follow the number row again. **Arrow keys on top** and **Arrow order** appear once the row is on. **Arrow keys on top** moves the row to the top of the keyboard, above the number row when that's on, with the same keys, order and height. **Arrow order** has handles you drag to put the four keys in the order you want, left to right. **Arrow keys row keys** sets the row's keys once, for every layout and every language, on the same kind of screen as **Number row keys**: any key can go on it, such as Word left or a second Shift, and **Edit as JSON** takes the format a layout's `arrowRow` uses. While the row is your own, **Arrow order** is hidden, since the order is the row's; **Use the built-in row** brings the four arrows and the order list back. A layout can also put keys of its own on the row, and those win on that layout: the [layout editor](/reference/settings/keymaps/#the-rows-around-the-grid) draws the row in the same place the keyboard does while it's on, and editing a key there gives that layer its own row.
 
+<Shot id="reference/settings/layout-arrow-row" alt="The Arrow keys row settings, with the row on." />
+
 ### Symbols layer
 
 <SettingsPath path="Layout & size / Symbols layer" />
@@ -103,6 +109,8 @@ See [Number row and numerals](/typing/basics/#number-row-and-numerals) for the f
 | Type brackets as written | Toggle | On / Off | Off |
 
 **Symbols page** picks the page <KeyCap>?123</KeyCap> opens. **Standard** is a row of digits over two rows of symbols. **Number pad** is the arrangement SwiftKey uses: the digits on the right in a phone keypad's 1-2-3 order, and the common symbols in narrow columns to their left. On it, <KeyCap>{'{&='}</KeyCap> opens the second symbols page, which is the same under both choices. The currency key shows your language's or region's currency, as on the standard page, so a phone in Britain gets £. A layout with its own symbols page, written in the [layout editor](/reference/settings/keymaps/) or brought in with an imported file, keeps it; the choice only changes the page every other layout borrows. Editing the symbols layer of such a layout starts from the page you picked here.
+
+<Shot id="reference/settings/layout-symbols" alt="The Symbols layer settings." />
 
 The number pad page already has every digit, so the number row is not shown over it, and the **1234 key** and **Text editing key** from Bottom-row keys are left off it. The same goes for any symbols page of your own that holds all ten digits below its top row.
 
@@ -136,11 +144,15 @@ Only single-character keys count, so a `.com` key or an emoticon key never trigg
 
 **Type native digits in** controls where a language's native digit glyphs get committed, not which glyphs it uses. That per-language picker (Auto, or a forced script like Arabic-Indic or Bengali) lives on each language's own screen under [Languages](/languages/overview/). **Text fields**, the default, keeps plain 0–9 in number, phone, date and time fields so they stay machine-readable, and types native digits everywhere else. **Everywhere** commits native digits in those fields too. **Display only** draws the native glyphs on the keys but always inserts 0–9.
 
+<Shot id="reference/settings/layout-numerals" alt="The Numerals settings." />
+
 ### Size and position
 
 <SettingsPath path="Layout & size / Size and position" />
 
 At the Simple settings depth this page shows **Resize by dragging**, **Key height** and **Bottom padding**. The rest are behind each group's **more settings** row, or set the depth under About › App to have them in place. A setting you reach from a link or search stays on the page until you leave it, whatever the depth.
+
+<Shot id="reference/settings/layout-size" alt="The size and position sliders." />
 
 | Setting | Control | Range | Default |
 |---|---|---|---|
@@ -203,8 +215,8 @@ The last two are gates rather than switches: one-handed mode and split stay one 
 
 A **Follow portrait again** row appears at the bottom of the editor once any field is set, clearing the whole override back to "Follows portrait" in one tap. On landscape that returns the shape to its own defaults rather than to your portrait numbers.
 
-<PhoneFrame side caption="A Per-screen sizing row expanded, with Keyboard scale and the other override sliders.">
-  <Shot id="reference/settings/layout-per-screen-editor" alt="A Per-screen sizing row expanded, with Keyboard scale and the other override sliders." />
+<PhoneFrame side caption="The Landscape page, with Keyboard scale and the other sizes this screen shape can have of its own.">
+  <Shot id="reference/settings/layout-per-screen-editor" alt="The Landscape page, with Keyboard scale and the other sizes this screen shape can have of its own." />
 </PhoneFrame>
 
 **Keyboard scale** has no portrait equivalent. It's a whole-keyboard multiplier that only exists on these three override shapes. It earns its keep on a foldable, whose roomy inner display often wants a smaller keyboard than the cover screen. **Font size** here is the same field as **Key label font size** under [Appearance settings](/reference/settings/appearance/). This screen doesn't own it, but you can still give it a different value per screen shape from here. **Number row** is the one override that isn't a number, and landscape is what it's for: least room for a sixth row, most need for the keys under it.
@@ -274,8 +286,8 @@ Full detail on all three (plus the floating panel's drag pill and resize grip) i
 | Keep the 🌐 key in one place | Toggle | On |
 | Ignore 🌐 right after typing | Slider, Off or 50–1000 ms | Off |
 
-<PhoneFrame side caption="The Bottom-row keys group: Comma key opens emoji and Emoji key instead of the globe key.">
-  <Shot id="reference/settings/layout-bottom-row-keys" alt="The Bottom-row keys group: Comma key opens emoji and Emoji key instead of the globe key." />
+<PhoneFrame side caption="The Bottom row keys page, with Comma key opens emoji marked.">
+  <Shot id="reference/settings/layout-bottom-row-keys" alt="The Bottom row keys page, with Comma key opens emoji marked." />
 </PhoneFrame>
 
 **Emoji key instead of 🌐** is on by default. The bottom-row <KeyCap>🌐</KeyCap> key opens the emoji panel instead of switching language, and language switching moves to a spacebar swipe (Language, by default). **Key in place of 🌐** picks what that key opens: the emoji panel, or any tool, such as Stickers, Clipboard or Translate, whose icon the key then wears. **Comma key opens emoji** takes over the comma key the same way, with comma demoted to a long-press alternate. Turning it on also removes the emoji tool from the toolbar, since the key is meant to replace it. Both also act on a layout that keeps its own bottom row, such as the Japanese flick pad or a layer with **Keep this bottom row as it is here** on: the key opens emoji in its own place and nothing moves. The first time one of those layouts shows its own 🌐 key as the emoji key, and you have another layout to switch to, the keyboard says so once, with the way to keep the 🌐 key.

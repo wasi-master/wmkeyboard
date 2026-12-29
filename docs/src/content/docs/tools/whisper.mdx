@@ -74,8 +74,8 @@ The Hinglish model writes Hindi the way Hinglish is typed, in Latin letters, and
 
 Hebrew (ivrit.ai), Yiddish, Chinese (BELLE), Korean, Swiss German and a few other languages have whisper.cpp models of their own, but only as unquantized 1.6 GB files. They aren't in the catalog. You can still [import](#your-own-whispercpp-models) one if your phone has the memory.
 
-<PhoneFrame side caption="The model catalog, with a row of size filter chips over the list.">
-<Shot id="tools/whisper-catalog" alt="Model catalog with size and language filters, grouped by tier." />
+<PhoneFrame side caption="The Whisper model catalog: a chip for each size, then the models.">
+<Shot id="tools/whisper-catalog" alt="The Whisper model catalog: a chip for each size, then the models." />
 </PhoneFrame>
 
 The screen is four sections in a row: the per-language routing list, then **Your voice models**, then a short **Suggested for your languages** shortlist, then a collapsed browse section holding everything else. Browse carries one filter, a chip per size, and it splits what's left into the models that take any language and the ones locked to a single one. Each row wears its size, how many languages it covers, and its download size as small chips. Small is the only model carrying a Recommended badge: the whisper.cpp one where it runs, else the LiteRT one.
@@ -165,6 +165,8 @@ Nine of the 10 multilingual models support translation. Turbo doesn't, because l
 ### Running on the GPU
 
 **Compute** decides where the whisper.cpp models run. The LiteRT models run on the processor (CPU), whatever it says; Whisper Tiny (LiteRT) has an [NPU build](#on-the-npu) on some phones instead.
+
+<Shot id="tools/whisper-compute" alt="The Compute group on Whisper's screen, which picks what the models run on." />
 
 - **Automatic** *(default)*: **GPU + CPU** for Base, Small and other 8-bit models on a phone with a Snapdragon chip (an Adreno GPU). Tiny stays on the CPU, which reads a phrase about as fast as the GPU takes to get going, and so do the 5-bit models. Other GPUs are used only when you pick **GPU**.
 - **CPU**: always the processor.

@@ -11,6 +11,7 @@ sidebar:
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 Three camera-driven tools live under one Scanners group. **Text scan (OCR)** reads printed words into your field. **QR and barcode scanner** decodes a code and inserts or opens its value. **Document scanner** captures a paper document as a cropped, cleaned-up image. All three are in every build. On F-Droid's, text scan reads with PaddleOCR alone, the QR scanner with zxing-cpp, and the document scanner is the built-in one. The QR scanner reads with Google ML Kit or zxing-cpp; text scan reads with ML Kit, PaddleOCR or Tesseract, depending on the language. The document scanner uses Google's scanner where Google Play services can run it and the keyboard's own everywhere else.
 
@@ -35,6 +36,8 @@ Three engines read the text on your device, and a fourth, which you set up yours
 
 All four are rows of one list, **Readers** on the OCR tool's page, the same kind of [provider list](/tools/providers/) the translate and search tools keep. Before 0.6.8 the engine was a separate **Text recognition** setting above an online list that only counted with it on Online model. Now the first row that is on reads: **On this phone** is the automatic choice described below, **ML Kit** and **Tesseract** each read with that engine alone, and a vision model or a Rens server first means the photo goes online. Drag a row to the top to change the reader, and switch a row off to skip it. The online readers stand in for each other in the list's order, or are picked in the panel when the list is set to pick. A list saved before 0.6.8 holds only the online readers and keeps reading the way it did until you add a phone row to it.
 
+<Shot id="tools/scanner-readers" alt="The Text scan tool's page with its list of readers." />
+
 With **On this phone** first (the default, called **Automatic** before), every script ML Kit reads goes to ML Kit, Chinese and Japanese go to PaddleOCR where ML Kit can't read them, and every other script reads with Tesseract. So on a phone with Google Play services, Chinese, Japanese, Korean and Devanagari text reads with ML Kit. On a phone without it, Chinese and Japanese read with PaddleOCR and Korean and Devanagari with Tesseract. If you downloaded Tesseract's Chinese or Japanese data before PaddleOCR came, the scanner keeps reading with it until PaddleOCR's download is on your device too. The scanner reads in the language you're typing in when you open it. If you've turned on more than one language, a chip at the bottom left of the viewfinder names the text's language, and tapping it steps to the next one without switching your keyboard. All your languages that read the same way share one stop on the chip: on Automatic, every Latin-script language is one stop.
 
 On the F-Droid build, the list offers only **On this phone** and the online readers. Automatic reads Chinese, Japanese and every Latin-script language with PaddleOCR, so they all share one stop on the chip. A language in any other script, Bangla or Russian for example, shows a message in place of the viewfinder saying that nothing on the phone reads it, and reads only with Online model.
@@ -46,7 +49,7 @@ The first time you scan in a language that needs Tesseract or PaddleOCR data, th
 After a capture, the recognized words appear as tappable chips grouped by line:
 
 <PhoneFrame caption="OCR result: recognized words as chips, grouped by line, ready to copy or insert.">
-  {/* shot: tools/ocr-result-chips */}
+  <Shot id="tools/ocr-result-chips" alt="OCR result: recognized words as chips, grouped by line, ready to copy or insert." />
 </PhoneFrame>
 
 - With **Start with everything selected** on (the default), every word starts selected and tapping a chip deselects it, so you can trim the capture down to what you need. Turn it off and chips start empty, so you tap to pick words one at a time instead.
@@ -107,6 +110,8 @@ All three scanners have their own settings screen, and all three start with the 
 
 <SettingsPath path="Tools / QR and barcode scanner / Options" />
 
+<Shot id="tools/scanner-qr-options" alt="The QR scanner's options, with the switch that types a code at once ringed." />
+
 - **Read codes with zxing-cpp**: off by default, and shown only where ML Kit's reader can run. Decodes with the open-source reader instead; see [which reader decodes codes](#which-reader-decodes-codes). The caption above the rows names the reader in use.
 - **Insert automatically**: off by default. With it on, the scanned code's text types into your field the instant it's spotted, with no confirm tap.
 - **Keep scans in clipboard history** (from the next version after 0.6.9rc1): off by default. Saves each scanned code as a clip tagged `#scan`; see [codes you scanned before](#codes-you-scanned-before).
@@ -131,6 +136,8 @@ With **Text recognition** on **Online model**, an **Online text reader** group a
 - **Rens**, the address of a Rens server, your own or [a public one](https://git.maid.zone/stuff/rens#instances). Rens passes the photo to Google Lens and sends back the text Lens found. It strips the photo's metadata and gives it a random name first, and Google sees the server, not your phone. **Test** checks that the address is a Rens server without sending a photo.
 
 A reader that was set up before the list existed is in it already, as **Your vision model**.
+
+<Shot id="tools/scanner-online-reader" alt="The screen of the vision model reader, with its address, its key and its model." />
 
 Each scan sends the photo, scaled down to 1600 pixels on its longer side. A vision model gets a request to write out exactly the text in it and nothing else; Rens gets the photo the way its own web page sends it. The text comes back as the same word chips the other engines give. A paid service may charge for each scan. With no reader on, the panel says so after the shutter, and an error from the reader, such as a wrong key or a model that can't read images, shows as a message rather than as "No text found". Every scan shows in the [network activity log](/privacy/network-activity/) as **Scan text, online**.
 
@@ -164,6 +171,8 @@ The built-in scanner needs its library, about 2.5 MB. Builds that don't carry it
 Each page is inserted exactly like a Camera-tool photo, sent to the field one page at a time: straight away from the keyboard, or once you're back in your app from the full-screen scanners.
 
 <SettingsPath path="Tools / Document scanner / Options" />
+
+<Shot id="tools/scanner-document-options" alt="The Document scanner's options in the settings app." />
 
 - **Use the built-in scanner**: off by default, and shown only where Google's scanner can run. Scans with the keyboard's own scanner instead.
 - **Scan in the keyboard**: on by default, and shown whenever the built-in scanner is the one in use. It opens in place of the keys. Off, it opens full screen as its own screen. It also opens full screen while Paperless-ngx is set to **Ask each time**, because the scan card below needs a screen of its own.

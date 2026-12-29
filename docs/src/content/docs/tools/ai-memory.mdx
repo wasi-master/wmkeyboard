@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 <SettingsPath path="AI / Memory" />
 
@@ -26,6 +27,8 @@ Some things are never kept, whatever the model tries. A line that looks like a p
 ## Which models get it
 
 <SettingsPath path="AI / Memory / Use with cloud models" />
+
+<Shot id="tools/ai-memory-screen" alt="The Memory screen: its switches on top and the three facts it keeps under them." />
 
 - **A model on your phone** always gets memory while **Remember things about me** is on. Nothing leaves the phone.
 - **A cloud or self-hosted service** gets it only when you also turn on **Use with cloud models**, which is off to start with. With it on, the facts picked for a request go to that service with the request, and its chats can save new facts. With it off, a chat with that service neither sees nor saves memory.

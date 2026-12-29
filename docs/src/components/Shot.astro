@@ -14,9 +14,11 @@
  *
  * `id` is the manifest id; the pair lives at
  * src/assets/screens/<id>.light.webp and <id>.dark.webp (rendered by
- * docs/screenshots/finish.py). Both are served as AVIF, then WebP, then JPEG
- * for browsers that read neither, at two widths so a phone-width frame never
- * downloads the full capture. Each keeps starlight-image-zoom's zoom.
+ * docs/screenshots/finish.py). Both are served as WebP at two widths, so a
+ * phone-width frame never downloads the full capture. WebP alone, because the
+ * host stops a build at 20 minutes and there are over a thousand shots: AVIF
+ * and a JPEG fallback for each took most of that. Each keeps
+ * starlight-image-zoom's zoom.
  *
  * Both images load (lazily): a theme switch that first went blank while the
  * other one fetched would read as broken.
@@ -39,8 +41,8 @@ const dark = images[`/src/assets/screens/${id}.dark.webp`]?.default;
 if (!light) throw new Error(`Shot: no src/assets/screens/${id}.light.webp`);
 
 const picture = {
-	formats: ['avif', 'webp'] as const,
-	fallbackFormat: 'jpg' as const,
+	formats: [],
+	fallbackFormat: 'webp' as const,
 	widths: [540, 1080],
 	sizes: '(max-width: 30rem) 80vw, 20rem',
 	quality: 'high' as const,

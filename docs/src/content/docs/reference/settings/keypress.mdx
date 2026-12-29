@@ -72,6 +72,8 @@ Two of the per-event rows are odd ones out. **Click on key repeat** has nothing 
 
 **Sound style** is one list. Click and Standard come from the device's own system sound pack; Pop, Thock and Chime are synthesized in-app and sound identical on every device. Your installed sounds and packs follow, each with a bin to delete it, and pressing any of these rows picks the sound and plays it. The tick marks the one in use.
 
+<Shot id="reference/settings/keypress-sound" alt="The key press sound settings, with the sound on." />
+
 **Volume follows** picks which of the phone's volume sliders key sounds ride on, and **Sound volume** is a share of that slider. System is what the stock keyboard uses: Android's touch-sound stream, which many phones tie to the ringer and some give a slider of their own. If that's too loud even with Sound volume at 5%, pick Notification volume and turn the notification slider down; key sounds then also go quiet under Do Not Disturb. Media volume puts them on the music slider instead. For Click and Standard on the other two sliders, the keyboard plays the device's own click file directly; a phone that keeps that file somewhere unusual plays it on the system slider as before.
 
 Past 100%, **Sound volume** plays a sound louder than its file, up to twice as loud, for files recorded too quietly; the loudest parts are softened rather than clipped. The louder copy is made in the background the first time it's needed, so the first press or two play at 100%, and before the first unlock after a restart it isn't made at all. **Pitch variation** plays each press a random step higher or lower, up to the amount set, so one recording doesn't sound the same hundreds of times in a row. Both work with every style; for Click and Standard the keyboard plays the device's own click file itself, as it does for the other two sliders.
@@ -113,6 +115,8 @@ A theme can carry a key sound of its own, and where it does, it wins over everyt
 
 **Minimum preview duration** (called **Minimum popup duration** up to 0.6.9) keeps the preview bubble visible for at least that long, counted from the press, so a fast tap doesn't flash it for a single frame. Hold the key longer than that and the bubble goes as you let go. The default was 140 ms up to 0.6.9, which left the bubble up for a moment after an ordinary tap; a value you set yourself is kept. The bubble also has a ceiling of 750 ms from the press, a safety cap that hides a bubble stranded on screen when the release event is dropped under UI lag. Neither applies to the popup a press and hold opens, which stays until you lift your finger. That cap used to be a slider; it has no row now, since there was never a reason to move it, and a value set on it before is still honoured. **Popup grows out of the key** (called **Popup on key** up to 0.6.8) switches between two looks: the bubble growing up out of the pressed key (the stock-keyboard look), or a compact bubble floating above your fingertip with a gap.
 
+<Shot id="reference/settings/keypress-popup" alt="The Key popup settings." />
+
 **Popup height** looks like one slider, but it stores a value per bubble style, because the two want very different numbers. An on-key bubble is measured from the bottom of the key it covers, so most of its height goes on climbing back out from under your finger. A floating bubble already starts above the key. Flip **Popup grows out of the key** and the slider shows the other style's height. A drag in one mode never resizes the other. A theme can carry its own pair of popup heights too, and when it sets one for the style in use the theme wins; the row then says so and stops responding until the theme lets go. An on-key bubble is never drawn shorter than the key plus its label, whatever this slider or a theme asks for, because a bubble that stops under your finger is a bubble you never see.
 
 **Preview distance above key** and **Popup sideways shift** place the floating bubble, and appear only while **Popup grows out of the key** is off. Up to 0.6.9 the distance was called **Popup distance above key**; it never moved the popup a press and hold opens, which has its own slider under [Alternate keys](#alternate-keys). The distance is how far above the pressed key the bubble sits. Raise it when your finger covers the bubble, which is the usual complaint about the floating style, and the keyboard makes the same amount of extra room above the top row so a bubble there is still drawn in full. The sideways shift moves the bubble left (a negative value) or right (a positive value) of the key, which gets it out from behind the hand that holds the phone. It's a screen-space shift rather than a start-relative one, because it's about your hand and not about the script, so an RTL layout doesn't mirror it. Near the edge of the keyboard the bubble stops at the edge instead of leaving the screen.
@@ -140,8 +144,8 @@ A decoration: what you type floats up out of the keyboard and fades. **Correctio
 
 **Copies per key press** sends more than one copy of each character up from its key, one shortly after another, so a single press looks like several. The key still types once, and a finished word still rises only once.
 
-<PhoneFrame side caption="Key popup and Timing groups, mid-screen.">
-  <Shot id="reference/settings/keypress-popup-timing" alt="Key popup and Timing groups, mid-screen." />
+<PhoneFrame side caption="Further down the Key popup page, with the Popup font size slider marked.">
+  <Shot id="reference/settings/keypress-popup-timing" alt="Further down the Key popup page, with the Popup font size slider marked." />
 </PhoneFrame>
 
 ### Delete keys
@@ -168,6 +172,8 @@ A decoration: what you type floats up out of the keyboard and fades. **Correctio
 
 A leftward drag on <KeyCap>⌫</KeyCap> deletes more than the one character a press does, and **Swipe deletes** sets what one step of it takes off. **Word delete distance** is how far you drag before the first word goes, with later words coming off faster on a fixed curve, so that one number tunes the whole gesture; **Character delete distance** is the flat cost of one character, with no curve. **Show what you will delete** makes the swipe select the text and delete it when you lift your finger, so a swipe that went too far can be dragged back. **Swipe selects instead of deleting** (since 0.6.8) keeps the selection when you lift instead of deleting it: press <KeyCap>⌫</KeyCap> to delete it, type over it, or use the selection tools on it.
 
+<Shot id="reference/settings/keypress-delete-keys" alt="The Delete keys settings." />
+
 **Swipe up to clear all** selects everything in the text box when you swipe straight up on <KeyCap>⌫</KeyCap>, and deletes it when you lift. Bring your finger back down first and nothing is deleted. See [Swiping up to clear everything](/typing/gestures/#swiping-up-to-clear-everything).
 
 **Swipe up or down to delete lines** makes a swipe up on <KeyCap>⌫</KeyCap> delete back to the start of the line, or the whole line above when the cursor is at a line's start, and a swipe down delete to the end of the line, then the line below. With **Show what you will delete** on, the lines are selected first, one more for each further 32&nbsp;dp your finger goes out, and the lift deletes them. With it off, a swipe held out repeats a line at a time, at four times the **Word delete interval** (0.4 seconds at the fastest). **Swipe up deletes lines** and **Swipe down deletes lines** turn either direction off on its own. **Swipe up to clear all** keeps the swipe up when both are on.
@@ -185,6 +191,8 @@ What the first press after a paste deletes is set on the Clipboard screen, not h
 <SettingsPath path="Key press / Alternate keys" />
 
 This group is about the press-and-hold popup, not the preview bubble above it. The two are different popups and they size separately.
+
+<Shot id="reference/settings/keypress-alternates" alt="The Alternate keys settings." />
 
 | Setting | Control | Options / range | Default |
 |---|---|---|---|
@@ -252,6 +260,8 @@ With **Choose without lifting** on, a slide steers the highlight from where your
 
 **Press and hold delay** is how long you hold a key before its alternates popup (accents, digits, symbols) appears. **Use Android's hold delay** makes holds wait as long as Android's own touch and hold delay (Settings → Accessibility) instead, and the slider then shows that value and stays put. A change made in Android's settings reaches the keyboard the next time any setting changes or the keyboard restarts. **Multi-tap pause** is how long a key that cycles on repeated taps, such as the 천지인 consonants, the T9 keypads and the <KeyCap>.,?!</KeyCap> key, waits for the next tap. Within it a tap swaps the letter; after it the tap starts afresh. Below the default, the popup also grows out of its key faster. For a key's hint with no wait at all, turn on [Swipe down to type the hint](/typing/gestures/). **Time before a key repeats** is the separate wait before a held <KeyCap>⌫</KeyCap> or <KeyCap>Space</KeyCap> starts repeating. The two used to share one number, so slowing down accent popups for a tremor slowed down backspace with it. The same wait covers any key you turned **Repeat while held** on in the [key layout editor](/reference/settings/keymaps/#a-keys-settings).
 
+<Shot id="reference/settings/keypress-timing" alt="The Timing sliders." />
+
 The repeat interval is two sliders, because delete and space are held for opposite reasons. **Delete repeat interval** sets how fast a held <KeyCap>⌫</KeyCap> clears text, and faster is usually better. **Space repeat interval** does the same for a held <KeyCap>Space</KeyCap>. A runaway row of spaces has to be undone afterwards, so that one is worth setting slower, and it ships slower: delete at 50 ms, space at 100 ms.
 
 **Holding delete clears words** changes what the repeat takes: one whole word per tick instead of one letter, on <KeyCap>⌫</KeyCap> and <KeyCap>⌦</KeyCap> alike, each clearing the way its own key points. A single press is untouched and still deletes one character. Word clearing runs on **Word delete interval** rather than the letter one, and ships slower on purpose: at 50 ms a word a held key empties a paragraph before you can lift your finger. The words come off the way a delete swipe takes them, so the whitespace beside the cursor goes with the word beyond it. **Letters before words** has the key take letters first, for up to 5 seconds from its first repeat, so a short hold fixes a typo and a longer one clears by the word; at 0, as it ships, it takes words from the start. Out of the box the toggle is off and both sliders are hidden; the swipe gestures are separate, under [Delete keys](#delete-keys) above. Once a held delete key has started to repeat, it stays a hold: a thumb that rolls sideways on the key no longer turns it into a swipe, which used to stop the delete with your finger still down.
@@ -287,8 +297,8 @@ The repeat interval is two sliders, because delete and space are held for opposi
 | Slide from 🌐 for shortcuts | Toggle | On / Off | Off |
 | Shortcut keys *(shown once a hold shortcut or the 🌐 slide is on)* | Nav row → dialog | one letter per action | a c v x z y |
 
-<PhoneFrame side caption="Press and hold shortcuts: the currency keys field and the hold-letter toggles.">
-  <Shot id="reference/settings/keypress-long-press-shortcuts" alt="Long-press shortcuts: the currency keys field and the Hold-letter toggles." />
+<PhoneFrame side caption="Press and hold shortcuts: the hold switches, with the Currency keys field marked.">
+  <Shot id="reference/settings/keypress-long-press-shortcuts" alt="Press and hold shortcuts: the hold switches, with the Currency keys field marked." />
 </PhoneFrame>
 
 **Press and hold hints** puts a small corner label on each key, previewing its first press-and-hold character. The <KeyCap>Enter</KeyCap> key's corner glyph in chat and search fields (the line break or the app's action, whichever the key isn't doing, see [Enter key](/reference/settings/typing/#enter-key)) follows it too, so turning it off clears that corner as well.

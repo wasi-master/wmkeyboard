@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Offline Omnilingual runs [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr), Meta's speech recognition model for more than 1,600 languages, on your phone with ONNX Runtime, the engine [Offline Sherpa](/tools/sherpa/) runs on. One model covers every language it knows, and it works out which one you speak by itself, while the keyboard keeps what it writes to your language's script. About 380 of the keyboard's languages are among them: Hindi, Tamil, Swahili, Yoruba and Persian, but also hundreds that no other engine here can take, such as Nuer, Nande or Tarifit. Once the model is downloaded, no audio leaves the phone.
 
@@ -24,6 +25,8 @@ Offline Omnilingual runs [Omnilingual ASR](https://github.com/facebookresearch/o
 | Omnilingual WAXAL | one model each for Tigrinya, Amharic, Oromo, Luganda, Akan, Dagbani, Dagaare, Ewe, Fula, Lingala, Malagasy and Shona | 367 MB each | CC-BY-4.0 |
 
 The downloads include Silero VAD (2 MB), the voice detector that cuts your speech into phrases. With both on the phone, the 1B model dictates. The 1B model here is Meta's second version and the 300M its first, and no published test compares that pair. Within each version the larger one did better: Meta's paper gives the first versions an average character error rate of 8.6% (1B) and 11.8% (300M) on 81 FLEURS languages, and on Tigrinya conversation (the WAXAL test set) the Ethio-ASR study (2026) found 50% of words wrong for the second 1B and 58% for the second 300M.
+
+<Shot id="tools/omnilingual-models" alt="Omnilingual's own screen, with its two models to download." />
 
 **The WAXAL models.** Each is the first 300M model trained further on conversations in one African language, from Google's WAXAL recordings, by the [WAXAL ASR Benchmark](https://arxiv.org/abs/2606.02375). For its language it dictates ahead of the 300M, and the 1B ahead of both: **Engine for each language** can pick a WAXAL model instead. Its authors count these shares of words wrong on their own conversation recordings: Luganda 14.8%, Malagasy 16.1%, Shona 23.5%, Afaan Oromo 25.8%, Lingala 31.2%, Ewe 32.4%, Akan 32.5%, Dagbani 34.4%, Dagaare 34.4%, Amharic 34.9%, Fula 37.8%, Tigrinya 46.0%. Read speech is another matter. On 12 FLEURS clips a language, the 300M, the WAXAL model and the 1B got these shares of words wrong: Amharic 40%, 36% and 26%; Oromo 76%, 65% and 63%; Luganda 44%, 45% and 35%. Twelve clips are few, and the other nine languages were not compared. The authors advise against using the models for health, legal or emergency work without testing them for it first, and their model pages forbid recording or transcribing people without their consent.
 

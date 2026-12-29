@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 The **To-do list** tool keeps your tasks in the keyboard, a tap away from whatever app you are writing in. Each task has a box to tick and can hold steps under it: "Plan the trip" with "Book the train" and "Pack" below, each ticked on its own. The same list is in the settings app, where there is room to pick any date. Both write one file, so a task added on the keyboard is in the app when you get there, and the other way round.
 
@@ -28,6 +29,8 @@ Each task is a card: a round box to tick at the left, the task's words, its date
 
 Anything overdue or due today leaves the column for a **Due** row at the top, where the tasks wait as wide cards you scroll sideways. A card due today is washed with the theme's accent, an overdue one with a warmer amber, each with a stripe of that colour along its edge and the date written in it. The row is there only while something is due.
 
+<Shot id="tools/todo-panel" alt="The to-do list: the tasks due today as wide cards on top, the others in a column under them." />
+
 An **Add a task…** pill floats along the bottom. Tap it, or its **+**, to start a new task; it steps aside while the Undo bar is up. The header says what is left, **3 to do** or **All done**, and holds **Hide done** and **Clear done** once anything is ticked, the sync button when a task app is set up, and the tool's settings.
 
 ## Adding, ticking and deleting
@@ -40,17 +43,23 @@ Tap a task's box to tick it. The box springs shut, the words fade to struck-thro
 
 Press and hold a task to edit it. Its words go into the box in the header, and the card stays under it with a row of chips inside: the quick dates, then **Repeat**, **Ask AI** (see [Planning a task with AI](#planning-a-task-with-ai)), **Delete**, **Type it** (which types the task into the field behind the keyboard), **Add a step** and **Cancel**. A tap on the card puts the edit away. The quick dates are **In 5 min**, **In 15 min** and **In 1 hour** (that long from now, for a quick reminder), **Later today** (at least three hours on, at the next full hour, while that is still today), **This evening** (18:00, until then), **Tomorrow** and **Next week** (09:00 tomorrow, and 09:00 next Monday), and **No date** on a task that has one. A tap keeps any change to the words too. A delete shows an Undo bar for a few seconds. **Clear done** in the header deletes every ticked task and step at once, with the same Undo.
 
+<Shot id="tools/todo-edit" alt="A task being edited, its words in the box in the header and its due date on its card." />
+
 **Hide done** in the header leaves the ticked tasks out for this visit; <SettingsPath path="Tools / To-do list / Hide finished tasks in the keyboard" /> makes the panel always open that way.
 
 ## Steps
 
 Tap a task's card to open it. Its steps unfold inside the card, each with its own smaller box, and **Add a step** at the end opens the box for a new one, which Enter adds like a task. A task with steps shows a ring of how many are ticked, "2 of 5", and the arrow turns while it is open. Tap the card again to fold it shut. A card in the Due row opens the same way. Steps go one level deep: a step can't hold steps of its own.
 
+<Shot id="tools/todo-steps" alt="A task opened to show its three steps, the first of them ticked." />
+
 ## Planning a task with AI
 
 A task that feels too big to start can be talked through with the keyboard's [AI](/tools/ai/). Open the task's card and tap **Break it down with AI** under its steps, or hold the task and tap **Ask AI** among its chips.
 
 The header becomes a box for what you want to tell the AI, with the keys under it: what the task involves, when it's due, what you've done already, or simply "split this up". Type it, or tap the microphone on the suggestion strip to say it. **Send** (or <KeyCap>Enter</KeyCap>) sends it, and the keys step aside so the answer has the panel's height. **Reply** in the header opens the box again; **Stop** ends an answer being written; **Close** goes back to the list.
+
+<Shot id="tools/todo-ai" alt="The box for telling the AI about a task, open over the keys." />
 
 The AI answers in the language you write in and can:
 
@@ -75,6 +84,8 @@ Tasks overdue or due today sit in the Due row. Below it, open tasks come first, 
 
 The list in the app works the same way with a phone-sized touch. The field at the top adds a task. Tap a task to open its steps and the **Add a step** row; tap its box to tick it. Hold a task, or a step, to edit its words, give it a due date or take the date off, or delete it. Swipe a row to the left to delete it; a long swipe deletes it at once, with an Undo. **Clear finished tasks** under the list does what the panel's Clear done does.
 
+<Shot id="tools/todo-app" alt="The to-do list in the settings app, with its field for a new task on top." />
+
 A date picked in the app is a day; one from the keyboard's quick dates, or from a task app, has a time as well. The keyboard shows it under the task, in the accent colour on the day and in amber once it has passed.
 
 ## Reminders
@@ -82,6 +93,8 @@ A date picked in the app is a day; one from the keyboard's quick dates, or from 
 An open task with a date reminds you when it falls due: a notification with the task's words and a **Done** button that ticks it. A task with a time reminds at that time; a day-only one at 09:00 that day. Tapping the notification opens the tool's page in the settings app. A date moved later reminds again, a ticked task never does, and a date already past when it was set (an old one from a task app) stays quiet.
 
 <SettingsPath path="Tools / To-do list / Keep reminders until dismissed" /> (off by default) makes a reminder stay until you tap **Done** or the **Dismiss** button it gets beside it, so it isn't cleared by accident: **Clear all** in the notification shade leaves it. On Android 14 and later, Android lets a swipe take it away while the phone is unlocked, for every app; on the lock screen it stays.
+
+<Shot id="tools/todo-reminders-setting" alt="The switch that keeps a to-do reminder until it is dismissed." />
 
 Reminders need the keyboard's notifications allowed. To turn them off, or change how they sound, use the **To-do reminders** channel in the system's notification settings for WM Keyboard. Android 12 and later may deliver one a few minutes late unless the app is allowed to set exact alarms, the same grant the [clock's alarms](/tools/clock/) ask for. After a restart they come back once the phone is unlocked, and one that fell due while it was off shows then.
 
@@ -96,6 +109,8 @@ Repeats stay on this phone's list. A task app you sync with sees only the task's
 ## Sync with a task app
 
 <SettingsPath path="Tools / To-do list / Sync with a task app" />
+
+<Shot id="tools/todo-sync-setting" alt="The row that keeps the to-do list in step with a task app." />
 
 Off by default. On, the list stays the same as one task list in **OpenTasks** or **Tasks.org** on the phone, and DAVx5 syncs that task list with your CalDAV server. WM Keyboard never connects to the server itself. It reads and writes the task app's list on the phone, and DAVx5 carries the changes on its own schedule.
 

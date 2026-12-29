@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 The [AI tool](/tools/ai/) works on text you have already written. **AI reply** works the other way round: it reads what somebody else sent you and drafts answers for you to pick from. It is for the moments when you know what you want to say and not how to say it, or when you do not know what to say at all.
 
@@ -31,6 +32,8 @@ Since 0.6.9 the panel then also has a **Read the chat** chip at the front of its
 A reply usually needs more than one line of the conversation. While the reply panel is open, anything you copy is added to it automatically, so you can switch to the chat app, copy three messages one after another, come back, and all three are waiting. Screenshots can be picked up the same way; see below.
 
 The gathered messages are drawn like the chat they came from: theirs on the left, yours on the right in the theme's accent colour. Each carries a **Them** or **Me** label; tap the label to flip it. This matters more than it looks: nothing the keyboard can see says who wrote a copied line, so a message of your own that is read as theirs produces a reply to yourself.
+
+<Shot id="tools/ai-reply-messages" alt="Messages gathered for a reply, theirs on the left and yours on the right, with the tones under them." />
 
 Tap a message's text to edit it in the box on the keyboard; **Save** puts it back, and saving it empty removes it. Swipe a message sideways, or tap its **×**, to drop it, or tap **Clear** to start over. Between two messages sits a small **Join** button: when one message arrived as two pieces, tap it to make them one again.
 
@@ -80,9 +83,15 @@ Once there is something to reply to, the tones appear at the bottom of the panel
 
 **Custom…** turns the box on the keyboard into an instruction box: type something like "say I'm running late, suggest 8:30" and tap **Write**.
 
+<Shot id="tools/ai-reply-tones" alt="One message to answer, and the row of tones to pick from under Next: pick how to reply." />
+
 Tones are editable, and you can write your own under <SettingsPath path="Tools / AI reply / Tones" />. Reorder them, turn some off, change what one does, or add a new one with **New tone**. A tone you write can also ask for its instruction each time, the way **Custom…** does. Changing a shipped tone keeps a **Reset** to bring the original back.
 
+<Shot id="tools/ai-reply-tone-list" alt="The Tones screen, where the tones are put in order, turned off, changed or added." />
+
 The drafts take the place of the conversation, and each one appears as soon as the model has finished writing it, rather than all three at the end. Tap one to put it in the message box.
+
+<Shot id="tools/ai-reply-drafts" alt="Three drafts of a reply, each ready to be tapped into the message box." />
 
 ### Starting from your own words
 
@@ -100,6 +109,8 @@ Under <SettingsPath path="Tools / AI reply" />:
 - **Conversation sent**: how much of the gathered conversation one run sends. When it will not all fit, the oldest messages go first.
 
 The provider, API key and model are the AI tool's own, under <SettingsPath path="Tools / AI" />. There is only one set of them. When more than one is set up, the panel shows the same **Model** row as the AI tool at the top, with your downloaded on-device models and every cloud provider you have a key for. Picking one there picks it for the AI tool too. The row is hidden while drafts are being written, and turns off with **Model picker on the panel** under <SettingsPath path="Tools / AI" />.
+
+<Shot id="tools/ai-reply-options" alt="The AI reply tool's options, with the number of drafts ringed." />
 
 Drafts are written while the keyboard is open. Close it for more than 30 seconds while they are still coming and the run stops, so an on-device model isn't left working with nobody to read it; **Retry** starts it again.
 

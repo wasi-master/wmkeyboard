@@ -24,6 +24,8 @@ Each snippet shows as a card in a two-column grid: its label in bold on top, the
 
 If you've made any [folders](#folders), the panel opens on them instead: folder tiles first, then whatever you've filed in no folder at all, in the same grid. Tap a folder to go inside it, and the header takes the folder's name while you're there. Back (the header arrow, the system Back gesture, or Esc on a hardware keyboard) climbs out of the folder before it closes the panel. Press and hold a folder tile to switch its automatic expansion on or off without leaving the app. With no folders anywhere the panel is exactly the flat grid it always was.
 
+<Shot id="tools/snippets-folders" alt="The Snippets panel with two folders, Work and Replies, in front of the snippets in no folder." />
+
 The panel re-reads the snippet file every time you open it. Settings and the keyboard share that file, so an edit you make in Settings shows up the next time you switch to this panel, not while it's already open.
 
 The magnifier in the panel's header opens a search. The keys come back under a shorter panel that keeps a couple of rows of matches in view, with a bar on top that [drags it taller](/tools/overview/#making-a-panel-over-the-keys-taller) so more matches show, and as you type the grid narrows to the snippets whose label, text or trigger contains what you typed, from every folder at once, followed by the ones holding [another form of its words](/tools/overview/#other-forms-of-a-word). With [Search by meaning](/smart/search-by-meaning/) on, the snippets that mean what you typed follow them. The × in the search, or Back, closes it and brings the full list and the folders back. **Panel columns** under [Options](#options) sets how many tiles sit side by side, two unless you change it.
@@ -157,6 +159,8 @@ A snippet doesn't have to say one thing. Add a second expansion and typing its t
 
 The **Expansions** section on the editor screen is a list. The first row is the default, marked with a star: it's what a tap in the snippets panel inserts, and what any export that has no way to say "several" carries. The arrows move a row up or down, so promoting an expansion to the top is how you change the default. There's no separate button for it.
 
+<Shot id="tools/snippets-expansions" alt="The editor of a snippet with three expansions, the first marked as the default with a star." />
+
 What happens when the trigger fires is up to you, in **Settings → Text expansion → When a snippet has several expansions**:
 
 - **Chips only** (the default) inserts nothing. Every expansion sits on the suggestion bar and the text stays exactly as you typed it until you press one. Your word candidates keep working beside them, so ignoring the offer costs nothing.
@@ -167,6 +171,8 @@ Any one snippet can overrule that. Once it has more than one expansion, its edit
 Each expansion is a row of its own in the editor, under **Expansions**. Press the row, or its pencil, to open the text for editing; the arrows move it up and down the list, where the top one is the default, and the bin removes it (a snippet keeps at least one). **Add expansion** opens a fresh row.
 
 The bar scrolls sideways when there are more chips than fit. Nothing is hidden behind a "more" button, because reaching for one would mean leaving the bar and losing the text you were in the middle of.
+
+<Shot id="tools/snippets-expansion-chips" alt="A trigger just typed, with its expansions as chips on the suggestion bar." />
 
 ## Offering a snippet as you type its start
 
@@ -314,12 +320,14 @@ The sum reads the balance before the change, and the `{get:balance}` after the s
 
 The **Saved values** group on the Text expansion screen lists every value, once a snippet uses one. Tap a value to change it, rename it or forget it. **Add a value** starts one off, such as the balance you begin with, and **Forget all values** deletes them all. Since 0.6.10 the values go with the Snippets section of a [config backup](/privacy/backup/), the automatic backup and settings sync. Restoring a backup made before then leaves the values on the phone alone, and adding a backup to what is here keeps the value here for a name both have. A `.wmsnippets.json` export and a pack never carry them, since those are made to be shared.
 
+<Shot id="tools/snippets-saved-values" alt="The Saved values group on the Text expansion screen, with the row that adds a value." />
+
 ## Managing snippets
 
 Find the list under Settings → Text expansion (see [Options](#options) below for the exact path). The Snippets tool page has one row that opens the same screen.
 
-<PhoneFrame side caption="Snippets settings: the variable reference card, saved snippets with live insert previews, and Add / Import / Export.">
-  <Shot id="tools/snippets-settings" alt="Snippets settings: the variable reference card, saved snippets with live insert previews, and Add / Import / Export." />
+<PhoneFrame side caption="Text expansion settings: the reference card of template variables, each with a live example.">
+  <Shot id="tools/snippets-settings" alt="Text expansion settings: the reference card of template variables, each with a live example." />
 </PhoneFrame>
 
 The settings screen opens with a reference card listing all 18 variables plus `{date:pattern}`, each with a live example. Below it:
@@ -347,6 +355,8 @@ Folders group snippets that belong together: a set of work replies, a pack you i
 
 The **Folders** section on the Text expansion screen is where you make them, and **New folder** asks for a name. Pressing a folder opens it, the same way the keyboard's snippet panel does, and inside you get the folder's own page: its name, its icon, its switch, and the snippets filed in it. So the main screen lists folders and then whatever is in no folder at all under "Not in a folder", instead of repeating every folder's contents down the page.
 
+<Shot id="tools/snippets-folder-page" alt="A folder of snippets open in the settings app, with its name, its switch and what is filed in it." />
+
 A folder can wear an icon of its own, picked from the same set a [keyboard mode](/typing/modes/) picks from. It's on the folder's page under **Icon**, and it shows up on the folder row in Settings and on the folder tile in the snippets panel. **Plain folder** in that picker puts the ordinary folder drawing back.
 
 The pencil button on the **Folders** heading is where the rest lives. Press it and each folder's switch is replaced by a drag handle and a trash icon: drag to set the order they're drawn in everywhere, or delete one. Deleting asks first. By default the snippets inside survive and become ungrouped, and a switch in that same question deletes them along with the folder if that's what you meant. An empty folder goes without being asked about. Press the tick on the heading to go back to the normal view. The editor grows a **Folder** picker once at least one folder exists, and the **+** button on a folder's own page writes a new snippet straight into that folder.
@@ -366,6 +376,8 @@ A folder switched off costs nothing at all while you type. Its snippets are left
 
 **Import** and **Export** each start by asking which format you mean. This app's own is one of three; the other two are [Espanso](/reference/importing-from-espanso/)'s, which is what lets a package from the [Espanso Hub](https://hub.espanso.org/search) work here and your own snippets work on a desktop. Importing from Espanso can also fetch straight from a pasted web address, and always shows what conversion costs before it writes anything.
 
+<Shot id="tools/snippets-import" alt="The question that Import starts with: which format the file is in." />
+
 Import takes two more formats that nothing exports to:
 
 - **A table (CSV).** A `.csv` or `.tsv` file, with commas, tabs or semicolons between the columns. This is what most other text expanders and every spreadsheet can write. With a header row, the columns are found by name in any order: `trigger`, `shortcut` or `abbreviation` for the trigger; `text`, `expansion`, `phrase` or `content` for what it types; and, if you want them, `label` or `name`, `folder` or `group`, and `tags`. Without a header the columns are read in order: trigger, text, then an optional label, which is how TextExpander, aText and Texpand export. A cell in double quotes can hold commas and line breaks. A row with no text is dropped, and a trigger the keyboard cannot watch for is taken off while the snippet stays.
@@ -374,6 +386,8 @@ Import takes two more formats that nothing exports to:
 Both show the same confirm dialog as an Espanso file, with a folder name to put the snippets in.
 
 **Export** writes every current snippet to a `.wmsnippets.json` file (see [file formats](/reference/file-formats/)), along with the folders they're filed in. A folder with nothing in it isn't written, so exporting doesn't carry empty shelves along. **Import** always adds alongside what's already there rather than replacing it, so importing the same file twice leaves you with two copies. The file's folders come back as new folders of the same name, and a snippet that was in none stays in none.
+
+<Shot id="tools/snippets-export" alt="The question that Export starts with: which format to write the snippets in." />
 
 **A text file** is the fourth choice under **Export** and the fifth under **Import**: every snippet as `=== trigger ===` blocks in one `.txt`, the same text [Edit all as text](#edit-all-as-text) shows. A text file can't hold a picture, so picture snippets keep only the picture's file name. Importing one from another phone brings those in as their words, or leaves out the ones that have none, and says how many. A block with a mistake in it is skipped and named by its line.
 
@@ -421,11 +435,15 @@ Mistakes show as you type: the line number turns red and the line is underlined,
 
 After a save, **Undo** on the message puts the whole list back as it was, and so does **Undo last save** in the ⋮ menu for as long as the app stays open. Only the latest save is kept. The ⋮ menu also copies and pastes the whole text, opens a `.txt` file into the editor without saving it, and exports what's in the editor.
 
+<Shot id="tools/snippets-as-text" alt="Every snippet as one plain-text document in the code editor." />
+
 Two things the text can't do. Pictures are added in a snippet's own editor, so an `@picture` line must name a picture one of your snippets already uses; typing a new file name is refused. And folders are only ever made, never deleted: a folder left with nothing in it stays, switched on or off as it was, until you delete it. Leaving with unsaved edits asks first.
 
 ## Options
 
 <SettingsPath path="Text expansion" />
+
+<Shot id="tools/snippets-options" alt="The Text expansion screen's options, with what several expansions do ringed." />
 
 Everything about the snippets themselves lives here, under Features on the settings home screen, rather than on the tool page: the list, the two reference cards, folders, Add, Import and Export. Snippets expand while you type whether or not the tool sits on the toolbar, so they aren't really the tool's settings.
 

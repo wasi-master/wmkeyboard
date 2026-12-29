@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Many of the keyboard's tools ask a **provider list**: web search asks Brave,
 SearXNG or the Built-in search, translate asks DeepL or Google, and so on (see
@@ -91,8 +92,12 @@ sheet, where your provider appears by name. From then on the list asks it in
 its turn: in fallback order only after the rows above it fail or find
 nothing, and first when the user moves it up or picks it in the panel.
 
+<Shot id="plugins/plugin-providers" alt="The Providers group on a plugin's page." />
+
 If the plugin is switched off or removed, the row stays in the list and reads
 "Its plugin is off or removed". It isn't asked until the plugin is back.
+
+<Shot id="plugins/provider-in-search-list" alt="A plugin's provider in the list of the web search tool." />
 
 ## What each call gets
 

@@ -69,6 +69,8 @@ If you'd like to see which words are still waiting, set **New word color** under
 
 If you'd rather decide each one yourself, turn on **Ask before saving new words** (<SettingsPath path="Typing / Suggestions" />). Nothing is counted and nothing is saved. Instead, the moment you commit a word nothing recognises, the suggestion strip offers a chip reading `Add "yourword"?`.
 
+<Shot id="smart/ask-before-learning-setting" alt="The Ask before saving new words setting on the Suggestions page." />
+
 - **Tap the chip** and the word goes in right away, exactly as though you'd added it by hand.
 - **Tap the ✕** and the keyboard stops asking about that word, permanently.
 - **Ignore it** and it goes away by itself as soon as you type the next word or press backspace. Nothing is saved.
@@ -76,6 +78,8 @@ If you'd rather decide each one yourself, turn on **Ask before saving new words*
 The chip shares the strip with your word candidates rather than covering them, so it never gets in the way of finishing the sentence. Only one ask-first chip shows at a time: a snippet offer takes priority over this one.
 
 ## From the suggestion strip
+
+<Shot id="smart/word-menu" alt="A suggestion held down, with its menu open over the strip." />
 
 Press and hold any word on the suggestion strip and a small menu opens about it. Its items depend on the word and on what you are typing:
 
@@ -107,6 +111,8 @@ Put the cursor inside a word and that word is itself the top candidate on the st
 
 The synonyms come from a list of sources, which **Synonym sources** under <SettingsPath path="Typing / Suggestions" /> puts in order. It is a [provider list](/tools/providers/): drag a source to move it, switch it off, remove it, or add it back. The keyboard asks the first source that is on. When that source has no synonyms for the word, or cannot be reached, it asks the next one, so one service being down or not knowing a word does not leave you with nothing. The panel says at the bottom which source answered.
 
+<Shot id="smart/synonym-sources-setting" alt="The Synonym sources setting on the Suggestions page." />
+
 | Source | Where | What it knows |
 |---|---|---|
 | Vocabulary packs | on the phone | Wiktionary's synonyms for the words in the [vocabulary packs](/tools/vocabulary/) you downloaded, grouped by meaning. Nothing is sent anywhere |
@@ -116,6 +122,8 @@ The synonyms come from a list of sources, which **Synonym sources** under <Setti
 | Similar words | `api.datamuse.com` | words with a related meaning, for a word no thesaurus lists synonyms for. The panel says so when these are what you get |
 
 All five are on by default, in that order. Drag a source to move it and turn its switch off to never ask it. An online source receives the word you held and nothing else. A look-up happens only when you tap **Synonyms**, and [Data saver](/privacy/data-saver/) does not hold it back, the same as a vocabulary look-up. The keyboard remembers the last few answers, so opening the same word again asks nobody.
+
+<Shot id="smart/word-card" alt="The card of the word &quot;hello&quot;, with what the keyboard knows about it." />
 
 The word card is a panel over the keyboard, and it is everything the dictionary screen can do to one word without leaving the keyboard. It lists everywhere the word was found: your personal dictionary with how often you typed it, the waiting room, each word list that has it with its place in that list ("#4,512 of 300,000"), an imported list, Android's dictionary, a contact, an app, or the blacklist. Under that come the word's own controls, and along the bottom the same actions as the menu, so a menu trimmed down in settings still reaches all of them.
 
@@ -199,7 +207,7 @@ To move a word, swipe its row toward the start and press the language button, or
 The language matters to suggestions in two ways. A word that no dictionary knows, filed under one language, is offered a little less eagerly while you type another. A word the keyboard learned from your typing that you then moved yourself is not offered at all while you type another language: not on the strip, not for a swipe and not as the next word. It comes back when you type its own language, or one that rides beside the language you're typing as a secondary language. Before 0.6.9 a moved word was only offered a little less eagerly. A word you added yourself keeps the lighter rule wherever you file it, so a name added on the English keyboard still comes up on the German one. A word under **All languages** is offered the same everywhere. Moving a word changes only that; it does not delete the word, its weight, its capitals, its shortcut or its word pairs.
 
 <PhoneFrame side caption="Adding a word by hand from the Add word dialog.">
-  ![Adding a word by hand from the Add word dialog.](@assets/screens/smart/personal-dictionary-add.webp)
+  <Shot id="smart/personal-dictionary-add" alt="Adding a word by hand from the Add word dialog." />
 </PhoneFrame>
 
 **Add word** opens a dialog with the word, an optional **Shortcut** and its **Language**, **All languages** unless you pick one of yours. Confirm and the word goes in at a weight of one, or one more than it already had, marked as added by hand. Adding a word says it is a word, not that it is a frequent one, so it earns weight the way every other word does, by being typed. What the mark buys is that the word is immediately safe from autocorrect whatever the **Learn a word after** threshold says, and that it is the last thing compaction (see below) would ever remove. A trash icon on each row removes that word, and drops it out of any word pairs it was part of. A shortcut works the way it does in Android's own dictionary: type `asaik` and "as far as I know" is offered on the strip, which also helps with a word that is hard to glide, such as one with an apostrophe. It's kept as a [snippet](/tools/snippets/) in a folder called **Personal dictionary**, where you can change it, turn the whole folder off, or delete it. Since 0.6.10 a shortcut in kana makes the word a Japanese conversion candidate: give `おk` the shortcut `おけ` and it leads the candidates when you type おけ, on the kana pads and in romaji, with the built-in engine and with Mozc. Since 0.6.8, deleting the word deletes its shortcut too, whether you use the trash icon, **Pick words to delete**, one of the **Remove** buttons or Delete on the word's menu in the keyboard, and fixing the word's spelling moves its shortcut to the new spelling. A shortcut you moved to a folder of your own is left alone. A word with a shortcut shows it under its name in this list, the search box finds a word by its shortcut as well as by its spelling, and a **With a shortcut** chip above the list keeps only the words that have one. Its count takes in the shortcuts kept in Android's own personal dictionary too, which the keyboard offers as well: since 0.6.9 the chip lists them under the words, in a group headed **In Android's personal dictionary**, the search box finds them by shortcut or by word, and tapping one opens Android's screen to change or delete it. Android shares that list only while WM Keyboard is the keyboard in use. The **.\*** button in the search box switches it to a regular expression, any case, so `^i$` finds a lone *i* and `ing$` every word ending in *ing*. The same button is on the searches of the blocked words and the learned corrections.
@@ -230,6 +238,8 @@ Android keeps a personal dictionary of its own, shared by every keyboard and the
 - **Export to Android's dictionary** lists your words that Android's dictionary doesn't have yet, most used first, and **Copy** writes the checked ones there. A message says how many went.
 
 An entry with spaces in it is read as its separate words everywhere, but its capitals are left on the phrase: "User Dictionary Manager" in Android's dictionary teaches the keyboard "user", "dictionary" and "manager" and nothing about how you capitalise them, so they are still suggested in lower case. A single-word entry written with capitals does keep them, and that includes a one-letter entry such as "I". Importing is the exception, since you pick the words yourself: each part comes in as you see it in the list, capitals and all, and unchecking the ones you do not want is the point of the list.
+
+<Shot id="smart/android-dictionary-settings" alt="The settings that read words from the Android dictionary and add your words to it." />
 
 Words match whatever their capitals, so "Boston" and "boston" count as one word and are never offered twice. Android only lets the keyboard currently in use touch its dictionary, so both rows need WM Keyboard to be your current keyboard. Otherwise they say so and do nothing. Neither runs by itself: to copy each new word as the keyboard learns it, turn on **Add words to the system dictionary** under Privacy.
 

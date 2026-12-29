@@ -12,7 +12,7 @@ import Shot from '@components/Shot.astro';
 The Privacy screen is six groups, in this order: the way into the permissions inventory, the network log and the app lock; incognito; whether other apps may control the keyboard; how much of Google's code runs (not in the F-Droid edition, which has none); downloads (the GitHub mirror and whether downloads are checked against their checksum); and the one button that clears learned data. Nothing else. This page is the field reference. For the reasoning and the rest of the privacy story, start at [Privacy at a glance](/privacy/overview/).
 
 <PhoneFrame caption="The Privacy screen: the Permissions row, then its groups.">
-  <Shot id="reference/settings/privacy-screen-groups" alt="The Privacy screen and its groups." />
+  <Shot id="reference/settings/privacy-screen-groups" alt="The Privacy screen: the Permissions row, then its groups." />
 </PhoneFrame>
 
 ## Options
@@ -69,6 +69,8 @@ Before you turn it on, note that the lock hides screens inside the settings app,
 
 **Incognito mode** and **Follow private browsing** are covered in full on [Incognito & secure fields](/privacy/incognito/), including exactly what pausing learning and clipboard capture means. **Follow private browsing** defaults to **on**, the opposite of its neighbour "Incognito mode". Two related toggles, **Pause learning** and **Pause clipboard capture**, both on by default, live on <SettingsPath path="Tools / Incognito" /> rather than here, next to a third, **Keep copies in the keyboard**, off by default, which keeps the keyboard's own copies off the system clipboard while incognito is on. "Follow private browsing" appears on that Tools screen too. It's the same setting shown in both places, not a second copy.
 
+<Shot id="reference/settings/privacy-incognito" alt="The Incognito group, with incognito on." />
+
 What the keyboard learns from typing, and the Android dictionary switches, were in this group until 0.6.6. They are on the Suggestions page now: see [Learning on this device](/reference/settings/typing/#learning-on-this-device). Android's own backup moved to [Backup & restore](/reference/settings/backup/#android-backup).
 
 ### Other apps
@@ -81,6 +83,8 @@ What the keyboard learns from typing, and the Android dictionary switches, were 
 | Allowed actions | Opens a sub-screen, shown only while the toggle is on | n/a |
 
 **Let other apps control the keyboard** decides whether the keyboard listens to commands from `adb`, Tasker, MacroDroid and other apps that send Android intents. While it is off, it ignores all of them. Turn it on and **Allowed actions** appears under it, with the number of actions that are on at the right.
+
+<Shot id="reference/settings/privacy-other-apps" alt="The Other apps group on the Privacy screen." />
 
 **Allowed actions** has one switch per kind of command, in two groups. The **Keyboard controls** are on by default: switch language and layout, apply a keyboard mode, change the theme, show and pin the keyboard, sound and haptics, power saving and data saver, size and position, open a tool, and turn incognito on. The **Needs more trust** group is off by default: turn incognito off, add and block words, back up now, announce layout changes, and type text. The commands behind each row, and how to send them, are on [Automation: adb and Tasker](/reference/automation/).
 
@@ -126,6 +130,8 @@ Changing the setting restarts the app and opens this screen again, and the keybo
 | Qualcomm NPU runtime (GitHub edition, phones with a supported Snapdragon) | Toggle | Off |
 
 **Verify downloaded files** holds every file the keyboard downloads or imports to the SHA-256 checksum it was published with: Chinese, Japanese and Cantonese dictionary packs, Whisper, Whistle, Parakeet, Moonshine, Asr4All and Sherpa voice models, the FUTO Swipe glide models, the sticker cutout model, script fonts, add-ons, Rboard theme packs, Keyman layouts from the mirror, and app updates on the GitHub build. A file that doesn't match is refused and deleted, because it's either damaged or not the file that was published.
+
+<Shot id="reference/settings/privacy-downloads" alt="The Downloads group on the Privacy screen." />
 
 Leave it on. It exists for one situation: a file had to change on the server, your installed version still expects the old checksum, and the update that knows the new one hasn't reached you yet. Turning it off lets that version take the new file in the meantime. Turning it off asks you to confirm first, and while it's off the row's subtitle says so. Turn it back on once you've updated.
 

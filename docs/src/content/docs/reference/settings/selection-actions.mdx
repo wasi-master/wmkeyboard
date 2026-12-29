@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The Selection actions screen is the switch and two choices, then four doors: the Actions list, Icon only, the AI buttons and the Time zones. Below them sit the switches for the entries in other apps' selection menus. This page is the field reference. For what the feature is and how each action behaves, start at [Selection actions](/smart/selection-actions/).
 
@@ -38,6 +39,8 @@ The Selection actions screen is the switch and two choices, then four doors: the
 
 **Selection actions** is the keyboard's bar. Nothing else on the screen is read by the keyboard while it is off, and no selection raises anything. The four selection menu switches at the bottom are separate and work either way.
 
+<Shot id="reference/settings/selection-actions-bar" alt="The bar of actions above the keys while two words are selected." />
+
 **Where it appears** is either *Own row* or *Suggestion strip*. Own row gives the bar a row of its own above the keys, which arrives with the selection and leaves with it, so the keyboard is one row taller while it is there. That row is called **Selection actions** in the row list on [Rows & bars](/reference/settings/rows/#row-order), where you can move it above or below the suggestion strip. Suggestion strip draws the actions over the strip instead and costs no height, since there are no word suggestions to show while text is selected. Under that choice the strip goes back to the toolbar whenever a panel is open, because the arrow on that row is the way out of the panel.
 
 **Show on every selection** governs what happens past the length cap. The keyboard does not read a selection longer than 4,000 characters, and with this off the bar disappears at that point, since every action it draws is derived from the text. On, it keeps the five actions that are carried out by the editor rather than by the keyboard (Select all, Copy, Cut, Paste and Delete), filtered as always by which of them you have on and by whether each can do anything (Paste needs something on the clipboard; Select all is dropped once the selection already spans the field). The reading itself never happens, so the kind of the selection is not known and nothing that depends on it is offered. It also covers a selection some apps report but will not hand over, where those same five are the only actions that could have worked. A few apps, FUTO Notes among them, report a selection when there is none. Since 0.6.8 the keyboard asks the field, and when it says nothing is selected the bar is the one for a plain cursor, and Copy, Cut and Delete do nothing instead of acting on text that isn't selected. Password fields are excluded whichever way this is set.
@@ -61,6 +64,8 @@ The Selection actions screen is the switch and two choices, then four doors: the
 <SettingsPath path="Advanced / Selection actions / Actions" />
 
 A field at the top searches the actions by name and description. Below it, **Order on the bar** shows the actions that are on in the order the bar draws them; its pencil turns them into a draggable list. Undo is always first and is not in the list. Under that, seven folded groups hold every action with a switch each; an action with settings of its own (AI, Zones) has an arrow to them.
+
+<Shot id="reference/settings/selection-actions-list" alt="The Actions page, with the order on the bar and the list of actions." />
 
 The list is an allow list, not a guarantee: an action that is on is drawn only where it applies, and a few need a tool or an app as well.
 
@@ -134,6 +139,8 @@ The pencil on an action's row changes the word the bar draws for it, up to 24 ch
 
 **AI buttons as icons** draws every AI button as its icon or emoji alone, at the same icon size, with its name on a hold. A shipped action has an icon of its own (a pencil for Rewrite, a smile for Friendly); give one of yours an icon or an emoji with **Icon or emoji** in its editor.
 
+<Shot id="reference/settings/selection-actions-icons" alt="The Icon only page." />
+
 A checkbox per action that is on and has an icon, in the bar's order. A picked action is drawn as its icon alone, with no name beside it, so the ones you know by sight take less of the row; press and hold one to see its name, and a screen reader still says it. The case options are not listed: they are written in the case they apply and have no icon to show instead. **Icon size**, above the list, sizes those icons from 12 to 28 dp (16 by default); a bigger icon takes the room around it, so the bar stays the same height.
 
 ## Text size
@@ -148,11 +155,17 @@ How big the words on the bar's chips are, from 10 to 18 sp (14 by default): the 
 
 A checkbox per AI action, in the AI tool's own order. Each picked action gets a chip beside the AI chip that runs it on the selection at once, with the result landing in the AI panel ready to apply. The Translate action's chip reads **AI translate**, so it can't be mistaken for the Translate action, which opens the Translate tool. An action that asks for its prompt each run (Custom) is not offered, since it cannot be a one-tap button. **Manage AI actions** opens the [AI actions](/tools/ai/#your-own-actions) list itself. The chips only appear while the AI tool is switched on and a provider is set up.
 
+<Shot id="reference/settings/selection-actions-ai" alt="The AI buttons page, with two AI actions on the bar." />
+
 ## Time zones
 
 <SettingsPath path="Advanced / Selection actions / Time zones" />
 
 The zones the Zones action renders a selected time in, reorderable, with a delete handle each. The field at the top searches every zone the device knows, by city, country, short name (`ist`, `pst`) or offset (`+5:30`), the same way the [Clock tool](/tools/clock/) does, and finds UTC too. Tap a result to add it, or press Enter for the first one. It says so when nothing matches. With nothing picked the list is UTC and the device's own zone, and deleting everything returns to that. **Sort by time** (off) lists the zones in the Zones action earliest time first instead of in this order.
+
+<Shot id="reference/settings/selection-actions-bar-zones" alt="A selected time shown in other time zones on the bar, Tokyo first." />
+
+<Shot id="reference/settings/selection-actions-zones" alt="The Time zones page, with Tokyo, New York and UTC." />
 
 ## From plugins
 

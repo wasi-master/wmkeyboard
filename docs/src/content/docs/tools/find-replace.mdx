@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Plenty of apps have no search of their own, or one that only finds. **Find & replace** works in any text field: it searches what you have written, steps through the matches, and replaces one or all of them.
 
@@ -22,6 +23,8 @@ Password fields can't be searched; the tool says so and opens nothing.
 The panel has two fields, **Find** and **Replace with**. Tap one and type into it; the keys go to the panel, not to the app. While one of them is focused, its word suggestions sit in the row above the keys. With the toolbar on a row of its own, the suggestion strip above the panel gives up its row while the panel is open, so there is only one strip, and the toolbar row stays open. The count beside the arrows says which match you are on and how many there are (**3 of 12**). **‹** and **›** step through them and wrap round at the ends. Enter in the Find field goes to the next match. The **×** at the end of a field empties it in one tap.
 
 The current match is selected in the field itself, and also shown in its line at the bottom of the panel with the match marked, so you can see it even when the keyboard covers that part of the text.
+
+<Shot id="tools/find-replace-match" alt="A search for &quot;cat&quot; in the text box, with the match selected in the field and shown in its line on the panel." />
 
 The field is read again on every step. Some editors, code editors and notes apps in a web page among them, only draw the part of a long text that is on screen, so the text changes under the panel as it jumps from match to match. After selecting a match the keyboard also reads back what ended up selected. If it isn't the match, which happens in editors that count their text differently from the way they hand it over, the keyboard looks for the match close by and selects it there.
 
@@ -46,15 +49,21 @@ Up to 0.6.8rc1 the limit on a search did not work on a phone, and filling in a g
 
 **Replace** swaps the current match and moves on to the next one. Enter in the Replace with field does the same. **All** replaces every match at once, and **Undo** takes it back in one go too. A field that doesn't report where its text is (a few web views) still lets you find, but not replace in place.
 
+<Shot id="tools/find-replace-replace" alt="&quot;cat&quot; in the Find field and &quot;dog&quot; in the Replace with field, with the Replace and All buttons beside them." />
+
 ## Recent searches
 
 Opened from the toolbar with nothing selected, the panel starts on your last search and your last replacement, both drawn selected the way a text field shows selected text. The first key you press types over the field it lands in, so a new search needs no clearing. To search for the same thing again, step to a match.
 
 While the Find field is empty, or still holds last time's search, the bottom of the panel offers your last ten searches. Tap one to search for it again, or **Clear** to forget them. A search is remembered once you use it, by stepping to a match or replacing, not while you type it.
 
+<Shot id="tools/find-replace-recent" alt="Three earlier searches offered at the bottom of the panel while the Find field is empty." />
+
 Nothing is remembered in [incognito](/privacy/incognito/), in a field that asks not to be learned from, or in a password field. To stop remembering searches altogether, or to clear them from Settings:
 
 <SettingsPath path="Tools / Find & replace / Remember searches" />
+
+<Shot id="tools/find-replace-setting" alt="The Remember searches switch on the Find and replace tool's page." />
 
 Find and replace is the **Find and replace** bundle on [Extensions](/reference/settings/extensions/). Off there, the tool leaves the toolbar, the toolbox and the Tools list until the bundle is switched back on.
 

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The keyboard has its own file manager. It opens in a panel over the keys, in the keyboard's theme, so the app you are typing in stays where it is. You reach it two ways:
 
@@ -26,6 +27,8 @@ The keyboard has its own file manager. It opens in a panel over the keys, in the
 
 The storage cards, the tiles and Recent need Android's **All files access**, which the Google Play build cannot ask for.
 
+<Shot id="tools/files-places" alt="The Files tool's Places: the phone's storage and the kinds of file as tiles." />
+
 ### Folders from other places
 
 **Add a folder** opens Android's folder picker. Pick a folder on the phone, the top of a USB drive or SD card, or a folder that another app offers there, such as a network share or a cloud drive whose app shows up in the picker. The keyboard keeps a grant for that folder only, so it needs no All files access, and this works in every build, Play included. Press and hold an added folder to take it off the list. The folder and its files stay where they are.
@@ -35,6 +38,8 @@ How fast an added folder answers depends on the app behind it. A network share o
 ### Servers and clouds
 
 Add a server or a cloud account on the tool's own page, <SettingsPath path="Tools / Files / Servers and clouds" />, or with **Add a server or cloud** under Places, which opens that page. It takes WebDAV (Nextcloud and the others), SFTP, Windows shares (SMB), FTP, S3, NFS, Google Drive, Dropbox, OneDrive, Box, pCloud, Synology, QNAP, MEGA, iCloud Drive and Proton Drive, set up with the same sheet and **Test the connection** button as a backup location. A WebDAV server with a certificate it made itself works once you have [trusted that certificate](/privacy/backup/#a-server-with-its-own-certificate) there.
+
+<Shot id="tools/files-servers" alt="The kinds of server and cloud account the Files tool can open." />
 
 The page and the [backup locations](/privacy/backup/#automatic-backup) share one list. A location you set up for backups shows here with the same address and sign-in, and one you add here gets no automatic backups unless you tick it on the Automatic backup screen. Removing one from either page removes it from both; nothing on the server is deleted. Git, email, a nearby device and the other profile hold backups rather than folders, so they show only on Backup. The offline build has no internet, so it has no Servers and clouds.
 
@@ -56,11 +61,15 @@ The connection to a server stays open while you browse and closes after about a 
 
 Without All files access, Places has no storage cards. In builds that can ask for it, **All of the phone's storage** is the first row there (the last one up to 0.6.9), which explains the grant before it sends you to Android's switch. The Google Play version can't ask, so add the folders you want with **Add a folder** instead. On Android 7 to 10 it asks for the storage permission instead. The grant reaches every file in shared storage, because Android has no narrower one for browsing. The keyboard reads only the folders you open and the names you search for. See [Permissions](/privacy/permissions/#the-ones-that-arent-permissions).
 
+<Shot id="tools/files-first-time" alt="Places before the app may see the phone's files, with the row that asks for it." />
+
 A tool's pick with no grant and no added folder shows a screen of its own: **Allow**, **Android's picker** for this pick, and **Always use Android's picker**, which turns the built-in manager off for picks.
 
 ## Moving around
 
 Folders show as a grid of thumbnails. Photos and videos show themselves, a PDF its first page, a song its cover art, an app package its icon, a text or code file its first lines, and a zip or comic book the first picture inside it. Every other file shows an icon in the colour of its kind with its extension as a badge. The view button in the header switches to a list, with each file's size and date. The choice is kept.
+
+<Shot id="tools/files-folder" alt="A folder as a grid of thumbnails: two folders, two photos and two text files." />
 
 The row above the files shows where you are, and any step in it is a tap away. Back returns to the place you came from (a tile, a pinned folder, the folder above), then up a folder, and out of the top back to the keys (or to the tool that asked). A folder you opened before shows at once while the keyboard reads it again. A folder with thousands of files says how many it has read so far. The expand button makes the panel nearly as tall as the screen.
 
@@ -77,6 +86,8 @@ The search button looks through the open folder, or everywhere from **Places**, 
 
 A filter searches on its own, so you can list every PDF from this month without typing a word. While the box is empty it shows your recent searches; tap one to search again, or the cross to forget it.
 
+<Shot id="tools/files-search" alt="A search for &quot;notes&quot; in the open folder." />
+
 ## Opening and previewing a file
 
 In the Files tool, a tap on a file shows it in the keyboard. **Open with** in the preview hands it to another app. To have a tap open the file in its app straight away, a photo in your gallery app or a video in your player, turn off **Tap a file to preview it** on the tool's page (<SettingsPath path="Tools / Files / Tap a file to preview it" />). The keyboard shows:
@@ -91,6 +102,8 @@ In the Files tool, a tap on a file shows it in the keyboard. **Open with** in th
 - A file WM Keyboard can import shows what it holds and what importing it does. That covers its own exports (a theme, a layout, a backup, snippets, a sticker, icon or sound pack, a plugin) and other apps' files it converts: another keyboard's backup, theme or layout, a Keyman package, a Gboard dictionary, a font, a word list.
 
 When you go back from a preview, the list is where you left it, with the last file you looked at in view.
+
+<Shot id="tools/files-preview" alt="A text file open in the Files tool's preview." />
 
 Swipe sideways for the next or previous file. **Send to chat** sits along the bottom, and **Properties** is the i button. The header's ⋮ menu has the rest: **Type the name**, **Type the path**, **Type the words** for a text file, **Copy text**, **Share**, **Open with**, **Set as wallpaper** for a picture, and **Copy path**. While a file is open, the header shows only that ⋮, since the list's own buttons would act on a list you cannot see.
 
@@ -130,6 +143,8 @@ Press and hold a file or folder to start a selection; taps then pick and unpick.
 
 The ⋮ menu has **Rename**, **Duplicate**, **Unzip** for a zip, **Convert…** when a plugin converts files, **Preview**, **Open with**, **Properties**, **Copy path** and, for a folder, **Pin to Places**.
 
+<Shot id="tools/files-selection" alt="Two files selected, with what can be done to them along the bottom." />
+
 ### Dragging files into a folder
 
 Files you have picked can be dragged where they should go. Press and hold one of them and slide: a label under your finger says how many you are carrying, and changes to **Move to** with the folder's name when you are over a folder. Let go there to move them in. Let go anywhere else and nothing moves. The list scrolls when you near its edge. A hold on a file that is not picked yet still picks everything you slide over, as above.
@@ -145,6 +160,8 @@ Unzip makes a new folder named after the zip beside it, so nothing already there
 A delete is permanent unless you turn on the recycle bin (since 0.6.10). <SettingsPath path="Tools / Files / Recycle bin" /> sets how long a deleted file or folder waits there: 7, 30 or 90 days, or until you empty it.
 
 Open **Recycle bin** at the end of **Places** to see what is in it, the last deleted first, each with the date it was deleted. A tap opens a file to look at. Press and hold one or more, then **Put back** returns them to the folders they were in, making a folder again if it is gone and adding a number to a name that is taken by now. **Delete for good** removes them, and the ⋮ menu's **Empty the recycle bin** removes everything in it.
+
+<Shot id="tools/files-recycle-bin-setting" alt="The Recycle bin row on the Files tool's page, set to keep deleted files for a month." />
 
 Deleted files take up their space until they are gone for good. The keyboard clears out what is past its time when the Files tool opens. Off makes a delete permanent again; what is in the bin stays until you empty it.
 
@@ -168,6 +185,8 @@ Android keeps `Android/data` and `Android/obb` closed even with All files access
 
 **Properties** shows what a file or folder is. For a file: where it is, its full path (with a button to copy it), when it changed, its exact size, its type, a picture's size in pixels, camera and exposure, a recording's length, artist and album, a PDF's page count, an app package's name and version, and its SHA-256 when you ask for it. Tap or press and hold the SHA-256 to copy it, or use the copy button beside it. **Compare with clipboard** checks what you copied, such as the checksum on a download page, against it and says whether they match. Spaces, line breaks and capital letters do not count.
 
+<Shot id="tools/files-properties" alt="A text file's properties: where it is, when it changed and its size." />
+
 For a folder: its full path, its total size, how many files and folders are inside, and a bar for each kind of file showing what takes the space, filled in while the folder is counted. **Copy path** and **Pin to Places** sit along the bottom.
 
 Press and hold the path to select part of it. A folder added through Android's folder picker, a server or a cloud has no path on the phone, so its Properties shows only where it is, and **Copy path** copies that. While [copies are kept off the system clipboard](/privacy/incognito/#keeping-copies-off-the-system-clipboard), that covers what you copy here too, a text file's words included.
@@ -175,6 +194,8 @@ Press and hold the path to select part of it. A folder added through Android's f
 ## Two lists side by side
 
 The two-column button in the header splits the panel into two lists, each with its own folder and its own path row. The one with the coloured outline is the one you are working in; touch the other to switch, and the swap button trades them. With two lists, **Copy** and **Move** become **Copy to** and **Move to** the other list's folder, and do it at once. While files are picked in one list, a tap on a folder in the other opens it, so you can find the place they should go. You can also [drag them across](#dragging-files-into-a-folder). The choice is remembered.
+
+<Shot id="tools/files-two-lists" alt="The Files tool split into two lists, the one in use with a coloured outline." />
 
 ## In a floating box or full screen
 

@@ -8,6 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, LinkCard, CardGrid, FileTree } from '@astrojs/starlight/components';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 In this tutorial you build **Dictionary**, a plugin that looks up what an
 English word means. It is a real tool, and each step adds one idea:
@@ -31,6 +32,8 @@ do not need anything installed. If you have not made a plugin before, read the
 [Quickstart](/plugins/quickstart/) first. It takes five minutes.
 
 ## Before you start
+
+<Shot id="plugins/editor-details" alt="The Plugin details dialog, scrolled to the permissions a plugin can ask for." />
 
 <Steps>
 
@@ -58,6 +61,8 @@ def render():
 
 **Check it.** The preview shows a box labelled **Word** and a **Look up**
 button. The button does nothing yet.
+
+<Shot id="plugins/tutorial-first-panel" alt="A panel with a Word box and a Look up button." />
 
 `with ui.column():` opens a column. Everything you create inside the `with`
 block goes into it, from top to bottom. You can also nest blocks: a
@@ -94,6 +99,8 @@ def render():
 **Check it.** Type `rain` in the box and press **Look up**. The panel says
 **You asked for: rain**. Pressing Enter on the keyboard does the same.
 
+<Shot id="plugins/tutorial-remember-text" alt="The panel after looking up rain, with the line You asked for: rain." />
+
 What is new:
 
 - `plugin.state(word="", asked="")` makes an object with two values. Read and
@@ -116,6 +123,8 @@ always does what it says.
 :::
 
 ## Step 3: Ask the internet
+
+<Shot id="plugins/plugin-network-warning" alt="The warning shown before a plugin may connect to the internet." />
 
 Now look the word up. The free [Free Dictionary API](https://dictionaryapi.dev/)
 answers `https://api.dictionaryapi.dev/api/v2/entries/en/rain` with a list of
@@ -453,6 +462,8 @@ What is new:
 In the browser, the **Storage** tab under the code shows what the plugin saved.
 
 ## Step 7: Open it from anywhere
+
+<Shot id="plugins/tutorial-header-button" alt="The Dictionary plugin with a Clear history button in its header." />
 
 A dictionary is most useful while you type. Three things make it quicker to
 reach:

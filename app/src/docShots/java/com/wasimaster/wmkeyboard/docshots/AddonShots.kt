@@ -116,7 +116,7 @@ class AddonShots {
         // The docs run picks up every class in this package; with no request it has nothing to do.
         assumeTrue(input.path.isNotBlank())
         val app = ApplicationProvider.getApplicationContext<Application>()
-        grantInternet(app)
+        prepareDevice(app)
         androidx.test.espresso.IdlingPolicies.setMasterPolicyTimeout(8, TimeUnit.SECONDS)
         androidx.test.espresso.IdlingPolicies.setIdlingResourceTimeout(8, TimeUnit.SECONDS)
         out.mkdirs()

@@ -7,6 +7,7 @@ sidebar:
 
 import KeyCap from '@components/KeyCap.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Hindi ships five layouts. **हिन्दी** is the standard InScript keymap and it's what you get when you add Hindi. **Hindi phonetic** is a QWERTY grid that turns romanized Hindi into Devanagari as you type, so `kaise ho` commits कैसे हो. **हिन्दी वर्णमाला** puts the letters themselves on the keys, four pages of them, with the vowel signs and half forms on press and hold. **Remington (GAIL)** is the typewriter layout. **Hindi Flick A (Gboard)** is a phone-pad board where a key types another letter when you flick it upward. This page is mostly about the phonetic one, because it's the one with moving parts.
 
@@ -18,11 +19,15 @@ On the InScript board a press and hold follows what the key types. With <KeyCap>
 
 Add Hindi, open its screen, and tap the **Hindi phonetic** card under **Layouts** to turn it on. Tap the InScript card on the same screen to turn it off if you don't want both. Then do the one thing that makes the biggest difference: download the Hindi word list from the **Dictionary** row on that screen. Hindi ships no word list inside the app, and the next two sections explain why this layout cares about that more than most.
 
+<Shot id="languages/hindi-screen" alt="The Hindi page, with Hindi phonetic turned on among its layouts." />
+
 Until the list is there, the suggestion strip shows a **Get the Hindi word list for better words** chip the first time you switch to the layout. Tap it and it opens the same screen.
 
 ## How it reads what you type
 
 Every key is where it is on the English layout. What you type shows up as Devanagari in the composing text straight away, with no separate conversion step, and the space commits it.
+
+<Shot id="languages/hindi-phonetic-typing" alt="The word &quot;namaste&quot; typed on Hindi phonetic, read as Hindi." />
 
 | You type | You get | Why |
 |---|---|---|
@@ -39,6 +44,8 @@ Every key is where it is on the English layout. What you type shows up as Devana
 ### Hindi phonetic key map
 
 Every key the rules read. The same tables are in the app, under **Key map** on Hindi's own screen (see [Options](#options)).
+
+<Shot id="languages/hindi-key-map" alt="The Hindi phonetic key map, with the letters each vowel is typed with." />
 
 **Vowels.** The first form is the letter on its own, the second the sign it becomes after a consonant. Shift gives the long vowels too, if you'd rather do that than double the letter.
 
@@ -104,6 +111,8 @@ The [typing test](/tools/utilities/) has a Hindi word list and quotations of its
 
 Since 0.6.7 the keyboard can write Hindi for Kruti Dev 010 and DevLys 010, the pre-Unicode fonts many print shops, design programs and government forms still use. Those fonts store each glyph as a Latin character, so हिन्दी is stored as `fgUnh` and धर्म as `/keZ`. Pick **Kruti Dev 010 / DevLys 010** under <SettingsPath path="Languages & layouts / Hindi / Legacy font output / Write for a legacy font" /> and every Hindi layout gets a **KD** button beside the suggestions. With it lit, everything the keyboard writes in Hindi goes into the text box as Kruti Dev. Marathi, Nepali, Sanskrit and the other Devanagari languages have the same option on their own screens. How it works, and what it can't do, is on [Writing for legacy fonts](/languages/overview/#writing-for-legacy-fonts).
 
+<Shot id="languages/hindi-legacy-font" alt="The Write for a legacy font setting on the Hindi page, set to Kruti Dev." />
+
 ## Editing
 
 Backspace inside a word you're still typing removes one Latin letter per press, and the Devanagari redraws. Over text that's already committed it removes one code point, or a whole conjunct if you turn on <SettingsPath path="Languages & layouts / Hindi / Clusters / Conjunct-aware backspace" />. That toggle is off by default and applies to every Hindi layout.
@@ -114,6 +123,8 @@ Backspace inside a word you're still typing removes one Latin letter per press, 
 
 No transliteration, no keymap to learn: the Devanagari is printed on the keys, in alphabet order, and you tap what you want. Devanagari has far more letters, signs and conjuncts than fit on one grid, so they're spread over four pages of fifty keys. The key in the bottom-left corner of the fifth row says which page you're on (**1/4**), and each tap takes you to the next one; the fourth takes you back to the first.
 
+<Shot id="languages/hindi-varnamala" alt="The हिन्दी वर्णमाला layout, with the letters in the order of the alphabet." />
+
 - **1/4**: the vowels अ to औ, the consonants क to श, then ष स ह, the four conjuncts ज्ञ क्ष श्र, ऋ, and nukta ़, anusvara ं and halant ्.
 - **2/4**: conjuncts: the `र` ligatures (क्र, ग्र, द्र, …), the reph forms (र्क, र्ग, र्च, …) and the `त` and `द` families.
 - **3/4**: more conjuncts: the `य` ligatures, then the न, म, प, ब, ल and ष families.
@@ -122,6 +133,8 @@ No transliteration, no keymap to learn: the Devanagari is printed on the keys, i
 **?१२३** reaches the numbers and symbols from any page, and **।** sits beside the space bar where the full stop usually is. The bottom row is the usual one otherwise, with a comma key next to **?१२३**, so the bottom row settings (the 🌐 key, comma as emoji) treat it like every other layout. Switching fields or closing the keyboard brings you back to page one.
 
 ## Options
+
+<Shot id="languages/hindi-strip-options" alt="The key hints setting on the Hindi page." />
 
 <SettingsPath path="Languages & layouts / हिन्दी · Hindi" />
 

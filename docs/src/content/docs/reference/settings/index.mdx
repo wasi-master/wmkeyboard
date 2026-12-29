@@ -12,8 +12,8 @@ import SettingsPath from '@components/SettingsPath.astro';
 
 WM Keyboard's settings app opens on a Home screen: eighteen rows, sorted into six groups. Tap a row to open its screen. Tap the magnifier at the top to search across almost everything in one field.
 
-<PhoneFrame caption="The Home screen: Typing, Keyboard, Features, Accessibility, Data and About, each its own card.">
-  <Shot id="reference/settings/home-screen" alt="The Home screen: Typing, Keyboard, Features, Accessibility, Data and About, each its own card." />
+<PhoneFrame caption="The Home screen: the setup card on top, then the Typing and Keyboard groups, with the rest further down.">
+  <Shot id="reference/settings/home-screen" alt="The Home screen: the setup card on top, then the Typing and Keyboard groups, with the rest further down." />
 </PhoneFrame>
 
 ## Browsing the six groups
@@ -97,11 +97,15 @@ None of that runs when [Reduce motion](/reference/settings/accessibility/) is on
 
 After an update, the settings that version added are marked where they live. Each new row has a gold border, and a bar at the bottom of every settings screen says how many there are: "7 new settings in this version". **Show me** opens the first one, scrolled to the middle of the part of the screen above the bar so the bar never covers it, and flashed the way a search result is. From then on the bar says which one you're on ("New setting 2 of 7"), gives its full name, and says which screen it lives on, such as "In Typing › Glide typing". **Previous** and **Next** step through the rest, and tapping the name opens it again. To see them all at once, press and hold the bar or tap its list button. A list of every new setting opens, numbered the way the bar counts them, each with the screen it lives on. The one the bar has open is marked, and a tick marks each one that has already been on screen. Tap one to go to it, the way **Next** does, and the bar carries on from there. Anything a page holds at its foot, such as the [keyboard test](/reference/settings/accessibility/) field, stays in view with the bar on top of it. If the keyboard leaves no room for both, as on a phone on its side, the bar waits until the keyboard closes. While you type into a field on the page itself, such as <SettingsPath path="Key press / Currency keys" />, the bar steps aside so it doesn't cover the field, and comes back when the keyboard closes. A new setting that only appears once another setting on its page allows it, such as the arrow row's keys while the arrow row is off, is shown greyed out in its place, and the bar says so. To have the walk pass over those instead, turn on [About › Skip new settings that are switched off](/reference/settings/about/): it goes straight on to the next new setting, in the direction you were going. A setting that lives on one language's page opens that language's page, such as Bengali's for **Place of the ; key**, which only does something on the Khipro layouts and is greyed out there until one of them is on. One that every language's page has opens the page of the language you're typing in. Each step opens its page the way a search result does, so the path at the top names where the setting lives (and so does a favourite you make on the way), and Back afterwards returns to the home screen rather than through every page the walk showed. While the bar is up, a screen's round buttons (the keyboard test, the chat button, a list's +) move up above it rather than hiding behind it, and every page ends with enough room to scroll its last row clear of both. The close button puts the bar away and leaves the borders, so you don't have to step through every new setting to see them. Each border stays until you tap that row, or for a day from when the row first came on screen, so new settings stay marked wherever you next come across them. To take every border off at once instead, tap **Clear the borders** beside **Show me**. To bring the bar back, tap [About › App › New settings](/reference/settings/about/), which walks through the latest update's settings again from the first and gives every one its border back.
 
+<Shot id="reference/settings/index-new-settings" alt="A new setting with a gold border and the bar that steps through what an update added." />
+
 The keyboard tells a new setting from an old one by comparing the rows it has with the rows the version before it had, so nothing is marked on a first install, or on the first update to a version that does this. A setting above your [depth](#choosing-how-many-settings-you-see) is still counted, and the arrows still open it.
 
 ## Choosing how many settings you see
 
 The settings app shows one of three depths: **Simple**, **Standard** or **Everything**. Simple is about what other keyboards offer. Standard adds the common extras. Everything is every row on every page. The depth starts from your answer to the setup wizard's "What kind of keyboard do you want?", and you change it under [About › App › How many settings to show](/reference/settings/about/).
+
+<Shot id="reference/settings/index-settings-depth" alt="The choice of Simple, Standard or Everything." />
 
 A setting above the depth is folded away, and it keeps its value. Each group that left something out ends in a **more settings** row with a count; tap it and the rows grow in under it, and the group remembers that you opened it. At Simple, Home's Rows & bars, Text expansion, AI, Backup & restore and Advanced rows sit in a closed **More** group at the end of the list in the same way. A link, a search result or a favourite opens its page with the setting already showing. The pages in this section describe every setting, whichever depth you are on.
 
@@ -110,6 +114,8 @@ To have no trace of the settings the depth leaves out, turn off **Show where set
 ### Hiding one setting
 
 The depth decides for you. To leave out a setting you never use, touch and hold it and choose **Hide this setting**. The row goes from its page and keeps its value, and whatever it controls works as before. This is in the next version after 0.6.9.
+
+<Shot id="reference/settings/index-row-menu" alt="The menu that a press and hold on a setting opens." />
 
 - **To bring one back**, open [About › App › Settings you hid](/reference/settings/about/). It lists every setting you hid with the page it lives on. Tap one to show it again; the list stays open, so you can tap several.
 - **A search result, a link or a favourite still opens a hidden setting.** It is drawn in its place until you leave the page, and its touch-and-hold menu then says **Show this setting**.
@@ -120,6 +126,8 @@ The depth decides for you. To leave out a setting you never use, touch and hold 
 ## Putting one setting back
 
 Almost any row you've moved off its shipped value grows a small restore button next to its control. Tap it and that one setting goes back to the default, without touching anything else on the screen.
+
+<Shot id="reference/settings/index-page-undo" alt="The undo button in the top bar after a setting on the page was changed." />
 
 The button only appears on rows you've changed, so it doubles as a map of what you've customised. Scroll a screen, and the rows carrying a restore button are the ones that no longer match the app's own defaults. It takes up no room while it's hidden, so an unchanged row keeps that width for its own name instead of holding an empty gap open. When you move the setting off its default, the button grows into place and the switch, the number or the value beside it slides along rather than jumping. A name long enough to re-wrap around the new button moves too: the word pushed onto a second line travels there, and the row grows to fit it, instead of the whole name snapping into a new shape. Putting the setting back runs the movement in reverse. On a row that also carries a **?**, the restore button sits in front of it, next to the setting's name.
 
@@ -192,6 +200,8 @@ Every download shows in [Network activity](/privacy/network-activity/) as **Help
 
 Every settings screen has a small keyboard button in its bottom corner. Tap it and a text field opens at the bottom of the screen with the real keyboard under it, so you can try a change, such as a new press and hold delay or a taller number row, on the screen where you made it. The keyboard picks up each change as you make it, while the field stays open. Scroll the screen above the field to reach the rest of the settings.
 
+<Shot id="reference/settings/index-try-keyboard" alt="The button that brings up the keyboard on a settings page." />
+
 - The field stays open, with what you typed in it, when you move to another settings screen. The cursor stays where you left it, so typing on the new screen carries on from there.
 - Tap the button again, or hide the keyboard, to close the field. The text stays until you clear it with the **×** in the field or close the app.
 - If another keyboard is the active one, a keyboard icon beside the field opens the system's keyboard picker, so you can switch to WM Keyboard before you try anything.
@@ -204,6 +214,8 @@ Every settings screen has a small keyboard button in its bottom corner. Tap it a
 ## Favourite settings
 
 Pin the screens and settings you keep going back to, and they are two taps away from any screen. Tap the favourites button (a list of bookmarks) at the top of any screen, Home included, and your favourites open in a sheet. Up to 0.6.9 it was a star on every screen but Home. Tap one to go there. In the list, a whole screen has a page icon and a single setting has a sliders icon, so the two are easy to tell apart. A setting opens on its screen, scrolled into view and flashed, the way a search result does.
+
+<Shot id="reference/settings/index-favourites" alt="The favourites sheet, with Add this screen." />
 
 - To add the screen you are on, tap the favourites button and then **Add this screen**. The button is in the accent colour on a screen that is already a favourite, and the same place says **Remove this screen**. Home can't be added, being where every **Back** already ends.
 - To add one setting, touch and hold it, or a group's heading, and choose **Add to favourites**. The same menu says **Remove from favourites** once it is in the list.

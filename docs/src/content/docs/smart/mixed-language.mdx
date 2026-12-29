@@ -14,8 +14,8 @@ Plenty of people type two languages into the same box, on the same keyboard, in 
 
 **Detect the language you type** fixes that by reading the words already in the field. Type "ami tomake" on the English keyboard and it starts behaving like the Banglish one. Type "how are you" and it swings straight back, usually within two or three words.
 
-<PhoneFrame caption="The suggestion strip following a message mid-switch: English words, then Banglish ones.">
-  <Shot id="smart/language-detection-switch" alt="The suggestion strip following a message mid-switch: English words, then Banglish ones." />
+<PhoneFrame caption="The suggestion strip following a message that changes language: English words first, then a Banglish one.">
+  <Shot id="smart/language-detection-switch" alt="The suggestion strip following a message that changes language: English words first, then a Banglish one." />
 </PhoneFrame>
 
 ## What it needs to work at all
@@ -56,11 +56,15 @@ Once the field has clearly gone one way, the detected language gets a ranking bo
 
 Balanced is the shipped default and the one to leave alone unless something specific is annoying you. Go Gentle if autocorrect keeps reaching into the other language when all you wanted was better suggestions. Go Aggressive if you write whole messages in the language that isn't your keyboard's and you want it treated as the real one.
 
+<Shot id="smart/detection-strength" alt="The Detection strength setting, with its three strengths." />
+
 Whichever strength is set, the swing scales with the evidence. One classified word moves the mix about halfway, three make it certain, and a field split evenly between the two languages moves nothing at all.
 
 ## English on Avro and Hindi phonetic
 
 A phonetic layout is the one place the two languages cannot share a keyboard the ordinary way. You type Latin letters and the layout turns them into Bangla, Devanagari or the Urdu script, so an English word has nowhere to go: `hello` comes out হ্যালো, and one English word in a Bangla message means switching layouts twice.
+
+<Shot id="smart/phonetic-english-setting" alt="The Type English words as English setting on the Bengali page." />
 
 Add English under **Also suggest from** on Bangla's, Hindi's or [Urdu's](/languages/urdu/) own screen (or that of any language with a [phonetic layout](/languages/phonetic/)), and that changes in two steps.
 
@@ -116,6 +120,8 @@ How good the readings are depends on that language's word list. With the list do
 ## Letters from your other languages
 
 Typing two languages on one keyboard also needs the second language's letters. With **Letters from your other languages** on (Key press / Press and hold shortcuts, on by default), every other language you have enabled adds its letters to the press and hold popups of the layout you're typing on. Enable Portuguese next to English and the English QWERTY holds ã on <KeyCap>a</KeyCap> and ç on <KeyCap>c</KeyCap>; enable Turkish and <KeyCap>g</KeyCap> holds ğ. The letters go at the end of the popup, so the first character a hold types doesn't change. It works between languages written in Latin letters only. See [Key press](/reference/settings/keypress/#press-and-hold-shortcuts) for the details.
+
+<Shot id="smart/other-letters-setting" alt="The Letters from your other languages setting on the Shortcuts page of Key press." />
 
 Pair it with **Also suggest from** on the language's own screen and the other language's words show up on the strip too, so a mixed message needs no layout switch at all.
 

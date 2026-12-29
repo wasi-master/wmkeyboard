@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The **Smart home** tool puts your house inside the keyboard. It connects to the homes you list, shows every room as a tab of tiles, and keeps them live: when somebody flips a wall switch, the tile rings and changes while you watch. A tap switches a light, runs a scene or types a sensor's reading into your message. A hold opens the thing's own card, with a brightness slider, a thermostat dial, blinds buttons, the media transport, or a lock that takes a hold to open. With a Home Assistant on the list, a bar under the tiles takes a sentence for Assist, so `turn off the kitchen lights` typed with the keyboard does exactly that.
 
@@ -16,6 +17,8 @@ Open **Smart home** from the toolbox, or type `hass`, `smarthome`, `googlehome`,
 ## Adding a home
 
 The tool's page is at <SettingsPath path="Tools / Smart home" />. **Homes** is the list: **Add a provider** opens the kinds this build can use, and each kind's setup sheet asks for what it needs. A home that is set up but not yet signed in, paired or granted says so in red in the list; **Edit** opens the sheet again. Drag rows to change the order the rooms appear in, switch a home off to keep its setup without connecting, or remove it, which forgets its key with it.
+
+<Shot id="tools/home-assistant-add" alt="The kinds of smart home the tool can connect to, listed after a press on Add a provider." />
 
 ### Home Assistant
 
@@ -92,6 +95,8 @@ Along the top: the tabs, then search and settings. Under the tiles, in small typ
 
 **Tiles.** Each tile is the thing's icon in a soft circle, its name, its state, and the one control its kind has. The circle fills with the theme's accent as the thing comes on, and for a light, as bright as the light is. Tiles arrive with a short stagger when a tab opens.
 
+<Shot id="tools/home-assistant-tiles" alt="The smart home panel's tiles by room: lights, blinds, a speaker, a kettle and the front door's lock." />
+
 | Kind | On the tile | A tap |
 |---|---|---|
 | Light, switch, fan, input boolean, automation | A switch | Toggles |
@@ -120,6 +125,8 @@ A kind a home does not have never shows; a control a home cannot do (a colour on
 
 **Search** filters every tab by name, entity id or room as you type; Enter opens the first match. **Hide** takes a tile out of every tab; the Favourites and rooms screen brings it back.
 
+<Shot id="tools/home-assistant-card" alt="The Reading lamp's card open over the dimmed tiles, with its brightness and the buttons at the bottom." />
+
 ### Risky things
 
 Locks, alarm panels, garage doors, gates, sirens and valves are never one tap. Their buttons fill a ring while your finger stays down and act when it is full, about a second; lifting early does nothing. **Hold to confirm risky actions** on the tool's page turns this off.
@@ -128,11 +135,15 @@ Locks, alarm panels, garage doors, gates, sirens and valves are never one tap. T
 
 With a Home Assistant on the list, the bar at the bottom reads **Ask your home…**. Tap it and the keys type into it, glide and voice included. Enter sends the sentence to Home Assistant's Assist, the same one that answers in its own app: `turn on the hall light`, `set the bedroom to 20 degrees`, `is the garage closed`. The reply slides up over the bar. Things it changed ring their tiles; things it could not find shake. **Insert reply** types what it said into your message. A follow-up question stays in the same conversation until you close the panel.
 
+<Shot id="tools/home-assistant-assist" alt="A sentence for the home's assistant typed into the box at the top of the panel, with Send to Assist beside it." />
+
 Assist speaks the language you are typing in, when **Send the keyboard's language** is on, and you can pick which of your conversation agents answers. The first Home Assistant on the list is the one asked.
 
 ### Favourites and rooms
 
 <SettingsPath path="Tools / Smart home / Favourites and rooms" /> lists everything every home has, by home and room. Star what the Favourites tab should show, drag the favourites into order, hide single things, and switch off whole kinds (every `automation`, say) you never want to see from the keyboard. Entities a home marks as diagnostic or configuration, and ones it hides itself, never show.
+
+<Shot id="tools/home-assistant-favourites" alt="The Favourites and rooms screen: what the Favourites tab shows, and every other thing in the home under it." />
 
 ## Elsewhere in the keyboard
 
@@ -143,6 +154,8 @@ Assist speaks the language you are typing in, when **Send the keyboard's languag
 ## Options
 
 <SettingsPath path="Tools / Smart home" />
+
+<Shot id="tools/home-assistant-options" alt="The Smart home tool's options, from the tab it opens on to the size of its tiles." />
 
 Smart home is the **Smart home** bundle on [Extensions](/reference/settings/extensions/). Off there, the tool, its panel and the devices screen leave the keyboard and the app; your connection and devices stay until you switch it back on.
 

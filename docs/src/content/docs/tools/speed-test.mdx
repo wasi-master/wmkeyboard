@@ -7,12 +7,15 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 Someone asks how the Wi‑Fi is, and the honest answer is a number. The **Internet speed test** tool measures the connection you are on and drops the result into the chat as a picture, without leaving the keyboard. A run takes about twenty seconds. It pings the server, pulls random bytes for ten seconds, pushes them back for ten more, and then shows the card it would send, with chips to change how that card looks before it goes.
 
 ## Running a test
 
 Open the tool from the toolbox. The panel is a dial, with the server a run will use in its header and roughly how much data the run will move written inside it. The dial is the button: tap it and it fills with the live speed while the run goes, the phases (Ping, Download, Upload) as a rail across the header with the ping's answer written on its step, and the last seconds as a skyline along the bottom. **Cancel** sits in the header and stops it at once, and so does closing the panel or hiding the keyboard: a run nobody is watching is only costing data.
+
+<Shot id="tools/speed-test-dial" alt="The Speed test panel before a run: the dial with its start button, and about how much data a run uses." />
 
 A finished run shows four numbers.
 
@@ -32,6 +35,8 @@ The result is sent as a PNG, and the panel shows it as it will go: the card itse
 
 Along the bottom sits one bar of the ways to send it: **Send** as the wide button, the other three as round buttons that name themselves on a hold.
 
+<Shot id="tools/speed-test-card" alt="The card of a finished run, with the download and upload speeds and the bar of ways to send it." />
+
 - **Send** puts the card into the field, the same way a GIF or a sticker goes. An app that takes no pictures gets the card on its share screen instead, or on the clipboard.
 - **Save** writes it to `Pictures/WM Keyboard`.
 - **Share** opens the [share sheet](/reference/settings/share-sheet/) with the card.
@@ -43,6 +48,8 @@ The footer never shows your IP address unless you turn **Show my IP address** on
 ## Servers
 
 A run talks to one server, and the chip under the Start button picks which. <SettingsPath path="Tools / Internet speed test / Servers" /> is the list, in the same shape as every other [provider list](/tools/providers/).
+
+<Shot id="tools/speed-test-servers" alt="The servers a speed test can use, on the tool's page." />
 
 - **Cloudflare** is on by default and needs nothing set up. The test reaches the nearest of Cloudflare's data centres, which is why the numbers are about your line rather than about some distant server, and Cloudflare tells the keyboard which network you are on and which city answered, which the card shows.
 - **LibreSpeed** is a server running the free LibreSpeed software. Add the row, then either type the address of one you run yourself under **Setup**, or open the row and **Pick from the public list**: about a hundred volunteers' servers, listed by city with their sponsor, filtered as you type. Picking one fills in the row, and the list of servers then names it under the row, with the company that runs it. You can add several LibreSpeed rows and switch between them on the panel. Both rows carry their project's mark on the list.
@@ -56,6 +63,8 @@ This is the one tool in the keyboard that moves a lot of data on purpose: on a f
 ### Options
 
 <SettingsPath path="Tools / Internet speed test" />
+
+<Shot id="tools/speed-test-options" alt="The speed test's options, with the length of a run ringed." />
 
 - **Seconds per direction**: 5 to 30, default **10**. How long the download and then the upload each run. Longer is steadier and costs more data.
 - **Connections at once**: 1 to 8, default **4**. Requests in flight together. One connection rarely fills a fast line, and four is what the browser tests use.

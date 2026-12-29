@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Data saver is the switch for people who pay by the megabyte. It doesn't
 change a single one of your settings. While the connection is metered, it
@@ -33,6 +34,8 @@ The rows in the first group only get two of those. They're the fetches the
 keyboard makes on its own, with no panel open, so there's nobody there to
 ask. An "ask each time" for a clipboard link preview would either be a
 notification or a silent no, and neither is worth having.
+
+<Shot id="privacy/data-saver-gif-ask" alt="The GIF panel on mobile data, empty, with a Use mobile data button." />
 
 ## When it turns on
 
@@ -84,6 +87,8 @@ The calendar's [On this day](/tools/calendar/#on-this-day) has no row either. Wh
 [Plugins](/plugins/permissions/#risky-permissions) aren't in either table. While data saver is on, nothing a plugin asks for goes out at all, whatever the rows above say, and the plugin hears a `ConnectionError`. A plugin is someone else's code, so there is no single moment where a yes from you would make sense.
 
 ## With no connection
+
+<Shot id="privacy/data-saver-offline" alt="The setting for using on-device models with no connection." />
 
 <SettingsPath path="Advanced / Data saver / Use on-device models offline" /> is a separate question from data saving: not what the keyboard may spend, but what it does when nothing can be sent at all. It is off by default. Turn it on, and three tools that use a server change to the on-device model you downloaded when the phone has no connection, or when the server does not answer:
 

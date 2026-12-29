@@ -5,6 +5,7 @@ sidebar:
   label: "Drawing the panel"
   order: 5.01
 ---
+import Shot from '@components/Shot.astro';
 
 Your plugin never draws pixels. It describes the panel with widgets, and the
 keyboard draws them in the user's theme. This page covers how that works and
@@ -68,6 +69,8 @@ def render():
 Both give the same panel. `with` blocks read better when there are `if` and
 `for` inside. You can mix them. When `render()` returns nothing, the panel is
 everything you created at the top level.
+
+<Shot id="plugins/drawing-card" alt="A card titled Today, with a temperature and two buttons." />
 
 ## Layout
 
@@ -137,6 +140,8 @@ Options for `select` and `chips` are a list of values, or of
 
 ## Lists
 
+<Shot id="plugins/drawing-list" alt="A list of three notes, each with a subtitle, an icon and a menu button." />
+
 `ui.list` shows rows made with `ui.item`. A row has a title, and can have a
 subtitle, an icon, text on the right, and actions. The actions show when the
 user presses the **⋯** button at the end of the row:
@@ -161,6 +166,8 @@ presses one. This is how Python works everywhere, not only here.
 :::
 
 ## Pictures, numbers and drawings
+
+<Shot id="plugins/drawing-numbers" alt="A ring, a large number and a bar chart in a plugin's panel." />
 
 - `ui.image(src, alt=, height=)` shows a picture you bundle in the plugin
   (`"assets/logo.png"`) or bytes you made. See
@@ -200,7 +207,11 @@ ui.button("Delete all", on_click=wipe, color="danger")
 This keeps every plugin readable in every theme, light or dark, and stops a
 plugin from imitating a system warning. Anything else raises `ValueError`.
 
+<Shot id="plugins/drawing-colours" alt="Text and buttons in the success, warning and danger colours of the theme." />
+
 ## Messages
+
+<Shot id="plugins/drawing-dialog" alt="A plugin's dialog that asks before every note is deleted." />
 
 - `ui.toast(text)` shows a short message over the panel.
 - `ui.dialog(title, text, buttons=("Delete", "Cancel"), on_result=fn)` asks a

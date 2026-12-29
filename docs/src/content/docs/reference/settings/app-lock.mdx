@@ -43,6 +43,8 @@ To turn the lock on, do these steps:
 
 The switch moves only after the check passes. If the check fails, or if you cancel it, the switch goes back to off.
 
+<Shot id="reference/settings/app-lock-pin" alt="The app's own number pad asking for a PIN before a locked screen opens." />
+
 The first time you turn the lock on, the keyboard ticks a starter set for you: the personal dictionary, the AI history, the AI chats, the backup screen, and the five delete buttons that cannot be undone. Change the ticks below the switch at any time.
 
 To turn the lock off, set the same switch to off and pass the check again. The lock asks in both directions. A lock that anybody can switch off is not a lock.
@@ -73,7 +75,11 @@ Both directions ask for a check. The switch is greyed out when the lock uses the
 
 **Fingerprint** hands the check to the phone's own prompt: a fingerprint or face, and the phone's screen lock as well if **Allow the screen lock instead** is on.
 
+<Shot id="reference/settings/app-lock-method" alt="The Unlock with group, set to PIN." />
+
 **PIN**, **Password** and **Pattern** are set here, for this app only, and are separate from the phone's own screen lock. They work on a phone with no fingerprint reader and no screen lock at all.
+
+<Shot id="reference/settings/app-lock-pattern" alt="The app's own pattern grid asking for a pattern." />
 
 | Method | What it takes | How you enter it |
 |---|---|---|
@@ -92,6 +98,8 @@ The app's sheet has two more buttons. **Fingerprint** switches to the fingerprin
 <SettingsPath path="Privacy / App lock / Tools on the keyboard" />
 
 One tick for each tool that can be locked, all off to begin with. Press the heading to open the list; closed, it names the tools that are locked. While the app lock is off there is nothing to tick, and a single row in its place turns the lock on, or opens the phone's page for adding a fingerprint if that is what is missing.
+
+<Shot id="reference/settings/app-lock-tools" alt="The list of tools on the keyboard that can be locked." />
 
 A locked tool asks for the check wherever you open it from: the toolbar, the toolbox, a key on your layout, a swipe, a custom button, the floating button, its floating box, its home screen shortcut, or a tool coming back because [Keep a tool open when you switch apps](/tools/overview/#coming-back-to-a-tool) is on. The check needs the screen, so the keyboard closes for it. Once you pass, the keyboard comes back with the tool open. Cancel, and the keyboard comes back without it.
 
@@ -186,6 +194,8 @@ The export button is the one control in the settings app that copies your data i
 | When the app closes | Until the app stops |
 
 This applies to screens only. [Tools on the keyboard](#tools-on-the-keyboard) are locked again when the keyboard closes. A delete button always asks again, however recently you answered. That check is the last step before something goes away for good, so it is the one that is worth making.
+
+<Shot id="reference/settings/app-lock-behaviour" alt="The settings for when the lock asks again." />
 
 **Allow the screen lock instead** lets the PIN, the pattern or the password of the phone answer the system prompt as well as a fingerprint. That is the phone's own screen lock, not the one under **Unlock with**. Keep it on unless you have a reason not to. It is the way back in after the sensor locks itself out, and it is the only way the lock works at all on a phone with no reader.
 

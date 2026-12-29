@@ -11,8 +11,8 @@ import Shot from '@components/Shot.astro';
 
 The keyboard font screen picks the typeface for key labels, the suggestion strip, and the keyboard's own panels. You pick one per script: English, Bengali, and every other script your enabled languages write in.
 
-<PhoneFrame caption="The Keyboard font screen: English font section with Google Fonts, each row previewed in its own face.">
-  <Shot id="reference/settings/fonts-english-section" alt="The Keyboard font screen: English font section with Google Fonts, each row previewed in its own face." />
+<PhoneFrame caption="The English font list: the fonts you installed, each shown in its own face, then the system font. This phone has no Google Play services, so the Google fonts are not listed.">
+  <Shot id="reference/settings/fonts-english-section" alt="The English font list: the fonts you installed, each shown in its own face, then the system font. This phone has no Google Play services, so the Google fonts are not listed." />
 </PhoneFrame>
 
 ## Options
@@ -27,6 +27,8 @@ The keyboard font screen picks the typeface for key labels, the suggestion strip
 | Installed fonts | The shared font library: fonts you imported or installed from an addon. Every section lists it, filtered to the fonts that declare that section's script or declare no coverage at all. | n/a |
 
 Each row shows the font that script draws with and opens the list for it. Selecting a font applies it immediately. There's no separate download or apply step. The English row is always shown. Every script row appears only while a language or layout using that script is enabled, so you never see a picker for a script you don't type in. The Klingon pIqaD row appears while the pIqaD layout is on.
+
+<Shot id="reference/settings/fonts-axes" alt="The axes of the Manrope font, with the weight set to 700." />
 
 **Download more** is the first row on the screen, above the font rows. It opens the addon catalogue already filtered to fonts, so you can go looking for a face without knowing the addon store exists first. Anything you install from there lands in the same Installed fonts library the import button fills, and shows up under whichever sections its script matches. See [Installing addons](/addons/installing/).
 

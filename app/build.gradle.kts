@@ -1802,6 +1802,10 @@ if (docShots) {
         // gets the PNGs and the report.
         systemProperty("wmkb.addonShots.in", providers.gradleProperty("wmkb.addonShots.in").getOrElse(""))
         systemProperty("wmkb.addonShots.out", providers.gradleProperty("wmkb.addonShots.out").getOrElse(""))
+        // `-Pwmkb.shots.shard=2/8` renders every eighth shot, counting from the
+        // third; `-Pwmkb.shots.resume=true` skips what an earlier run started.
+        systemProperty("wmkb.shots.shard", providers.gradleProperty("wmkb.shots.shard").getOrElse(""))
+        systemProperty("wmkb.shots.resume", providers.gradleProperty("wmkb.shots.resume").getOrElse(""))
         // Every shot is a separate test; the report shows which ones failed.
         outputs.upToDateWhen { false }
     }

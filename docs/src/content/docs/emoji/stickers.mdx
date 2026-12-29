@@ -13,7 +13,7 @@ import Shot from '@components/Shot.astro';
 The sticker tool searches KLIPY and GIPHY. Where the app on the other end supports them, results go out as real stickers, and you can build your own packs from photos already on your phone. It sits right next to [GIFs](/emoji/gifs/) in the toolbox and shares most of its settings.
 
 <PhoneFrame caption="Sticker search results, with the My stickers tab for your own packs.">
-  {/* shot: emoji/sticker-panel-search */}
+  <Shot id="emoji/sticker-panel-search" alt="Sticker search results, with the My stickers tab for your own packs." />
 </PhoneFrame>
 
 ## Searching and sending
@@ -48,8 +48,8 @@ Long-pressing a result from a sticker provider opens a menu with up to three kin
 - **Copy** puts the sticker on the system clipboard instead of into the field, to paste wherever you like.
 - **Report** opens a mail draft to the maintainer naming the provider, your search term, and the sticker's id and URL, with room at the top to say what's wrong with it. Nothing leaves the device on its own. The draft sits in your mail app for you to read, edit, or drop. KLIPY and GIPHY search their own catalogues, so results arrive unvetted, and this is where a bad one goes. [GIFs](/emoji/gifs/) have the same menu, minus the save rows.
 
-<PhoneFrame caption="Long-press menu over a KLIPY result: save to a pack, copy, or report.">
-  <Shot id="emoji/sticker-long-press-save" alt="Long-press menu over a KLIPY result: save to a pack, copy, or report." />
+<PhoneFrame caption="Long-press menu over a KLIPY sticker: copy it, copy its link, or report it.">
+  <Shot id="emoji/sticker-long-press-save" alt="Long-press menu over a KLIPY sticker: copy it, copy its link, or report it." />
 </PhoneFrame>
 
 ### Your own stickers
@@ -82,8 +82,8 @@ With [sync](/privacy/backup/#sync-between-devices) set to include sticker packs,
 
 ## My stickers and your own packs
 
-<PhoneFrame side caption="A sticker pack's management screen, with reorder and export controls.">
-  <Shot id="emoji/sticker-pack-manage" alt="A sticker pack's management screen, with reorder and export controls." />
+<PhoneFrame side caption="A sticker pack's own screen: its name, the rows that add stickers, and the stickers in it.">
+  <Shot id="emoji/sticker-pack-manage" alt="A sticker pack's own screen: its name, the rows that add stickers, and the stickers in it." />
 </PhoneFrame>
 
 **My stickers** is always its own tab or chip. Your packs are never interleaved into the KLIPY or GIPHY grid, in either source layout mode. With more than one pack, a second row of filter chips (All, then one per pack name) appears above the grid, and search there matches a sticker's title, its keywords and its pack name together.
@@ -150,6 +150,8 @@ None of this leaves the phone. Exporting a `.wmstickers` pack writes the manifes
 
 You don't have to open the sticker tool to send one of your own stickers. Type its title in a chat, or one of its keywords, or one of its emoji, and the keyboard shows it. Tap it and it's sent. This is only for stickers in your own packs, and it all happens on the phone. Nothing is searched online.
 
+<Shot id="emoji/sticker-suggestions" alt="The word &quot;hello&quot; typed in a chat, with stickers for it above the keyboard." />
+
 [Dynamic stickers](/emoji/dynamic-stickers/), off until you turn them on, use the same row: templates drawn with the message you type, beside your own stickers or instead of them, as their own settings say.
 
 - **The title counts only when you've typed all of it.** A sticker called "grumpy cat" shows up after "grumpy cat", not after "grumpy". If you want a shorter way in, add "grumpy" or "grr" as a keyword. A keyword can be as short as you like.
@@ -206,6 +208,8 @@ An import is also capped against oversized or booby-trapped files: at most 500 e
 
 Packs made for Signal (and for Molly, which is Signal under another name) can become packs of your own. Signal has no sticker shop. A pack is public to whoever holds its link, and the link is all there is: `https://signal.art/addstickers/#pack_id=...&pack_key=...`. The second half of that link is the key the stickers are encrypted with, so the link is both the address and the way in.
 
+<Shot id="emoji/signal-packs-screen" alt="The Signal sticker packs screen." />
+
 Open <SettingsPath path="Tools / Stickers / Your stickers / Sticker packs / Signal sticker packs" />. There are two ways in from there:
 
 - **Add a pack from a link** takes a pasted link. The `sgnl://addstickers?...` form that Signal itself opens works too. You can also share a pack link to WM Keyboard from a browser or a chat, or paste it into **Import from a link** on the Add-ons screen. All of them end up in the same place. The field never fills itself from the clipboard.
@@ -224,6 +228,8 @@ Animated Signal stickers are APNG files, which Android can't play and which no o
 ### Telegram sticker sets
 
 Sticker sets made for Telegram, and its sets of custom emoji, can become packs of your own too. A set is shared as a link, `https://t.me/addstickers/<name>` (or `https://t.me/addemoji/<name>` for emoji), and the name at the end is all there is to it.
+
+<Shot id="emoji/telegram-sets-screen" alt="The Telegram sticker sets screen." />
 
 Unlike Signal, Telegram has no open storage that a set can be read from. The one way in that needs no Telegram account is a bot: a free Telegram account meant for programs, which the Bot API lets ask for any public set. So you make a bot once, and the keyboard asks Telegram for sets through it. The keyboard never signs in to your own Telegram account and does nothing else with the bot.
 
@@ -272,6 +278,8 @@ Sticker packs are an optional section of the app's full settings backup. They're
 <SettingsPath path="Tools / Stickers" />
 
 Stickers, GIFs and emoji mixes are one bundle on [Extensions](/reference/settings/extensions/). Off there, the three panels, the pack screens and the generator leave the keyboard and the app together; your packs stay on the phone.
+
+<Shot id="emoji/sticker-options" alt="The settings page of the Stickers tool." />
 
 Stickers isn't pinned to the toolbar by default. It lives in the toolbox alongside GIFs until you pin it. Reach the settings below from **Tools** in the app.
 

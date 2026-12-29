@@ -13,8 +13,8 @@ import Shot from '@components/Shot.astro';
 
 Installing WM Keyboard doesn't make it your keyboard. Android keeps every installed input method switched off until you enable it and then pick it as the active one. The app's Home screen has a card that walks you through both steps, and it disappears the moment you're done.
 
-<PhoneFrame caption="The setup card before WM Keyboard is enabled: 'Turn on keyboard' opens system settings, 'Switch keyboard' waits its turn.">
-  <Shot id="start/setup-card-not-enabled" alt="The setup card before WM Keyboard is enabled: 'Enable keyboard' opens system settings, 'Switch keyboard' opens the picker." />
+<PhoneFrame caption="The setup card before WM Keyboard is enabled: 'Turn on keyboard' opens the system settings, and 'Switch keyboard' waits until that is done.">
+  <Shot id="start/setup-card-not-enabled" alt="The setup card before WM Keyboard is enabled: 'Turn on keyboard' opens the system settings, and 'Switch keyboard' waits until that is done." />
 </PhoneFrame>
 
 ## Using the setup card
@@ -41,7 +41,11 @@ Core typing runs entirely on-device: the spelling dictionaries, transliteration,
 
 The first time you open the app, it drops you into a short setup wizard instead of the Home screen. Every choice writes straight to settings as you make it. Going back, skipping ahead, or tapping **Skip** in the top corner therefore loses nothing, and you can change any of it again later.
 
+<Shot id="start/wizard-languages" alt="The languages page of the setup wizard." />
+
 There is no page for the app's own language. The app starts in your phone's language; to show it in a different one, use [About, App language](/reference/settings/about/#changing-the-apps-language).
+
+<Shot id="start/wizard-look" alt="The Look and feel page of the setup wizard." />
 
 The wizard tailors itself to a short quiz on its **Make it yours** page, so not everyone sees every step. "Keep it simple", or no answer at all, stops after the quiz (and Your languages, if you type in more than one). The full list:
 
@@ -91,6 +95,8 @@ A file that is not a backup, such as a single theme or layout, imports as usual,
 ## What the quiz changes
 
 Each answer does two things: it writes a few settings there and then, and it decides which of the later pages you get. Here's the whole mapping, so you can see what you agreed to.
+
+<Shot id="start/wizard-tools" alt="The tools page of the setup wizard." />
 
 **How many languages do you type in?**
 

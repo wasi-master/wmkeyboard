@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 The Languages screen is where you enable languages and layouts, reorder the switch ring, and open each language's own screen for its numeral system, secondary suggestions, dictionary, and (for a few) CJK options. This page walks every group and row on it in order. For how switching and adding feel to use, see [Languages overview](/languages/overview/) and [Switching languages](/languages/switching/); this page cross-links to both throughout instead of repeating them.
 
-<PhoneFrame caption="The Languages screen: Your languages, Add language, and (once more than one layout is enabled) Switch order.">
-  <Shot id="reference/settings/languages-top" alt="The Languages screen: Your languages, Add language, and (once more than one layout is enabled) Switch order." />
+<PhoneFrame caption="The Languages screen: Your languages with the reorder pencil, Add language, Language data and Switching language.">
+  <Shot id="reference/settings/languages-top" alt="The Languages screen: Your languages with the reorder pencil, Add language, Language data and Switching language." />
 </PhoneFrame>
 
 ## Your languages and adding one
@@ -50,8 +50,8 @@ Tapping **Add language** opens a full-screen search:
 
 ## Reordering, per-app memory, and the system switcher
 
-<PhoneFrame side caption="Further down the screen: Per-app language and System language switcher.">
-  <Shot id="reference/settings/languages-bottom" alt="Further down the screen: Per-app language, System language switcher, and Complex scripts." />
+<PhoneFrame side caption="Further down the Languages screen: Per-app language and System language switcher.">
+  <Shot id="reference/settings/languages-bottom" alt="Further down the Languages screen: Per-app language and System language switcher." />
 </PhoneFrame>
 
 A pencil icon on the **Your languages** card appears only once more than one layout is enabled, which is true on most fresh installs, since the starting set is seeded from your phone's language list plus English, but *not* on a phone set to English only, which starts with QWERTY alone and no Switch order row at all. Tapping it turns the list into one you drag by the handles; it reorders every enabled *layout*, not language, so two English layouts keep independent slots in the ring even though they're both "English." A dialog row reads "*language* (*layout*)", or just the language where the layout is named after it, because a layout name alone can't tell two languages on one grid apart. A layout you've given a name of your own (see the language's own screen, below) shows that name instead. Each row also carries a bin, which takes the layout it sits on: a language with two layouts loses one and stays enabled, and losing its last one removes the language, though the list itself always keeps at least one row. This is the same list the <KeyCap>🌐</KeyCap> key and spacebar swipe cycle through; full behavior is on [Switching languages](/languages/switching/#reordering-and-trimming-the-ring).
@@ -69,8 +69,8 @@ Conjunct-aware backspace used to sit here too, as a single **Complex scripts** s
 
 Tapping a language (from Your languages or straight after adding one) opens a screen titled with that language's own name, built from up to thirteen sections depending on what it supports (twelve named groups plus the Remove button at the foot). They're listed below in the order the screen draws them.
 
-<PhoneFrame side caption="Bangla's own screen: Layouts, Numerals, Also suggest from, Dictionary, and Emoji.">
-  <Shot id="reference/settings/language-detail-bengali" alt="Bengali's own screen: Layouts, Numerals, Also suggest from, Dictionary, and Emoji." />
+<PhoneFrame side caption="Bangla's own screen: the layout cards, then the language switcher and autocorrect settings.">
+  <Shot id="reference/settings/language-detail-bengali" alt="Bangla's own screen: the layout cards, then the language switcher and autocorrect settings." />
 </PhoneFrame>
 
 **Layouts**: a sideways-scrolling row of cards, one per layout the language ships, each a small live preview of the keyboard in your current theme and settings with the layout's name and a tick under it. Tap a card to turn its layout on or off. The layouts that are on come first, your own ones included, and the rest follow in their usual order; the order is set when the screen opens, so a card you tap stays where it is until you come back. Tapping the last enabled layout anywhere leaves it on and shows "At least one layout must stay on.", so you can never empty the switch ring from here. The **?** on the heading explains the cards. Where the row holds more than two cards, a **Show all layouts** button (two outward arrows) sits beside the **?**: it opens every card of the row in a full-screen grid, two columns on a phone and more on a wider screen, and the cards in view fly from the row into their places in the grid and back again when you leave. The grid's cards work like the row's, a tap turning the layout on or off, and it ends on the same **More layouts** card. With **Reduce motion** or screen transitions off, the grid opens like any other screen. Where the language also has Keyman layouts that aren't on, a **Search more layouts** button (a magnifier) sits beside the **?** too, and the row ends on a **More layouts** card showing how many; both open the same page, it opens a grid of the same cards with a search box (past six layouts), **All** / **On** filters, and each layout's typing-rules button. A switched-on Keyman layout also gets a **Typing rules for (layout name)** row under the cards. Every switched-on layout gets a **Name for (layout)** row there as well, subtitled "The keyboard shows “(name)”". Tapping it opens a dialog for the name the keyboard uses on the spacebar, in the switch preview and in the language picker; leave the field empty, or tap **Use the automatic name**, for the usual automatic name. A swipe on the row offers **Rename**, and **Use the automatic name** once a name is set. Details on [Switching languages](/languages/switching/#naming-a-layout-yourself). **Use a layout from another language** sits under them too: a searchable list of the layouts of the other languages that share this one's script, your own layouts first (Keyman and phonetic layouts excluded). Picking one copies it as a layout of your own in this language, named "(layout) ((language))" unless the name already says, and turns it on; picking it again turns the earlier copy on.
@@ -152,8 +152,8 @@ Four languages, `zh`, `ja`, `yue` and `ko`, get an extra group named after thems
 
 Braille and Hebrew get the same kind of group for their downloads. Braille (6-key chord) holds the contracted braille tables and **Contractions**, which picks the table [your cells are read with](/languages/notation/#contracted-braille). Hebrew holds the [niqqud model and ONNX Runtime](/languages/downloads/#hebrew-niqqud), Arabic the [tashkeel model and ONNX Runtime](/languages/downloads/#arabic-tashkeel) and its [spelling dictionary and library](/languages/downloads/#arabic-spelling), and Turkish the [spelling rules and their library](/languages/downloads/#turkish-spelling).
 
-<PhoneFrame side caption="Chinese options: the conversion-dictionary packs, Traditional characters, Fuzzy Pinyin, and Double Pinyin.">
-  <Shot id="reference/settings/cjk-options-chinese" alt="Chinese options: the conversion-dictionary packs, Traditional characters, Fuzzy Pinyin, and Double Pinyin." />
+<PhoneFrame side caption="Chinese options: the Wubi dictionary, the Traditional phrase table, the FlorisBoard import and the Traditional characters switch, turned on.">
+  <Shot id="reference/settings/cjk-options-chinese" alt="Chinese options: the Wubi dictionary, the Traditional phrase table, the FlorisBoard import and the Traditional characters switch, turned on." />
 </PhoneFrame>
 
 - One download/delete row per conversion-dictionary pack for that language: Chinese gets Pinyin, Stroke, and Cangjie tables plus the Traditional characters phrase table; Japanese gets a kana→kanji table; Cantonese gets a Jyutping table plus the same Traditional characters phrase table (one download serves both languages). All six packs are hosted and available to download today.

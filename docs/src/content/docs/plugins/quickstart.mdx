@@ -8,6 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 This page makes a small plugin that flips a coin, and then explains every line
 of it. You need no tools on your computer. The plugin editor runs in your
@@ -34,6 +35,8 @@ def render():
 
 That is all of it. The keyboard shows a title and a button. Press the button
 and the title says Heads or Tails.
+
+<Shot id="plugins/quickstart-coin" alt="The coin plugin on the keyboard after a flip." />
 
 ## Run it
 
@@ -142,6 +145,8 @@ describes what the panel looks like now.
 ## Make it yours
 
 Try these small changes. Each one takes a line or two.
+
+<Shot id="plugins/editor-preview" alt="The plugin editor on the phone, with the preview of a plugin under the code." />
 
 - **Count the flips.** Add `flips=0` to `plugin.state(...)`, add
   `state.flips += 1` in `flip()`, and show it with

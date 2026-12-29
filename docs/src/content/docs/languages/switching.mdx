@@ -54,6 +54,10 @@ Your name replaces the automatic one everywhere the keyboard names the current l
 
 Turn on **Typing speed on the spacebar** under <SettingsPath path="Typing / Gestures" /> and the spacebar shows how fast you're typing, as "42 wpm" next to its label. It's off by default.
 
+<Shot id="languages/switching-live-wpm-spacebar" alt="The spacebar showing the typing speed." />
+
+<Shot id="languages/switching-live-wpm" alt="The Typing speed on the spacebar setting." />
+
 - The number is your speed over the last few words, up to the last 30 seconds, not your lifetime average. It needs two words and two seconds of typing before it shows anything.
 - It changes each time a word goes in: a word you type and end with a space or a mark, a suggestion you pick, a glided word, or a two-thumb word. Each new reading moves the number half way, so one fast or slow word doesn't make it jump.
 - A pause of more than 5 seconds clears it, and the spacebar goes back to its plain label until you've typed two more words.
@@ -70,8 +74,8 @@ Two things have to be true first: more than one layout enabled, and **Press and 
 
 With that done, press and hold the spacebar. Shortly before the long-press delay would fire (250ms, or your long-press delay if that is shorter), one of two things opens:
 
-<PhoneFrame side caption="More than four layouts enabled: holding the spacebar opens a scrollable list instead of the inline preview.">
-  {/* shot: languages/hold-drag-picker-list */}
+<PhoneFrame side caption="More than four languages turned on: holding the spacebar opens a list of them.">
+  <Shot id="languages/hold-drag-picker-list" alt="More than four languages turned on: holding the spacebar opens a list of them." />
 </PhoneFrame>
 
 - **The inline preview** from the section above, if you have four or fewer layouts enabled and the quick-swipe slot is set to Language.
@@ -93,7 +97,11 @@ Once the list is open, drag vertically to walk it one row at a time. The first b
 
 The list has one awkward side. The swipe that switches language moves left and right, but the list walks up and down, so the moment you have enough layouts to need it the same gesture changes direction on you. **Language picker shape** offers a **Carousel** instead of the list. It is the same picker turned sideways: one strip of chips above the spacebar, centred on the layout you are typing in, with the rest scrolling off either end.
 
+<Shot id="languages/switching-carousel-setting" alt="The Language picker shape setting on the Spacebar page." />
+
 With the carousel on, a spacebar hold-drag walks left and right, one chip per 44dp, the same step the plain swipe uses, and the strip slides to keep the highlighted chip in the middle so your finger never has to chase it. Everything else about the hold is unchanged: the first bit of movement is still absorbed as calibration, lifting after a move selects the highlighted chip, and lifting without moving leaves the strip up so you can tap a chip or scroll it by hand. The 🌐 key's long press opens the same carousel.
+
+<Shot id="languages/switching-carousel" alt="The language picker as a carousel over the spacebar." />
 
 The setting ships on **List**, so nothing changes until you pick the carousel. It only decides what the picker looks like. The four-layout threshold above (and whether it applies at all), and the quick-swipe slot, still decide whether the picker or the inline preview opens.
 
@@ -106,6 +114,8 @@ The last row, **Other keyboards…**, isn't a layout. It opens Android's own "Ch
 <SettingsPath path="Languages & layouts / Switching language / Extra stop in the switcher" />
 
 With two languages on, say Bangla and English, holding the spacebar shows just those two. **Extra stop in the switcher** adds one more stop after the last language, so the preview reads Bangla, English, then a gear. Drag onto the gear and lift, and the keyboard opens the Languages screen, where you add, remove and reorder what the switcher holds. Set it to **Other keyboards** instead and the last stop is a keyboard glyph that opens Android's "Choose input method" sheet, the same one the picker's **Other keyboards…** row opens.
+
+<Shot id="languages/switching-extra-stop" alt="The Extra stop in the switcher setting on the Languages screen." />
 
 It ships on **None**. A hold-drag reaches the extra stop, and so does a swipe along the spacebar when the swipe switches language. A quick flick still moves one language at a time, so the swipe lands on the gear only when it keeps going past your last language. With two languages and the extra stop on, both the hold-drag and the swipe walk three stops in a line rather than toggling between two, so a flick left from the first language no longer jumps to the second. The list and carousel pickers show the gear as a row of their own (a gear icon in the carousel), next to **Other keyboards…**, when it is set to Language settings.
 
@@ -135,6 +145,8 @@ The **Switch language** tool does what a tap on <KeyCap>🌐</KeyCap> does: one 
 <SettingsPath path="Languages & layouts / Switching language / Switch by language" />
 
 Say you type Arabic and English, and keep both QWERTY and Thumb-Key on for each. That is four layouts, and a tap on <KeyCap>🌐</KeyCap> walks all four in turn. Turn on **Switch by language** and the switcher has one stop per language instead: <KeyCap>🌐</KeyCap>, the spacebar swipe and its preview, the **Switch language** tool and a physical keyboard's language key all go between Arabic and English.
+
+<Shot id="languages/switching-steps-languages" alt="The Switch by language setting on the Languages screen." />
 
 - Each language comes back on the layout you last typed it in. Leave English on Thumb-Key, switch to Arabic and back, and you're on Thumb-Key again.
 - The languages keep the order of your switch order, each one where its first layout sits.
@@ -170,6 +182,8 @@ The 🌐 key sits between the comma and the spacebar, so a fast thumb aiming for
 
 With **Slide from 🌐 for shortcuts** on (off by default), putting your finger on 🌐 and sliding it onto a letter runs that letter's editing shortcut when you lift: onto <KeyCap>C</KeyCap> copies, <KeyCap>V</KeyCap> pastes, <KeyCap>X</KeyCap> cuts, <KeyCap>A</KeyCap> selects all, <KeyCap>Z</KeyCap> undoes and <KeyCap>Y</KeyCap> redoes. They're the same six actions on the same keys as the [hold shortcuts](/typing/basics/#hold-a-letter-for-a-quick-edit), including any keys you moved them to, but the slide works whether the hold shortcuts are on or off. A line follows your finger from the key, as with the Shift and Ctrl drags. Lifting anywhere else does nothing, and sliding back onto 🌐 before you lift switches language like a tap. The slide has to start before the hold opens the language picker; once the picker is up, the finger belongs to it.
 
+<Shot id="languages/switching-globe-drag" alt="The Slide from 🌐 for shortcuts setting." />
+
 To take the key off the bottom row altogether, turn off **Show the 🌐 language key** in the same group. The spacebar gets its width. On a layout that keeps its own bottom row, such as the Japanese flick pad, the key becomes the emoji key instead. Switching still works from the spacebar, so keep a swipe set to Language if you type in more than one.
 
 ## Reordering and trimming the ring
@@ -181,6 +195,8 @@ To take the key off the bottom row altogether, turn off **Show the 🌐 language
 </PhoneFrame>
 
 Every key and gesture above cycles through the same ordered list: your enabled layouts, in switch order. A fresh install seeds that list from your phone's own language settings, taking one layout per language it recognises, and then adds QWERTY. The whole list is capped at four layouts, so a phone set to four other languages fills up before QWERTY gets a slot. A phone set to Bangla and English starts with Avro and QWERTY. A phone set to English alone starts with QWERTY on its own and has nothing to cycle to yet. Everything else in the catalogue sits inactive until you add it. See [Languages overview](/languages/overview/) for how the full catalogue works and what's in it.
+
+<Shot id="languages/switching-off-switcher" alt="The Do not show in the language switcher setting on the French page." />
 
 The head of that list is also where the keyboard opens. On a phone set to French, the seeded ring is AZERTY (French) then QWERTY, and the first keyboard you see is AZERTY, with its spacebar label, dictionary and autocorrect. Reordering the ring moves that starting point with it, right up until the first time you switch language yourself; from then on the keyboard opens in whichever layout you last used, and reordering only changes what the next step lands on.
 

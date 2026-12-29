@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Bangla has [Avro](/languages/bengali/), Hindi has [Hindi phonetic](/languages/hindi/) and Urdu has [Urdu phonetic](/languages/urdu/). Fifteen more languages now have the same kind of layout: a QWERTY grid where you type a word the way you'd write it in a chat, and the keyboard writes it in the language's own script. Type `vanakkam` on Tamil phonetic and you get Tamil; type `el7amdulillah` on Arabic phonetic and you get الحمدلله.
 
@@ -32,6 +33,8 @@ Bangla has [Avro](/languages/bengali/), Hindi has [Hindi phonetic](/languages/hi
 <SettingsPath path="Languages & layouts / your language / Layouts" />
 
 Add the language, open its screen, and turn on its **phonetic** card under **Layouts**. The layout the language already had stays the default, so adding a language still gives you the keyboard you'd expect for it; the phonetic one is a choice. Then download the language's word list from the **Dictionary** row on the same screen. None of these lists ships inside the app, and the next section explains why the phonetic layout cares more than most.
+
+<Shot id="languages/phonetic-layouts" alt="The layouts of Tamil, with the phonetic one turned on." />
 
 Every key is where it is on the English layout. What you type shows up in the native script in the composing text straight away. Once the strip has ranked the word, the composing text shows the word the space will commit. Translate's own text box spells the same way, so you can type the text to translate in your own script. The keys stay left-to-right on Persian and Arabic while the text runs right to left, as on Urdu phonetic.
 
@@ -161,6 +164,8 @@ The conversion is [vidyut-lipi](https://github.com/ambuda-org/vidyut)'s and need
 
 These languages pronounce every vowel, so people type every vowel: `amma`, `nanna`, `avan`. A consonant straight after a consonant is a conjunct, and a word-final consonant takes a virama (Tamil's pulli, Malayalam's chillu).
 
+<Shot id="languages/phonetic-tamil" alt="The word &quot;vanakkam&quot; typed on Tamil phonetic, read as Tamil." />
+
 - **Short and long e and o** are separate letters in the four Dravidian languages. Type `E` or `O` for the long one if you want to be exact; otherwise each language's rules pick the likelier one from context (`nenu` నేను, `beku` ಬೇಕು).
 - **Tamil** has no separate voiced or aspirated letters, so `g d b` and `k t p` write the same Tamil letter. `zh` is ழ, `L` ள, `R` or `rr` ற, `ndr` ன்ற (`nandri` நன்றி), and a single stop between vowels is doubled the way Tamil writes it (`iruku` இருக்கு).
 - **Malayalam** follows the Mozhi conventions people already use: `t` ട, `th` ത, `d` ഡ, `dh` ദ, `nt` ന്റ (`ente` എന്റെ), `ng` ങ്ങ, `nj` ഞ, `zh` ഴ, and a final `m` is ം.
@@ -184,10 +189,14 @@ Assamese uses Avro's rules, because people romanize it the way they romanize Ban
 
 Arabizi works, digits and all: `2` ق, `3` ع, `3'` غ, `5` خ, `6` ط, `6'` ظ, `7` ح, `8` ق, `9` ص, `9'` ض. A number you type on its own stays a number. `al`, `el` and `il` before a consonant are the article ال (`elyoum` اليوم, `essalam` السلام), `g` is ج, `ch` is ش, and a closing `a` is ا with ة and ى offered beside it. `2` is ق rather than the hamza of most charts, because the people who type `2` most mean the glottal stop their dialect says for ق (`2albi` قلبي); the real hamza words are in the known-spellings list.
 
+<Shot id="languages/phonetic-arabic" alt="The word &quot;marhaba&quot; typed on Arabic phonetic, read as Arabic." />
+
 
 ### Greek
 
 Greeklish doesn't care which spelling you use: `kalimera` and `kalhmera`, `thelw`, `8elw` and `thelo`, `kserw`, `xerw` and `3erw` all find the same word, accent included, because the word list settles whether an i is ι, η, υ, ει or οι. `b` is μπ, `d` is δ and `h` can be η or χ. A number on its own stays a number. The accent and the right spelling come from the Greek word list, so download it from the language's page first: without it you get the rules' plain reading, `καλημερα`. There's no romanized list yet, so swiping isn't decoded on this layout.
+
+<Shot id="languages/phonetic-greek" alt="The word &quot;kalimera&quot; typed on Greek phonetic, read as Greek." />
 
 ### Tibetan
 
@@ -234,6 +243,8 @@ Tigrinya and Amharic each have a layout for typing Ge'ez from Latin letters, the
 - A hold on a key lists its seven forms, and on `h` and `s` also ኅ, ሥ and ፅ. The comma key types ፣ and the full stop ።, with ፡ ፤ ፥ ፧ on their holds.
 
 So `selam` types ሰላም. Turn the layout on under the language's **Layouts**, as for a phonetic one.
+
+<Shot id="languages/phonetic-amharic" alt="The word &quot;selam&quot; typed in Latin letters, read as Amharic." />
 
 ## Languages with rules only
 

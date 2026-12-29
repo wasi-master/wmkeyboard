@@ -8,6 +8,7 @@ sidebar:
 
 import { FileTree, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 :::note[This tutorial is for API 4]
 It builds a plugin the API 4 way, with the `ui` and `wm` globals and one
@@ -294,6 +295,8 @@ output reaches their text. A plugin cannot type on its own. The user taps
 Insert.
 
 Rebuild the ZIP. Reinstall it. Type something. Tap Encode, then Insert.
+
+<Shot id="plugins/getting-started-cipher" alt="The cipher plugin with a message and its encoded text." />
 
 ## Two tabs
 

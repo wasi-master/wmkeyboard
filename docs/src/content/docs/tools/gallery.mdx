@@ -8,11 +8,12 @@ sidebar:
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 The Gallery tool puts your photo library in a sheet over the keys, the way a chat app's attach button does. Pick a few photos or videos, caption them, edit one if you like, and send. The app you are typing in never sees your library: it gets a copy of what you picked and nothing else, with the location taken out by default. <Flavor edition="all" />.
 
-<PhoneFrame caption="The gallery at the keyboard's height: the album chip and filters on top, the grid, and the send bar after two picks.">
-  {/* shot: tools/gallery-grid */}
+<PhoneFrame caption="The Gallery tool: the album chip and the filters on top, the photo grid, and the send bar after two picks.">
+  <Shot id="tools/gallery-grid" alt="The Gallery tool: the album chip and the filters on top, the photo grid, and the send bar after two picks." />
 </PhoneFrame>
 
 ## Opening it
@@ -56,6 +57,8 @@ The sort button appears when there are at least two folders, or two Immich album
 - **Date modified**: the latest first. A folder's date is the newest modified date of any photo or video the gallery lists in it, so editing a photo can move its folder up. Adding a file that keeps an older date, or deleting one, doesn't count as a change. An Immich album's date is when the server last changed one of its photos or videos, or the album itself if the server gives no such date. Albums with the same date go by name.
 
 Recents, Favorites and the other collections stay at the top in every order. Immich albums are sorted apart from the phone's folders and stay after the **Immich** timeline.
+
+<Shot id="tools/gallery-albums" alt="The list of albums opened from the chip in the Gallery tool's header." />
 
 ## Searching your photos
 
@@ -120,7 +123,7 @@ A picture tapped in the [clipboard](/tools/clipboard/) that the box refuses foll
 ## The viewer
 
 <PhoneFrame caption="The viewer: the counter and the check on top, the picks and Send along the bottom.">
-  {/* shot: tools/gallery-viewer */}
+  <Shot id="tools/gallery-viewer" alt="A photo open in the Gallery tool, with the counter and the check on top and the picks and Send along the bottom." />
 </PhoneFrame>
 
 The viewer pages through the album you opened it from, or through your picks when you open it from the send bar.
@@ -137,7 +140,7 @@ The viewer pages through the album you opened it from, or through your picks whe
 ## The editor
 
 <PhoneFrame caption="The editor's Draw tool: the brushes, the colours and the size slider over the tool rail.">
-  {/* shot: tools/gallery-editor */}
+  <Shot id="tools/gallery-editor" alt="The photo editor's Draw tool: the brushes, the colours and the size slider over the row of tools." />
 </PhoneFrame>
 
 Tap a picked photo in the send bar, or **Edit** in the viewer, to edit it. Editing leaves the photo in your library alone unless you save over it (see below). Every step can be undone and redone, **Remove every edit** starts over, and holding the compare button, or holding the picture in Filters and Adjust, shows the original. Every photo in the bar carries a pencil mark to show it opens the editor; on an edited photo the mark turns the accent colour, and the photo goes out with its edits at the chosen size.
@@ -175,6 +178,8 @@ If your photos live on your own [Immich](https://immich.app) server, the gallery
 **Check the connection** asks the server who the key belongs to and says so, or says what went wrong.
 
 The album list then has **Immich**, your whole timeline newest first, and after it every Immich album you own or that is shared with you. They behave like the phone's albums: the grid pages in a month at a time as you scroll, the viewer shows the server's preview, and picking, captions, the size chip and the editor all work. When you send or edit an Immich picture, the keyboard first downloads its original into its own storage, then sends a copy with the same privacy settings as a phone photo. Videos are listed too, with their length on the cell. Opening one in the viewer downloads it first, with the server's picture and a spinner showing until it is ready, and then it plays; sending one sends the downloaded file. The **Photos** and **Videos** filters work as on the phone's albums. Immich doesn't mark GIFs apart, so **GIFs** shows nothing in an Immich album.
+
+<Shot id="tools/gallery-immich" alt="The gallery showing the timeline of an Immich server." />
 
 Without the phone's photo permission, the panel opens straight on the Immich timeline.
 
@@ -228,6 +233,8 @@ The library is read only while the panel is open. No photo is uploaded unless yo
 ## Settings
 
 Everything above is under <SettingsPath path="Tools / Gallery" />: access, **Tap on a photo**, **Columns**, **Camera tile**, **Show videos**, **Fast scroll by month**, **Open at full height**, **Open the last album**, **Sort albums by**, **Vibrate on each pick**, **Folders**, **Picture size**, **Pick up to**, **Caption**, **When the app does not take pictures**, **Close after sending**, **Keep edited photos**, the privacy switches, and the [Immich](#your-immich-server) server and key, **Save data off Wi-Fi** and **Delete from Immich in the viewer**. The Play Store build shows only the ones that apply to the picker.
+
+<Shot id="tools/gallery-settings" alt="The Gallery tool's options, with what a tap on a photo does ringed." />
 
 **Folders** lists the folders on the phone that hold photos or videos as a tree under DCIM, Pictures and the rest, with a search and a tick for each, so a whole branch can go at once. Untick one and its photos leave the gallery altogether: its own album goes from the list, and nothing from it shows in **Recents**, **Favorites** or any other collection, or in a search. A folder of saved receipts or a messaging app's downloads can stay out of the way. Tick it again to bring it back.
 

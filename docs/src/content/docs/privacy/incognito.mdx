@@ -15,13 +15,15 @@ a switch that you, or a private-browsing tab, control. Secure fields are
 declared outright by the app you're typing into. They pause different things,
 so it's worth keeping them apart.
 
-<PhoneFrame caption="The incognito badge next to the toolbar, and the toolbox tool that turns it on.">
-  <Shot id="privacy/incognito-toolbar-badge" alt="The incognito badge next to the toolbar, and the toolbox tool that turns it on." />
+<PhoneFrame caption="The incognito badge at the right end of the toolbar.">
+  <Shot id="privacy/incognito-toolbar-badge" alt="The incognito badge at the right end of the toolbar." />
 </PhoneFrame>
 
 The badge sits at the right end of the toolbar whenever incognito is on, from either source. It never pushes a tool off the bar: when the pinned tools fill it, they shrink a little together to make room. Tap it to see why: a toast names the app when its field asked for incognito, which some apps do outside any private tab, or says the Incognito switch is on. When the Incognito tool is pinned to the toolbar, the badge stays hidden: the tool's highlighted button already shows that incognito is on. **Badge on the toolbar**, under <SettingsPath path="Tools / Incognito" />, switches the badge off, so the toolbar's tools stay where they are. Two more signs are in the same place, both off by default. **Mark on the keyboard** puts a large, faint incognito mark behind the keys, centred on the key rows, the number row and an arrow row included, so the sign stays in view while a tool or the clipboard has taken the toolbar's place. A tool with no keys under it, such as the clipboard before you search it, has the mark centred on the tool's own area instead. **Colour behind the keys** adds a colour of your choice over the board behind the keys.
 
 ## Turning incognito on
+
+<Shot id="privacy/incognito-settings" alt="The Incognito group on the Privacy screen." />
 
 Incognito is one boolean, flipped from either of two places:
 
@@ -241,8 +243,8 @@ it pastes straight into the field, the same as any other clip, so there's no
 reveal-in-place. Pinning one overrides all of that, because pinning is an
 explicit "keep this."
 
-<PhoneFrame caption="A sensitive clip, masked in the clipboard panel.">
-  {/* shot: privacy/clipboard-sensitive-masked */}
+<PhoneFrame caption="A copied password in the clipboard panel, hidden behind dots.">
+  <Shot id="privacy/clipboard-sensitive-masked" alt="A copied password in the clipboard panel, hidden behind dots." />
 </PhoneFrame>
 
 Pasting is the other half, and it ignores the sensitivity detection
@@ -258,8 +260,8 @@ controlled by **Forget after you paste a password**, off by default, under
 beside the sensitive-clip options below rather than with the rest of
 clipboard history.
 
-<PhoneFrame caption="Sensitive-clip handling under Passwords & codes, both turned on.">
-  <Shot id="privacy/clipboard-settings-passwords" alt="Passwords & codes: sensitive-clip handling and the paste-time purge, both on by default." />
+<PhoneFrame caption="The Passwords and codes group: Forget after you paste a password, which is off by default, and Sensitive clips, set to never save them.">
+  <Shot id="privacy/clipboard-settings-passwords" alt="The Passwords and codes group: Forget after you paste a password, which is off by default, and Sensitive clips, set to never save them." />
 </PhoneFrame>
 
 Neither of these depends on incognito being on. They run any time the

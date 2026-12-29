@@ -41,11 +41,15 @@ The newest answer always shows its buttons, a row of plain icons under it. Tap a
 
 Answers are drawn with their formatting: headings, lists, bold, inline code and code blocks. While an answer is still streaming, a code block waits for its closing fence before it offers its buttons.
 
+<Shot id="tools/ai-chat-formatted" alt="An answer in the keyboard's chat drawn with a heading, a numbered list and bold words." />
+
 Maths written in LaTeX is drawn as maths. A formula on its own line, between `$$` signs, inside `\[` and `\]`, in a ` ```math ` block or as a bare `\begin{aligned}`, is set the way a textbook sets it: fractions stacked, roots under their bar, limits over and under a sum, matrices in brackets that grow with them. A wide one scrolls sideways: its cut-off edge fades out and a thin bar under it shows how much more there is, as on a wide table or code block. A formula inside a sentence, between single `$` signs or `\(` and `\)`, sits on the line: `$x^2$` is a small raised 2, and a fraction or a matrix is drawn in place at the size of the text around it. A dollar amount is left alone, so "it costs $5 or $10" stays a sentence. When an answer is inserted into a field, which can't draw any of this, the maths is written out in Unicode instead: `x²`, `√(x+1)`, `(a+b)/c`.
 
 ### The message box
 
 The message box is one rounded box. What you write is at the top; along its bottom edge sit its controls: the **Reasoning** switch at the start (see [The Reasoning switch](#the-reasoning-switch)), and the mode button, **+** and the send arrow at the end (see [Modes and answer formats](#modes-and-answer-formats)). While an answer streams, the send arrow becomes **Stop**.
+
+<Shot id="tools/ai-chat-composer" alt="The chat's message box with a question typed in it and its controls along the bottom edge." />
 
 Your [snippets](/tools/snippets/) expand in it as you type. To have your clipboard or your snippets one tap away while you write, put **Clipboard** and **Snippets** beside the suggestions, under <SettingsPath path="Appearance / Toolbar / Beside the suggestions" />. They then sit on the strip above the keys in the chat too, next to undo and the microphone. Each opens a row to pick from without closing the chat. See [A captured box is a real text field](/tools/overview/#a-captured-box-is-a-real-text-field).
 
@@ -64,6 +68,8 @@ The **+** button in the message box opens a row of icons over it. Long-press an 
 The photo picker, the file picker and the camera are system screens, so the keyboard steps aside while one is open and picks up where it was when you come back. The file manager, Copied picture and Newest screenshot don't leave the keyboard at all.
 
 Up to four pictures and four files can go with one message. They wait above the message box with a cross on each to take it off, and a message can be pictures or files alone. Sent, they show at the top of your bubble, on the keyboard and in the app alike. What the model does with them is the same as in the app: see [Sending pictures](#sending-pictures) and [Sending files](#sending-files).
+
+<Shot id="tools/ai-chat-attach-menu" alt="The menu of the + button: a photo, pictures from the gallery, a file or the text of the field." />
 
 While [incognito](/privacy/incognito/) is on, or over a password field, the menu offers only the field's text and Paste. Play Store builds leave out **Newest screenshot**, since they don't ask for the photos permission a screenshot needs.
 
@@ -107,6 +113,8 @@ The **AI** screen on the settings home list has a round chat button in its botto
 
 The list is your saved conversations, most recently updated first. Each row is the chat's title and how long ago you touched it, with a pencil that renames it and a delete button that asks first and names the chat it's about to remove. Swiping a row to the left shows the same delete button behind it.
 
+<Shot id="tools/ai-chat-app-list" alt="The list of saved chats in the settings app, the newest first." />
+
 Long-press a chat to start picking several. Taps then tick chats on and off, and a bar at the bottom shows how many are picked, with **Select all** and **Delete**. Delete asks once for the lot. Back, or the cross on the bar, stops picking. **New chat** is both a button at the top of the list and a plus in the top bar.
 
 Nothing saved yet? You skip the empty list entirely and land in a new chat, because an empty list with one button on it isn't worth a screen. A chat is only written down on your first send, so opening one and backing straight out leaves no row behind.
@@ -116,6 +124,8 @@ Nothing saved yet? You skip the empty list entirely and land in a new chat, beca
 Until it has a better name, a chat is called after the first line of your first message, cut to 48 characters on a word boundary.
 
 With <SettingsPath path="Tools / AI writing tools / Auto-rename chats" /> on, the default, the model that answered names the chat once its first answer is in: a few words on what it's about, in the language you wrote your question in, even when the answer came back in another one. It's one more short request to the same model, with your first message and the answer, and it isn't made when [Data Saver](/privacy/data-saver/) would stop or question a send. A model on your device is asked not to reason about the name, and if you send another message while it's still choosing one, the naming is dropped so your message isn't kept waiting. If it fails, or was dropped, the first-line name stays.
+
+<Shot id="tools/ai-chat-auto-rename" alt="The Auto-rename chats switch among the chat's options." />
 
 You can also ask the model to rename a chat ("call this chat Trip to Sylhet", "give this a better name"). It proposes a name with its **Rename chat** tool, and a card under the answer asks **Rename this chat to "…"?** with **Accept** and **Decline**. Nothing changes until you accept. On the keyboard, closing the keyboard while the card is up counts as Decline. The tool is offered only while Auto-rename chats is on.
 
@@ -150,6 +160,8 @@ Anything else, such as a ZIP or an app, is refused with a line saying why.
 ## The Settings assistant
 
 The **Settings assistant** is a chat about the keyboard itself. Open it from the assistant button at the top of the settings search screen, which carries over whatever you had typed into search, or from <SettingsPath path="Tools / AI writing tools / Settings assistant" />. The **?** beside a setting leads there too: **Ask the assistant**, next to **OK**, opens it with a question about that setting already in the box. Describe what you want in your own words, such as "I keep triggering long presses" or "set up a mode for typing codes", or tap one of the three questions an empty conversation suggests. They're drawn at random from a list of common ones each time you open it, and the shuffle button deals three more. It searches the same index the search screen uses and explains the settings it finds, with formatting, lists and links drawn as they are in the chat.
+
+<Shot id="tools/ai-settings-assistant" alt="The Settings assistant before the first question, with its ready-made requests." />
 
 It never takes you anywhere on its own. A setting it names in its answer is a link: tap it and a sheet slides up with the row's icon, what it does, the path of screens down to it and, for the settings it can read, the value it has now. A row it wants you to look at gets the same card in the conversation. **Open** on either takes you there, with the row flashing on its screen as a search result does, and back brings you to the conversation where you left it. It only ever names and links rows that exist; a link to a row it never searched for reads as plain text, and a row it makes up is refused.
 
@@ -253,6 +265,8 @@ A message can ask for more than an answer. Each message goes out in a **mode**, 
 
 The formats are **Auto format**, **Plain text**, **Markdown**, **Bullet points**, **Table**, **JSON** and **Code**. Auto leaves the shape to the mode. Any other format is an instruction added to your message, not to the model's standing prompt, so it applies to that message and the answers that follow it, and it doesn't throw away an on-device model's session. Plain text is the one to pick when the answer is going straight into a field.
 
+<Shot id="tools/ai-chat-modes" alt="The row of modes and the row of answer formats over the chat's message box." />
+
 **Edit** on your own message brings its mode and format back with it, and **Retry** and **Write again** run it the way it first ran.
 
 ### Deep research
@@ -280,22 +294,28 @@ A model on your device has a much smaller window, so the report is written from 
 
 Turn on <SettingsPath path="Tools / AI writing tools / Review the research plan first" /> to see the plan before anything is searched. A card under the plan asks **Research these questions?** with **Start** and **Cancel**. Cancel ends the run with a **Retry**; rephrase the question if the plan missed the point. With the setting off, the plan runs as soon as it's made, and **Stop** ends a run at its next step, keeping the steps so far.
 
+<Shot id="tools/ai-research-plan" alt="A finished report in the chat with the questions of its research plan ticked off above it." />
+
 [Data Saver](/privacy/data-saver/) covers a research run twice: as a cloud AI request and as a web search. When it would hold either, the run is held, and **Retry** is the yes. When data saving is on and allows the run, it reads half as many pages.
 
 ### Suggested next questions
 
 Under the newest answer from a cloud or server model, up to three chips suggest what you might ask next. A tap puts the question in the message box to send or change; nothing is sent until you do. The model writes them at the end of the same answer, so they cost a few dozen tokens and no extra request, and they're taken out of the answer before it's shown, copied or inserted. On-device models are never asked for them. Turn them off with <SettingsPath path="Tools / AI writing tools / Suggest follow-up questions" />.
 
+<Shot id="tools/ai-chat-next-questions" alt="Three questions offered as chips under the newest answer." />
+
 ### Sharing an answer
 
 The **Share** icon under an answer hands it to another app. In the app it offers a **Markdown file**, a **PDF** or the **Text**; on the keyboard it shares the Markdown file. The file opens with the chat's title and your question, then the answer as written, sources and all. The PDF is laid out on A4 pages, with headings, lists, code and tables set apart. Files are made in the app's cache and shared from there.
+
+<Shot id="tools/ai-chat-app" alt="A chat in the settings app, with the buttons that copy, share and write an answer again under it." />
 
 ## Picking the model
 
 A scrolling row of chips above the transcript lists everything you can talk to right now: models you've downloaded on-device first (when **On your device** is on the AI providers list), then every row of [that list](/tools/ai/#choosing-where-it-runs) that is on and set up. Set up means the thing it needs is filled in: an API key for the cloud services, an address for Ollama or LM Studio, and both an address and a model name for an OpenAI-compatible service. Two rows of one service show their nicknames. With fewer than two to choose from, the row doesn't appear at all.
 
-<PhoneFrame caption="Model chips over a conversation, with an answer streaming in.">
-  <Shot id="tools/ai-chat-conversation" alt="Model chips over a conversation, with an answer streaming in." />
+<PhoneFrame caption="A conversation in AI chat, with an answer streaming in.">
+  <Shot id="tools/ai-chat-conversation" alt="A conversation in AI chat, with an answer streaming in." />
 </PhoneFrame>
 
 Two things worth knowing about that row:

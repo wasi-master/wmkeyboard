@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The transcription server is another dictation engine, next to the system recognizer, [offline Whisper](/tools/whisper/), [offline Whistle](/tools/whistle/), [offline Asr4All](/tools/asr4all/), [offline Parakeet](/tools/parakeet/) and [offline Moonshine](/tools/moonshine/). The keyboard records what you say and sends the recording to a server you choose. The server sends back the text. The heavy work runs on a computer on your desk or in your rack, not on your phone's battery, and you choose the model.
 
@@ -26,6 +27,8 @@ You can add more than one server, each with its own address, key and model, and 
 Dictation then works the way it does with offline Whisper. Speak, then press the microphone when you are done (or let the two-minute [clip](/tools/voice/#how-long-a-clip-runs) fill, or set **Stop after a pause** under Voice typing and let a pause end it). The phrase lands a moment later, with [spoken punctuation](/tools/voice/), spacing and undo applied as usual. **Keep listening** chains the next phrase the same way.
 
 Press a server's row to open its screen: **Setup** reopens the sheet, and **Send the keyboard language**, the prompt and the server languages are there too. **Send the keyboard language** is on by default. It tells the server the language of your active layout, which is faster and more accurate than letting it guess from a short clip. Turn it off if you dictate in two languages on one layout and want the server to detect which one you are speaking. With a [Voice typing language](/tools/voice/#language-and-engine) picked, the server is told that language instead, and with several picked it's told none and detects it.
+
+<Shot id="tools/transcription-server-screen" alt="A transcription server's own screen, with the row that sends the keyboard's language ringed." />
 
 ## The address
 

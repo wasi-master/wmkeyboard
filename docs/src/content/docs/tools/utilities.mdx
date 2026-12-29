@@ -54,15 +54,25 @@ The seven tabs after **Calculator** work entirely on the device. What you leave 
 
 Press and hold a key for the function in its corner, so you don't have to switch to **2nd** and back: `sin⁻¹` on `sin`, `x³` on `x²`, `∛` on `√`, `eˣ` on `ln`, `10ˣ` on `log`, and the other way round once **2nd** is on. Since the next version after 0.6.9.
 
+<Shot id="tools/calculator-scientific" alt="The calculator's Scientific tab, with a second function in the corner of each key." />
+
 With [**Write sums as on paper**](#options) on, this tab draws the sum the way you'd write it by hand. A division becomes a stacked fraction, `x^2` becomes x², `e^pi` is e with a raised π, and roots go under a bar. `abs`, `floor` and `ceil` get their own bars, `asin` reads sin⁻¹, and `5C2` puts its numbers either side of the C. It draws exactly what gets worked out: `1/2x` shows as ½ followed by x, because the calculator goes from left to right. The caret sits inside the drawing and is as tall as the text around it. Tap any part to move it there; keys, backspace and a hardware keyboard's arrows work at that spot. A small □ marks a missing value, such as the bottom of a fraction you've just started. Brackets that the drawing makes unnecessary are hidden, but come back while the caret is inside them. If the answer is a fraction, a square root or a multiple of π, it's shown that way next to its decimals, such as 3/4 = 0.75, unless you typed decimals or a percentage. **Insert** and **=** still use the decimal number. TalkBack reads the sum as maths, "e to the power of π", and offers actions to move the caret back and forward. Added in 0.6.8 (#1574).
+
+<Shot id="tools/calculator-paper" alt="A sum drawn as on paper, with a stacked fraction and a raised power." />
 
 The factorial works on fractions too, through the gamma function: `0.5!` is about `0.886`. Typed by name, `asinh`, `acosh` and `atanh` work on the calculator page as well.
 
 **Constants** lists about 80 constants in seven groups: maths (π, e, the golden ratio, γ and others), universal (c, G, h, ħ, g₀), electromagnetic, atomic and nuclear, physico-chemical (Avogadro, Boltzmann, the gas constant, Faraday, molar volume), astronomy, and everyday values such as the density and specific heat of water. Physical values are the CODATA 2022 recommended ones, and those the SI fixes by definition are marked **exact**. Tap a row to type the value and its unit into the app, for example `6.62607015 × 10⁻³⁴ J·s`. The calculator button at the end of the row puts the number into the calculator's expression instead and switches to that tab. **Search**, at the right end of the group chips, opens a box in the header that the letter rows type into, and searches every group by name, symbol or unit. The back arrow closes the search first and the calculator after it.
 
+<Shot id="tools/calculator-constants" alt="The Constants tab with the maths group open: each constant with its symbol and its value." />
+
 **Formulas** has about 100 fill-in formulas under eight topics: algebra, geometry, trigonometry, mechanics, electricity, waves and light, heat, and chemistry (moles, concentration, dilution, the gas laws, pH and more). Pick one, type the values you know into its fields with the keypad beside them, and the answer appears with its unit. Any quantity can be the one worked out: tap its symbol, so `v = u + a·t` also gives `t` from `v`, `u` and `a`. Where an equation has two answers, as a quadratic in time does, the formula gives the smallest positive one. Fields such as g, G, h, c and R start filled with the standard value, and angles are in degrees. **Insert** types the answer, such as `4.75 s`. **Insert with formula** types the formula with your numbers in it as well, such as `v = 3 + 2·4.75 = 12.5 m/s`.
 
+<Shot id="tools/calculator-formulas" alt="The Formulas tab with the formulas of algebra listed." />
+
 **Graph** plots up to four functions of `x`, each in its own colour. Tap a function's chip to edit it, or the add chip for a new one: a keypad with `x`, the trig and log functions and the digits opens in place of the graph. Drag to move around, pinch or use the buttons on the right to zoom, and the target button fits the view to the curves again. Tap the graph to read every function's value at that `x`, and **Insert** in that box to type the values. **Table** lists the values in steps across the view, and **Insert table** types it as tab-separated rows that paste into a spreadsheet. Trig follows **deg**/**rad**: in degrees the view starts one full turn either way, in radians about three.
+
+<Shot id="tools/calculator-graph" alt="The Graph tab with sin(x) plotted." />
 
 **Chart** draws a bar, line or pie chart. **Paste** reads the clipboard, either a list of numbers (`3, 5, 2.5`, or one a line) or a table with a label and a number on each line, as copied from a spreadsheet. **Type** opens a keypad for entering numbers by hand. Under the chart are the count, sum, mean, median, minimum and maximum, and **Insert figures** types them.
 
@@ -94,7 +104,11 @@ The lines and saved formulas stay on the device and are part of a [backup](/priv
 
 **Elements** shows all 118 elements in the standard layout, with the lanthanides and actinides in two rows below the main table. It scrolls sideways, and up and down too when the panel is short. Each element is coloured by its kind, with a key in the gap at the top of the table. When the rows are tall enough, atomic numbers show as well.
 
+<Shot id="tools/calculator-elements" alt="The periodic table on the Elements tab, each element coloured by its kind." />
+
 Tap an element for a short description, its atomic number, standard atomic weight, electron configuration, electronegativity on the Pauling scale, melting and boiling points in kelvin and degrees Celsius, and density (in g/L for gases). **Insert symbol** and **Insert name** type those into the app, and tapping a value types it. The calculator button beside the atomic weight and electronegativity puts the number into the calculator instead.
+
+<Shot id="tools/calculator-element" alt="The page of one element, iron, with its number, its weight and its other facts." />
 
 Atomic weights come from [Wikidata](https://www.wikidata.org/), and everything else from the [PubChem periodic table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/). Nothing is estimated to fill a gap. A value reads **No agreed value** when the source has none. Melting points, boiling points and electron configurations are also checked against other sources, and left out where those disagree, as with the boiling point of radium. Elements such as technetium have no standard atomic weight. Those show the mass number of one isotope where both sources give the same one. Electron configurations that nobody has measured, for elements 109 to 118, are marked as predicted. Added in 0.6.8 (#1574).
 
@@ -112,6 +126,8 @@ Plain arithmetic never goes near Numbat: anything the calculator could already w
 ### Options
 
 <SettingsPath path="Tools / Calculator / Options" />
+
+<Shot id="tools/calculator-options" alt="The Calculator tool's options, with the switch for sums drawn as on paper ringed." />
 
 - **Suggestion chip**: shows whether Calculate as you type is on and opens [Smart chips](/smart/chips/), where the switch lives.
 - **Degrees**: on by default. Off switches trig functions to radians.
@@ -185,10 +201,14 @@ Both converters are also reachable inline. Typing `1 ft`, `150 usd` or `1 usd to
 
 <SettingsPath path="Tools / Currency converter / Pasted rates" />
 
+<Shot id="tools/currency-pasted-rates" alt="The Pasted rates group on the Currency converter's page." />
+
 - **Paste rates**: see [Rates without a connection](#rates-without-a-connection). **Get the links** lists the pages, each with a button to open it and one to copy its link. **Paste** reads the page you copied. The line under the title says how old the pasted rates are. This group is at the Advanced settings depth, except in the offline build, where it always shows.
 - **Delete the pasted rates**: shown while there are some.
 
 <SettingsPath path="Tools / Currency converter / Cryptocurrency" />
+
+<Shot id="tools/currency-crypto" alt="The Cryptocurrency group on the Currency converter's page." />
 
 - **Convert coins**: on by default. Reads amounts like `1 btc` and shows the Crypto section on the panel.
 - **Coin decimal places**: a slider from Auto to 12, defaulting to **Auto**. On Auto the panel keeps up to twelve decimal places and trims the trailing zeros, and the inline chip keeps five significant digits. Pick a number instead and both work to that count.
@@ -219,6 +239,8 @@ Swipe sideways to move between categories. The last chip, **Unicode**, is every 
 
 Hold a symbol to see it larger, with its relatives beside it: the double and long arrows by an arrow, the other case of a Greek letter, the subscript by a superscript. Slide to one and let go to type it. Letting go where you started types the symbol you held. In your own list, join the ones that belong together with `|`: `→|⇒|⟶` shows `→` in the grid and offers the other two when held.
 
+<Shot id="tools/symbols-relatives" alt="A held arrow in the Symbols panel, shown larger with the arrows that are like it." />
+
 This tool is separate from the **symbol row** (off by default), a strip of one-tap characters that sits above the key grid and is covered under [Modes & the symbol row](/typing/modes/#the-symbol-row). That's a persistent row you configure once, while Special symbols is a picker you open on demand.
 
 ### Options
@@ -243,6 +265,8 @@ To let another phone scan the code from your screen, tap it. The keys go away an
 
 <SettingsPath path="Tools / QR code generator / Options" />
 
+<Shot id="tools/qr-generator-options" alt="The QR code generator's options, with the size of the picture ringed." />
+
 - **Image size**: a slider from 256 to 2048 px, defaulting to **1024**. This only affects the PNG that gets sent. The code on the panel is drawn at a size of its own.
 - **Send as**: Image or Sticker, defaulting to **Image**. It's the same Image/Sticker switch the GIF and sticker tools use, but it has no visible effect here. A WhatsApp-style sticker only goes out for WebP source images, and a generated QR code is always saved as a PNG, so it sends as a plain image either way.
 - **Save to gallery**: off by default. Also copies each generated code into **Pictures/WM Keyboard**.
@@ -259,9 +283,13 @@ To let another phone scan the code from your screen, tap it. The keys go away an
 
 **Password mode** picks one character from every enabled class first, fills the rest at random, then shuffles the whole string so the guaranteed characters aren't front-loaded. **Passphrase mode** draws words from the keyboard's own bundled English dictionary, filtered down to short (4–8 letter), plain-lowercase, distinct words. That works regardless of which language you're actually typing in, with no separate wordlist to download. **PIN mode** makes a code of digits only, for a phone, an app or a bank card: 6 digits by default, anywhere from 4 to 12 with the stepper. With **No easy PINs** on (the default) it draws again past the PINs many apps refuse and guessers try first: one digit repeated (`1111`), a run up or down (`1234`, `9876`), a short block repeated (`1212`, `123123`), and anything that reads as a year or a date (`1987`, `2512`, `250390`). All three modes show a rough "≈N bits of entropy" estimate, and both have **Copy** and **Insert** chips plus a regenerate icon. Once in a long while the entropy line picks up a second caption. See [Easter eggs](/reference/easter-eggs/#read-your-password-generators-mind).
 
+<Shot id="tools/password-passphrase" alt="The Password generator on its Passphrase tab, with a passphrase of plain words." />
+
 ### Options
 
 <SettingsPath path="Tools / Password generator" />
+
+<Shot id="tools/password-options" alt="The Password generator's options, with the length ringed." />
 
 **Password**
 
@@ -291,6 +319,8 @@ Three modes sit in the header. **Repeat** writes the text the set number of time
 The panel opens on the selection when there is one, else on the word before the cursor, as a convenience the box's × undoes in one tap. Select some text and the [selection bar](/smart/selection-actions/) offers **Repeat**, which opens the panel on the selection. Type the same thing three times in a row and the strip offers the tool by itself; see [Repeated text](/smart/chips/#repeated-text) for that chip and what it does with the copies you already typed.
 
 The texts you repeat are remembered, up to ten, as chips at the end of the panel's bottom row. They live in a file of their own on the phone, never in a backup, and nothing is remembered in incognito mode, in a password field, or in a field that asks not to be learnt from.
+
+<Shot id="tools/text-repeat-stairs" alt="The Stairs mode of Text repeat, which writes the word once more on each line." />
 
 ### Options
 
@@ -345,6 +375,8 @@ Results show four numbers. Words per minute is correct characters ÷ 5 ÷ minute
 ### Options
 
 <SettingsPath path="Tools / Typing speed test" />
+
+<Shot id="tools/typing-test-options" alt="The Typing speed test's options, with the Glide switch ringed." />
 
 - **Default test**: Timed / Word count / Quote chips. The app opens on whichever you used last.
 - **Length**: for Timed, a slider from 15 to 120 seconds (default **30**); for Word count, a slider from 10 to 100 words (default **25**). Quote mode has no length control, since a quote runs to its own end.

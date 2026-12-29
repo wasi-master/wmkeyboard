@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 [Espanso](https://espanso.org) is a text expander for Windows, macOS and Linux, and the [Espanso Hub](https://hub.espanso.org/search) is a few hundred snippet packages people have written and shared. WM Keyboard reads that format and writes it, so a package from the Hub works on your phone and the snippets you wrote on your phone work on your computer.
 
@@ -22,6 +23,8 @@ Both directions are honest about being lossy. An import always ends on a dialog 
 - **A web address**, for the common case of finding a package on the Hub and wanting it without a detour through a file manager.
 
 Paste a Hub package page (`https://hub.espanso.org/all-emojis`) and the app finds the newest version for you. A direct link to a `.yml` or a `.zip` works too, as does a GitHub file page, which is rewritten to its raw address. Addresses have to be `https`.
+
+<Shot id="reference/espanso-import" alt="The Import snippets from dialog, with An Espanso file among the choices." />
 
 Whichever route, the snippets land in a folder named after the package, which is what lets you [switch the whole set off](/tools/snippets/#folders) with one switch when it turns out to be firing at the wrong moments. Clear the folder name in the dialog if you would rather they came in loose.
 

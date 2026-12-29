@@ -48,8 +48,8 @@ The capture itself stays modest. Photos are capped at the longest edge **Photo s
 
 ## Confirm, retake, or send
 
-<PhoneFrame caption="The confirm step: the captured photo shown exactly where the viewfinder had it, with Retake and Send stacked on the right.">
-  {/* shot: tools/camera-confirm */}
+<PhoneFrame caption="The confirm step: the captured photo shown where the viewfinder had it, with Retake and Send stacked at the bottom right.">
+  <Shot id="tools/camera-confirm" alt="The confirm step: the captured photo shown where the viewfinder had it, with Retake and Send stacked at the bottom right." />
 </PhoneFrame>
 
 After the shutter fires, the frozen photo is drawn at the exact spot and size the live preview had it. The confirm screen looks identical to the moment you took the shot, apart from **Retake** and **Send** stacked at the bottom right. More buttons join that stack, and any that don't fit its height start a second column beside it.
@@ -65,6 +65,8 @@ If you took the photo with the front camera and [Mirror selfies](#options) is on
 
 Pointed the camera at a menu or a sign in another language? Add a [Rens](https://git.maid.zone/stuff/rens) server under <SettingsPath path="Tools / Camera / Translate photos" />, and the confirm step gets a **Translate** button. Rens is a free front end to Google Lens: your own server, or [a public one](https://git.maid.zone/stuff/rens#instances).
 
+<Shot id="tools/camera-translate-settings" alt="The Translate photos group on the Camera tool's page, where a server is added." />
+
 - **What it does.** The photo goes to the server, which has Google Lens translate the text in it, and comes back as a new picture with the translated text drawn over the original. It replaces the photo on screen, so **Send** sends the translated one. **Retake** starts again.
 - **Keeping it without sending.** A translated photo has two round buttons at the top right: **Copy** puts the picture on the clipboard, and **Save to the gallery** writes it to `Pictures/WM Keyboard`, whether or not [Save to the gallery](#options) is on.
 - **A photo you already have.** Tap **Pick a photo** in the viewfinder and choose one, then **Translate**. A picture you copied is quicker still: press and hold it in the [clipboard panel](/tools/clipboard/) and tap **Translate**. The camera opens on that picture and translates it at once, without needing the camera permission, and its back button returns to the clipboard.
@@ -78,6 +80,8 @@ Pointed the camera at a menu or a sign in another language? Add a [Rens](https:/
 ## Putting the place on a photo
 
 With the [Location tool](/tools/location/) on, the viewfinder's control rail carries a pin next to the timer. Tap it and the photo is stamped: a band along the bottom with the place on one line and the coordinates, the time and the Plus code under it, white on a dark fade. A line over the viewfinder shows what the band will say before you shoot, or that the keyboard is still finding you. The stamp is in the picture itself, so every chat app shows it, and so do screenshots and forwards. The pin remembers whether it was on.
+
+<Shot id="tools/camera-stamp" alt="A photo on the confirm step with a band along its bottom that names the place, the coordinates and the time." />
 
 The stamp follows the Location tool's settings: its [precision](/tools/location/#precision), so a city-level stamp says only the city, and its address lookup. The Location panel's camera button opens the camera with the stamp on for that one photo.
 
@@ -109,6 +113,8 @@ Where Search takes the photo is up to **Search with**:
 The panel closes once the search is on its way. If it can't start, the photo stays on screen so you can try again or send it after all. That covers a failed upload, no app to take it, and a data saver block.
 
 None of the search sites has a public way to upload a photo. **Web** does what each site's own "search by image" button does, so a site can stop working when it changes how that works. You'll then see "The search site did not send a results page", and picking a different site is the fix.
+
+<Shot id="tools/camera-search-with" alt="The row that picks where Search takes a photo." />
 
 **Custom** is for a server of your own, or any service you'd rather use. Two more fields appear when you pick it:
 
@@ -145,8 +151,8 @@ On a device with no camera at all, the panel shows "Your device has no camera." 
 
 <SettingsPath path="Tools / Camera" />
 
-<PhoneFrame side caption="Camera's Options screen: selfie camera, mirroring, gallery saving, shutter sound and haptics.">
-  <Shot id="tools/camera-options" alt="Camera's Options screen: selfie camera, mirroring, gallery saving, shutter sound and haptics." />
+<PhoneFrame side caption="Camera options: mirroring selfies, sending the whole photo and saving to the gallery.">
+  <Shot id="tools/camera-options" alt="Camera options: mirroring selfies, sending the whole photo and saving to the gallery." />
 </PhoneFrame>
 
 Like every tool on the [full tool list](/reference/settings/tools/), this screen opens with a **Turn on** switch. An **Icon colour** override follows it, but only while [colorful tool icons](/tools/overview/) are on globally. It's pink by default, and it becomes two rows instead of one if gradient tool colours are on as well.

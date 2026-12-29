@@ -3,7 +3,6 @@ package com.wasimaster.wmkeyboard.docshots
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -46,10 +45,9 @@ class HelpScreens(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{3}")
         fun frames(): List<Array<Any>> {
-            val only = System.getProperty("wmkb.helpShots.only")?.takeIf { it.isNotBlank() }?.toRegex()
-                ?: return emptyList()
-            return HELP_SCREENS
-                .filter { only.containsMatchIn(it.key) }
+            val only = shotFilter("wmkb.helpShots.only") ?: return emptyList()
+            val all: List<Array<Any>> = ALL_HELP_SCREENS
+                .filter { only(it.key) }
                 .flatMap { visual ->
                     visual.frames.indices.flatMap { index ->
                         shotModes().map { dark ->
@@ -57,20 +55,26 @@ class HelpScreens(
                         }
                     }
                 }
+            return shotsToRun(all) { (visual, index, dark) -> frameBase((visual as HelpScreen).key, index as Int, dark as Boolean) }
         }
     }
 
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private val out = File(System.getProperty("wmkb.helpShots.out") ?: "build/helpshots")
-
     @Test
     fun capture() {
+        val base = frameBase(visual.key, index, dark)
+        val dir = base.parentFile!!
+        dir.mkdirs()
+        dir.listFiles { file -> file.name.startsWith("$index.") }?.forEach { it.delete() }
+        claim(base)
         val app = ApplicationProvider.getApplicationContext<Application>()
-        grantInternet(app)
+        prepareDevice(app)
+        tolerateBusyScreens(compose)
         RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
         SettingsHighlight.clear()
+        SettingsHighlight.hold = true
         val repo = SettingsRepository(app)
         val frame = visual.frames[index]
         runBlocking {
@@ -79,73 +83,97 @@ class HelpScreens(
             repo.setOnboardingDone(true)
             frame.seed(Seed(repo, app))
         }
-        val dir = File(out, "${visual.key}/${if (dark) "dark" else "light"}").apply { mkdirs() }
-        dir.listFiles { file -> file.name.startsWith("$index.") }?.forEach { it.delete() }
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("wmkeyboard://settings/${frame.route}"))
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("wmkeyboard://settings/${frame.route}" + frame.setting?.let { "?setting=$it" }.orEmpty()))
             .setClass(app, MainActivity::class.java)
         androidx.test.espresso.IdlingPolicies.setMasterPolicyTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
         androidx.test.espresso.IdlingPolicies.setIdlingResourceTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
         ActivityScenario.launch<android.app.Activity>(intent).use {
-            settle(first = true)
-            captureScreenRoboImage(File(dir, "$index.png").path)
-            File(dir, "$index.json").writeText(
+            val steps = SettingsSteps(compose)
+            try {
+                steps.settle(first = true)
+                if (frame.setting != null) steps.ringHighlight()
+                frame.steps(steps)
+                steps.settle()
+            } catch (failure: Throwable) {
+                runCatching { captureScreenRoboImage("${base.path}.fail.png") }
+                File("${base.path}.fail.txt").writeText(failure.stackTraceToString().take(6000))
+                throw failure
+            }
+            captureScreenRoboImage("${base.path}.png")
+            File("${base.path}.json").writeText(
                 buildString {
                     append("{\n")
                     append("  \"key\": \"${visual.key}\",\n")
                     append("  \"kind\": \"${visual.kind}\",\n")
-                    append("  \"crop\": \"${HelpCrop.DIFF.id}\",\n")
+                    append("  \"crop\": \"${visual.crop.id}\",\n")
                     append("  \"above\": 0,\n")
                     append("  \"frames\": ${visual.frames.size},\n")
                     append("  \"label\": ${frame.label?.let { "\"$it\"" } ?: "null"},\n")
                     // The whole screen is the "keyboard" here: the cut looks for the difference in all of it.
                     append("  \"keyboardTop\": 0,\n")
                     append("  \"keyboardHeight\": 0,\n")
+                    steps.ring?.let { append("  \"rows\": [${it.left}, ${it.top}, ${it.right}, ${it.bottom}],\n") }
                     append("  \"durations\": []\n")
                     append("}\n")
                 },
             )
         }
+        SettingsHighlight.clear()
         resetFakes()
-    }
-
-    /** Until the tree stops changing: the screen fills in from DataStore and its entrance animation. */
-    private fun settle(first: Boolean = false) {
-        val all = SemanticsMatcher("any") { true }
-        val deadline = System.currentTimeMillis() + if (first) 30_000 else 10_000
-        var last = -1
-        var stable = 0
-        while (stable < 3 && System.currentTimeMillis() < deadline) {
-            compose.mainClock.advanceTimeBy(100)
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100))
-            val count = runCatching { compose.onAllNodes(all).fetchSemanticsNodes().size }.getOrDefault(0)
-            if (count > 3 && count == last) stable++ else stable = 0
-            last = count
-            Thread.sleep(120)
-        }
     }
 }
 
-/** One picture of a settings screen: the route it opens and the state it opens in. */
-class HelpScreenFrame(val label: String?, val route: String, val seed: suspend Seed.() -> Unit = {})
+/**
+ * One picture of a settings screen: the route it opens, the state it opens in,
+ * and what to do once there (a tap that opens a dialog, a scroll to a row).
+ */
+class HelpScreenFrame(
+    val label: String?,
+    val route: String,
+    val seed: suspend Seed.() -> Unit = {},
+    val steps: Steps.() -> Unit = {},
+    /** The title resource of a row or group to scroll to, and to cut to under [HelpCrop.ROWS]. */
+    val setting: String? = null,
+)
 
 /** A settings-app help visual for the setting whose title resource is named [key]. */
-class HelpScreen(val key: String, val kind: String, val frames: List<HelpScreenFrame>) {
+class HelpScreen(
+    val key: String,
+    val kind: String,
+    val frames: List<HelpScreenFrame>,
+    /** [HelpCrop.DIFF], [HelpCrop.SCREEN], or [HelpCrop.ROWS] for the frame's setting and what its steps ringed. */
+    val crop: HelpCrop = HelpCrop.DIFF,
+) {
     override fun toString(): String = key
 }
 
 /** [route] with [set] called with false and with true. */
-private fun screenToggle(
+internal fun screenToggle(
     key: String,
     route: String,
     base: suspend Seed.() -> Unit = {},
+    steps: Steps.() -> Unit = {},
+    crop: HelpCrop = HelpCrop.DIFF,
+    setting: String? = null,
     set: suspend SettingsRepository.(Boolean) -> Unit,
 ) = HelpScreen(
     key, HelpShot.COMPARE,
     listOf(
-        HelpScreenFrame("common_off", route) { base(); repo.set(false) },
-        HelpScreenFrame("common_on", route) { base(); repo.set(true) },
+        HelpScreenFrame("common_off", route, seed = { base(); repo.set(false) }, steps = steps, setting = setting),
+        HelpScreenFrame("common_on", route, seed = { base(); repo.set(true) }, steps = steps, setting = setting),
     ),
+    crop,
 )
+
+/** One picture of the screen at [route]: the whole of it, or with [HelpCrop.ROWS] the rows [steps] ringed. */
+internal fun screenStill(
+    key: String,
+    route: String,
+    seed: suspend Seed.() -> Unit = {},
+    setting: String? = null,
+    crop: HelpCrop = if (setting == null) HelpCrop.SCREEN else HelpCrop.ROWS,
+    steps: Steps.() -> Unit = {},
+) = HelpScreen(key, HelpShot.STILL, listOf(HelpScreenFrame(null, route, seed, steps, setting)), crop)
 
 val HELP_SCREENS: List<HelpScreen> = listOf(
     screenToggle("accessibility_row_icons_title", "typing") { setSettingsRowIcons(it) },
@@ -156,16 +184,16 @@ val HELP_SCREENS: List<HelpScreen> = listOf(
     HelpScreen(
         "settings_depth_title", HelpShot.GALLERY,
         listOf(
-            HelpScreenFrame("settings_depth_simple", "typing") { repo.setSettingsDepth(SettingsDepth.SIMPLE) },
-            HelpScreenFrame("settings_depth_standard", "typing") { repo.setSettingsDepth(SettingsDepth.STANDARD) },
-            HelpScreenFrame("settings_depth_everything", "typing") { repo.setSettingsDepth(SettingsDepth.EVERYTHING) },
+            HelpScreenFrame("settings_depth_simple", "keypress/haptics", seed = { repo.setHapticFeedback(true); repo.setSettingsDepth(SettingsDepth.SIMPLE) }),
+            HelpScreenFrame("settings_depth_standard", "keypress/haptics", seed = { repo.setHapticFeedback(true); repo.setSettingsDepth(SettingsDepth.STANDARD) }),
+            HelpScreenFrame("settings_depth_everything", "keypress/haptics", seed = { repo.setHapticFeedback(true); repo.setSettingsDepth(SettingsDepth.EVERYTHING) }),
         ),
     ),
     HelpScreen(
         "about_setting_links_title", HelpShot.GALLERY,
         listOf(
-            HelpScreenFrame("common_off", "accessibility") { repo.setSettingLinks(SettingLinkMode.OFF) },
-            HelpScreenFrame("about_setting_links_button", "accessibility") { repo.setSettingLinks(SettingLinkMode.BUTTON) },
+            HelpScreenFrame("common_off", "accessibility", seed = { repo.setSettingLinks(SettingLinkMode.OFF) }),
+            HelpScreenFrame("about_setting_links_button", "accessibility", seed = { repo.setSettingLinks(SettingLinkMode.BUTTON) }),
         ),
     ),
 )

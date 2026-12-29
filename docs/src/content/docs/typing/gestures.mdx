@@ -19,6 +19,8 @@ Past tapping and long-pressing single keys, WM Keyboard has a few drag gestures 
 
 The spacebar has two independent swipe slots: **Quick swipe on the spacebar** (default **Language**) and **Press and hold, then swipe** (default **Cursor**). Which one a drag resolves to depends on *when* it starts relative to the long-press delay, not on how far it travels. If a quick swipe sometimes counts as a hold, raise **Hold delay** on the same page: it gives the spacebar a delay of its own, from 50 to 1500 ms. The full timing engine, the language-switch behavior and the hold-drag picker list all live on [Switching languages](/languages/switching/). This page covers three more things a slot can be set to: **Cursor**, **Numpad** and **Another action**.
 
+<Shot id="typing/spacebar-gestures-screen" alt="The Spacebar gestures page, where a quick swipe and a press-and-hold swipe each get their own action." />
+
 <GestureDemo type="space-swipe" caption="A spacebar swipe resolves to whichever action its slot is set to." />
 
 Each slot's options are **Nothing**, **Language**, **Cursor**, **Numpad**, **Keyboards**, **Secondary layout** or **Another action**. Keyboards opens Android's own "Choose input method" list, for changing to a different keyboard app. On **Press and hold, then swipe** it needs no swipe: holding the spacebar past the hold delay opens the list. On the quick swipe it opens as soon as the drag starts. **Secondary layout** works the same way and does what a press on the [Secondary layout tool](/languages/custom-layouts/#secondary-layouts) does: it switches to the layout pinned there, and the next swipe or hold switches back. It toggles once per gesture, so a drag after the hold changes nothing more, and it does nothing until the tool has a layout to show. A tap with no movement always types a space, whatever either slot is set to.
@@ -157,7 +159,11 @@ The rules are the ones the [hint flick](#swiping-down-on-a-key-for-its-hint) use
 
 Some keys carry more than one character. A tap types the one in the middle; a short swipe from the key in one of eight directions types the one at that edge or corner instead. The [Japanese Flick](/languages/cjk/#japanese-input) pad has always worked this way, with four arms, and the shipped **English flick (3×3)** layout takes it further in the MessagEase manner: all twenty-six letters on nine big keys, with `o` in the middle carrying q, u, p, c, b, g, d and j around it. Enable it under Languages like any other layout. Bangla has the same board twice, typing through Avro or Khipro: **Avro flick (3×3)** and **Khipro flick (3×3)**. The [Thumb-Key and MessagEase grids](#thumb-key-and-messagease-grids) bring the same idea to many more languages. Any key of any layout can be given arms of its own in the [layout editor](/languages/custom-layouts/#editing-a-key), and an arm can run an action, such as moving the cursor, as readily as it types.
 
+<Shot id="typing/flicks-screen" alt="The Flicks and swipes page, with swiping down for the hint and up for a capital." />
+
 Each key draws its arms small, in the hint colour, at the edge or corner you swipe towards, so you can see what a swipe will type before you make it. **Show flick arms on keys** turns that drawing off, which leaves the face to the centre character the way the kana pad looked before. A layer can differ: in the [layout editor](/languages/custom-layouts/), **Show flick arms here** on a layer with flick keys (or on the Numpad's panel editor) shows or hides them for that layer alone, so the number pad can keep its arms while the kana pad goes without. Once your finger moves towards an arm, or rests on the key for a quarter of a second, a **Flick popup** over the key shows the centre and every arm in a 3×3 cross, with the one your finger is heading for lit. A quick tap types the centre without it popping up; turn it off if the arms on the face are enough and you'd rather nothing covered the keys around it. The arm lights up with a short buzz the moment it is chosen.
+
+<Shot id="typing/flick-keys-grid" alt="A flick layout, with the letters each key types on a flick around its middle one." />
 
 <SettingsPath path="Typing / Gestures / Divided keys on honeycomb layouts" />
 
@@ -178,6 +184,8 @@ With glide typing on, a letter with flick arms shares each swipe with the glide.
 <SettingsPath path="Languages & layouts / (a language) / Layouts" />
 
 The grids of [Thumb-Key](https://github.com/dessalines/thumb-key) ship as layouts of their own, one Thumb-Key board and one MessagEase board for each language Thumb-Key has them for: **Português (Thumb-Key)** sits under Portuguese, and English, German, French, Spanish, Russian and the rest have theirs. The MessagEase ones end in "(MessagEase)". A board for English and another language is listed under the other language, and takes its dictionary and autocorrect from there: **Italiano + English (Thumb-Key)** is under Italian. Turn English on and tick it in Italian's [Also suggest from](/smart/mixed-language/) to get English words on it too. English itself lists its own grids and **English + European letters (Thumb-Key)**. Enable one under the language's layouts like any other. Each is the three-by-three letter grid with a fourth column for emoji, numbers and <KeyCap>⌫</KeyCap>, and a wide space bar beside <KeyCap>⏎</KeyCap>, laid out the way Thumb-Key lays it out.
+
+<Shot id="typing/thumb-key-grid" alt="The Thumb-Key grid, with nine large keys and the rest of the letters around them." />
 
 [Autocorrect](/smart/autocorrect/) reads these boards by their arms. The letters on one key's arms count as neighbours of that key's letter and of each other, and so do the arms that face each other across two keys, so a flick in the wrong direction or a tap meant as a flick is the cheap slip it fixes, the way a tap on the key next door is on QWERTY. Before 0.6.10 only the letters in the middle of the keys had neighbours at all, and a word with a slip on an arm was nearly never corrected.
 
@@ -211,6 +219,8 @@ Where two gestures could claim the same swipe, the rule is fixed rather than gue
 
 The apostrophe is rarely a key of its own, so a possessive usually costs a long press and a tap. Pick a key here, comma, full stop or a real apostrophe key if the layout has one, and a short straight swipe from that key to <KeyCap>s</KeyCap> adds `'s` to the word before the cursor: "developer" becomes "developer's". Off by default.
 
+<Shot id="typing/possessive-swipe-setting" alt="The Swipe to add 's setting on the Flicks and swipes page." />
+
 The full stop choice means the key beside the spacebar, whatever it shows. With the [smart punctuation key](/smart/autocorrect/#the-smart-punctuation-key) on it may read `?` or `!`, and on a script with its own sentence mark it reads that mark; the swipe starts from it all the same.
 
 The same swipe to another letter adds a contraction instead:
@@ -237,13 +247,19 @@ The shape is what separates it from a glide: short and straight, its path no mor
 
 Set a slot to **Numpad** and the [numeric keypad panel](/tools/text-editing/#the-numeric-keypad) opens the moment your drag crosses the initial touch slop. There's no further distance to cover. The swipe triggers the panel and then goes inert until you release, and the release types nothing. It's the same panel that <KeyCap>?123</KeyCap>'s long-press and the toolbar's Numpad tool open. See [Text editing](/tools/text-editing/) for what's on it.
 
+<Shot id="typing/numpad-open" alt="The number pad open in place of the letters." />
+
 ## Your own keys on the spacebar long press
 
 <SettingsPath path="Typing / Gestures / Spacebar long press keys" />
 
 Type the characters you want into this field, with a space between each one, and holding the spacebar opens them in the same popup a letter key's accents use. Emoji, punctuation, a signature character, anything you can type into the box. Leave the field blank (the default) and nothing changes.
 
+<Shot id="typing/spacebar-hold-keys-setting" alt="The field for your own keys on a spacebar long press, filled with a few symbols." />
+
 The field is deliberately blunt about what it costs: keys you put here take the spacebar's long press over completely. The [hold-drag language picker](/languages/switching/#holding-to-drag-through-the-list) no longer opens, and neither does the space repeat. Both of those are still reachable elsewhere. The <KeyCap>🌐</KeyCap> key opens the picker on a hold and cycles on a tap, a spacebar swipe still switches language, and a second tap still types a second space. Clear the field to get the hold back.
+
+<Shot id="typing/spacebar-hold-keys" alt="Your own symbols in a popup over a held spacebar." />
 
 Swipes are untouched. The popup only opens on a hold that stays still, so a quick swipe, a hold-then-swipe and the swipe down to hide all behave exactly as they did.
 
@@ -256,6 +272,8 @@ A layout can carry its own set instead. Open a layout in the [layout editor](/la
 <SettingsPath path="Layout & size / Bottom row keys / Hold actions" />
 
 **Hold actions** is a list of actions that you build once and that shows up in the long-press popup of one bottom-row key on every layout, without opening the layout editor. **Key with your hold actions** picks the key: <KeyCap>⏎</KeyCap> (the default), the comma, or the <KeyCap>🌐</KeyCap> key. FlorisBoard calls this an Fn key, and FUTO puts a menu like it on Enter.
+
+<Shot id="typing/hold-actions-settings" alt="The Bottom row keys page, with Comma chosen as the key and Hold actions set to Select all and Paste." />
 
 Tap **Hold actions** to edit the list. **Add an action** opens the same picker a [multi-finger swipe](#swiping-with-several-fingers) uses: a piece of text, a tool or panel such as the clipboard or **Text editing**, a text-editing step such as undo or select all, a layer, a layout, a keyboard mode, another keyboard app, Tab or an arrow, or a broadcast for an automation app. The arrows beside each action move it up or down, and the cross removes it. The popup shows the actions in the same order.
 
@@ -270,6 +288,8 @@ Your actions go at the end of the popup, after whatever the key already offers t
 </PhoneFrame>
 
 **Swipe to delete** (on by default) lets a leftward drag on <KeyCap>⌫</KeyCap> take out more than the one character a press does. Backspace treats tap, hold-to-repeat and this swipe as one gesture. A press that stays still starts the normal hold-to-repeat once **Time before a key repeats** has elapsed, exactly as described on [Keys & typing basics](/typing/basics/#multi-touch-and-key-repeat). Moving left past a small slop cancels that repeat and switches to the swipe. Backspace owns the whole stroke: glide typing, handwriting and the floating-word flick never start from it, even though the key sits right beside the bottom letter row, so neither a swipe nor a held, repeating backspace that drifts onto the letters types a word on top of what it deletes. That holds with **Swipe to delete** off too, and the same goes for <KeyCap>⌦</KeyCap>.
+
+<Shot id="typing/backspace-swipe-settings" alt="The Delete keys page, with the swipe to delete, what it deletes and the preview." />
 
 **Swipe deletes** picks what one step of that swipe takes off:
 
@@ -291,6 +311,8 @@ Turn the setting off to get the older behaviour, where each word or character go
 ### Selecting with the swipe instead of deleting
 
 **Swipe selects instead of deleting** (off by default, since 0.6.8) makes the same swipe a way to select text. It grows the highlight back from the cursor a word or a character at a time, exactly as **Show what you will delete** does, and dragging back to the right selects less. When you lift your finger the text stays selected and nothing is deleted. Press <KeyCap>⌫</KeyCap> to delete it, type to replace it, or use the selection actions bar on it: copy, cut, translate and the rest. The swipe on <KeyCap>⌦</KeyCap> selects ahead of the cursor the same way. In a box that can't show a selection, such as emoji search, the swipe does nothing while this is on, since deleting there is what you turned off.
+
+<Shot id="typing/backspace-swipe-selects" alt="Words selected by a swipe left from backspace, still in the text." />
 
 ### Swiping up to clear everything
 
@@ -344,6 +366,8 @@ See [Sound & vibration](/typing/feedback/) for the **Vibrate on delete swipe** h
 
 Drag from <KeyCap>Shift</KeyCap> onto a letter and lift, and you get the capital: one movement instead of a shift tap and then the letter. A band stretches from the key you started on to your fingertip while you drag, drawn in the [glide typing](/typing/glide-typing/) trail's colour and width. Since 0.6.7 the band is drawn only while glide typing is on; with it off, the lit key alone shows where the drag will land. It stays a straight line rather than tracing the path your finger took, because the chord is the two keys at its ends and the route between them means nothing. While you drag from Shift the letters turn to capitals, and the key under your finger lights up the way a pressed key does, so you can see which capital the lift will type. The same light follows your finger from Ctrl, Alt and Meta, on any key that has a combination to send.
 
+<Shot id="typing/modifier-drag" alt="A finger dragged from Shift onto a letter, which will type its capital." />
+
 <KeyCap>Ctrl</KeyCap>, <KeyCap>Alt</KeyCap> and <KeyCap>Meta</KeyCap> keys work the same way, and send the combination to the app: Ctrl to <KeyCap>C</KeyCap> copies, Ctrl to <KeyCap>Z</KeyCap> undoes, Ctrl to <KeyCap>Enter</KeyCap> sends the message in the apps that bind it. Shift does that too on any key that isn't a letter, so Shift to <KeyCap>Enter</KeyCap> is a real Shift+Enter and Shift to <KeyCap>Tab</KeyCap> tabs backwards.
 
 A capital dragged out of Shift is typed, not sent as a key press, so the word still gets its suggestions, its autocorrect and its spot in the learned words. Shift's own tap, double-tap for caps lock, and press-and-hold all still work exactly as they did.
@@ -362,6 +386,8 @@ A few rules keep the drag from firing when you didn't mean it:
 ## Dragging from ?123 or ABC
 
 Drag off <KeyCap>?123</KeyCap> and the symbols come up under your finger. Lift on one and it types, and the letters are back before you've moved your hand. It's the quick way to drop in a single symbol or a piece of punctuation without two trips through the layer key, and it's the gesture the stock Android keyboards have had for years.
+
+<Shot id="typing/layer-drag" alt="A finger dragged from ?123 onto a symbol while the symbols page shows." />
 
 <KeyCap>ABC</KeyCap> works the same way in the other direction. Drag off it and the letters show for as long as you hold, so a layer of your own can type one letter without leaving. Starting from the <KeyCap>?123</KeyCap> key of the first symbols page reaches the second one, where the arrows and the maths signs live, exactly as a tap on it would.
 
@@ -399,6 +425,8 @@ Put two, three or four fingers on the keys and swipe them the same way together,
 
 Tap any of the twelve rows to change it. The list is the same one the [layout editor](/languages/custom-layouts/#editing-a-key) offers for a key, so a swipe can do anything a key can: type a piece of text, open a tool or a panel, run a text-editing step, switch to a layer or another keyboard app, send Tab or an arrow, or fire a broadcast for an automation app. **No action** empties a slot, default or not, and **Reset swipe actions** at the end of the list puts all twelve back.
 
+<Shot id="typing/multi-finger-actions" alt="The multi-finger swipes setting, with a row for each swipe and its action." />
+
 A line follows each finger while the swipe is on, in the [glide typing](/typing/glide-typing/) trail's colour, width and length, and fades once you lift.
 
 The swipes also work on the keys under a tool that types into a box of its own, such as [Translate](/tools/translate/), a search box or a note. There select all, copy, cut, paste and undo act on that box's text, the way its own selection bar does, and not on the app behind the keyboard. Redo has nothing to undo back in those boxes, so it does nothing there.
@@ -410,6 +438,8 @@ Fast typing is never mistaken for a swipe. Nothing is decided until every finger
 <SettingsPath path="Typing / Gestures / Pinch and stretch" />
 
 Put two fingers on the keys at the same time and spread them apart to split the keyboard in two, or pinch them together to put it back. The split is the same one the **Split** tool and the [split keyboard](/typing/size-position/#splitting-the-keyboard-in-half) setting give you. A stretch on a board that is already split does nothing, and so does a pinch on one that is whole, so a stray gesture never undoes the last one.
+
+<Shot id="typing/pinch-stretch-actions" alt="The pinch and stretch setting, with one action for each gesture." />
 
 | Gesture | Does out of the box |
 | --- | --- |
@@ -445,6 +475,8 @@ If you also have **Shake to send feedback** on and the keyboard is up over the s
 <SettingsPath path="Typing / Gestures / One-finger swipes" />
 
 If you never glide type, one finger swiped across the letters can run an action instead. Turn on **One-finger swipes** and swipe up, down, left or right from any letter.
+
+<Shot id="typing/one-finger-swipe-actions" alt="The one-finger swipes setting, with an action for each direction." />
 
 | Swipe | Does out of the box |
 | --- | --- |
@@ -502,6 +534,8 @@ The action runs when the finger lifts, and the key it started on types nothing. 
 
 Hold <KeyCap>?123</KeyCap> still with one finger and tap a key with another, and the keyboard runs the action you gave that key instead of typing it. Let go of <KeyCap>?123</KeyCap> afterwards and you're still on the letters. Out of the box there's one chord: <KeyCap>?123</KeyCap> and <KeyCap>L</KeyCap> switches to your next language.
 
+<Shot id="typing/symbol-chords-list" alt="The chords list, where a held key and a letter together do an action." />
+
 Hold <KeyCap>?123</KeyCap> a moment and every key with a chord shows it in a small label at the top of its face, as the action's icon or its text, so you can see what's bound before you tap.
 
 **Add a chord** asks for the key to hold and the key to tap, as the one character it types, then offers the same list of actions as a [multi-finger swipe](#swiping-with-several-fingers): a piece of text, a tool or panel, a text-editing step, a layer, another keyboard app, Tab or an arrow, or a broadcast for an automation app. Tap a chord's row to change it, or pick **No action** to remove it. **Reset chords** puts the list back to the default.
@@ -524,7 +558,11 @@ Chords suit [two-thumb typing](/typing/glide-typing/#typing-with-both-thumbs) in
 
 [Flick keys](#flick-keys) are built into a layout, one layout at a time, in the layout editor. Swipes on keys are the same short swipes set up once here and laid over whichever layout is on screen. Put `1` up and to the right of <KeyCap>Q</KeyCap> and it is there on QWERTY, AZERTY, Colemak and every other layout with a <KeyCap>Q</KeyCap>, the way Unexpected Keyboard keeps its numbers on the top row's corners.
 
+<Shot id="typing/key-swipes-list" alt="The swipes on keys setting, with a key that has a swipe of its own." />
+
 **Add a key** asks for the key, as the one character it types, then shows its eight directions around it. Tap a direction to pick what a short swipe that way does: a piece of text, or any action a [multi-finger swipe](#swiping-with-several-fingers) can run, such as copy, undo, a tool or an arrow. **No action** clears it. Each key with swipes gets a row of its own that lists them, and tapping the row brings the directions back.
+
+<Shot id="typing/key-swipes-arms" alt="Letter keys with a symbol in one corner that a swipe that way types." />
 
 **Add a preset** merges a ready-made set into yours:
 

@@ -21,6 +21,8 @@ Kaomoji are Japanese-style faces built from CJK and box-drawing characters, like
 
 The tab is off by default. Turn it on and a tab labelled `^_^` appears at the end of the emoji panel's tab strip, after Recent (or Most used) and every Unicode emoji category, so every tab you already know keeps its place. To have it somewhere else, first for example, drag it in <SettingsPath path="Emoji / Emoji panel / Emoji categories" />.
 
+<Shot id="emoji/kaomoji-settings" alt="The Kaomoji tab setting on the Emoji panel page." />
+
 Kaomoji and emoticons share that one tab. If you would rather keep them apart, turn on <SettingsPath path="Emoji / Emoji panel / Kaomoji / Separate Emoticons tab" /> and a second tab, labelled `:)`, holds the ASCII faces. Each face knows which family it belongs to. A face you add is filed by its characters: printable ASCII alone makes an emoticon, anything else a kaomoji. You can change that in its editor.
 
 All the tab's own settings are on one page:
@@ -37,15 +39,21 @@ The **Kaomoji** tool, new after 0.6.9, opens the emoji panel straight on the Kao
 
 A row of tags runs across the top of the tab. Tap one and the grid shows only the faces under that tag. The row scrolls sideways when it holds more than fits, and keeps the tag you picked in view. It never pages by swiping: a sideways swipe on the panel still moves between emoji categories, as it always did.
 
+<Shot id="emoji/kaomoji-tag-tabs" alt="The Tag tabs setting on the Kaomoji page." />
+
 The row starts with three tags of its own. Favourites holds the faces you starred and Recent the faces you used, latest first; each appears once it has something in it. All holds every face in your order. Your own tags follow, in the order you gave them. The keyboard ships 312 faces under 18 tags: Happy, Love, Sad, Angry, Table flip, Confused, Surprised, Cool, Cute, Animals, Actions, Sleepy, Greetings, Party, Apologies, Playful, Neutral and Figures. Moods the two families share, such as Happy and Love, are one tag holding both. A face can carry more than one tag and shows under each.
 
 <SettingsPath path="Emoji / Emoji panel / Kaomoji / Open on" /> picks the tag the tab opens on: the last one you used (the default), Recent, Favourites or All.
 
 If you prefer the tab as it used to be, turn off <SettingsPath path="Emoji / Emoji panel / Kaomoji / Tag tabs" />. The tab then shows one long list with a heading for each tag.
 
+<Shot id="emoji/kaomoji-mood-groups" alt="The Kaomoji tab as one long list, scrolled to the faces under the Table flip heading." />
+
 ## Edit buttons
 
 A narrow column of four buttons sits beside the grid. Search opens the search box, with the [height bar](/tools/overview/#making-a-panel-over-the-keys-taller) of a panel over the keys. [Putting its keys down](/emoji/picker/#searching-with-the-keys-down) brings back the switch to GIFs and stickers, and the bar sets the panel height, as in the emoji search. Add opens the editor for a new face, which starts under the tag you have selected. Edit puts the grid in edit mode: tap a face to change it, or hold a face and drag it to a new place, then tap the tick to finish. Tags opens the tag list in place of the grid.
+
+<Shot id="emoji/kaomoji-edit-buttons" alt="The Edit buttons setting on the Kaomoji page, which puts a rail of keys beside the faces." />
 
 <SettingsPath path="Emoji / Emoji panel / Kaomoji / Edit buttons" /> puts the column on the left (the default) or the right, or turns it off. Under it, one switch for each button keeps only the ones you want. With the column off, the search button sits at the start of the tag row and the other three at its end, so you can still change your faces from the keyboard.
 
@@ -65,6 +73,8 @@ The tick saves, the cross cancels, and the bin deletes a face that already exist
 
 The Tags button replaces the grid with a list of your tags, each with the number of faces under it. For each tag you can move it up or down the row, hide it from the row with the eye (its faces stay in All), rename it, or delete it. Deleting a tag takes it off its faces and does not delete the faces. Renaming a tag to a name that already exists merges the two. The + at the top adds an empty tag, and the gear opens the library page in the settings app.
 
+<Shot id="emoji/kaomoji-tags-screen" alt="The list of kaomoji tags in the settings app." />
+
 ## Search
 
 The search button opens a box with the matches above it, and the keys come back underneath. It searches tags and the faces themselves. A tag that matches exactly comes first, then tags that start with what you typed, then tags that contain it, then faces whose characters contain it, and last the faces with a tag in [another form of the word](/tools/overview/#other-forms-of-a-word): *laughing* finds the faces tagged *laugh*. Press a match to type it, or press Enter to type the first one.
@@ -77,13 +87,19 @@ The emoji panel's own search lists matching faces too, under a Kaomoji heading a
 
 This is off by default. Turn it on, and when the word you are typing is the name of a tag, the suggestion strip offers up to two faces from that tag in front of the emoji suggestions. Your starred faces come first, then the ones you use most. Add a tag such as `shrug` or `tableflip` to the faces you reach for, and typing that word puts them one tap away. A tag shorter than three letters never triggers this.
 
+<Shot id="emoji/kaomoji-suggest-setting" alt="The Kaomoji suggestions setting on the Kaomoji page." />
+
 A face from the strip goes in the same way an emoji suggestion does: after your word, or in place of it, as <SettingsPath path="Emoji / Suggestions / Press an emoji suggestion" /> decides. Holding it does the other.
+
+<Shot id="emoji/kaomoji-suggestion" alt="The word &quot;happy&quot; typed, with kaomoji for it on the strip in front of the emoji." />
 
 ## The library in the settings app
 
 <SettingsPath path="Emoji / Emoji panel / Kaomoji / Faces" />
 
 The Faces screen lists every face, filtered by a row of tag chips. Drag a face by its handle to move it, press it to change its text, tags, family and star, and press the bin to delete it. Add a face from the row at the top.
+
+<Shot id="emoji/kaomoji-faces-screen" alt="The kaomoji library, with every face and its tags." />
 
 <SettingsPath path="Emoji / Emoji panel / Kaomoji / Tags" />
 
@@ -96,6 +112,8 @@ Both screens and the keyboard write the same file, so a change in one shows in t
 <SettingsPath path="Emoji / Emoji panel / Kaomoji / Import" />
 
 The import reads an Emotic export, a file this keyboard exported, or a plain list.
+
+<Shot id="emoji/kaomoji-import-setting" alt="The Import and Export settings on the Kaomoji page." />
 
 Emotic 0.1.11 and later export a `.tar.gz` file; older versions export the bare `emoticdb.sqlite` database. The keyboard reads both. It brings in every face with its tags, keeps Emotic's order for the faces and the tags, and drops the repeats Emotic's database can hold.
 

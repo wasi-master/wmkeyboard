@@ -11,8 +11,8 @@ import Shot from '@components/Shot.astro';
 
 The Rows & bars screen controls the strip of rows that stack above and below the key grid. You turn the symbol row and fancy text on here, reorder the rows, and edit which characters each symbol set offers. This page is the field reference. For the reasoning behind each option, read [Modes & the symbol row](/typing/modes/) instead.
 
-<PhoneFrame caption="The Rows & bars screen: Symbol row, Row order, and Symbol sets groups.">
-  <Shot id="reference/settings/rows-overview" alt="The Rows & bars screen: Symbol row, Row order, and Symbol sets groups." />
+<PhoneFrame caption="The Rows & bars screen, opening on the row order.">
+  <Shot id="reference/settings/rows-overview" alt="The Rows & bars screen, opening on the row order." />
 </PhoneFrame>
 
 ## Options
@@ -32,6 +32,8 @@ The screen has seven groups, top to bottom: Row order, Room for the app, Fancy t
 
 Some apps keep a long message box at its full height however little room the keyboard leaves them. Google Messages is one: with the emoji row, the symbol row and the arrow keys row all on, the end of a long message and the Send button can end up behind the keys, while a shorter keyboard such as Gboard leaves enough room. **Room for the app** sets how much of the screen the app keeps above the keyboard. While the app has less, the keyboard leaves out the emoji row first, then the symbol row, then the arrow keys row, until the app has that much again. On a tall phone held upright, 40% is a good place to start; if the Send button still hides, move the slider up.
 
+<Shot id="reference/settings/rows-app-room" alt="The Room for the app group on the Rows screen." />
+
 The rows come back by themselves once there is room, for example when you turn the phone back upright or lower the slider. A row only comes back when the app would still have a little more than the setting asks for with the row on screen, so a keyboard sitting right at the line doesn't flicker between the two. Nothing changes while a tool or panel is open, so a row never appears or disappears under it, and nothing changes on a secondary layout. The rows' own settings stay as they are: the keyboard only skips drawing them.
 
 On its own, the slider takes the rows away for as long as the app is short of room, from the first letter on. **Only when the text gets behind the keyboard** (since 0.6.10) keeps every row until it's needed. When the line you're typing on has gone behind the keys for about half a second, the rows step aside as far as the slider asks. They come back once the message is sent or cleared, or when you go to another text box, but not while you're still writing, so they don't jump in and out with every new line. The keyboard finds out by asking the app where its cursor is. An app that doesn't answer keeps all the rows; leave this off there.
@@ -48,6 +50,8 @@ The share is measured against the whole screen below the status bar, which is al
 
 **Fancy text** reads On while the fancy keyboard is the active layout, however it got there. Switching it on adds Fancy Text to your language list if it isn't there and makes it the active keyboard, so the styles row appears above the keys. Switching it off returns to the first other language in your list and takes Fancy Text back out of it, unless the Fancy text tool's **Keep the language after you turn it off** option is on. That is what the toolbar tool does, so the two never disagree about what "off" leaves behind. The row of styles starts with **Normal**, which types plain letters without leaving the fancy keyboard. See [Fancy Text](/languages/fancy-text/) for the styles themselves.
 
+<Shot id="reference/settings/rows-fancy-text" alt="The Fancy text group on the Rows screen." />
+
 ### Recent words
 
 <SettingsPath path="Rows & bars / Recent words" />
@@ -61,6 +65,8 @@ The share is measured against the whole screen below the status bar, which is al
 
 **Recent words** is the same switch as the one under Typing → Suggestions: the last three words you wrote, each followed by what else it could have been, so you can fix one after typing past it (see [Fixing a word you've typed past](/smart/suggestions/#fixing-a-word-youve-typed-past)). **Where the recent words go** puts them in a row of their own, which is listed in Row order below and sits over the suggestion strip until you move it, or at the left end of the strip itself, with the suggestions after them. At the start of the strip they take no height, and they stop at a fixed width, scrolling past it, so the suggestions keep most of the strip. **Stacked in the strip** puts every word you wrote in the strip as a column, with two other readings above and below it and the word you are typing as the last column, the way Nintype did; tapping a word selects it to type over, and the strip grows taller to fit the three lines (see [Stacked in the strip](/smart/suggestions/#stacked-in-the-strip)). **Side by side until you type** shows the stacked strip's first suggestions in a plain row while the field is empty, and stacks them from your first word. **Keep the row's height** stops the row coming and going: without it the row is only there while it has words, so the keyboard grows after your first word and shrinks again whenever a chat app empties the box on send. With it on, the row keeps its place, empty, between messages.
 
+<Shot id="reference/settings/rows-recent-words" alt="The Recent words group, with the row on." />
+
 ### Write a clip
 
 <SettingsPath path="Rows & bars / Write a clip" />
@@ -70,6 +76,8 @@ The share is measured against the whole screen below the status bar, which is al
 | Write a clip in its own row *(Advanced)* | Toggle | Off |
 
 The floating button's [Write a clip](/reference/settings/floating-button/#writing-down-text-you-cant-copy) normally puts its box where the suggestion bar is. Turn on **Write a clip in its own row** and the box gets a row to itself while you write, so the bar stays and suggests words for the clip. A word you tap goes into the clip and never into the app behind it. The app's own offers are put away until you finish: the recent words row, the words on the keys and the sticker suggestions. Nothing is learned when you tap a word for the clip, just as in the keyboard's other boxes; a Chinese or Japanese conversion you pick is still remembered where learning is allowed.
+
+<Shot id="reference/settings/rows-write-clip" alt="The Write a clip group on the Rows screen." />
 
 The keyboard is one row taller until you finish. It doesn't ask the app to scroll, because that would move the cursor there. The row is listed in Row order below, above the suggestion strip until you move it. If your settings keep the suggestion bar off screen, it stays off here too; [Show or hide suggestions](/smart/suggestions/#showing-or-hiding-the-bar-for-now) can bring it up for the clip, or hide it for more room. While a tool is open, the box goes back to the bar's place. The box for a snippet's questions isn't affected.
 
@@ -82,6 +90,8 @@ The keyboard is one row taller until you finish. It doesn't ask the app to scrol
 | Dictionary bar | Toggle | Off |
 
 **Dictionary bar** adds a row above the keys with one chip per dictionary on the device, for every enabled language: the language's word list (bundled or downloaded), its emoji keywords (downloaded or imported), and each word list you imported yourself. A coloured chip is on. Tap it and that dictionary switches off in place: the word list stops feeding suggestions and autocorrect, the emoji keywords stop answering emoji search, an imported list is set aside without being deleted. Tap again to bring it back. A word list you switch off is still read while the keyboard can't get any words from your imported lists for that language, so the keyboard never runs out of words. The chip at the bar's left edge is a language filter: **All** shows every language with each chip prefixed by its language, and picking one language shows only its dictionaries with the prefix dropped. The list scrolls when you have many languages, and the pick is remembered.
+
+<Shot id="reference/settings/rows-dictionary-bar" alt="The Dictionary bar group, with the bar on." />
 
 The switches behind the chips are the same ones on each language's own screen (**Use the word list**, **Use the emoji keywords**) and on the [Custom dictionaries](/reference/settings/dictionaries/#custom-dictionaries) screen, so the bar and Settings never disagree.
 
@@ -97,6 +107,8 @@ The switches behind the chips are the same ones on each language's own screen (*
 | Scrolling *(same page, shown with two or more lines)* | Together / Each line alone | Together |
 
 **Symbol row** is off out of the box. The row on Rows & bars carries the switch, and tapping it anywhere else opens the **Symbol row** page, where the same switch sits at the top above everything else the row has. Its info button explains what the row does: it shows one symbol set at a time, and a chip at the row's left edge switches between whichever sets you've enabled. A keyboard mode can pick a set automatically per app as well. See [The symbol row](/typing/modes/#the-symbol-row) for how the row behaves once it's on.
+
+<Shot id="reference/settings/rows-symbol-row" alt="The Symbol row group, with the row on." />
 
 **Symbol row height** appears under the toggle on the Symbol row page once the row is on. It ships at 40 dp and runs 28–64 dp. The number row's own **Number row height** slider on [Layout & size](/reference/settings/layout/) covers a wider 32–100 dp, so the two rows can be brought to the same height, or the symbol row shortened to give the keys below it more room.
 
@@ -148,8 +160,8 @@ On the Symbol row page, under the row's own settings. One row per set, built-in 
 
 All but Arabic marks ship enabled, and Punctuation is the set the row's picker opens on the first time you use it. Unchecking a set's box removes it from the row's picker; the app won't let the last checked box go to zero, so at least one set always stays available. There are no custom sets by default. **New symbol set**, the floating button on the Symbol row page, adds one from scratch.
 
-<PhoneFrame side caption="The Symbol sets group, with the edit icon open on Coding.">
-  <Shot id="reference/settings/rows-symbol-sets" alt="The Symbol sets group, with the edit icon open on Coding." />
+<PhoneFrame side caption="The Symbol sets group: a checkbox and an edit pencil on each set.">
+  <Shot id="reference/settings/rows-symbol-sets" alt="The Symbol sets group: a checkbox and an edit pencil on each set." />
 </PhoneFrame>
 
 #### Editing a symbol set
@@ -162,6 +174,8 @@ Tapping a set's edit icon opens **Edit symbol set**, with two text fields and a 
 | Characters & snippets | Multi-line text, space-separated |
 
 Save splits the characters field on whitespace, so a multi-character snippet like `https://` counts as one entry, the same as a single character. **Save** stays disabled until that field has something in it.
+
+<Shot id="reference/settings/rows-symbol-set-editor" alt="The editor of a symbol set named Maths." />
 
 **Press and hold** shows one chip per entry already in the characters field. Select a chip, then type the characters and snippets it should offer on a long-press; an entry that already has a popup shows a count on its chip, and an entry removed from the field above drops its chip too.
 

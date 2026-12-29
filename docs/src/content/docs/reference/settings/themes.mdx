@@ -11,7 +11,7 @@ import Shot from '@components/Shot.astro';
 
 Two screens live behind **Keyboard themes**. One is a gallery for picking, creating, and managing themes. The other is an editor for building one from scratch. This page is the field reference for both. For the reasoning and the bigger picture, read [Theming overview](/themes/overview/) and [Theme editor](/themes/editor/) instead.
 
-<PhoneFrame caption="The theme gallery, with Theme modes above it.">
+<PhoneFrame caption="The theme gallery, with the Theme modes row above it.">
 <Shot id="reference/settings/themes-gallery-overview" alt="The theme gallery, with the Theme modes row above it." />
 </PhoneFrame>
 
@@ -128,7 +128,7 @@ There are 49 built-in themes: 27 original WM Keyboard designs, 12 redrawn from E
 Every field here writes and applies the instant you touch it, so there's no save step. A live keyboard preview is pinned at the top and redraws on every change. Scroll down and the heading, back arrow and path strip leave the screen, so the preview moves up to the top and the controls get that room; scroll back to the top to see them again. The gradient animation holds still in that preview. You only see it move on the real keyboard.
 
 <PhoneFrame caption="The theme editor, live preview pinned above the color and shape controls.">
-![The theme editor, live preview pinned above the color and shape controls.](@assets/screens/reference/settings/themes-editor-overview.webp)
+<Shot id="reference/settings/themes-editor-overview" alt="The theme editor, live preview pinned above the color and shape controls." />
 </PhoneFrame>
 
 ### Looks
@@ -144,6 +144,8 @@ Every field here writes and applies the instant you touch it, so there's no save
 
 Everything below this row edits the open look alone. See [Theme families and looks](/themes/families/).
 
+<Shot id="reference/settings/themes-looks" alt="The Looks row of the theme editor." />
+
 ### Theme name and start-from-a-color
 
 | Setting | Control |
@@ -154,6 +156,8 @@ Everything below this row edits the open look alone. See [Theme families and loo
 | Follow wallpaper colors | Toggle, off (on for a FlorisBoard theme written in Material You colors). Needs Android 12 or later |
 
 Tapping a swatch, or flipping **Dark theme**, reseeds every seed-derived color at once (board, keys, accent, popups) while leaving hand-edited fields, gradients, the background image, key shape, border, and animation untouched.
+
+<Shot id="reference/settings/themes-seed" alt="The colors a theme can start from." />
 
 **Follow wallpaper colors** moves the theme's colors onto the wallpaper's palette as the keyboard draws them. The stored colors don't change. See [following your wallpaper](/themes/editor/#following-your-wallpaper) for how each kind of theme is mapped.
 
@@ -178,6 +182,8 @@ Tapping a swatch, or flipping **Dark theme**, reseeds every seed-derived color a
 | Photo services *(own key set, or a service photo kept)* | Opens the [service keys](/themes/online-photos/#service-keys) screen | n/a |
 
 **Select a background** offers four choices: **Add from this device** (the system photo picker), **Find a photo online** ([Unsplash and Pexels](/themes/online-photos/)), **Photo collection**, and **Remove** when the slot already has an image.
+
+<Shot id="reference/settings/themes-board" alt="The Board section of the theme editor." />
 
 Applying a background zeroes the board color's alpha and drops fully opaque key and modifier colors to about 62%, so the photo is visible rather than covered by solid keys; both stay editable afterward. Keys you had already made see-through are left alone.
 
@@ -217,6 +223,8 @@ The last two rows stay hidden until you have started using photos, so a theme wi
 
 See [Frosted glass](/themes/glass/).
 
+<Shot id="reference/settings/themes-glass" alt="The Glass section of the theme editor, on a frosted theme." />
+
 ### Keys
 
 | Setting | Control | Default |
@@ -246,6 +254,8 @@ See [Frosted glass](/themes/glass/).
 
 The Key shape row opens a dialog rather than filling a segmented row. Forty-odd names don't fit side by side, and a name on its own doesn't tell you much. So the dialog is a grid that draws each shape at key proportions and at this theme's corner radius, with its name under it. Rounded and Cut both follow the corner-radius value (global or per-theme, see [Corners](#corners)), but Cut clamps its own radius to 2–14dp regardless of the slider. All the others size themselves off the key's own width and height, and ignore the slider. Shape descriptions are on [the theme editor page](/themes/editor/#key-shapes). Setting a key border color alone shows no visible border until you also raise **Border width** above 0.
 
+<Shot id="reference/settings/themes-keys" alt="The Keys section of the theme editor." />
+
 ### Key textures
 
 | Setting | Control | Default | Shown when |
@@ -260,6 +270,8 @@ The Key shape row opens a dialog rather than filling a segmented row. Forty-odd 
 | Texture opacity | Slider, 10–100% | 100% | Same |
 
 Six slots when Key popup (under Key press) is on, five without it, one image each, drawn over the key colour and clipped to the key shape. One picture in **Letter keys** is enough to theme the board: the other slots fall back to it or to plain colour rather than sitting empty. Each image is stored downscaled to 512px. A row with one set shows it as a thumbnail, with a bin icon to clear it. Textures travel inside an exported theme.
+
+<Shot id="reference/settings/themes-key-textures" alt="The Key textures section of the theme editor." />
 
 ### Single-key styles
 
@@ -285,6 +297,8 @@ A key's style:
 
 A letter's style follows that letter onto every layout that has it. A key that does one particular thing (an arrow or Home on the text-editing pad, a tool key, a page key) is styled for that thing alone, and a style an older or imported theme gave the whole family still reaches every key with none of its own. The sheet opens half-way, so the pinned preview shows each change as you make it. Anything you leave unset keeps following the theme, and an armed or locked modifier still shows the accent or pressed face whatever colour you gave it. A label size the layout gave the key in the layout editor beats the theme's.
 
+<Shot id="reference/settings/themes-single-key" alt="The Single-key styles section, with a style for the W key." />
+
 ### Stickers
 
 | Setting | Control | Range | Default |
@@ -298,7 +312,11 @@ A letter's style follows that letter onto every layout that has it. A key that d
 
 Purely decorative images laid over the keys. The layer takes no touches, so typing goes straight through. You adjust each sticker's five sliders over a live miniature of the board. Positions are fractions of the key grid rather than pixels, so a sticker keeps its place across widths and orientations.
 
+<Shot id="reference/settings/themes-stickers" alt="The Stickers section of the theme editor." />
+
 ### Accent
+
+<Shot id="reference/settings/themes-accent" alt="The Accent section of the theme editor." />
 
 | Setting | Control | Default |
 |---|---|---|
@@ -325,6 +343,8 @@ Accent drives the shift-on tint, the active-tool highlight, and buttons across t
 ### Toolbar, strip and popups
 
 Each part opens as a section on the page under the pinned preview, one at a time, closed by Back or the × beside its title.
+
+<Shot id="reference/settings/themes-toolbar-parts" alt="The Toolbar, strip and popups section of the theme editor." />
 
 | Control | What it does |
 |---|---|
@@ -376,6 +396,8 @@ The strip's section:
 
 "Cards & search bar" covers suggestion chips and the search bar surface across the tool panels. The emoji panel's search bar and the copied-text chip on the strip can take colours of their own with the four rows below it, and a HeliBoard theme's emoji search and clipboard suggestion colours land there on import. The strip's own colours moved to the strip's section under [Toolbar, strip and popups](#toolbar-strip-and-popups).
 
+<Shot id="reference/settings/themes-panels" alt="The Panels & suggestions section of the theme editor." />
+
 Any row still on Auto shows an "Auto" label instead of a swatch; once you override it, its [color picker](/themes/editor/#the-color-picker) gains an **Auto** button next to Apply that clears the override again. See [Theme editor](/themes/editor/#options) for the exact fallback formula behind every Auto field.
 
 ### Chips & buttons
@@ -393,6 +415,8 @@ Any row still on Auto shows an "Auto" label instead of a swatch; once you overri
 
 Chips are the small tappable surfaces inside the tool panels: style pickers, tab strips, converter controls, search bars, and the buttons a plugin draws. Their background is the **Cards & search bar** colour above, and this group styles the rest of them. The radius slider only appears for the two shapes that read a radius. Card shape follows the same safety rule as Menu shape, so the bigger surfaces fall back to Rounded when the chip shape is a decorative one.
 
+<Shot id="reference/settings/themes-chips" alt="The Chips & buttons section of the theme editor." />
+
 The panels' own keypads are keys rather than chips (calculator, numpad, the converters, the text-editing pad), so they follow the theme's key shape and key border instead.
 
 ### Corners
@@ -409,6 +433,8 @@ The panels' own keypads are keys rather than chips (calculator, numpad, the conv
 | Enter and space corner radius *(on)* | Slider | Same as letters, or 0–28dp | Same as letters |
 
 Off by default, so a theme follows the three global sliders: two under Appearance, and the popup one under Key press. Turning the switch on seeds the first three radii from their global counterparts at once, and turning it off clears all five back to following the globals again. The function key radius covers every key that types no text (Shift, Delete, ?123, 🌐, the arrows), and the Enter and space radius covers those two keys; on "Same as letters" each follows Key corner radius. A single-key style's own radius wins over both.
+
+<Shot id="reference/settings/themes-corners" alt="The Corners section of the theme editor." />
 
 ### Layout
 
@@ -433,11 +459,15 @@ Off by default, so a theme follows the three global sliders: two under Appearanc
 
 A second opt-in group, off by default. One switch seeds every value in the group from your current global settings, and turning it off clears them all again. A theme either carries its own sizes or carries none of them. Each row is named after the global row it takes over. The global row itself is hidden while the theme pins it, unless **Show switched-off settings** is on; then it stays greyed out and its long press sends you here by name. Screen-specific sizes from Layout settings (folded, unfolded, landscape) still win over a theme's own.
 
+<Shot id="reference/settings/themes-layout" alt="The Layout section of the theme editor." />
+
 Popup height is the height of the key-preview bubble. The global slider keeps one value for the on-key bubble and another for the floating one, and the theme stores the same pair, seeded from both global values at once. The slider shows the height of the style the theme is drawing: its own placement if it sets one under Popups, otherwise the global **Popup on key** switch. A drag changes that style's height only.
 
 ### Animation
 
 This whole section, heading included, is hidden while **Reduce motion** (under Accessibility) is on, since neither control could change anything the board draws.
+
+<Shot id="reference/settings/themes-animation" alt="The Animation section of the theme editor, on a theme with a gradient." />
 
 | Setting | Control | Options | Default |
 |---|---|---|---|
@@ -449,6 +479,8 @@ Flow drifts the board gradient along its own axis, or orbits the center for a ra
 ### Key press effect
 
 This whole section is also hidden while **Reduce motion** is on, for the same reason.
+
+<Shot id="reference/settings/themes-press-effect" alt="The Key press effect section, set to hearts." />
 
 | Setting | Control | Range | Default |
 |---|---|---|---|
@@ -480,6 +512,8 @@ A small particle burst under every key press. With **Emoji**, each character you
 
 Every control after the first shows the material's own value until you change it. Picking another material clears the changes.
 
+<Shot id="reference/settings/themes-key-material" alt="The Key material section, set to wood." />
+
 ### Key caps art
 
 | Setting | Control | Default |
@@ -490,6 +524,8 @@ Every control after the first shows the material's own value until you change it
 | Picture for the keys *(Picture on the keys on)* | Selects a picture for the keys of their own, or changes or removes it; the board then shows Theme picture. Its **Swap** button trades the two pictures, [details](/themes/backgrounds/#a-picture-of-their-own-for-the-keys) | None (the keys show Theme picture) |
 
 Until 0.6.8 **Picture on the keys** sat under **Image blur** in the Board section.
+
+<Shot id="reference/settings/themes-key-caps-art" alt="The Key caps art section of the theme editor." />
 
 ### Moving background
 
@@ -508,6 +544,8 @@ Until 0.6.8 **Picture on the keys** sat under **Image blur** in the Board sectio
 
 A still picture under reduce motion or power saving. The splashes, from Paint splash to Watercolour wave, are drawn only while you type, and not at all under reduce motion or power saving. The two watercolour ones are drawn behind the keys, the others over them.
 
+<Shot id="reference/settings/themes-moving-background" alt="The Moving background section of the theme editor." />
+
 ### Key lighting
 
 | Setting | Control | Range | Default |
@@ -525,6 +563,8 @@ A still picture under reduce motion or power saving. The splashes, from Paint sp
 
 Off under reduce motion and power saving.
 
+<Shot id="reference/settings/themes-key-lighting" alt="The Key lighting section of the theme editor." />
+
 ### Touch bloom
 
 | Setting | Control | Range | Default |
@@ -538,6 +578,8 @@ Off under reduce motion and power saving.
 | Wobble | Slider | 0–100% | 50% |
 
 Light from your finger and the keys near it dipping, following a glide; the key preview bubble lights up in the same colour. Off under reduce motion, power saving and high contrast.
+
+<Shot id="reference/settings/themes-touch-bloom" alt="The Touch bloom section of the theme editor." />
 
 ### Glide trail
 
@@ -557,7 +599,11 @@ Light from your finger and the keys near it dipping, following a glide; the key 
 
 The colours run from the tail of the trail to your finger. **Glide lights keys** makes each key a glide crosses react as if pressed, for key lighting, press splashes and Reacts to typing. Sparkles, rings, the burst and the colour flow are off under reduce motion and power saving; high contrast keeps only the single trail colour.
 
+<Shot id="reference/settings/themes-glide-trail" alt="The Glide trail section of the theme editor." />
+
 ### Key art
+
+<Shot id="reference/settings/themes-key-art" alt="The Key art section of the theme editor." />
 
 | Setting | Control | Default |
 |---|---|---|
@@ -574,6 +620,8 @@ The colours run from the tail of the trail to your finger. **Glide lights keys**
 | Key sound | Row → picker of the sounds on this device | Follow settings |
 
 Both are referenced by name, never copied into the theme file. Import a theme without the font or sound installed and it falls back to your own global choice. **Key font** covers Latin, Cyrillic and Greek only. Every other script keeps its automatic Noto face unless the theme names one for it. The theme sits between your two kinds of pick in <SettingsPath path="Appearance / Keyboard font" />: a per-script face you chose yourself beats the theme's face for that script, and the theme's own **Key font** beats your English pick. See [Theme editor](/themes/editor/#font-and-sound) for the id forms that travel between devices.
+
+<Shot id="reference/settings/themes-font-sound" alt="The Font and sound section of the theme editor." />
 
 ### Gradients
 

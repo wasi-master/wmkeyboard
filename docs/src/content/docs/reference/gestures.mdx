@@ -13,8 +13,8 @@ import Shot from '@components/Shot.astro';
 
 Every drag, long-press, and hold on WM Keyboard, flattened onto one page: what it does, where it lives, and the setting that controls it. Each family gets its own short table here. For the reasoning and the numbers behind each one, follow the link into its full page.
 
-<PhoneFrame caption="The Gestures group on the Typing settings screen, home to most of the spacebar and backspace gestures below.">
-  <Shot id="reference/gestures-typing-screen" alt="The Gestures group on the Typing settings screen, home to most of the spacebar and backspace gestures below." />
+<PhoneFrame caption="The Swipes group on the Spacebar page, with Quick swipe on the spacebar outlined.">
+  <Shot id="reference/gestures-typing-screen" alt="The Swipes group on the Spacebar page, with Quick swipe on the spacebar outlined." />
 </PhoneFrame>
 
 This page covers touch gestures only. For the physical-keyboard leader key, its letter bindings, and panel navigation, see [Hardware shortcuts](/reference/shortcuts/) instead.
@@ -70,6 +70,8 @@ Tap, hold-to-repeat, and the delete swipe are one state machine on <KeyCap>⌫</
 <SettingsPath path="Key press" />
 
 The full field-by-field list (haptics, sound, popup timing, and every long-press shortcut) is on [Key press settings](/reference/settings/keypress/).
+
+<Shot id="reference/gestures-long-press" alt="The letters behind a held O key." />
 
 | Gesture | Where | What it does | Setting |
 | --- | --- | --- | --- |
@@ -169,6 +171,8 @@ Off by default, and only active while the keyboard is on screen. As soon as it c
 
 Every finger has to travel about 28&nbsp;dp the same way before the swipe is recognised. Two-finger swipes are off while two-thumb typing is on.
 
+<Shot id="reference/gestures-finger-swipes" alt="The Multi-finger swipes settings." />
+
 ## Pinch and stretch
 
 <SettingsPath path="Typing / Gestures / Pinch and stretch" />
@@ -181,6 +185,8 @@ Every finger has to travel about 28&nbsp;dp the same way before the swipe is rec
 
 Both fingers land within about 0.3&nbsp;s, the gap changes by 40&nbsp;dp and a quarter, and each finger moves 14&nbsp;dp along the line between them. The action runs at the lift. Off on the floating keyboard and while two-thumb typing is on.
 
+<Shot id="reference/gestures-pinch" alt="The Pinch and stretch settings." />
+
 ## Shaking the phone
 
 <SettingsPath path="Typing / Gestures / Shake the phone" />
@@ -190,6 +196,8 @@ Both fingers land within about 0.3&nbsp;s, the gap changes by 40&nbsp;dp and a q
 | Shake the phone | Anywhere, while the keyboard is on screen | Runs the action you picked; over the settings app it wins over shake to send feedback | Shake the phone (Nothing); bindable |
 
 Two jolts within about 0.7&nbsp;s make a shake, and the next 1.5&nbsp;s are ignored. The motion sensor is only read while the keyboard is showing and an action is set.
+
+<Shot id="reference/gestures-shake" alt="The Shake the phone settings." />
 
 ## One-finger swipes
 
@@ -204,6 +212,8 @@ Two jolts within about 0.7&nbsp;s make a shake, and the next 1.5&nbsp;s are igno
 | One finger swiped left and back | From any letter, glide typing off, finger kept down | Deletes a character or a word a step, and puts it back going right | Swipe left to delete as you go (Off) |
 
 The finger travels 64&nbsp;dp (**One-finger swipe distance**, 24–96&nbsp;dp) within about 0.35&nbsp;s of landing, within 35° of one direction, with no second finger down. Up and down never need less than 64&nbsp;dp while Swipe up for a capital or Swipe down to type the hint is on for that direction, and need more if Flick distance is raised. Nor do left and right on a row with more pages. A shorter swipe there is the flick or the page turn. A direction set to Nothing is never a swipe. A key with flick arms or swipes of its own keeps them. The action runs at the lift. Never while glide typing is on.
+
+<Shot id="reference/gestures-one-finger" alt="The One-finger swipes settings." />
 
 ## Dragging inside a panel or the toolbar
 

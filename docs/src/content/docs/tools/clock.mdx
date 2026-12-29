@@ -7,6 +7,7 @@ sidebar:
 
 import KeyCap from '@components/KeyCap.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 The **Clock** tool is a full clock app that lives in the keyboard. It keeps the time in the cities you care about, rings alarms and timers, runs a stopwatch, finds a meeting time that suits people in several time zones, counts days between dates, and keeps a history of all of it. And because it sits on a keyboard, every time it shows can go into the text you are writing, in the form you pick.
 
@@ -16,11 +17,15 @@ Every tab is laid out the same way: what matters most is large at the top, the r
 
 The settings app has a **Clock** screen too, under <SettingsPath path="Tools / Clock / Open the clock" />. It works on the same alarms, timers, stopwatch, cities, countdowns and history, with a full-size time picker and a sound picker. It has the meeting planner and the date maths too, as their own sections; with no text field to type into there, their answers are copied instead (**Copy the times**, **Copy for Discord**, **Copy**). Swipe left or right anywhere below the section chips to move to the next or previous section, even on a short one like the stopwatch. A change made in one place shows in the other at once. **Add to home screen**, under **Open the clock**, puts the Clock tool on your home screen, where it opens full screen like a clock app, with Back closing it. The Clock's entry in the app list and in the [App launcher](/tools/app-launcher/) opens it the same way. While another keyboard is in use, all of them open this Clock screen instead. An icon added before 0.6.9 opened the Clock screen; since 0.6.10 the app points it at the tool like the others when it updates. If one still opens the Clock screen, remove it and add it again.
 
+<Shot id="tools/clock-app" alt="The Clock screen in the settings app, open on the alarms." />
+
 ## World clocks
 
 The **Clocks** tab starts with your own time, large, with the date, the city your phone's time zone is named after, and a small clock face. The face is light by day and dark by night, and under the time are today's sunrise and sunset.
 
 Under it, the cities you add ride a carousel of tiles that scrolls sideways. A tile is tinted by the daylight there: warm, in the keyboard's accent, where it is day, and dusky where it is night, with a sun or a moon in its corner and a stripe down its side in the same mood, so you can see at a glance who is awake. Each tile shows the city's name, its time, whether it is today, tomorrow or yesterday there, how many hours it is ahead of or behind you (`+5:30`, `−3`), and, on the line at the bottom, its sunrise and sunset. A place without those times, such as UTC, leaves that line empty, and every tile is the same height. The last tile is **Add a city**.
+
+<Shot id="tools/clock-world" alt="The Clocks tab: your own clock on top and a carousel of tiles for London, Tokyo and New York." />
 
 **Add a city**, the last tile or the wide button at the bottom, opens a search; before you have added a city the tile is the only one, drawn twice as wide. The keyboard types into the search. Type a city (`tokyo`, `sao pa`), a country, a zone abbreviation (`ist`, `pst`) or an offset (`+5:30`, `utc-3`). Accents don't matter. The list comes from the time zone data already on your phone, about 420 places, in your language where Android has a name for them. That data names each zone after one city, so about 60 big cities that share a zone with another are added by name: Beijing, Mumbai, New Delhi, Bengaluru, Osaka, San Francisco, Washington, Mecca and the like, in English, with older spellings such as `bangalore` or `bombay` finding them too. Each one keeps its own name on its card, and its own sunrise and sunset. Nothing is looked up online unless you ask: for a town the list doesn't have, such as Sylhet or Leeds, **Search online** under the results sends what you typed to Open-Meteo's place search (the one the Weather tool uses) and lists the towns it finds, each in its own time zone and under its own name. The button is not there while the app has no internet access. Jerusalem is listed under Palestine when your phone is in a Muslim-majority country or one that sides with Palestine, judged by your SIM first, then the network, then your time zone, then your language's region; elsewhere it stays under Israel, as the time zone data has it. Tel Aviv is always under Israel. Enter adds the first match. Back closes the search and returns to the Clocks tab, as it closes any box you are typing into in this tool, an open row of time formats, an alarm you are setting or a new countdown. A label keeps what you typed; an alarm or a countdown you back out of is not saved. The next Back closes the tool.
 
@@ -62,6 +67,8 @@ Every chip types the time now unless you pick another. **Another time** above th
 
 Hold a chip to make it the default. Holding a Discord chip makes Discord the default in that style. After that, holding your own clock types the default straight away, without opening the chips, and the default is the first chip when you hold a city. **Insert all clocks**, the round button beside **Add a city**, types one line with every clock: `14:05 London = 9:05 New York = 18:35 Kolkata`. A city whose date is different from yours gets its weekday, so nobody turns up a day early.
 
+<Shot id="tools/clock-insert-chips" alt="Chips open under the city tiles, each showing the time or date as it would be typed, with a second row for Discord." />
+
 ### Formats of your own
 
 *New in 0.6.9.* When none of the formats fit, write one under <SettingsPath path="Tools / Clock / Your own formats" />. Tap **Add** and write the text, with a word in braces for each part that changes; the buttons under the field put them in for you, and the line under the field shows what the format types now. `{time} in {city}. ` gives `14:05 in Tokyo. `.
@@ -82,6 +89,8 @@ Hold a chip to make it the default. Holding a Discord chip makes Discord the def
 
 Type `\n` for a new line. Your formats follow the others in the row of chips, where a hold makes one the default, and they're in the **Default format** list too. Changing a format in the list changes it wherever the Clock tool uses it.
 
+<Shot id="tools/clock-own-formats" alt="Formats of your own in the Clock tool's settings, one of them made of a city and its time." />
+
 **Format for all clocks** gives **Insert all clocks** and the planner's **Insert** one of your formats in place of the usual line. It's typed once for each city, so `{city}: {time}\n` writes a list with a city to a line. **How far off, at the end** adds `(in 3 hours)` after the last city when the planner types a time that isn't now.
 
 ### The Timestamp tool
@@ -98,6 +107,8 @@ To have those dates with 0-9 rather than the language's own digits, such as ١٥
 
 The **Alarms** tab is a card per alarm: its time large, its label, the days it repeats as seven round pips (filled on the days it rings) and a switch. The alarm that rings next carries a line saying how long until it does ("Rings in 7 hr, 12 min"). An alarm with no days rings once, then turns itself off, like on any phone's clock. Android shows the next alarm in the notification shade; tapping it, and on many phones tapping the shade's clock too, opens the Clock tool full screen. With no alarm set, a tap on the shade's clock opens the phone's clock app. If you have removed or disabled every other clock app, it opens this one, on the **Alarms** tab. When WM Keyboard isn't your keyboard at that moment, it opens the Clock screen in the app instead. Tap a card to change it. Hold it for **Skip next**, which skips only the next ring of a repeating alarm, **Move to phone's clock**, and **Delete**, which has an **Undo**.
 
+<Shot id="tools/clock-alarms" alt="The Alarms tab with three alarms, their repeat days as pips and one of them switched off." />
+
 **Move to phone's clock** hands the alarm to your phone's own clock app, with its time, days, label and vibration, and takes it off the keyboard's list (with an **Undo**, which only brings it back here). From then on it rings from the phone's clock app like any alarm you set there. **Phone's alarms**, beside **New alarm**, opens that app's list of alarms. The keyboard can't read the alarms in the phone's clock app, so they never show on this tab. Handing an alarm over uses an install-time permission Android grants without asking, and nothing reads or changes the phone's alarms otherwise.
 
 Alarms that share a label work as a group, for a reminder made of several alarms such as one every hour. When two or more alarms have the same label (capitals and spaces around it don't matter), a chip for that label sits above the cards, saying how many of them are on (**Water · 3 of 4 on**). It is lit while all of them are on; tap it to turn them all off, or, when any is off, all on. The app's Clock screen has the same thing as a switch per label under **By label**.
@@ -105,6 +116,8 @@ Alarms that share a label work as a group, for a reminder made of several alarms
 Along the bottom, **New alarm** is the wide button, and above it a row of quick alarms for 10, 20 and 30 minutes and for one and one and a half hours from now. A quick alarm is set with one tap.
 
 The editor puts the time on drums across the top that you spin with a finger, with a small tick at each step. To type the time instead, tap the hour or the minute in the middle of its drum: the same time shows in two boxes with number keys beside them. The keys move on to the minute by themselves, so `7`, `3`, `0` is 7:30 with no leading zero, and the tick beside `0` brings the drums back. In the app's Clock screen, **Type the time** under the clock face does the same. A new alarm starts about an hour from now. Under the drums, a line says when the alarm will ring as you change it, then come the seven days, and one row with **On a date**, shortcuts for **Weekdays**, **Weekends** and **Every day**, a label, this alarm's sound, a vibration switch and its snooze length.
+
+<Shot id="tools/clock-alarm-editor" alt="The alarm editor: the time on drums across the top, with the repeat days and the options under it." />
 
 Every alarm rings with the tool's **Alarm sound** unless you give it one of its own. Tap **Sound** in the editor and pick **Phone's sounds…** for Android's list, **A file…** for any audio file on the phone, **Silent**, or **As in settings** to go back. In the app's Clock screen, the same choices are in the **Sound** row of the alarm's dialog. The sound plays over and over until the alarm is answered, however short the file is. If the file has been deleted or moved, or the phone has been restarted and not unlocked yet, the alarm rings with the tool's sound instead. The Play Store build has no sound per alarm; see [below](#in-the-play-store-build).
 
@@ -126,6 +139,8 @@ One alarm can have its own length: tap the chip that starts with **Rings** in th
 - How long it rings: the sound once, to begin with. The **Sound** can be one of the phone's, any audio file, or none, and vibration has a switch. (The Play Store build uses Android's alarm sound.)
 
 Make as many as you like. Each is a card under your alarms, in the app and on the keyboard, with a switch; on the keyboard, hold it to delete it. The card never says when the next one is, and neither does the status bar. The moments are drawn anew each day.
+
+<Shot id="tools/clock-random-reminder" alt="A random reminder's card under the alarms, set to ring three times between ten and six." />
 
 ### When an alarm rings
 
@@ -163,9 +178,13 @@ After you restart the phone, Android forgets every alarm an app has set. The key
 
 With no timer running, the **Timers** tab is a keypad. Digits fill from the right, the way a microwave's do: `1`, `3`, `0` is one minute thirty seconds. Under the reading are your presets; tap one to load it. Tap **Start**, the wide button at the bottom, and give the timer a label first with the round button beside it if you want to. The pill above the keypad switches between **Timer** and **Pomodoro**.
 
+<Shot id="tools/clock-timer-keypad" alt="The Timers tab's keypad with one minute thirty seconds typed, and the presets under the reading." />
+
 If you would rather spin a timer than type it, tap **Set it on a dial**, the last round button at the bottom. Hours, minutes and seconds are then on drums like an alarm's, and a tap on the number in the middle types it. The panel remembers which of the two you used; **Type it** goes back to the keypad.
 
 You can run as many timers as you like. Each one is a tile with a large ring that empties as the time runs out and the time left in the middle; under the ring are its name, when it ends (or **Paused**), and round buttons for **Pause**, **+1 min** and **Stop**. One timer takes the whole width; two or more sit two to a row. A paused timer can be reset to its full length. Your presets are a row of chips above the tiles, each starting a timer with one tap, and **New timer** at the bottom goes back to the keypad.
+
+<Shot id="tools/clock-timers-running" alt="Two timers running side by side, each a ring with the time left in the middle." />
 
 Presets start as 1, 3, 5, 10 and 25 minutes. With a time on the keypad, **Save as preset** adds it; hold a preset to delete it.
 
@@ -175,11 +194,15 @@ Running timers also show in the shade, counting down by themselves, with **Pause
 
 Switch the keypad side to **Pomodoro** for focus sessions: 25 minutes of focus, a 5 minute break, again, and a 15 minute long break after every fourth focus session. **Start focus** begins the run. Each phase starts the next one by itself when it ends, so you only answer the ring. Dots under the timer show how far you are into the set of four. All four numbers are in the settings.
 
+<Shot id="tools/clock-pomodoro" alt="The Pomodoro side of the Timers tab before a session starts." />
+
 ## Stopwatch
 
 The **Stopwatch** tab shows the time to the hundredth of a second in large digits across the top, with a thin line under them that fills once a minute. Along the bottom, **Start** (or **Stop** while it runs) is the wide button, and beside it **Lap**, **Reset** and a button that types the time with all the laps into the field.
 
 Laps are compact cards between the two, newest first, each with its own length, how much faster or slower it was than the lap before (`−0.31`, `+0.42`) and the total at that point. The fastest lap is green and the slowest is red.
+
+<Shot id="tools/clock-stopwatch" alt="The stopwatch stopped after four laps, each lap with its length and how it compares with the one before." />
 
 The stopwatch keeps running with the keyboard hidden, and the shade has its **Lap** and **Pause** buttons. **Reset** puts the run in the history with its laps.
 
@@ -189,11 +212,15 @@ The **Planner** tab lays the same day out for your own city and every city on yo
 
 Drag along any strip, or tap it, and a cursor follows your finger with a tick at each half hour. Every city's time at that moment shows beside its name, with `+1` or `−1` where it is already tomorrow or still yesterday. Along the bottom, **Insert** is the wide button and types the moment in every city at once; **Discord** types it as one timestamp that each reader sees in their own time zone, in your default Discord style; and **Best time** jumps to the first half hour that suits the most people with nobody asleep. The arrows at the top move to other days.
 
+<Shot id="tools/clock-planner" alt="The meeting planner: a strip of hours for each city, with the best hour for all of them marked." />
+
 Working hours are 9:00 to 17:00 unless you change them in the settings. They apply to every city.
 
 ## Dates
 
 The **Dates** tab does date maths with steppers, and shows each answer as tiles. **Between**, **Add** and **Countdowns** sit on one pill at the top. Each date has buttons for a month back, a day back, a day on and a month on; tap the date itself to go back to today. For a date far away, such as a birthday years back, press and hold the date and type it in the box that opens, such as `17/5/2004` or `2004-05-17`. The day comes first unless your phone is set to a country that writes the month first, like the US; a date that only makes sense the other way round is read that way, and a two-digit year up to 50 is this century.
+
+<Shot id="tools/clock-dates-between" alt="The Dates tab counting the days between today and a date six weeks later." />
 
 - **Between** shows three tiles: the days between the two dates (with the same span as years, months and days under it), the weeks, and the working days (Monday to Friday). The arrow between the steppers swaps the two dates.
 - **Add** moves a date by days, weeks, months, years or working days, and shows the result as a card with the date, beside tiles with its week number and its day of the year. A month added to 31 January gives the last day of February.
@@ -201,15 +228,21 @@ The **Dates** tab does date maths with steppers, and shows each answer as tiles.
 
 **Insert**, the wide button at the bottom, types the result of the Between or Add view.
 
+<Shot id="tools/clock-countdowns" alt="Countdowns to a garden party and a train trip, each with the days left." />
+
 ## History
 
 The **History** tab is a timeline of what rang and what was timed, newest first: a rail down the left names each day (**Today**, **Yesterday**, then dates) and the day's entries are compact cards beside it, each with its kind, its name, its length, its outcome and its time. It covers alarms (dismissed, snoozed or missed), finished and stopped timers, Pomodoro sessions, and stopwatch runs. A stopwatch run opens to show its laps. Above the timeline, two tiles hold today's focus time from Pomodoro and the total time you timed. Filter by kind with the chips; the bin clears what the filter shows, with **Undo**. The button on each card types it.
+
+<Shot id="tools/clock-history" alt="The History tab: a timeline of alarms and timers under Today and Yesterday." />
 
 A timer stopped within its first five seconds, or a stopwatch reset before five seconds, is not kept. History is kept for 90 days by default, and never more than 500 entries.
 
 ## Options
 
 <SettingsPath path="Tools / Clock" />
+
+<Shot id="tools/clock-options" alt="The Clock tool's options in the settings app." />
 
 | Setting | What it does | Default |
 |---|---|---|

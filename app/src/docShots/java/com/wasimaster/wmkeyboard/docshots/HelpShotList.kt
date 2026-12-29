@@ -35,6 +35,7 @@ import com.wasimaster.wmkeyboard.core.settings.SpacebarDisplay
 import com.wasimaster.wmkeyboard.core.settings.SplitGap
 import com.wasimaster.wmkeyboard.core.settings.ToolboxLayout
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.ime.DeletionChip
 import com.wasimaster.wmkeyboard.ime.PanelMode
 
 /*
@@ -83,6 +84,13 @@ private val holdE = typed { hold("e") }
 
 /** A word half typed, so the strip has suggestions on it. */
 private val strip = typed { type("hel") }
+
+/** A sentence going on, its last word half typed: recent words and suggestions both have something to show. */
+private fun recentWordsAt(placement: RecentWordPlacement) = typed {
+    type("see you at the station tomorr")
+    pause(1500)
+    settle()
+}.copy(seed = { repo.setRecentWordBar(true); repo.setRecentWordPlacement(placement) })
 private val holdA = typed { hold("a") }
 private val pressG = typed { press("g") }
 
@@ -112,6 +120,48 @@ private val autopilotOn: suspend Seed.() -> Unit = { repo.setSmartHitDetection(t
 private val floatingOn: suspend Seed.() -> Unit = { repo.setFloatingKeyboard(false, true) }
 private val narrowBoard: suspend Seed.() -> Unit = { repo.setKeyboardWidthPercent(75) }
 
+/** Words too long for a third of the strip, fitted the [fit] way. */
+private fun longWords(fit: LongWordFit) = typed { type("internationaliz") }.seededWith {
+    lexicon("internationalization" to 300, "internationalizations" to 250, "internationalizing" to 200)
+    repo.setSuggestionSlotCount(3)
+    repo.setSuggestionLongWords(fit)
+}
+
+/** The first letters after a full stop, in a field that has the sentence before them already. */
+private val nextSentence = KbShot("", text = "Hello. ", steps = {
+    typingCaret(7)
+    type("how are you")
+})
+
+/**
+ * "tomorrow" taken back a letter at a time. The keyboard counts the presses on
+ * the app's own connection, which there is none of here, so the chip they
+ * bring is put up by hand when the setting asks for it.
+ */
+private val deletedWord = typed {
+    type("see you tomorrow")
+    typingPress(KeyAction.Delete, 8)
+    if (service.uiState.value.settings.suggestionStrip.undoDeleteChip) {
+        typingState { it.copy(undoChips = it.undoChips.copy(deletionUndo = DeletionChip("tomorrow", redo = false))) }
+    }
+}
+
+/** The app launcher with square icons, which are what a shape has something to cut from. */
+private fun launcherIcons(shape: LauncherIconShape) = docs("tools/app-launcher-grid").seededWith {
+    val pm = org.robolectric.Shadows.shadowOf(context.packageManager)
+    val apps = listOf("messages", "camera", "maps", "notes", "music", "photos", "calendar", "clock", "files", "weather", "wallet", "podcasts")
+    val colors = longArrayOf(0xFF4C8DF6, 0xFF10B981, 0xFFF59E0B, 0xFFEF4444, 0xFF8B5CF6, 0xFF06B6D4)
+    apps.forEachIndexed { i, app ->
+        val picture = android.graphics.Bitmap.createBitmap(144, 144, android.graphics.Bitmap.Config.ARGB_8888)
+        picture.eraseColor(colors[i % colors.size].toInt())
+        val icon = android.graphics.drawable.BitmapDrawable(context.resources, picture)
+        val pkg = "com.example.$app"
+        pm.setApplicationIcon(pkg, icon)
+        runCatching { pm.addActivityIcon(android.content.ComponentName(pkg, "$pkg.Main"), icon) }
+    }
+    repo.setLauncherIconShape(shape)
+}
+
 /** A plain dark theme for the theme editor's pictures: each option is this with one thing changed. */
 private val helpTheme = ThemeSpec(id = "help-look", name = "Help")
 
@@ -120,6 +170,11 @@ private fun wearing(theme: ThemeSpec, base: KbShot = KbShot("")) = base.seededWi
     repo.upsertCustomTheme(theme)
     repo.setKeyboardThemeId(theme.id)
 }
+
+/** Red, green and orange keys through [filter]: on a grey keyboard the filters all look the same. */
+private fun colourVision(filter: ColorVisionFilter) = wearing(
+    helpTheme.copy(keyBackground = 0xFFC4453C, modifierKeyBackground = 0xFF2F7D4F, enterKeyBackground = 0xFFE0912F),
+).seededWith { repo.setColorVisionFilter(filter) }
 
 private fun material(kind: String, label: String? = null) =
     wearing(helpTheme.copy(keyMaterial = KeyMaterialSpec(kind = kind).let { if (label == null) it else it.copy(label = label) }))
@@ -283,10 +338,11 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     // ------------------------------------------------------------ more key faces and rows
     gallery(
         "accessibility_color_vision_title",
-        "common_off" to KbShot("", seed = { repo.setColorVisionFilter(ColorVisionFilter.NONE) }),
-        "accessibility_color_vision_deutan" to KbShot("", seed = { repo.setColorVisionFilter(ColorVisionFilter.DEUTERANOPIA) }),
-        "accessibility_color_vision_tritan" to KbShot("", seed = { repo.setColorVisionFilter(ColorVisionFilter.TRITANOPIA) }),
-        "accessibility_color_vision_grey" to KbShot("", seed = { repo.setColorVisionFilter(ColorVisionFilter.GRAYSCALE) }),
+        "common_off" to colourVision(ColorVisionFilter.NONE),
+        "accessibility_color_vision_deutan" to colourVision(ColorVisionFilter.DEUTERANOPIA),
+        "accessibility_color_vision_protan" to colourVision(ColorVisionFilter.PROTANOPIA),
+        "accessibility_color_vision_tritan" to colourVision(ColorVisionFilter.TRITANOPIA),
+        "accessibility_color_vision_grey" to colourVision(ColorVisionFilter.GRAYSCALE),
     ),
     gallery(
         "appearance_key_hint_corner_title",
@@ -309,9 +365,10 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     compare("rows_symbol_row_height_title", KbShot("", seed = { repo.setSymbolRowEnabled(true) }), off = { repo.setSymbolRowHeightDp(32) }, on = { repo.setSymbolRowHeightDp(56) }, crop = HelpCrop.KEYBOARD, labels = "=32 dp" to "=56 dp"),
     gallery(
         "rows_recent_words_placement_title",
-        "rows_recent_words_placement_row" to typed { type("see you at six ") }.copy(seed = { repo.setRecentWordBar(true); repo.setRecentWordPlacement(RecentWordPlacement.OWN_ROW) }),
-        "rows_recent_words_placement_inline" to typed { type("see you at six ") }.copy(seed = { repo.setRecentWordBar(true); repo.setRecentWordPlacement(RecentWordPlacement.INLINE) }),
-        crop = HelpCrop.DIFF,
+        "rows_recent_words_placement_row" to recentWordsAt(RecentWordPlacement.OWN_ROW),
+        "rows_recent_words_placement_inline" to recentWordsAt(RecentWordPlacement.INLINE),
+        "rows_recent_words_placement_stacked" to recentWordsAt(RecentWordPlacement.STACKED),
+        crop = HelpCrop.KEYBOARD,
     ),
     toggle("privacy_incognito_title") { setIncognito(it) },
 
@@ -356,12 +413,14 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     compare("keypress_preview_radius_title", pressG, off = { repo.setKeyPreviewCornerRadiusDp(0) }, on = { repo.setKeyPreviewCornerRadiusDp(24) }, crop = HelpCrop.KEYBOARD, labels = "=0 dp" to "=24 dp", aboveDp = 96),
 
     // ------------------------------------------------------------ more toolbar and toolbox
+    // The strip at rest, when the tools are on it; the others with words up, which is when they differ.
     gallery(
         "appearance_toolbar_placement_title",
-        "appearance_toolbar_placement_strip_label" to strip.copy(seed = { repo.setToolbarPlacement(ToolbarPlacement.STRIP) }),
+        "appearance_toolbar_placement_strip_label" to KbShot("").copy(seed = { repo.setToolbarPlacement(ToolbarPlacement.STRIP) }),
         "appearance_toolbar_placement_button_label" to strip.copy(seed = { repo.setToolbarPlacement(ToolbarPlacement.ON_DEMAND_ROW) }),
         "appearance_toolbar_placement_always_label" to strip.copy(seed = { repo.setToolbarPlacement(ToolbarPlacement.ALWAYS_ROW) }),
-        crop = HelpCrop.DIFF,
+        "appearance_toolbar_placement_swipe_label" to strip.copy(seed = { repo.setToolbarPlacement(ToolbarPlacement.ON_SWIPE) }),
+        crop = HelpCrop.KEYBOARD,
     ),
     toggle("appearance_toolbar_strip_only_words_title", KbShot("", seed = { repo.setToolbarPlacement(ToolbarPlacement.ALWAYS_ROW) })) { setToolbarStripOnlyWithWords(it) },
     toggle("appearance_toolbar_bar_toolbox_title") { setToolbarBarToolbox(it) },
@@ -369,10 +428,10 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     compare("appearance_toolbar_padding_top_title", off = { repo.setToolbarPaddingTopDp(0) }, on = { repo.setToolbarPaddingTopDp(12) }, crop = HelpCrop.KEYBOARD, labels = "=0 dp" to "=12 dp"),
     compare("appearance_toolbar_padding_bottom_title", off = { repo.setToolbarPaddingBottomDp(0) }, on = { repo.setToolbarPaddingBottomDp(12) }, crop = HelpCrop.KEYBOARD, labels = "=0 dp" to "=12 dp"),
     compare("appearance_toolbar_label_size_title", KbShot("", seed = { repo.setToolbarLabels(true) }), off = { repo.setToolbarLabelSize(8) }, on = { repo.setToolbarLabelSize(14) }, labels = "=8 sp" to "=14 sp"),
-    toggle("appearance_toolbar_labels_fixed_title", KbShot("", seed = { repo.setToolbarLabels(true) })) { setToolbarLabelsFixedWidth(it) },
+    toggle("appearance_toolbar_labels_fixed_title", KbShot("", seed = { repo.setToolbarLabels(true) }), crop = HelpCrop.KEYBOARD) { setToolbarLabelsFixedWidth(it) },
     compare("appearance_tool_circle_title", off = { repo.setToolCircleRadiusDp(0) }, on = { repo.setToolCircleRadiusDp(20) }, labels = "common_off" to "=20 dp"),
     compare("appearance_tool_width_title", off = { repo.setToolbarToolWidthDp(36) }, on = { repo.setToolbarToolWidthDp(64) }, labels = "=36 dp" to "=64 dp"),
-    compare("appearance_tool_height_title", off = { repo.setToolbarToolHeightDp(32) }, on = { repo.setToolbarToolHeightDp(52) }, crop = HelpCrop.KEYBOARD, labels = "=32 dp" to "=52 dp"),
+    compare("appearance_tool_height_title", KbShot("", seed = { repo.setToolbarHeightDp(60) }), off = { repo.setToolbarToolHeightDp(32) }, on = { repo.setToolbarToolHeightDp(52) }, crop = HelpCrop.KEYBOARD, labels = "=32 dp" to "=52 dp"),
     compare("appearance_tool_icon_size_title", off = { repo.setToolbarIconSizeDp(16) }, on = { repo.setToolbarIconSizeDp(30) }, labels = "=16 dp" to "=30 dp"),
     compare("appearance_toolbox_pill_columns_title", toolbox.copy(seed = { repo.setToolboxLayout(ToolboxLayout.PILLS) }), off = { repo.setToolboxPillColumns(1) }, on = { repo.setToolboxPillColumns(3) }, crop = HelpCrop.KEYBOARD, labels = "=1" to "=3"),
     compare("appearance_toolbox_label_size_title", toolbox, off = { repo.setToolboxLabelSize(9) }, on = { repo.setToolboxLabelSize(16) }, crop = HelpCrop.KEYBOARD, labels = "=9 sp" to "=16 sp"),
@@ -383,9 +442,9 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     compare("appearance_suggestion_spacing_title", strip, off = { repo.setSuggestionChipPadding(0) }, on = { repo.setSuggestionChipPadding(24) }, labels = "=0 dp" to "=24 dp"),
     gallery(
         "appearance_long_words_title",
-        "appearance_long_words_narrow_only" to typed { type("internationaliz") }.copy(seed = { repo.setSuggestionLongWords(LongWordFit.NARROW_ONLY) }),
-        "appearance_long_words_shrink_only" to typed { type("internationaliz") }.copy(seed = { repo.setSuggestionLongWords(LongWordFit.SHRINK_ONLY) }),
-        "appearance_long_words_cut_off" to typed { type("internationaliz") }.copy(seed = { repo.setSuggestionLongWords(LongWordFit.CUT_OFF) }),
+        "appearance_long_words_narrow_only" to longWords(LongWordFit.NARROW_ONLY),
+        "appearance_long_words_shrink_only" to longWords(LongWordFit.SHRINK_ONLY),
+        "appearance_long_words_cut_off" to longWords(LongWordFit.CUT_OFF),
         crop = HelpCrop.DIFF,
     ),
     compare("appearance_narrowest_letters_title", typed { type("internationaliz") }, off = { repo.setSuggestionNarrowestLetters(0.5f) }, on = { repo.setSuggestionNarrowestLetters(1f) }, labels = "=50%" to "=100%"),
@@ -404,7 +463,7 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     ),
     toggle("typing_number_prediction_title", typed { type("qwe") }) { setNumberPrediction(it) },
     toggle("typing_strip_splits_title", typed { type("thecat") }) { setStripSplits(it) },
-    toggle("typing_undo_chip_title", typed { type("teh ") }.copy(seed = { repo.setAutocorrect(true); repo.setUndoChipObviousness(1f) })) { setUndoCorrectionChip(it) },
+    toggle("typing_undo_chip_title", typed { type("teh "); typingEcho(); pause(1500); settle() }.copy(seed = { repo.setAutocorrect(true); repo.setUndoChipObviousness(1f) })) { setUndoCorrectionChip(it) },
     toggle("typing_smart_punctuation_title", typed { type("hello") }, crop = HelpCrop.KEYBOARD) { setSmartPunctuation(it) },
     toggle("typing_autopilot_show_title", typed { type("th") }.copy(seed = autopilotOn), crop = HelpCrop.KEYBOARD) { setAutopilotShowEffect(it) },
     toggle("typing_autopilot_outline_title", typed { type("th") }.copy(seed = autopilotOn), crop = HelpCrop.KEYBOARD) { setAutopilotOutline(it) },
@@ -483,8 +542,9 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     compare("tooldetail_launcher_icon_size_title", docs("tools/app-launcher-grid"), off = { repo.setLauncherIconSize(36) }, on = { repo.setLauncherIconSize(56) }, crop = HelpCrop.KEYBOARD, labels = "=36 dp" to "=56 dp"),
     gallery(
         "tooldetail_launcher_icon_shape_title",
-        "tooldetail_launcher_icon_shape_circle_label" to docs("tools/app-launcher-grid").seededWith { repo.setLauncherIconShape(LauncherIconShape.CIRCLE) },
-        "tooldetail_launcher_icon_shape_rounded_label" to docs("tools/app-launcher-grid").seededWith { repo.setLauncherIconShape(LauncherIconShape.ROUNDED) },
+        "tooldetail_launcher_icon_shape_circle_label" to launcherIcons(LauncherIconShape.CIRCLE),
+        "tooldetail_launcher_icon_shape_rounded_label" to launcherIcons(LauncherIconShape.ROUNDED),
+        "tooldetail_launcher_icon_shape_system_label" to launcherIcons(LauncherIconShape.SYSTEM),
     ),
     compare("expander_grid_columns_title", docs("tools/snippets-panel"), off = { repo.setSnippetGridColumns(1) }, on = { repo.setSnippetGridColumns(3) }, crop = HelpCrop.KEYBOARD, labels = "=1" to "=3"),
     toggle("expander_titles_only_title", docs("tools/snippets-panel"), crop = HelpCrop.KEYBOARD) { setSnippetTitlesOnly(it) },
@@ -603,14 +663,14 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     ),
 
     // ------------------------------------------------------------ more of typing, on states the strip and field show
-    toggle("typing_auto_capitalize_title", typed { type("hello. how are you") }.copy(seed = { repo.setAutoCapitalizeAnyField(true) }), crop = HelpCrop.TEXT) { setAutoCapitalize(it) },
-    toggle("typing_auto_capitalize_any_field_title", typed { type("hello. how are you") }, crop = HelpCrop.TEXT) { setAutoCapitalizeAnyField(it) },
+    toggle("typing_auto_capitalize_title", nextSentence.seededWith { repo.setAutoCapitalizeAnyField(true) }, crop = HelpCrop.TEXT) { setAutoCapitalize(it) },
+    toggle("typing_auto_capitalize_any_field_title", nextSentence, crop = HelpCrop.TEXT) { setAutoCapitalizeAnyField(it) },
     toggle("typing_double_space_title", typed { type("hello  ") }, crop = HelpCrop.TEXT) { setDoubleSpacePeriod(it) },
     toggle("typing_skip_all_caps_title", typed { type("TEH teh ") }, crop = HelpCrop.TEXT) { setAutocorrectSkipAllCaps(it) },
     toggle("typing_undo_autocorrect_title", typed { type("teh "); key(Key(label = "", action = KeyAction.Delete)); settle() }, crop = HelpCrop.TEXT) { setRevertAutocorrectOnBackspace(it) },
     toggle("typing_number_row_corrections_title", typed { type("h3llo ") }.copy(seed = withNumberRow), crop = HelpCrop.TEXT) { setNumberRowCorrections(it) },
     toggle("typing_ask_before_learning_title", typed { type("zelkodyne ") }) { setAskBeforeLearning(it) },
-    toggle("typing_undo_delete_chip_title", typed { type("see you tomorrow"); repeat(8) { key(Key(label = "", action = KeyAction.Delete)) }; settle() }) { setUndoDeleteChip(it) },
+    toggle("typing_undo_delete_chip_title", deletedWord) { setUndoDeleteChip(it) },
     toggle("typing_phrase_completion_title", typed { type("see you ") }) { setPhraseCompletion(it) },
     toggle("typing_offer_near_miss_title", typed { type("thier ") }) { setOfferNearMissCorrections(it) },
     toggle("typing_shift_recase_title", typed { type("hello world"); select("world"); key(Key(label = "", action = KeyAction.Shift)); settle() }, crop = HelpCrop.TEXT) { setRecapitalizeSelectionWithShift(it) },
@@ -633,7 +693,8 @@ val HELP_SHOTS: List<HelpShot> = listOf(
     toggle("tooldetail_power_drop_chips_title", typed { type("1 ft") }.copy(seed = { repo.setPowerSavingManual(true) })) { setPowerSavingDropSmartChips(it) },
     toggle("tooldetail_power_drop_emoji_title", typed { type("birthday") }.copy(seed = { repo.setPowerSavingManual(true) })) { setPowerSavingDropEmojiPrediction(it) },
     compare("tooldetail_calc_precision_title", typed { panel(PanelMode.CALCULATOR); type("1/3=") }, off = { repo.setCalcPrecision(2) }, on = { repo.setCalcPrecision(10) }, crop = HelpCrop.KEYBOARD, labels = "=2" to "=10"),
-    compare("tooldetail_crypto_decimals_title", docs("smart/currency-chip").copy(steps = { type("1 btc"); pause(1500); settle() }), off = { repo.setCryptoDecimals(0) }, on = { repo.setCryptoDecimals(6) }, labels = "=0" to "=6"),
+    // The amount has to end in a coin: the setting has no say in the taka a coin is worth.
+    compare("tooldetail_crypto_decimals_title", docs("smart/currency-chip").copy(steps = { type("150 usd to btc"); pause(1500); settle() }).seededWith { repo.setCryptoEnabled(true); repo.setAutocorrect(false) }, off = { repo.setCryptoDecimals(0) }, on = { repo.setCryptoDecimals(4) }, labels = "tooldetail_crypto_decimals_auto" to "=4"),
     toggle("toolai_typing_suggestions_title", docs("tools/typing-test-panel"), crop = HelpCrop.KEYBOARD) { setTypingTestSuggestions(it) },
     toggle("tooldetail_privacy_shade_on_title", KbShot("", mode = "chat"), crop = HelpCrop.SCREEN) { setPrivacyShadeOn(it) },
     compare("tooldetail_privacy_shade_opacity_title", KbShot("", mode = "chat", seed = { repo.setPrivacyShadeOn(true) }), off = { repo.setPrivacyShadeOpacity(0.5f) }, on = { repo.setPrivacyShadeOpacity(0.95f) }, crop = HelpCrop.SCREEN, labels = "=50%" to "=95%"),

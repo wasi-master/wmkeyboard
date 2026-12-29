@@ -157,6 +157,13 @@ private fun on(layoutId: String, steps: KbSteps.() -> Unit = {}) = KbShot("", se
 private val avroTyping = on("builtin_avro") { type("prshn") }
 private val pinyin = docs("languages/cjk-pinyin-candidate-strip")
 
+/** Eight apps opened, of which the launcher remembers [cap]. */
+private suspend fun Seed.openedApps(cap: Int) {
+    repo.setLauncherRecentsEnabled(true)
+    repo.setLauncherMaxRecents(cap)
+    for (app in listOf("clock", "files", "photos", "podcasts", "notes", "music", "wallet", "weather")) repo.addLauncherRecent("com.example.$app")
+}
+
 /** The gallery tool open on [photoLibrary]'s made-up photos. */
 private val galleryPanel = typed { panel(PanelMode.GALLERY); pause(1500); settle() }.seededWith { photoLibrary() }
 
@@ -267,7 +274,7 @@ val HELP_SHOTS_2: List<HelpShot> = listOf(
     // ------------------------------------------------------------ key popups, colours, the strip's buttons
     compare("keypress_popup_background_title", typed { press("g") }, off = { }, on = { repo.setKeyPopupBackgroundColor(0xFF1565C0) }, crop = HelpCrop.KEYBOARD, aboveDp = 72, labels = "common_default" to "common_custom"),
     compare("keypress_popup_text_color_title", typed { press("g") }, off = { }, on = { repo.setKeyPopupTextColor(0xFFFFB300) }, crop = HelpCrop.KEYBOARD, aboveDp = 72, labels = "common_default" to "common_custom"),
-    compare("appearance_suggestion_primary_color_title", typed { type("teh") }, off = { }, on = { repo.setSuggestionPrimaryColor(0xFFE53935) }, labels = "common_default" to "common_custom"),
+    compare("appearance_suggestion_primary_color_title", typed { pause(1500); type("teh"); pause(1500); settle() }.seededWith { repo.setAutocorrect(true) }, off = { }, on = { repo.setSuggestionPrimaryColor(0xFFE53935) }, labels = "common_default" to "common_custom"),
     toggle("keypress_symbols_numpad_title", typed { hold("?123") }, crop = HelpCrop.KEYBOARD) { setSymbolsLongPressNumpad(it) },
     toggle("keypress_popup_window_band_title", KbShot(""), crop = HelpCrop.SCREEN) { setKeyPopupWindowBand(it) },
     toggle("appearance_toolbar_show_strip_title", strip) { setToolbarShowStrip(it) },
@@ -332,7 +339,12 @@ val HELP_SHOTS_2: List<HelpShot> = listOf(
         "tooldetail_launcher_sort_alpha_label" to docs("tools/app-launcher-grid").seededWith { repo.setLauncherSortOrder(AppSortOrder.ALPHABETICAL) },
         "tooldetail_launcher_sort_recent_label" to docs("tools/app-launcher-grid").seededWith { repo.setLauncherSortOrder(AppSortOrder.RECENT_FIRST) },
     ),
-    compare("tooldetail_launcher_recents_count_title", docs("tools/app-launcher-grid"), off = { repo.setLauncherMaxRecents(2) }, on = { repo.setLauncherMaxRecents(6) }, crop = HelpCrop.KEYBOARD, labels = "=2" to "=6"),
+    // The recent apps share a row with the pinned ones; with none pinned the row is all theirs.
+    compare(
+        "tooldetail_launcher_recents_count_title",
+        docs("tools/app-launcher-grid").seededWith { for (app in listOf("messages", "camera", "maps")) repo.toggleLauncherPin("com.example.$app") },
+        off = { openedApps(4) }, on = { openedApps(8) }, crop = HelpCrop.KEYBOARD, labels = "=4" to "=8",
+    ),
     compare("toolai_typing_seconds_label", docs("tools/typing-test-panel"), off = { repo.setTypingTestDuration(15) }, on = { repo.setTypingTestDuration(60) }, crop = HelpCrop.KEYBOARD, labels = "=15 s" to "=60 s"),
     toggle("tooldetail_gif_recent_title", docs("emoji/gif-panel-trending"), crop = HelpCrop.KEYBOARD) { setRecentGifs(it) },
     compare("tooldetail_search_count_title", docs("tools/web-search-results"), off = { repo.setSearchResultCount(3) }, on = { repo.setSearchResultCount(10) }, crop = HelpCrop.KEYBOARD, labels = "=3" to "=10"),
@@ -414,7 +426,8 @@ val HELP_SHOTS_2: List<HelpShot> = listOf(
     toggle("layout_symbols_return_title", typed { key(Key(label = "", action = KeyAction.Symbols)); type("'") }, crop = HelpCrop.KEYBOARD) { setSymbolsReturnToLetters(it) },
     toggle("layout_symbols_return_space_title", typed { key(Key(label = "", action = KeyAction.Symbols)); type("1 ") }, crop = HelpCrop.KEYBOARD) { setSymbolsReturnOnSpace(it) },
     toggle("layout_number_row_shift_symbols_title", typed { holdDescription("Shift") }.seededWith { repo.setNumberRow(true) }, crop = HelpCrop.KEYBOARD) { setNumberRowShiftSymbols(it) },
-    compare("layout_keyboard_scale_title", KbShot(""), off = { repo.setVariantKeyboardScale(ScreenVariant.PORTRAIT, 0.8f) }, on = { repo.setVariantKeyboardScale(ScreenVariant.PORTRAIT, 1.15f) }, crop = HelpCrop.SCREEN, labels = "=80%" to "=115%"),
+    // Upright is sized by its key height; the whole-keyboard size is for the other ways to hold the phone.
+    compare("layout_keyboard_scale_title", KbShot("", seed = { org.robolectric.RuntimeEnvironment.setQualifiers("+w851dp-h393dp-land") }), off = { repo.setVariantKeyboardScale(ScreenVariant.LANDSCAPE, 0.8f) }, on = { repo.setVariantKeyboardScale(ScreenVariant.LANDSCAPE, 1.15f) }, crop = HelpCrop.SCREEN, labels = "=80%" to "=115%"),
     compare("layout_font_size_title", KbShot(""), off = { repo.setVariantFontScale(ScreenVariant.PORTRAIT, 0.8f) }, on = { repo.setVariantFontScale(ScreenVariant.PORTRAIT, 1.3f) }, crop = HelpCrop.KEYBOARD, labels = "=80%" to "=130%"),
     gallery(
         "appearance_toolbox_sort_title",

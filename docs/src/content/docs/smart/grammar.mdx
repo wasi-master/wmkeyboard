@@ -12,7 +12,7 @@ import Shot from '@components/Shot.astro';
 Grammar check runs your writing past Harper, the same open-source engine behind `harper-ls`, and surfaces fixable issues right above the keys as you type. Harper runs on the phone, so by default nothing you type leaves it to get checked. For other languages than English you can switch on [LanguageTool](#checkers-harper-and-languagetool), which checks on a server instead, and for North, Lule, South and Inari Sámi and Faroese you can download [GiellaLT's own checker](#giellalt-grammar-checkers), which runs on the phone.
 
 <PhoneFrame caption="The Grammar panel open above the key rows, with a spelling issue and its fix chips.">
-  {/* shot: smart/grammar-panel-open */}
+  <Shot id="smart/grammar-panel-open" alt="The Grammar panel open above the key rows, with a spelling issue and its fix chips." />
 </PhoneFrame>
 
 ## What it catches
@@ -38,6 +38,8 @@ The **Checkers** list at the top of the settings page says who checks your writi
 - **LanguageTool**, switched off. It checks grammar, spelling and style in more than 30 languages, among them German, French, Spanish, Portuguese, Dutch, Polish, Ukrainian and Russian, but it runs on a server. Its row says where your text goes: **Sends your text to api.languagetool.org**.
 
 A check goes to the first checker that is on and knows the language of the layout you're typing with. Harper knows English; LanguageTool knows every language it has, and a language it lacks goes as `auto`, so the server works out what the text is. With the list as it starts, then, English stays on the phone and the other languages go to LanguageTool once you switch it on. Drag LanguageTool above Harper to have it check English too. When the first checker cannot answer (Harper isn't in this build, the server is down), the next one that knows the language answers instead. With no checker that knows the language, Harper checks anyway, as Grammar check always did.
+
+<Shot id="smart/grammar-providers" alt="The Checkers list on the Grammar page." />
 
 While LanguageTool answers, the panel's title reads **Grammar · LanguageTool**, or the nickname you gave the server. Its issues use the same cards, the same four categories and the same filter as Harper's: each LanguageTool category maps onto one of the twenty kinds (its typos onto Spelling or Typo, its casing onto Capitalization, its confused words onto Usage, and so on). English checks follow the dialect chip: American, British, Canadian or Australian.
 
@@ -86,6 +88,8 @@ The public server takes 20 checks a minute, 75 KB of text a minute and 20 KB a c
 
 Each is one file holding the whole checker: its tokeniser, its rules, the speller it suggests spellings from and its messages. It is kept as downloaded and read in place, so its size is what it takes on the phone. The download is checked against the release's SHA-256 before it replaces anything.
 
+<Shot id="smart/grammar-giella" alt="The GiellaLT grammar checkers on the Grammar page, each with its download size." />
+
 With a checker downloaded, it checks first whenever the keyboard is in its language, before anything on the **Checkers** list, and it needs no row there. It runs on the phone, so nothing leaves it. The panel's title then reads **Grammar · GiellaLT**, and each card shows GiellaLT's title for the error, its explanation (in your phone's language where the checker has one, else English) and its suggestions. The first check after the keyboard starts loads the checker, which takes a few seconds; later checks do not. A loaded checker also takes memory, roughly half its download: North Sámi's holds about 650 MB, so on a phone with 4 GB or less, Android may close the keyboard while it is loaded. The keyboard unloads it with its other models once it has been hidden for 2 minutes, and [Resources](/reference/settings/about/#seeing-what-the-keyboard-holds-in-memory) lists it while it is loaded, with a button to unload it sooner.
 
 The checkers run on GiellaLT's divvun-runtime, which is a download of its own the first time you download a checker. Unlike the rest of the app it is GPL-3.0, because its VISL CG-3 rule engine is.
@@ -93,7 +97,7 @@ The checkers run on GiellaLT's divvun-runtime, which is a download of its own th
 ## Using the panel
 
 <PhoneFrame side caption="Grammar check's tile in the toolbox, ready to open.">
-  <Shot id="smart/grammar-toolbox-entry" alt="Grammar check in the toolbox, with the dialect chip and a live issue count." />
+  <Shot id="smart/grammar-toolbox-entry" alt="Grammar check's tile in the toolbox, ready to open." />
 </PhoneFrame>
 
 Open **Grammar check** from the toolbox to check whatever's in the field you're writing in. It isn't pinned to the toolbar by default, but two built-in [keyboard modes](/typing/modes/) (**Chat** and **Writing**) promote it to the front of the toolbox, since it's one of the first things worth reaching for in either.
@@ -112,7 +116,7 @@ Each issue is a card: a colored dot and category label, the flagged text struck 
 - **Tap the funnel** beside the dialect chip to choose which kinds of issue are worth showing at all. See below.
 
 <PhoneFrame caption="A card mid-fix: struck-through original text, fix chips, and Harper's explanation.">
-  {/* shot: smart/grammar-fix-chips */}
+  <Shot id="smart/grammar-fix-chips" alt="A card mid-fix: struck-through original text, fix chips, and Harper's explanation." />
 </PhoneFrame>
 
 If nothing's flagged, the panel says so. If the field is empty, it invites you to type or to open a field with text in it. If issues were found but your filter hides every one of them, the panel says that instead, so a quiet panel is never ambiguous.
@@ -122,7 +126,7 @@ If nothing's flagged, the panel says so. If the field is empty, it invites you t
 Harper is thorough, and thoroughness is not always what you want. If you don't care to be told about regionalisms, or you want spelling but not style suggestions, the funnel in the panel header turns individual kinds off.
 
 <PhoneFrame side caption="The filter open in the panel header, with a category expanded onto the kinds inside it.">
-  {/* shot: smart/grammar-filter-open */}
+  <Shot id="smart/grammar-filter-open" alt="The filter open in the panel header, with a category expanded onto the kinds inside it." />
 </PhoneFrame>
 
 The filter is two levels deep:
@@ -155,6 +159,8 @@ The very first check after opening the panel can take a beat longer, since build
 
 With a DeepL API Pro key set up under [Tools / Translate](/tools/translate/#deepl) and **DeepL Write** turned on there, the panel gets one more button beside the filter. Tap it and DeepL rewrites the text in the field: grammar, wording, and the style you picked. Unlike Harper, DeepL Write reads German, French, Spanish, Italian, Portuguese, Japanese, Korean and Chinese as well as English.
 
+<Shot id="smart/deepl-write" alt="The Grammar tool with a sentence rephrased by DeepL Write." />
+
 The answer takes the place of the issue list until you tap **Replace** or close it with its X. **Replace** swaps the text for DeepL's version. On a field longer than 2,500 characters, only the first 2,500 go to DeepL and only those are replaced. If you edit the text before the answer arrives, the answer is dropped, because it no longer matches what is in the field.
 
 Apart from [LanguageTool](#checkers-harper-and-languagetool), when you switch it on, this is the one part of Grammar check that goes online. The text in the field and your DeepL key go to DeepL, and only when you tap the button. Without a DeepL key, or with DeepL Write off, the button is not there and the panel works as described above. It's never there in a password field either, so a password can't be sent to DeepL. The same rewrite is available on selected text as the **DeepL Write** [selection action](/smart/selection-actions/).
@@ -163,8 +169,8 @@ Apart from [LanguageTool](#checkers-harper-and-languagetool), when you switch it
 
 <SettingsPath path="Tools / Grammar check" />
 
-<PhoneFrame side caption="The Grammar check settings screen: dialect, re-check delay, and the system-wide group.">
-  <Shot id="smart/grammar-settings" alt="The Grammar check settings screen: dialect, re-check delay, and the system-wide group." />
+<PhoneFrame side caption="The Grammar check settings screen, at its options, with the English dialect marked.">
+  <Shot id="smart/grammar-settings" alt="The Grammar check settings screen, at its options, with the English dialect marked." />
 </PhoneFrame>
 
 | Setting | Default | Range/options |

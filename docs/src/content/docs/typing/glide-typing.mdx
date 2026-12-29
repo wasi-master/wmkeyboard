@@ -17,7 +17,7 @@ Glide typing lets you write a word by sliding one finger from letter to letter w
 <GestureDemo type="glide" caption="Slide from letter to letter; lift to commit the word." />
 
 <PhoneFrame caption="A glide in progress: the comet-style trail follows the stroke and fades behind it.">
-  {/* shot: typing/glide-trail */}
+  <Shot id="typing/glide-trail" alt="A glide in progress: the comet-style trail follows the stroke and fades behind it." />
 </PhoneFrame>
 
 ## Turning it on
@@ -51,6 +51,8 @@ A letter-area swipe can do something other than glide a word: outside the F-Droi
 
 While you swipe, a comet-style trail follows your finger: thick and opaque at the head, thinning and fading toward the tail, so the stroke dissolves behind you instead of leaving the whole path drawn on screen. It takes its color from your [theme](/themes/overview/)'s accent color by default, or from a color the theme sets specifically for it. Lifting your finger doesn't clear it instantly. The trail stays where it is and finishes fading on its own.
 
+<Shot id="typing/glide-trail-settings" alt="The trail settings for style, color, width and length." />
+
 Three sliders under the same Gestures group tune it (trail width, how long it lingers, and its opacity). See [Options](#options) for their ranges and defaults.
 
 A theme can dress the trail up further: run it through a set of colours that flow toward your finger, give it a glow, have it shed sparkles and burst where you lift, spread rings out from your touches, and light up each key you glide over. These live in the theme editor's [Glide trail](/themes/editor/#glide-trail) group.
@@ -64,7 +66,7 @@ Power Saving mode drops the trail's opacity to zero to save battery while leavin
 You don't have to wait until you lift your finger to see what WM Keyboard thinks you're writing. Partway through a swipe, the suggestion strip already fills in with the current best guesses, and it updates as you keep moving. Those guesses are decoded against the same word list used for the final commit, so the word you see mid-swipe is never a preview of something different from what lands when you lift.
 
 <PhoneFrame caption="Mid-swipe: the suggestion strip already shows the leading candidate before the finger lifts.">
-  {/* shot: typing/glide-live-preview */}
+  <Shot id="typing/glide-live-preview" alt="Mid-swipe: the suggestion strip already shows the leading candidate before the finger lifts." />
 </PhoneFrame>
 
 Watching the candidates reshuffle under your finger isn't for everyone. **One word on the strip** (<SettingsPath path="Typing / Gestures" />, off by default) holds the strip to a single word for as long as the stroke is down: the same word the floating preview shows, and the same word a lift commits. The emoji, punctuation and rewrite chips left over from the word before the stroke stand down with the extra candidates, so the row carries one thing. Lift your finger and the alternates fill the strip as they always have, and the [ambiguity picker](#when-a-swipe-is-a-genuine-toss-up) still offers them mid-stroke if you hold still.
@@ -95,7 +97,7 @@ The moment you lift your finger, the best-scoring word commits to the field. The
 From the third slot on, the strip also keeps up to two words one key off the word that went in, the same slips a typed word keeps: glide "is" and "us" is offered too. A swipe is read from the key where your finger went down to the key where it lifted, so a start or finish one key over is the miss the decoder ranks lowest, and on a confident stroke its own readings used to fill every slot first. These words are only ever offered. A lift never types one, and they stay out of the [ambiguity picker](#when-a-swipe-is-a-genuine-toss-up)'s decision of whether a stroke is a close call. They aren't added under **Only my words**, after a word finished early, or on phonetic layouts. In Vietnamese they also make way for [other words the same swipe can be](/languages/vietnamese/#gliding). A swipe down or up on the strip right after a glide now pages through the stroke's own readings; up to 0.6.3 it showed the openers or next words left over from before the swipe.
 
 <PhoneFrame caption="After the swipe lands, alternates sit either side of the committed word in the suggestion strip.">
-  {/* shot: typing/glide-alternates */}
+  <Shot id="typing/glide-alternates" alt="After the swipe lands, alternates sit either side of the committed word in the suggestion strip." />
 </PhoneFrame>
 
 If you'd rather see what comes next, turn on **Next words after a glide** (see [Options](#options)). The strip then shows the words likely to follow, the same ones a word typed on the keys and a space would bring up, and a tap types one after the glided word instead of replacing it. A word you [finished early](#finishing-a-long-word-early) keeps its plural, possessive and other close forms in front of them. With **Space after a glided word** off, the tapped word still gets a space in front of it, so it never runs into the glided one. Backspace still takes the glided word back in one press, and putting the cursor back on the word offers its other readings again.
@@ -115,6 +117,8 @@ The letters have limits a dictionary doesn't. A letter you pass through in a str
 ## When a swipe is a genuine toss-up
 
 Some strokes have no single right answer. On a fixed Bangla layout ক and খ share a key, so a word and its aspirated twin are drawn in exactly the same shape, and on any layout a hurried stroke can fit two words equally well. Rather than commit the likelier one and leave you to notice, **Ask when a glide is unclear** (on by default) offers the choice while your finger is still down.
+
+<Shot id="typing/glide-picker-settings" alt="The Ask when a glide is unclear setting, with how often it asks and how many words it shows." />
 
 When a stroke's best candidate barely leads its runner-up, keep your finger down and hold it still. After **Time to hold still** (350 ms by default) the closest words appear just above your fingertip, in their own window, so a stroke that ends on the top row floats them over the suggestion strip rather than hiding them under the keys. The keyboard's own first choice wears a thin outline, so you can see what a lift anywhere else will type. Slide onto a word and lift to type it. Lift without choosing and the keyboard commits its best guess exactly as it always did, and the same words are on the suggestion strip either way, so ignoring the picker costs nothing.
 
@@ -151,6 +155,8 @@ This also works in the typing test and the keyboard's own text boxes, where each
 ## Letters from a key's flicks
 
 A swipe spells the letters the keys type when tapped, plus the letters in their long-press popups. Flick letters are not among them. If you put ü on the <KeyCap>u</KeyCap> as a flick, or ß on the <KeyCap>s</KeyCap>, a swipe could never reach them. **Pause to pick a letter** (<SettingsPath path="Typing / Gestures / Glide typing" />, off by default) adds a way.
+
+<Shot id="typing/glide-pause-letters-setting" alt="The Pause to pick a letter setting on the Glide typing page." />
 
 In the middle of a swipe, stop on the key and hold still. After **Time to hold still** (350 ms by default, the same pause the word picker uses) the key's flick letters appear around your finger, each in the direction its flick points, so the ü you flick down and right sits down and right. Slide onto one and keep going to the next letter without lifting. The letter is not typed on its own: the swipe is still one word, and when you lift it is read as a word that has the letter you picked, in that order. Pause on <KeyCap>u</KeyCap> while drawing g-r-u-n, slide onto ü, finish on <KeyCap>n</KeyCap>, and you get "grün" rather than "grin" or "gun". The pill above your finger shows that word as soon as you pick. If none of your word lists has a word with the letter, the swipe types the letters it marked instead (where it started, turned, paused and ended, as in [Words no list has](#words-no-list-has)) with your pick in place of its key's own letter.
 
@@ -213,8 +219,8 @@ The stroke is read as a phrase, so each word is judged by the words after it as 
 
 A word of one letter works too. Glide up to <KeyCap>a</KeyCap> or <KeyCap>i</KeyCap> from the bar and straight back down: a stroke that is nothing but its way there and its way back is read as that letter, where the language's word list has it. On real strokes it reads right 80% of the time before the words around it have their say, and about one longer word in a thousand reads as a single letter by mistake.
 
-<PhoneFrame caption="One continuous stroke crossing the spacebar mid-glide, committing a full phrase.">
-  {/* shot: typing/glide-multiword */}
+<PhoneFrame caption="Two words glided in one stroke: the bubble above the finger reads &quot;good day&quot; before it lifts.">
+  <Shot id="typing/glide-multiword" alt="Two words glided in one stroke: the bubble above the finger reads &quot;good day&quot; before it lifts." />
 </PhoneFrame>
 
 Only the final word of a multi-word glide gets alternates in the suggestion strip. Backspace takes the words back whole, last first. This behavior has its own toggle, **Glide across spacebar**: turn it off and a swipe that crosses the spacebar is read as a single word instead (see [Options](#options)).
@@ -228,6 +234,8 @@ The suggestion strip is a place to lift, too. While you draw, the strip shows wh
 ## Typing with both thumbs
 
 **Two-thumb typing** (<SettingsPath path="Typing / Gestures" />, off by default) lets both thumbs work on the same word at once, the way Nintype did. Each thumb can tap or swipe, at the same time as the other, and every tap and swipe adds to one word instead of each swipe being a word of its own.
+
+<Shot id="typing/two-thumb-settings" alt="The two-thumb typing setting, with the pause that ends a word." />
 
 Say you want "something". Tap <KeyCap>s</KeyCap> with your left thumb, swipe from <KeyCap>o</KeyCap> to <KeyCap>m</KeyCap> with your right, tap <KeyCap>e</KeyCap> with your left, then swipe <KeyCap>t</KeyCap> <KeyCap>h</KeyCap> <KeyCap>i</KeyCap> <KeyCap>n</KeyCap> <KeyCap>g</KeyCap> with your right. The thumbs can overlap: the next one can start before the last one has lifted. The keyboard keeps each thumb's letters in the order that thumb made them, works out how the two thumbs' letters fit together from when each one happened, and picks the word from the dictionary that fits best.
 
@@ -453,6 +461,8 @@ This is also the one way a swipe can teach a capital. A capital the *keyboard* c
 
 Two of the numbers behind a swipe depend on what you write, not on the keyboard: how much of the dictionary a swipe may answer with (**Words a glide can produce**) and how much a word's commonness counts against the shape you drew. The second has no slider. It is set per language, because a word list's frequencies mean different things in different languages, and the right value also moves with the person: someone who writes rare words wants shape to count for more than someone whose words are the common ones. The check-up (<SettingsPath path="Typing / Gestures / Glide typing / Glide check-up" />) finds both from your own swipes instead of asking you to guess. It is off until you open it and turn **Measure my swipes** on.
 
+<Shot id="typing/glide-checkup-screen" alt="The glide check-up, which measures how your swipes compare with the keys." />
+
 While it measures, each word you swipe is read again in the background under a few candidate values, and only the words that come out are kept, never the stroke. If you fix that word, whether straight away or later, by taking another reading off the strip, running a full search, or backspacing it and drawing again, the record is updated with the word you meant. After 30 swipes the screen proposes one change at a time, and only one that would have read more of your own swipes right. It says so in those terms: "On your last 60 swipes this would have read 56 right instead of 52: 5 more, 1 fewer." The proposal is judged on swipes the fit never saw, so a value that happens to suit half your words and not the other half is not offered. The vocabulary limit is tried first, then the frequency weight; the radii and the other geometry are not on the ladder, because on thousands of real swipes they were already at their best and a per-person fit had nothing to win.
 
 **Apply** sets the value, **Not now** puts that candidate aside until you start over, and **Undo** puts the old value back. A proposal measured against a value you have since changed by hand is refused rather than applied over it, and measuring starts again from the new value. After you apply a change the check-up watches the next 40 swipes and compares how often you corrected a swiped word before and after. It then says which way it went and offers **Keep** or **Undo**; nothing is ever undone for you. The screen also shows what it learned about your hand, in key widths: how far inside a corner you cut, where your finger sits relative to the letters, how much of a word's span a stroke covers, and how far from the first and last letters it lands and lifts. A fitted frequency weight is listed at the bottom of the screen with a reset back to the language's own; **Start over** forgets everything measured.
@@ -461,8 +471,8 @@ While it measures, each word you swipe is read again in the background under a f
 
 <SettingsPath path="Typing / Gestures" />
 
-<PhoneFrame side caption="The Gestures group on the Typing settings screen.">
-  <Shot id="typing/glide-settings-gestures" alt="The Gestures group on the Typing settings screen." />
+<PhoneFrame side caption="The Glide typing page, with its switch at the top.">
+  <Shot id="typing/glide-settings-gestures" alt="The Glide typing page, with its switch at the top." />
 </PhoneFrame>
 
 | Setting | Default | Notes |
@@ -526,6 +536,8 @@ While it measures, each word you swipe is read again in the background under a f
 ### Advanced tuning
 
 A fold further down the same screen, closed until you open it, holding the weights the decoder reads a stroke with. The first three decide which words a stroke may be read as at all; the next eight decide how a stroke marks a letter, as in the word or as written twice, and the last is how many of your own shapes are kept for a word. Every row has its own reset, so you can move one, glide a few sentences, and put it back if it was worse. The whole group is hidden while glide typing is off or the swipe mode is Handwrite.
+
+<Shot id="typing/glide-advanced-radii" alt="The error radius sliders for the start, the end and the path of a glide." />
 
 | Setting | Default | Notes |
 |---|---|---|

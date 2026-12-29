@@ -6,12 +6,15 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Some tools can get the same thing from more than one service. GIFs can come from KLIPY, GIPHY, Wikimedia Commons, GifCities or packs on your phone. Each of these tools keeps a **Providers** list near the top of its settings page, and every list works the same way, much like the locations of [backups](/privacy/backup/).
 
 ## The list
 
 The providers that are **on** come first, in the order the tool asks them. Each row shows its place in the order, its logo, its name, one line saying what it is set up with, a chevron, and its switch behind a thin rule.
+
+<Shot id="tools/provider-list" alt="A tool's provider list: the ones that are on in order, each with its logo, its name and what it is set up with." />
 
 The line comes from the provider's own settings, so it changes as soon as you change them on the provider's screen:
 
@@ -36,6 +39,8 @@ The providers that are **off** sit under the list, each folded to its name, a sh
 
 **List settings**, a fold at the end, holds how the tool uses its list (see below), **Two of the same provider** when a kind is on the list twice, and **Reset to default** once you have changed the list.
 
+<Shot id="tools/provider-add" alt="The providers a tool can use that are not on its list yet." />
+
 A row with a problem says what it needs in red: an API key, a server address, a model name, an imported GIF pack, or a model to download. Such a row is skipped until it is fixed.
 
 ## Providers from plugins
@@ -57,6 +62,8 @@ Pressing a row opens a screen for that one provider, with its description and ta
 
 A problem shows as a banner at the top with a **Set up** button. A search result or a link can open a provider's screen before it is on the list; the banner then offers to **Add** it.
 
+<Shot id="tools/provider-screen" alt="The DeepL provider's own screen, with its description on top and its key under it." />
+
 ## Usage and credit
 
 The screen of Brave Search, Tavily, DeepL (with your own key), or any AI service except the model on your phone has a **Usage** group. It keeps two kinds of number apart, because only one of them comes from the service:
@@ -70,13 +77,19 @@ The screen of Brave Search, Tavily, DeepL (with your own key), or any AI service
 
 The web search panel shows what's left beside the service's name, as in "via Tavily · 812 left", once Tavily or your own Brave key has reported it. On a Brave prepaid key it shows the estimate instead, as in "via Brave · about 840 free left". Hold that readout to open **Credit and usage**. To keep one request from running long, set **Max response length** in the [AI tool's options](/tools/ai/#options); **Stop** on the panel or in the chat ends an answer and its billing at once.
 
+<Shot id="tools/provider-usage" alt="An AI service's own screen, set up with a key." />
+
 ### Credit and usage
 
 <SettingsPath path="About / Credit and usage" /> lists every paid or limited service you have switched on, on any tool's list, grouped by tool: what the service last said is left, the estimate where it says nothing, and this month's count on this phone. A key two tools share, like Brave's for search and for Brave Answers, is one balance and shows once. **Check all** asks every service that can say (Tavily, DeepL, DeepSeek, OpenRouter) in one go. A tap on a service opens its own screen. Every provider's **Usage** group links here, and holding the credit readout in the keyboard's search panel opens it too.
 
+<Shot id="tools/provider-credits" alt="Credit and usage: every paid or limited service that is on, grouped by the tool it belongs to." />
+
 ## Finding a provider in search
 
 Every provider is a result in the settings search under its own name: search for *DeepL*, *Whisper* or *Ollama* and the result opens that provider's screen, with the path of the list it is on (*Tools › Translate*) under it. A provider that can join several lists, such as Wiktionary, has a result for each. A second server or key, and any provider you gave a nickname, is a result of its own, found by that nickname and showing its server or key under it. Providers this phone cannot run are left out, unless one of your lists has them.
+
+<Shot id="tools/provider-search" alt="A search for DeepL in the settings, with the provider's own screen as a result." />
 
 Rows show the service's own logo where the app carries one. The logos are small vector drawings from [Simple Icons](https://simpleicons.org/) or from each project's own repository, and are in the app itself, so drawing them never reaches the network. A one-colour logo is lightened on a dark theme when the brand's colour is close to black, and a logo whose colours would vanish on one theme (KLIPY, Lingva, Tavily) sits on a small plate of its own.
 

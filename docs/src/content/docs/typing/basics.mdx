@@ -106,6 +106,8 @@ That toggle lives on the Typing screen rather than here. See [Autocorrect](/smar
 
 Six letters carry an editing command in their press-and-hold popup: <KeyCap>A</KeyCap> selects all, <KeyCap>C</KeyCap> copies, <KeyCap>X</KeyCap> cuts, <KeyCap>V</KeyCap> pastes, <KeyCap>Z</KeyCap> undoes, <KeyCap>Y</KeyCap> redoes. All six are on by default. They sit at the end of the popup, after the accents the key already has, so a hold on `C` offers `'çć` and then copy, and you slide onto the copy icon to run it. The icon lights up in the same highlight colour as a character does. Copy and cut select everything first if nothing is already selected, so one hold in an untouched field copies the whole field.
 
+<Shot id="typing/alternates-settings" alt="The Hold shortcuts setting on the Shortcuts page of Key press." />
+
 The same six also run from a slide off the 🌐 key, if you turn on **Slide from 🌐 for shortcuts**: press 🌐, slide onto <KeyCap>C</KeyCap>, lift, and the text is copied. See [Switching languages](/languages/switching/#sliding-from--onto-a-shortcut).
 
 Those six keys are `a c v x z y` only because that is the QWERTY answer. The **Shortcut keys** row in the same group is where you move them onto keys your own layout actually draws. A Bengali or Russian grid has no `a` to hold, so without that row the switches would do nothing at all.
@@ -128,7 +130,11 @@ This is a different mechanism from <KeyCap>Ctrl</KeyCap>+letter on a physical ke
 
 The key's icon and behavior follow whatever the focused field asks for: Search, Send, Go, Next, Previous or Done, each with its own icon, or a plain newline when the field doesn't specify. When an app supplies its own label instead of a standard action ("Reply", "Post"), the key draws that text directly rather than an icon. Since 0.6.8 a label that only names a standard action, such as the "Done" of MiXplorer's rename box, gets that action's icon instead, and the key still does what the app asked.
 
+<Shot id="typing/enter-newline-settings" alt="The Shift and Enter setting on the Typing screen, next to Hold Enter for a new line." />
+
 A message box that asks for a line break gets one, even when the app also watches for the Enter key press itself. Discord's is the example: it declares Done and then asks the keyboard not to use it, so the key draws the newline symbol, and now it types the break straight into the box rather than pressing a key the app would have read as Send.
+
+<Shot id="typing/enter-hold-newline" alt="A held Send key, with a new line on offer above it." />
 
 Some apps change the action as you type, and the key follows. The Pixel Launcher's app search is one: the key shows Search while your words are a web search and an arrow once they match an app, and pressing it runs that search or opens the app instead of putting a line break in the box.
 
@@ -150,6 +156,8 @@ There's a second way in that doesn't need the setting at all: in any field where
 
 **Number row** (on by default) gives the digits 1–0 a dedicated row above the letters, so they don't need a long-press. While it's there, the digit that would otherwise be the top row's first long-press alternate is dropped, since the row makes it redundant. To keep those digits, or to hold the row's symbols on `Q`–`P` instead, change **Top row press and hold** under <SettingsPath path="Key press / Press and hold shortcuts" />. A few sub-settings sit under it. **Number row height** runs 32–100&nbsp;dp. **Hints on the number row** (on by default) hides the corner symbols on the digit keys only. **Symbols on shift** (off by default) swaps the row to `= \ < > [ ] { } | ~` while Shift is held, instead of digits. Only a finger on Shift does it: a tap of Shift for one capital, or the capital at the start of a sentence, leaves the digits in place. **Number row in symbols** (on by default) keeps the digit row up on the ?123 layer too. The symbols layer's own second page carries its arrow and comparison symbols either way. **Symbol row on number pads** (on by default) keeps the row over the keypad a number, phone, date or time field puts up, where it carries symbols rather than a second set of digits: `+ * # , ; ( ) - / .` on a phone field, `+ - * / = ( ) % : .` on the others. Turn it off for the bare keypad; the digits over the letters stay either way. A [handwriting layout](/tools/handwriting/#handwriting-as-a-layout) never has the row over its writing area. To change the row's keys once for every layout and language, open **Number row keys** in the same group; it also has the row as JSON. You can change the keys of the number row on each layer of one layout, and the row that takes the place of the digits on the symbols layer, in the [layout editor](/reference/settings/keymaps/#the-rows-around-the-grid). A layout's own row wins over the keyboard-wide one.
 
+<Shot id="typing/basics-bangla-digits" alt="A Bangla layout with a number row of Bangla digits." />
+
 If you'd rather move the cursor with keys than with a drag on the spacebar, **Arrow keys row** under Layout & size adds a row of ←&nbsp;↑&nbsp;↓&nbsp;→ under the spacebar, in the order you choose. Turn on **Arrow keys on top** to have it above the keys instead. See [Layout & size](/reference/settings/layout/#arrow-keys-row).
 
 <SettingsPath path="Layout & size / Symbols layer / Numerals" />
@@ -166,7 +174,11 @@ For a language with digits of its own, the other set is a press and hold away on
 
 **Autopilot** (on by default) quietly widens a key's touch target toward the letter that continues the words the suggestion strip is offering, so the keys follow the same prediction the strip does, secondary languages and context included. A tap that lands just inside a neighboring key can still commit the letter you meant, but only near the shared edge. A deliberate press in the middle of a key is never second-guessed. It applies to the letters layer only, and it needs [Suggestions](/smart/suggestions/) turned on to have anything to predict from. On Pinyin the strip's Hanzi share no letters with what you type, so it reads the reading behind each candidate instead: after `nih`, 你好 makes the `a` key the one that grows. Among the layouts that convert a reading, only Pinyin (with Jianpin or Double Pinyin too) does this; on the others autopilot stays off. See [Autocorrect](/smart/autocorrect/#reducing-typos-before-they-happen) for how it sits alongside autocorrect as an earlier line of defense against typos.
 
+<Shot id="typing/autopilot-settings" alt="The Autopilot page, with the strength, the option to show the effect and the size of it." />
+
 **Strength** (1–10, 5 by default) sets how far an expected letter reaches over its neighbor. Two optional views show you what that reach looks like: **Show the effect** redraws the three likeliest letters at the size their touch areas have grown to, and **Outline the touch areas** traces the same edge. Both are off by default and are meant for tuning the slider, not for everyday typing. Neither shows during a glide, and neither comes back when you move the caret into an old word. **Size of the effect** (×1.0 to ×3.0) exaggerates both for readability, multiplying the growth alone; it changes the drawing and never the touch areas themselves.
+
+<Shot id="typing/autopilot-effect" alt="The letter keys after &quot;weath&quot;, with the likely next letter, E, grown by Autopilot." />
 
 ## Multi-touch and key repeat
 

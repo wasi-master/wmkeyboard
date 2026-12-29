@@ -25,8 +25,8 @@ at a mirror or at a server you run and the keyboard calls that instead; leave a
 field empty and it calls the service's own server. See
 [Servers](/reference/settings/servers/).
 
-<PhoneFrame caption="The Tools screen: every tool has its own Enabled switch, on by default.">
-  <Shot id="privacy/tools-enabled-switches" alt="The Tools screen: every tool has its own Enabled switch, on by default." />
+<PhoneFrame caption="The Tools screen with the Online tools group open: every tool has its own switch.">
+  <Shot id="privacy/tools-enabled-switches" alt="The Tools screen with the Online tools group open: every tool has its own switch." />
 </PhoneFrame>
 
 ## What each tool sends, and when
@@ -151,8 +151,10 @@ confirmations of that.
 
 ## The services behind them
 
-<PhoneFrame side caption="AI tool settings: a self-hosted Ollama or LM Studio server address, with the plain-HTTP disclosure below it.">
-  <Shot id="privacy/ai-ollama-plain-http" alt="AI tool settings: a self-hosted Ollama or LM Studio server address, with the plain-HTTP disclosure below it." />
+<Shot id="privacy/network-services" alt="The Weather group on the Servers page, where each service's field names the address it uses when left empty." />
+
+<PhoneFrame side caption="The Setup sheet of the Ollama provider, with a plain http server address on the home network and a model name.">
+  <Shot id="privacy/ai-ollama-plain-http" alt="The Setup sheet of the Ollama provider, with a plain http server address on the home network and a model name." />
 </PhoneFrame>
 
 "Google Translate" is two different endpoints. With no key, WM Keyboard calls
@@ -430,6 +432,8 @@ Google libraries the app is built on top of can talk to Google on their own
 schedule, and this is the list of them. None of them can see what you
 type, and none of them has a switch inside the app, so the choice is whether
 to use the feature.
+
+<Shot id="privacy/network-google-libraries" alt="The Google libraries setting on the Privacy screen." />
 
 | Component | In which build | Reaches Google when | What it sends |
 |---|---|---|---|

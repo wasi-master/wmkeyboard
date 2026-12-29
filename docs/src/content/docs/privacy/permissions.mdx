@@ -7,12 +7,15 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import Flavor from '@components/Flavor.astro';
+import Shot from '@components/Shot.astro';
 
 A fresh install asks for nothing. Every permission on this page belongs to exactly one optional feature, and none is requested until the first time you use that feature. Typing needs no permission at all, and neither do prediction, autocorrect, gesture typing, emoji search or learning. Point the keyboard at no tool and you'll never see a single prompt.
 
 ## The explanation always comes first
 
 Before Android's own permission dialog appears, the keyboard shows its own: what it's about to ask for, which feature wants it, what happens to the data, and whether any of it leaves the phone. Two buttons, **Continue** and **Not now**.
+
+<Shot id="privacy/permissions-explained" alt="The keyboard's own explanation of the Contacts permission, shown before Android asks." />
 
 **Not now** is a real answer. It closes the dialog without asking Android for anything, and the feature stays where it was. A tool that needs the permission keeps showing its "needs permission" panel, and a setting that needs one stays off. Nothing is silently enabled behind the dialog. Dismissing it with Back, or with a tap outside, counts the same as **Not now**.
 
@@ -52,6 +55,8 @@ The F-Droid and GitHub builds can use the same door for more, under [Privacy ›
 ## Tools: permissions and space
 
 New in 0.6.8, <SettingsPath path="About / Tools: permissions and space" /> (also linked at the top of [Extensions](/reference/settings/extensions/)) turns the inventory round to show it tool by tool.
+
+<Shot id="privacy/permissions-tools" alt="The Tools: permissions and space page." />
 
 - **Permissions** lists each permission a tool can ask for, whether the app holds it now, and which tools use it: the microphone for Voice and Music ID, the camera for Camera, QR scan, Doc scan and OCR, location for Location, Weather and the compass's "Use my location", the calendar and contacts for Calendar, photos for Gallery, nearby devices for Send files, notification access for Media controls, the system buttons service for Screenshot, and the touch mouse service for the Trackpad's mouse mode. Tap one that is allowed to open Android's page for the app, where it can be taken back; tap one that isn't to go to this page's own list, which asks for it with the usual explanation first.
 - **Tools** lists every tool that uses a permission, keeps downloads or data, or has been used, most recently used first. Each row says when it last ran and how many times, the permissions it uses with their state, and how much space its downloads and data take.

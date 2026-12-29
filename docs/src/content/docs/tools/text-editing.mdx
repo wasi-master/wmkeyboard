@@ -97,6 +97,8 @@ Out of the box, **Word left** and **Word right** send Ctrl and an arrow key, and
 
 With either of the last two, **Stop at capitals** also splits a word at a capital inside it: `GrapheneOS` is `Graphene` and `OS`, and `HTMLParser` is `HTML` and `Parser`. **Stop at numbers** splits letters from digits, so `word1` is `word` and `1`. **Select word** takes its word by the same rules. Since 0.6.8, pressing it again also follows them: with **Stop at capitals** on, `OS` grows to `GrapheneOS` before it crosses any mark. All three tools follow these rules in the keyboard's own boxes too (since 0.6.8), such as the clip editor and the search boxes, where **Select word** also grows when you press it again. There, **As the app decides** stops at marks but takes a whole address as one word. A field that does not say where its cursor is gets the Ctrl and arrow key anyway.
 
+<Shot id="tools/text-editing-word-steps" alt="The row that sets where a word ends for the word arrows." />
+
 These stops also apply inside a web address. **Addresses go in one step** is only for the delete keys, which have their own switches for the same thing, on the [Key press](/reference/settings/keypress/#timing) screen.
 
 ### Hold Shift to select
@@ -186,11 +188,15 @@ You don't have to open a panel at all for the most common move: sliding the curs
 
 <SettingsPath path="Tools / Text editing / Options" />
 
+<Shot id="tools/text-editing-repeat" alt="The Text editing tool's options, with the repeat speed ringed." />
+
 **Key repeat interval**: default **60 ms**, adjustable from 30–200 ms. It sets the pause between repeats while you hold an arrow key in the panel, and while you hold one of the toolbar's cursor tools. The panel's two delete keys are the exception: they repeat at the keyboard's own **Key repeat interval for delete** under Key press, because they *are* the delete keys (see below). Lower is faster. The delay before repeating starts is the keyboard's own key repeat delay in the panel, and the system's long-press timeout on the toolbar.
 
 ### Panel layout
 
 <SettingsPath path="Tools / Text editing / Panel layout" />
+
+<Shot id="tools/text-editing-layout" alt="The Panel layout row on the Text editing tool's page, which opens the pad's own editor." />
 
 The panel's grid is a [panel layout](/languages/custom-layouts/#panel-layouts): the same editor, the same key sheet and the same undo as a key layout. The row reads **Standard** until you change something, then **Your own**.
 
@@ -210,6 +216,8 @@ A layout you made on an earlier version, when the pad had an editor of its own, 
 
 **Hold to repeat on the toolbar**: on by default. Holding one of the eight repeating cursor tools on the toolbar keeps moving the cursor. Turn it off and a hold there does the tool's [press and hold action](/tools/overview/#hold-a-tool-for-a-second-action) instead: out of the box a word left or right for the arrows, page up or down for up and down, and the start or end of the line for the word moves. Page up and down hold to their settings page. It's one switch shown on all eight of their settings screens, so flipping it on any one of them flips it everywhere.
 
+<Shot id="tools/text-editing-hold-repeat" alt="The switch that makes a held arrow tool go on moving the cursor." />
+
 **Hold to repeat in the toolbox**: off by default, and this one is per tool. Turn it on and holding that tool in the toolbox grid repeats the move as well.
 
 It's per tool, and off to start with, because of what it costs. A hold in the toolbox is how you reach any tool's settings page from the keyboard. A tool that repeats there has spent that gesture, so its own page is then only reachable under <SettingsPath path="Tools" />. That's a fair trade for the one or two moves you actually hold down and a bad one across the whole grid, which is why it's answered a tool at a time rather than all at once.
@@ -221,6 +229,8 @@ The **Key repeat interval** slider sits under both, the same slider the text-edi
 <SettingsPath path="Tools / Selection mode / Options" />
 
 **Press and hold to select**: on by default. Holding the tool on the toolbar turns selection mode on until you let go. Turn it off and a hold there opens the tool's settings page instead, the way a hold on any other toolbar tool does.
+
+<Shot id="tools/text-editing-select-hold" alt="The switch that turns selection mode on for as long as its tool is held." />
 
 **Two presses select a word**: on by default. Two quick presses select the word at the cursor and three select the line, on the same 350 ms window the Shift key uses for caps lock. Turn it off if you flip the mode on and off faster than that and don't want a word selected on the way past.
 
@@ -234,6 +244,8 @@ Dragging the tool to move it works with either switch on: once your finger trave
 
 **Calculator-style layout**: off by default. It puts 7 8 9 on the top row like a desk keypad instead of 1 2 3 like a dialer. It only reaches the shipped pad: a pad you laid out yourself is drawn as you laid it out.
 
+<Shot id="tools/text-editing-numpad-calculator" alt="The numpad with 7 8 9 on the top row, the way a calculator has it." />
+
 **Shuffle the digits**: **Off** by default. It puts the digits 0 to 9 in a new order so someone looking over your shoulder, or a recording of your screen, can't read a PIN from where your finger went. **Each time the keyboard opens** draws one order and keeps it while you type; **After every digit** draws a new one after each digit you type on the pad, which is safer and slower. It reaches the Numpad, your own pad included, and the keypad a PIN or number password field opens. Ordinary number and phone fields keep their keypad as it is, and the keys around the digits (backspace, Enter, the operators) never move.
 
 **Panel layout**: the pad is a [panel layout](/languages/custom-layouts/#panel-layouts) like the text editing pad, so it has a shared grid under Layout & size → Panel layouts, a tab in every key layout's editor for a grid of that layout's own, and with them a theme, a "keep this layer open" switch, press-and-hold alternates on its keys, and any key the Action picker offers. What the keyboard draws, in order: the typing layout's own Numpad tab, the shared Numpad layout if you changed it, the layout's own **Number** layer if it authored one (key for key, in the order it drew them), and last the shipped pad in the digit order the switch above asks for.
@@ -243,6 +255,8 @@ Dragging the tool to move it works with either switch on: once your finger trave
 <SettingsPath path="Tools / Undo / Options" />
 
 **Redo sends Ctrl+Y**: off by default, so Redo sends Ctrl+Shift+Z. The same toggle appears on both the Undo and Redo tool's own settings screen. Both are standard redo shortcuts, and which one an app responds to varies. If redo does nothing, flip this.
+
+<Shot id="tools/text-editing-redo" alt="The Redo sends Ctrl+Y switch on the Undo tool's page." />
 
 ### Press and hold shortcuts
 

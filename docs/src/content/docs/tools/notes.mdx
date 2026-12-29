@@ -7,6 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 The **Notes** tool is a notebook that lives in the keyboard. Ideas, a diary, a shopping list, the thing someone just said in a call: write it down without leaving the app you are in, and find it again from any other app. Notes are plain text that the keyboard draws as Markdown, so a heading, a list or a `- [ ]` task box looks like one, and a task box can be ticked with a tap. Tags are buttons along the top of the list, so a tap on **Work** shows only the notes you filed under it.
 
@@ -21,6 +22,8 @@ Tap **Notes** on the toolbar, or in the toolbox if it isn't pinned (see [the too
 In the settings app the notebook is one tap from the tool's own page:
 
 <SettingsPath path="Tools / Notes / Your notes" />
+
+<Shot id="tools/notes-app-list" alt="Your notes in the settings app, with the search field on top." />
 
 **Add to home screen**, under it, puts an icon for the notebook on your home screen, which opens it straight away without going through the settings.
 
@@ -44,17 +47,23 @@ Under the editor's Markdown chips, a quick note adds a row of your latest notes,
 
 The list is a shelf. Pinned notes sit on their own row at the top, as wide cards you scroll sideways, each washed with the colour of its first tag and striped along its edge; a note with no tag takes the theme's accent. The rest fill a two-column grid under them. A card shows the note's title, a line or two of its text, when it was last edited, and a dot for each tag; a checklist shows a small ring of how much is ticked, and a locked note a padlock. Cards arrive one after another as the panel opens, and squash a little under your finger.
 
+<Shot id="tools/notes-shelf" alt="The shelf of notes: a pinned note as a wide card on top and the others in a grid under it." />
+
 Along the top, next to Back, the filter chips scroll: **All**, **Pinned**, **Coming up** when the [notes assistant's reminders](/tools/notes-assistant/#coming-up) are on, one chip per tag, **Archived** and **Trash**, then **Manage tags**. The tag chips are your tags, in your colours; there are none until you make one. The round search button at the end turns the header into a search pill, which searches titles, tags and text as you type into it, the way the clipboard's search works, [other forms of a word](/tools/overview/#other-forms-of-a-word) included after what you typed; the keys type into the search rather than into the app behind the keyboard, and the chips move down under the pill so a filter stays a tap away. With [Search by meaning](/smart/search-by-meaning/) on, notes that are about what you typed follow the matches, from the same chip; locked notes are left out of it.
 
 Once the search holds two letters or more, the paragraphs that contain them come first, under **Passages**, above the notes. Each shows its paragraph with the match picked out and, under it, the note it comes from. Tap one to type that paragraph into the field as the note has it, without opening the note; hold it to open the note in the editor with the cursor on the match. A locked note opens to read instead. A long paragraph is cut down to the line around the match, and a long line to the sentences around it. One note gives three passages at most, a search lists 24, and locked notes give none. With a hardware keyboard, the arrow keys reach the passages before the notes, and Enter types the one that is ringed.
 
 Tap a card to open it. Hold a card for its actions right there on the card, as a row of icons like a held clip's: **Insert**, **Copy**, **Edit**, **Share**, **Pin**, **Archive**, **Lock** and **Delete**. Hold an icon to see its name. Swipe a card to the left instead for **Pin**, **Archive** and **Delete** behind it; a long swipe past about half the card moves it to the trash at once, with the Undo bar to bring it back. In the trash, the swipe shows **Restore**. Holding a tag chip opens the tag manager in the settings app.
 
+<Shot id="tools/notes-held-card" alt="A held note card with its actions as a row of icons on the card itself." />
+
 A **Jot something…** pill floats along the bottom of the shelf. Tap it, or its **+**, to start a new note; it steps aside while the Undo bar is up. The paperclip beside the **+** makes a new note out of the text in the field you are typing in: the selected text if you selected some, otherwise the whole field, with the cursor at its end. Text longer than [one note holds](#long-notes) is saved whole as numbered notes, and the first one opens to read. If the keyboard can't be sure the app gave it all of that text, it says so and makes no note. The paperclip is not there in a password field. On an empty tag, the empty list offers **New note tagged** with that tag already on it.
 
 ### The timeline
 
 <SettingsPath path="Tools / Notes / Keyboard panel layout" /> swaps the shelf for a timeline: a rail of days down the left, **Today** and **Yesterday** first and dates after them, with one compact row per note beside it, newest first. A row leads with the checklist's ring, a padlock, or a text glyph in the tag's colour, then the title with a pin when the note is pinned, a line of its text with the checklist's count in front, its tag pills, and the time for today's notes or the weekday for the rest of the week. The chips, the search, the swipes and the holds work the same, and a round **+** button in the corner starts a new note. The shelf is the default.
+
+<Shot id="tools/notes-timeline" alt="The notes as a timeline, with the days down the left." />
 
 ## Writing a note
 
@@ -66,6 +75,8 @@ The editor collapses the panel so the key rows come back underneath it, the way 
 
 Notes open in the **rich text** editor: a note looks the way it reads while you write it. Bold is bold, a heading is large, a list has bullets, a task has a box you tick with a tap, a divider is a line, and pictures and drawings show in place. Under the note, a row of chips holds Undo and Redo, **Format**, the task box, bold, italic, underline and strikethrough, **Text colour**, **Highlight**, the two kinds of list, **Paste**, **Tags** and **Add**. <SettingsPath path="Tools / Notes / Formatting bar order" /> puts them in another order: drag them in the list and tap **Save**. A format goes on what you selected; with nothing selected it goes on the word the caret is in, and between words it waits for the next letters you type. **Format** swaps the row for the paragraph styles (Title, Subtitle, Heading, Body, Quote), the underline styles (wavy, dotted, dashed, double), three fonts (serif, monospace, handwriting), four sizes and **Clear formatting**. **Text colour** and **Highlight** show their colours. **Add** has a divider, a table, **Move up** and **Move down** for the line the caret is on, and **Edit as Markdown**. In a table, the main row also offers to add or remove a row or a column. **Photo**, **Camera**, **Drawing** and **Scan document** need the whole screen, so they save the note and open it in the settings app, which starts on that tool.
 
+<Shot id="tools/notes-rich-editor" alt="A packing list in the rich text editor: a heading and tick boxes, with the formatting buttons under them." />
+
 Type `/` at the start of an empty line and the row turns into the slash list: Title, Subtitle, Heading, Body, Quote, the lists, To-dos, Divider, Table, and the picture tools. Keep typing to narrow it, `/ta` for the table, and tap one: the `/` and what you typed after it go, and the style goes on the line.
 
 The rich text is still Markdown underneath. What Markdown has no sign for (underline, colours, highlight colours, fonts and sizes) is kept as a few HTML tags that Markdown allows inside a line, such as `<span style="color:#e53935">red</span>`, which Obsidian and other Markdown apps show the same way. Search, the notes assistant, the clipboard's note search, exports as plain text, Copy and Insert all use the words without those tags. A note you open and don't format is never rewritten. <SettingsPath path="Tools / Notes / Note editor" /> picks **Markdown** instead, and the editor's last chip (**Edit as Markdown**, or **Edit as rich text** in the Markdown editor) switches one note for that visit.
@@ -76,6 +87,8 @@ Markdown you type by hand works the same way: the signs take effect as you type 
 
 A heading with something under it has an arrow at its right edge, in the rich text editor and in the reading view. Press the arrow to fold the section, which hides everything up to the next heading of the same size or larger, and press it again to open it. It works for all six sizes of heading, so folding a `#` heading hides the `##` ones under it too. If the cursor gets into a folded section, for example when you open a search result in it, the section opens.
 
+<Shot id="tools/notes-folded" alt="A note with its first section folded, the lines under the heading out of sight." />
+
 Folding only changes how the note looks. The note's text stays the same, so copies, exports, sync and backups always have all of it. Each phone remembers what you folded on it. The note's menu in the settings app has **Fold all sections** and **Unfold all sections**. The Markdown editor shows the note as plain text and has no arrows. <SettingsPath path="Tools / Notes / Fold sections" /> turns folding off; it's on by default.
 
 <SettingsPath path="Tools / Notes / Keep the heading in view" /> keeps the heading you have scrolled past in a bar at the top, until the next heading comes up. **Over lists** shows the bar only while you scroll a list, which helps in a long list where the heading says what it's for. **Always** shows it everywhere. Press the bar to go back to the heading. It's off by default, because the bar takes one line of the keyboard's editor.
@@ -83,6 +96,8 @@ Folding only changes how the note looks. The note's text stays the same, so copi
 ### The Markdown editor
 
 The Markdown editor shows the note as the text it is, with its Markdown signs. It has no long-press menu of its own, so the row of chips above the keys opens with **Paste**, which types what you last copied into the note at the caret (over any selection), the same text a paste key on the layout would. After it, the chips insert the Markdown you reach for most: bold, italic, strikethrough, a bullet or a numbered list, a task box, a heading and a subheading, a quote, code, a divider line and a two-column table to fill in. Each style wraps whatever is selected, or toggles its prefix on the lines you selected; the divider and the table go in on lines of their own at the caret. **Tags** at the end of the row opens the note's tags.
+
+<Shot id="tools/notes-markdown-editor" alt="The same packing list in the Markdown editor, with its signs showing." />
 
 Here too, `/` at the start of an empty line turns the chip row into a list of the block styles: lists, task box, heading, subheading, quote, divider and table. Keep typing to narrow it, `/ta` for the table or `/head` for the headings, and tap one: the `/` and what you typed after it go, and the style goes on the line. A line that goes on past a name, like `/home/me`, stays as you typed it, and the row comes back as soon as nothing matches.
 
@@ -102,6 +117,8 @@ Everything you type is saved as you go. There is no Save button and nothing to l
 
 Two or more pictures in a row sit side by side. Tap a picture to put the pictures one per row or side by side, move it, or remove it. A picture is scaled to at most 2048 pixels on its longest side and kept with your notes on the phone.
 
+<Shot id="tools/notes-app-editor" alt="A note on the full screen of the settings app, in the rich text editor." />
+
 In the keyboard's editor, a note's tags sit above the body; a note with none has no row there, which leaves the room to the text. Tap a tag to take it off the note, or **Tags** on the formatting bar for the picker: your other tags first, then a few starters (Important, Work, School, Study, Personal, Ideas) until you have tags of your own, and **New…** to type a name. A tag is made the first time it goes on a note.
 
 ## Reading a note
@@ -109,6 +126,8 @@ In the keyboard's editor, a note's tags sit above the body; a note with none has
 An open note is its card grown to fill the panel: its tag pills along the top with when it was edited at the right, the title large, and the note under it. Tapping a tag pill filters the list by that tag. Along the bottom sit **Insert**, **Edit**, **Copy** and **Share**; in the header, **Pin**, **Lock**, the arrows that make the note taller, and **More**, which unfolds a row with **Pin**, **Archive**, **Lock** and **Delete**. Back shrinks the card into the shelf again.
 
 The reading view draws the note as Markdown: headings (including the `===` and `---` underline kind), lists, nested quotes, tables, footnotes, strikethrough, links, code blocks with their keywords, strings and comments coloured, LaTeX maths between `$` or `$$` signs, and task boxes you can tick and untick. A link opens in your browser; a bare address like `https://example.com` is a link too. A picture or drawing you added to the note shows straight away, side by side when they share a line. An image from the web shows its description until you tap it, and only then is the picture downloaded, so reading a note never contacts a server on its own. Ticking a box rewrites that one line of the note, so the text behind the view always says what the view shows. Tap anywhere in the text to edit from that line. Hold a word to select it, as in the [Wikipedia](/tools/search/) reader: drag the handles to take more, then **Copy**, **Insert**, **Select all**, or **Ask AI** about the passage when the AI tool is on. The settings app's Preview selects text the same way, with the phone's own Copy bar. The bar under the note holds the same actions the list offers: **Insert** types the note into the field behind the keyboard, as it was written; **Copy** puts it on the clipboard; **Share** hands it to another app through the [share sheet](/reference/settings/share-sheet/), whose **Insert** types it into the field too. The arrows in the header make the note taller, up to most of the screen, for reading something long. A locked note, or one in the trash, keeps a row of chips instead, with only what it may do.
+
+<Shot id="tools/notes-reading" alt="A note in the reading view, its Markdown drawn as headings, tick boxes and bold." />
 
 A long note shows its first part and a **Show more** chip. With **Format Markdown** on, **Select all** takes the paragraph you are selecting in. With it off, it takes the whole note, and shows the rest of the note first if some of it wasn't showing. **Copy** at the bottom always copies the whole note.
 
@@ -127,6 +146,8 @@ The keyboard's editor takes notes of up to 100,000 characters, including any Mar
 
 Turn on <SettingsPath path="Tools / Notes / Notes assistant" /> and an open note also shows a suggested heading when it has none, a summary when it is long, its deadlines, dates, amounts and numbers as chips, a **Remind me** for each deadline, birthday or timed plan, tags it might want, the notes and pinned clips related to it, and **Make a study deck**. The notes list gains a **Coming up** chip that gathers every note with a reminder ahead, soonest first. It all runs on the phone, and it is off until you turn it on. [Notes assistant](/tools/notes-assistant/) has the details.
 
+<Shot id="tools/notes-assistant-switch" alt="The Notes assistant switch turned on, with a switch for each of its parts under it." />
+
 ## Pin, archive, trash
 
 **Pin** keeps a note at the top of every list, whatever the sort order. **Archive** takes a note out of the main list without deleting it: it waits under the **Archived** chip and still turns up in a search of that chip. **Delete** moves a note to the **Trash**, and an Undo bar gives you a few seconds to change your mind; the trash itself is the longer undo, with **Restore** on every note in it. Notes in the trash are deleted for good after thirty days, or after seven or ninety, or never, under:
@@ -134,6 +155,8 @@ Turn on <SettingsPath path="Tools / Notes / Notes assistant" /> and an open note
 <SettingsPath path="Tools / Notes / Keep trashed notes for" />
 
 **Delete forever** and **Empty trash** ask for a second tap. In the settings app the same actions are on each note's menu, and the list there has a select mode: hold a note, tick the others, and pin, archive, tag, lock or trash them together. Swiping a note to the left shows **Pin**, **Archive** and **Delete** behind it for that one note, and a long swipe past about half the row moves it to the trash straight away, with the same Undo bar. In the trash, the same swipe shows **Restore** and **Delete forever**.
+
+<Shot id="tools/notes-trash" alt="The notes trash in the settings app with one deleted note in it." />
 
 The sort order, last edited by default, is <SettingsPath path="Tools / Notes / Sort notes by" />.
 
@@ -168,6 +191,8 @@ The switch above takes **Save to notes** out of the share sheet. It is on by def
 ## Export, share and import
 
 In the settings app, a note's menu shares it as a Markdown or a plain text file, named after its title. **Export all as a zip** under the list writes one Markdown file per note, archived notes included and locked notes left out, with the note's tags on a `Tags:` line at the end, and the notes' pictures in an `attachments` folder beside them, where the notes' own links point. A note shared as plain text leaves out the rich editor's tags. **Import text files** reads `.txt` and `.md` files back as notes, one per file, each titled by its file name unless it opens on a heading (a file this app exported comes back as it went out), skipping any that already exist word for word, and reads a `Tags:` last line back as tags. A note holds up to 100,000 characters, so a longer file comes in as several notes, numbered in their titles (`Moby Dick (1/3)`, `(2/3)`, `(3/3)`), each cut at a blank line near the limit and carrying the file's tags. Up to 40 parts are read from one file. It reads a zip too, such as the one **Export all as a zip** writes: every `.txt` and `.md` file in it becomes a note, and the pictures in its `attachments` folder are kept with your notes, so the notes show them again. A picture with a name of another app's gets a new one, and the links in the zip's notes are changed to match.
+
+<Shot id="tools/notes-export" alt="The button that saves every note as one zip file." />
 
 Importing is also the way to keep texts you quote often within reach: a speech, a book's chapter, a set of answers you give again and again. Give them a tag such as **Quotes**, and the search's [passages](#the-shelf-and-the-tags) type a quote from them straight into a chat. Pick the tag's chip while you search to look in those notes only. The [clipboard's search](/tools/clipboard/#searching-your-notes-too) lists the same passages above your clips, so you can reach a quote without leaving the clipboard. With [Lines from your notes](/smart/chips/#lines-from-your-notes) on, you don't need to open either: type the first words of any line of a note in the field and the strip offers that line, then the one after it. [More line options](/smart/chips/#more-line-options) can list the note's lines, so you can start from another one.
 

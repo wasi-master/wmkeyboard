@@ -8,11 +8,12 @@ sidebar:
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import KeyCap from '@components/KeyCap.astro';
+import Shot from '@components/Shot.astro';
 
 The emoji panel does more than lay emoji out in a grid. Search understands synonyms and typos in English and Bangla, every toned emoji remembers the variant you last picked for it, and your favourites and recents ride at the front of their own tab.
 
 <PhoneFrame caption="The emoji panel open over a text field, with the search icon, tab strip, and category grid.">
-  {/* shot: emoji/panel-overview */}
+  <Shot id="emoji/panel-overview" alt="The emoji panel open over a text field, with the search icon, tab strip, and category grid." />
 </PhoneFrame>
 
 ## Opening the panel
@@ -27,6 +28,8 @@ Two more toggles replace a bottom-row key outright with an emoji key, so opening
 
 **Emoji key instead of 🌐** is on by default, so the <KeyCap>🌐</KeyCap> key opens the emoji panel instead of switching language. Language switching doesn't disappear. It moves to a spacebar swipe, set to Language by default, so you get it back for free. See [Gestures](/typing/gestures/). **Key in place of 🌐**, under the same switch, can put a tool there instead of the emoji panel, such as Stickers.
 
+<Shot id="emoji/picker-grid-size" alt="The grid size settings on the Emoji panel page: emoji size, columns and row height." />
+
 **Comma key opens emoji**, under the same group, is off by default. Turn it on and the bottom-row comma key becomes an emoji key too, with comma itself demoted to a long-press alternate. Its own info text warns that turning this on also removes the emoji tool from the toolbar, since the key is meant to replace it. Drag the tool back into the toolbar if you want both.
 
 **Press and hold enter for emoji**, also in that group, is off by default and leaves every key where it is. Turn it on and holding <KeyCap>Enter</KeyCap> opens the emoji panel when you lift, for a bottom row that has no emoji key. A tap on Enter is unchanged. More on [Key press settings](/reference/settings/keypress/#press-and-hold-shortcuts).
@@ -34,6 +37,8 @@ Two more toggles replace a bottom-row key outright with an emoji key, so opening
 ### Tabs, pages and the long list
 
 Each category has a tab in the strip across the top. With few enough tabs they share the strip's width. When there are too many to fit at a comfortable size (the history tab, the categories, and the Kaomoji tab if you turned it on), every tab keeps that size and the strip scrolls sideways under your finger instead of squeezing them. The tab you're in is kept in view as you move through the panel.
+
+<Shot id="emoji/picker-continuous-setting" alt="The One long list setting on the Emoji panel page." />
 
 By default each category is a page, and you swipe left or right to go to the next. <SettingsPath path="Emoji / Emoji panel / One long list" /> makes the panel one list instead, with each category's name as a heading, so one long swipe up runs through every emoji. The tabs jump to a heading and follow the list as you scroll.
 
@@ -45,7 +50,11 @@ By default each category is a page, and you swipe left or right to go to the nex
 
 The bottom row of the panel carries a switch with three buttons: emoji, [GIFs](/emoji/gifs/) and [stickers](/emoji/stickers/). Tap GIF or sticker and that panel takes the emoji panel's place, with the same bottom row and the same switch under its results, so you can go back and forth without the toolbar. The setting above moves the switch to the top row, next to the category tabs (next to the search box on the other two), or turns it off. The GIF and sticker panels keep the emoji panel's <KeyCap>ABC</KeyCap>, space and backspace in every case. A button shows only while its tool is on. With both the GIF and the Sticker tool off there is nowhere to switch to, so the switch is not drawn at all; if your panel layout places it, the layout editor says so and links to the GIF tool, where you can turn it on.
 
+<Shot id="emoji/picker-media-switcher" alt="The Switch to GIFs and stickers setting on the Emoji panel page." />
+
 With <SettingsPath path="Emoji / Emoji panel / Open the last used panel" /> on, the emoji key reopens whichever of the three you left open, the way most keyboards treat emoji, GIFs and stickers as one panel.
+
+<Shot id="emoji/picker-switcher-on-panel" alt="The emoji panel with buttons along its top that switch to GIFs and stickers." />
 
 :::note
 Typing `:cat:` is a different feature entirely: it searches or auto-commits an emoji from inside the suggestion strip while you type, without opening this panel at all. See [Inline emoji search and shortcodes](/emoji/customization/#inline-emoji-search-and-shortcodes).
@@ -53,8 +62,8 @@ Typing `:cat:` is a different feature entirely: it searches or auto-commits an e
 
 ## Searching for an emoji
 
-<PhoneFrame side caption="Typing 'cat' and 'বিড়াল' in the panel's search field, both surfacing the same cat emoji.">
-  {/* shot: emoji/panel-search */}
+<PhoneFrame side caption="Typing &quot;cat&quot; in the emoji panel's search field, with the cat emoji it finds.">
+  <Shot id="emoji/panel-search" alt="Typing &quot;cat&quot; in the emoji panel's search field, with the cat emoji it finds." />
 </PhoneFrame>
 
 Tap the magnifying-glass tab at the start of the tab strip. The panel switches into search mode and a search pill appears. With the full-screen panel on (the default) the pill takes the header row beside the back button, in place of the tab strip. With it off, the pill sits under the results instead, right above the keys that type into it, so the emoji stay at the top of the panel where your thumb left them.
@@ -102,13 +111,13 @@ It completes against everything the search itself understands: keywords in every
 Long-press any emoji in the panel grid (search results included) to open its variant popup. If <SettingsPath path="Emoji / Emoji panel / Emoji descriptions" /> is on (the default), the popup opens with the emoji's name at the top, so near-identical faces are easy to tell apart.
 
 <PhoneFrame caption="Long-pressing a toned emoji opens six variants: the neutral base plus five Fitzpatrick tones.">
-  {/* shot: emoji/variant-popup */}
+  <Shot id="emoji/variant-popup" alt="Long-pressing a toned emoji opens six variants: the neutral base plus five Fitzpatrick tones." />
 </PhoneFrame>
 
 Most toned emoji offer a single row of six choices: the neutral base plus five Fitzpatrick skin tones. Tap any one to insert it. A small number of two-person emoji, like 🤝 and 👫, open a dual-tone picker instead. It has two independent swatch rows, one per person, so each side of a handshake or hug can carry its own tone.
 
-<PhoneFrame caption="The dual-tone picker for 🤝, with independent skin tones for each hand.">
-  {/* shot: emoji/dual-tone-picker */}
+<PhoneFrame caption="The dual-tone picker for 👫, with a row of skin tones for each person.">
+  <Shot id="emoji/dual-tone-picker" alt="The dual-tone picker for 👫, with a row of skin tones for each person." />
 </PhoneFrame>
 
 Whichever variant you tap becomes that emoji's new default. The picker remembers your last choice per emoji and shows it from then on, in the grid and in your recents. Two settings shape how tones work everywhere else:
@@ -131,10 +140,12 @@ Both pickers also end in **Random**. With a random tone each emoji gets a tone o
 
 The first tab in the panel shows your history, once you have at least one recent or favourited emoji. **History tab** chooses what fills it. **Recent** orders by when you last used an emoji, and **Most used** ranks by frequency. **Both** shows the two at once: your 16 most used emoji under a **Most used** heading, then the recents under **Recent**. Favourited emoji are pinned to the front either way. **Off** removes the tab, so the panel opens on the first emoji category and every category keeps a fixed place. The keyboard still remembers what you use, for the emoji row and emoji suggestions.
 
+<Shot id="emoji/recents-tab" alt="The history tab of the emoji panel, with the emoji sent a moment ago first." />
+
 The history tab doesn't reorder while you tap through it. What you pick shows up the next time the tab comes into view: when the panel opens, or when you close or clear a search, so an emoji you found by searching is in Recent as soon as the grid is back.
 
 <PhoneFrame caption="The history tab with favourites pinned first, and the long-press options for a starred emoji.">
-  {/* shot: emoji/history-tab */}
+  <Shot id="emoji/history-tab" alt="The history tab with favourites pinned first, and the long-press options for a starred emoji." />
 </PhoneFrame>
 
 Long-press any emoji to star it as a favourite from the same popup used for skin tones: the star toggle sits right above the variant grid. Once you have two or more favourites, a **Reorder favourites** row appears in that popup too, opening a drag-to-reorder list so you can put your most-used ones first.
@@ -144,7 +155,7 @@ Long-press any emoji to star it as a favourite from the same popup used for skin
 Off by default. Turn it on and your favourites move out of the history tab into a **Favourites** tab of their own, just before it, in the order you gave them. The history tab then shows only what you used, recent or most used, without the starred ones in front. The tab is there once you have a favourite, and with **One long list** on it's a section of the list. Its icon can be changed like any other tab's.
 
 <PhoneFrame caption="Dragging a favourite into a new position in the reorder list.">
-  {/* shot: emoji/favourites-reorder */}
+  <Shot id="emoji/favourites-reorder" alt="Dragging a favourite into a new position in the reorder list." />
 </PhoneFrame>
 
 Long-pressing a cell on the history tab specifically also offers **Remove from recents**, for pulling a one-off emoji back out without waiting for it to age off the list. For clearing the whole list at once:
@@ -158,6 +169,8 @@ Off by default. Turn it on to add a "Clear recents" button to the history tab, o
 <SettingsPath path="Emoji / Emoji panel / Suggested tab" />
 
 Off by default. Turn it on and the panel opens on a **Suggested** tab, before your history, with emoji for the words you wrote before the cursor. It reads back about a sentence, up to twelve words, and matches each word the way the [suggestion strip](/smart/suggestions/) finds an emoji for the word you type, so `time is ticking` brings up hourglasses, a watch and clocks. The last word's emoji come first. The words are read once, when the panel opens.
+
+<Shot id="emoji/picker-suggested-tab-setting" alt="The Suggested tab setting on the Emoji panel page." />
 
 The tab is only there when the words match some emoji, so a panel opened on an empty field looks as it always has. Nothing is read in a password field or in a field that asks for no suggestions, and nothing read is kept. With **One long list** on, the suggestions are the first section of the list. Added in 0.6.8 (#1554).
 
@@ -202,6 +215,8 @@ Sending one counts as using that emoji, so it lands in your recents like an ordi
 <SettingsPath path="Emoji / Emoji panel / Send emoji as image" />
 
 Under the animation (and on every emoji, animated or not) is **Send emoji as image**: the emoji itself, drawn at 512×512 in whichever [emoji font](/emoji/customization/#choosing-an-emoji-font) you've picked, sent as a transparent WebP.
+
+<Shot id="emoji/picker-send-as-image" alt="The Send emoji as image setting on the Emoji panel page." />
 
 It answers the oldest emoji problem there is: the other person's phone drawing your emoji as something else, or as an empty box. Send it as a picture and they see the one you saw.
 

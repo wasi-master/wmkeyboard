@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Look up defines a word in any app without leaving it, the way Yomichan and Yomitan do in a browser. A card opens over the app with the word's meaning, its reading and pronunciation, and its translations. From the card you can hear the word, keep it in your vocabulary list, or make an Anki flashcard of it.
 
@@ -16,6 +17,8 @@ The card answers from the [Dictionary tool's sources](/tools/search/#dictionary-
 There are two ways to reach a word.
 
 **From the selection menu.** Select the word in any app and pick **Look up** from the menu that appears over the selection. On some phones it is behind the menu's three dots, and some apps leave other apps' entries out of their menu entirely ([why](/smart/selection-actions/#when-the-entry-is-missing)). Select more than one word and the card shows a chip for each, with the first one looked up; tap another chip to look that one up. This works in every build, Play Store included, and needs no permission.
+
+<Shot id="tools/look-up-card" alt="The Look up card for the word &quot;serendipity&quot;, with its definitions and the buttons under them." />
 
 **By tapping it.** Give the [floating button](/reference/settings/floating-button/) the **Look up a word** action, on a gesture or in its quick menu. Use it, and a hint at the top of the screen says "Tap a word to look it up". Tap the word and the card opens for it. A swipe instead of a tap, or 10 seconds with no tap, cancels it. This needs the floating button's screen reading service, so it is not in the Play Store build. See [How a tap finds the word](#how-a-tap-finds-the-word).
 
@@ -49,6 +52,8 @@ With **How to use them** set to **Choose in the panel** for the [Dictionary's so
 
 <SettingsPath path="Tools / Dictionary / Look up in other apps / Card for a tapped word" />
 
+<Shot id="tools/look-up-style" alt="The row that picks a sheet or a popup for the Look up card." />
+
 By default the card is a short sheet at the bottom of the screen, with the app showing above it. For a tapped word you can have it **Beside the word** instead: a small card just below the word, or above it near the bottom of the screen, with the word itself marked in your accent colour. A word from the selection menu always gets the sheet, because the menu does not say where on the screen the word is. In an app that does not report where its letters are (see below), the card sits by the piece of text you tapped, with nothing marked.
 
 ## How a tap finds the word
@@ -65,6 +70,8 @@ Only the text under your finger is read, once, when you tap. Nothing is read at 
 
 <SettingsPath path="Tools / Dictionary / Look up in other apps / Add to Anki" />
 
+<Shot id="tools/look-up-anki" alt="The Add to Anki row among the Look up card's options." />
+
 **Add to Anki** sends the word to [AnkiDroid](https://github.com/ankidroid/Anki-Android). Without AnkiDroid installed, the button says so. There are three ways it can go:
 
 - **Automatic** (the default): straight to the deck when AnkiDroid has let WM Keyboard add to it, and otherwise AnkiDroid's note editor, filled in, for you to save.
@@ -78,6 +85,8 @@ Through the editor, the word goes in the note's first field and the rest, one it
 ## Options
 
 <SettingsPath path="Tools / Dictionary / Look up in other apps" />
+
+<Shot id="tools/look-up-options" alt="The group of options for looking words up in other apps, on the Dictionary tool's page." />
 
 - **Look up in the selection menu**: on by default. Off, Look up leaves every app's selection menu.
 - **Tap a word on the screen**: opens the floating button's settings, to give it the Look up action. Not in the Play Store build.

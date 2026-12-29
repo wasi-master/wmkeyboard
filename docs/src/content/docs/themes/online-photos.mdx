@@ -7,6 +7,7 @@ sidebar:
 
 import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
+import Shot from '@components/Shot.astro';
 
 Besides picking a picture from your gallery, a theme can take its background from Unsplash or Pexels. Photos you keep go into a **photo collection** that any theme can draw on, and the keyboard can work through that collection on a schedule so the background changes on its own.
 
@@ -30,9 +31,13 @@ Two more rows can appear in the same **Board** section, and both stay hidden unt
 
 That is deliberate. Most people set one picture and stop, and there is no reason to show them a service-key screen they will never open. Both screens stay reachable: the picker's own **Add a key** button goes straight to **Photo services**.
 
+<Shot id="themes/online-photos-picker" alt="The Select a background dialog, with a picture from the device, online photos and the photo collection." />
+
 ## Finding a photo
 
 The browse screen has a search field, chips for each service when both have a key, a row of subject chips, and a color filter.
+
+<Shot id="themes/online-photos-browse" alt="The online photo search with its subjects, color swatches and a grid of photos." />
 
 **Subjects and search words are optional.** With neither, you get each service's own selected photos. Type a word, tap a subject, or do both.
 
@@ -63,6 +68,8 @@ Putting a photo behind your keys changes three theme values, all of which stay e
 
 If the keys end up hard to read over a busy or bright photo, the page says so and offers a one-tap fix. It doesn't check a photo that's on the keys, because its fix changes the board color, which is only in the gaps between them. See [Keeping keys readable](/themes/backgrounds/#keeping-keys-readable).
 
+<Shot id="themes/online-photos-matched-colors" alt="A picture of green hills behind keys colored to match it." />
+
 ## The photo collection
 
 <SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Board / Rotating background / Photo collection" />
@@ -78,6 +85,8 @@ Each tile's menu can use the photo as the current theme's background, match the 
 <SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Board / Rotating background" />
 
 Turned off, this screen is one explanation and one button. Turned on, it fills in, and the first row is **Rotate the background**, the same switch the button turned on. Turn it off there to stop the rotation, and every theme shows its own picture again. To keep the photo that is up, put it on the theme from your [photo collection](#the-photo-collection).
+
+<Shot id="themes/online-photos-rotation" alt="The Rotating background screen with its schedule and sources." />
 
 **In use now** shows how many photos are ready, or the progress of the first fetch, plus **Change the photo now**.
 
@@ -102,6 +111,8 @@ Turning a source off hides its photos immediately rather than only stopping new 
 ## How a photo changes the keyboard
 
 Three rows under **Rotating background** decide what a photo does to the rest of the keyboard.
+
+<Shot id="themes/online-photos-rotation-look" alt="The three rows that decide how a photo changes the keyboard." />
 
 **Take colours from each photo** is off by default. Turn it on and every new picture rebuilds the theme's colours, which is the same thing **Match the colors to the photo** does by hand on the photo page.
 

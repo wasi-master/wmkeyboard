@@ -4,14 +4,23 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
@@ -21,7 +30,6 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -31,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.settings.toolKeysOf
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.WMKeyboardService
 import kotlinx.coroutines.runBlocking
@@ -76,32 +85,36 @@ class KeyboardShots(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{2}")
         fun shots(): List<Array<Any>> {
-            val only = System.getProperty("wmkb.docShots.only")?.takeIf { it.isNotBlank() }?.toRegex()
+            val only = shotFilter("wmkb.docShots.only")
             val modes = shotModes()
-            return KB_SHOTS
-                .filter { only == null || only.containsMatchIn(it.id) }
+            val all: List<Array<Any>> = KB_SHOTS
+                .filter { only == null || only(it.id) }
                 .flatMap { shot ->
                     modes.map { dark ->
                         arrayOf(shot, dark, "${shot.id} ${if (dark) "dark" else "light"}")
                     }
                 }
+            return shotsToRun(all) { (shot, dark) -> docShotBase((shot as KbShot).id, dark as Boolean) }
         }
     }
 
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private val out = File(System.getProperty("wmkb.docShots.out") ?: "build/docshots")
-
     @Test
     fun capture() {
-        val base = File(out, "${shot.id}.${if (dark) "dark" else "light"}")
+        val base = docShotBase(shot.id, dark)
+        claim(base)
         withKeyboard(compose, shot, dark, base) {
             captureScreenRoboImage("${base.path}.png")
-            File("${base.path}.json").writeText("{}\n")
+            File("${base.path}.json").writeText("{\"keyboard\": true}\n")
         }
     }
 }
+
+/** Where the docs screenshot [id] is written, without its extension. */
+internal fun docShotBase(id: String, dark: Boolean) =
+    File(System.getProperty("wmkb.docShots.out") ?: "build/docshots", "$id.${if (dark) "dark" else "light"}")
 
 /** The keyboard as [withKeyboard] set it up: the steps that drive it, and its docked view. */
 internal class KbStage(val steps: KbStepsImpl, val keyboard: View)
@@ -125,7 +138,8 @@ internal fun withKeyboard(
     body: (KbStage) -> Unit,
 ) {
     val app = ApplicationProvider.getApplicationContext<Application>()
-    grantInternet(app)
+    prepareDevice(app)
+    tolerateBusyScreens(compose)
     // A hardware keyboard is a configuration, the way Android reports one.
     RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
     if (shot.hardwareKeyboard) RuntimeEnvironment.setQualifiers("+keysexposed-qwerty")
@@ -168,13 +182,15 @@ internal fun withKeyboard(
             service.onStartInputView(info, false)
             scenario.onActivity { activity -> dock(activity, view) }
             steps.settle(first = true)
+            steps.awaitEngine()
             stage = KbStage(steps, view)
             prepare(stage)
             shot.steps(steps)
             steps.settle()
+            steps.linger()
         } catch (failure: Throwable) {
             runCatching { captureScreenRoboImage("${failBase.path}.fail.png") }
-            File("${failBase.path}.fail.txt").writeText("$failure\n" + failure.stackTrace.take(20).joinToString("\n"))
+            File("${failBase.path}.fail.txt").writeText(failure.stackTraceToString().take(6000))
             throw failure
         }
         body(stage)
@@ -223,6 +239,27 @@ private fun dock(activity: Activity, view: View) {
             Gravity.BOTTOM,
         ),
     )
+}
+
+/** Every Compose root on screen: the activity's, the docked keyboard's, a popup's. */
+private fun composeRoots(): List<ViewRootForTest> {
+    val roots = ArrayList<ViewRootForTest>()
+    fun visit(view: View) {
+        if (view is ViewRootForTest) roots.add(view)
+        if (view is ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
+    }
+    WindowInspector.getGlobalWindowViews().forEach { visit(it) }
+    return roots
+}
+
+/**
+ * Does the layout a Compose root is still waiting to do. Compose leaves some of
+ * it to a message it posts to itself, and under Robolectric that message now
+ * and then never comes: the root reads busy from then on, and anything that
+ * waits for idle first (every finder, every click) fails after its timeout.
+ */
+internal fun freeStuckRoots() {
+    for (root in composeRoots()) if (root.hasPendingMeasureOrLayout) root.measureAndLayoutForTest()
 }
 
 /** The service, typing into the host's field rather than an IME binding's. */
@@ -291,6 +328,20 @@ interface KbSteps {
 
     /** Holds the node described as [description] (a grid tile with no text). */
     fun holdDescription(description: String, millis: Long = 700)
+
+    /**
+     * Long-presses the tile described as [label] through its own long click.
+     * Unlike [holdDescription] it never waits for idle, for a panel that does
+     * not get there (see [freeStuckRoots]).
+     */
+    fun longPress(label: String)
+
+    /**
+     * [drag] for a surface in such a panel: the touches go straight to the
+     * window, from the middle of the node showing or described as [label], and
+     * the finger is left down for the capture.
+     */
+    fun slide(label: String, dx: Float, dy: Float)
 
     /** Selects the first occurrence of [text] in the field, as a long-press would. */
     fun select(text: String)
@@ -433,8 +484,43 @@ internal class KbStepsImpl(override val rule: ComposeTestRule) : KbSteps {
     }
 
     override fun settle() {
-        if (!frozen) settle(first = false)
+        if (frozen) return
+        settle(first = false)
+        awaitWork()
     }
+
+    /**
+     * Waits for the dictionaries, which load in the background: a word typed
+     * before they are in is neither corrected nor completed. Bounded, for a
+     * layout that never loads any.
+     */
+    fun awaitEngine() {
+        val deadline = System.currentTimeMillis() + 20_000
+        while (serviceField("suggestionEngine") == null && System.currentTimeMillis() < deadline) {
+            tick()
+            Thread.sleep(60)
+        }
+        settle()
+    }
+
+    /** Waits for the strip: a slow machine is still looking the word up long after the tree reads settled. */
+    private fun awaitWork() {
+        val deadline = System.currentTimeMillis() + 8_000
+        var quiet = 0
+        while (quiet < 3 && System.currentTimeMillis() < deadline) {
+            tick()
+            Thread.sleep(40)
+            quiet = if (STRIP_JOBS.any { (serviceField(it) as? kotlinx.coroutines.Job)?.isActive == true }) 0 else quiet + 1
+        }
+    }
+
+    /** A last moment of real time, for thumbnails and icons decoded in the background. */
+    fun linger() {
+        if (!frozen) pause(700)
+    }
+
+    private fun serviceField(name: String): Any? =
+        WMKeyboardService::class.java.getDeclaredField(name).apply { isAccessible = true }.get(service)
 
     override fun type(text: String) {
         for (c in text) {
@@ -530,6 +616,48 @@ internal class KbStepsImpl(override val rule: ComposeTestRule) : KbSteps {
         repeat(6) { tick() }
     }
 
+    /** The first node with [label] in its words that [wanted] accepts, found without waiting for idle. */
+    private fun quietNode(label: String, wanted: (SemanticsNode) -> Boolean = { true }): SemanticsNode {
+        fun find(node: SemanticsNode): SemanticsNode? {
+            val described = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+            val shown = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+            if ((described + shown).any { label in it } && wanted(node)) return node
+            return node.children.firstNotNullOfOrNull { find(it) }
+        }
+        freeStuckRoots()
+        return composeRoots().firstNotNullOfOrNull { find(it.semanticsOwner.rootSemanticsNode) }
+            ?: error("nothing on screen shows or is described as \"$label\"")
+    }
+
+    override fun longPress(label: String) {
+        val node = quietNode(label) { SemanticsActions.OnLongClick in it.config }
+        node.config[SemanticsActions.OnLongClick].action?.invoke()
+        repeat(20) { tick() }
+    }
+
+    override fun slide(label: String, dx: Float, dy: Float) {
+        val node = quietNode(label)
+        val view = (node.root as ViewRootForTest).view
+        val from = node.boundsInRoot.center
+        val downTime = SystemClock.uptimeMillis()
+        fun send(action: Int, at: Offset) {
+            val finger = MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER }
+            val place = MotionEvent.PointerCoords().apply { x = at.x; y = at.y; pressure = 1f; size = 1f }
+            val event = MotionEvent.obtain(
+                downTime, SystemClock.uptimeMillis(), action, 1, arrayOf(finger), arrayOf(place),
+                0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0,
+            )
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        send(MotionEvent.ACTION_DOWN, from)
+        for (i in 1..8) {
+            step(16)
+            send(MotionEvent.ACTION_MOVE, from + Offset(dx * i / 8, dy * i / 8))
+        }
+        repeat(6) { tick() }
+    }
+
     override fun select(text: String) {
         val ic = requireNotNull(service.currentInputConnection) { "no field focused" }
         val before = ic.getTextBeforeCursor(4000, 0)?.toString().orEmpty()
@@ -583,11 +711,14 @@ internal class KbStepsImpl(override val rule: ComposeTestRule) : KbSteps {
         val byText = rule.onAllNodesWithText(text, substring = substring)
         val node = if (byText.fetchSemanticsNodes().isNotEmpty()) byText.onFirst()
         else rule.onAllNodesWithContentDescription(text, substring = substring).onFirst()
-        runCatching { node.performScrollTo() }
+        rule.bringIntoView(node)
         node.performClick()
         settle()
     }
 }
+
+/** The service's jobs that end in something on the strip, by the names of their fields. */
+private val STRIP_JOBS = listOf("suggestionJob", "smartJob", "gestureJob", "snippetOfferJob", "punctuationJob", "resolutionJob")
 
 /** A glide stroke is filmed this often: 25 frames a second. */
 private const val GLIDE_STEP_MS = 40L
@@ -599,7 +730,7 @@ private const val GLIDE_SAMPLES = 5
 val KB_SHOTS: List<KbShot> = listOf(
     // ------------------------------------------------------------ the board at rest
     KbShot("tour/anatomy-default"),
-    KbShot("tour/toolbar-pinned"),
+    KbShot("tour/toolbar-pinned", steps = { type("hel"); pause(500); settle(); tap("Show the toolbar") }),
     KbShot("languages/spacebar-resting-label"),
     KbShot("typing/number-row", seed = { repo.setNumberRow(true) }),
     KbShot("accessibility/high-contrast-live", seed = { repo.setHighContrastKeys(true) }),
@@ -631,7 +762,9 @@ val KB_SHOTS: List<KbShot> = listOf(
     KbShot("languages/spacebar-language-preview", steps = { drag("Space", 180f) }),
     KbShot("languages/hold-drag-picker-list", seed = {
         repo.setEnabledLayoutIds(listOf("builtin_qwerty", "builtin_avro", "builtin_probhat", "builtin_jatiya", "asset_fancy"))
-    }, steps = { drag("Space", 0f, -120f, holdMillis = 500) }),
+        // A held spacebar moves the cursor unless it is given the languages.
+        repo.setSpaceLongSwipe(com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction.LANGUAGE)
+    }, steps = { hold("Space") }),
 
     // ------------------------------------------------------------ the strip
     KbShot("smart/suggestion-strip-anatomy", steps = { type("cons") }),
@@ -643,7 +776,8 @@ val KB_SHOTS: List<KbShot> = listOf(
     KbShot("smart/suggestion-strip-shift-recase", steps = { type("world"); key(Key(label = "", action = KeyAction.Shift)); settle() }),
     KbShot("start/migrating-suggestion-center", steps = { type("hte") }),
     KbShot("emoji/inline-colon-search", steps = { type(":cat") }),
-    KbShot("smart/calc-chip", steps = { type("12*8") }),
+    // The sum is read off the field, once the field says where its caret is.
+    KbShot("smart/calc-chip", steps = { type("12*8"); typingEcho(); pause(500); settle() }),
     KbShot("smart/keyword-chip", steps = { type("wiki") }),
     KbShot("smart/autocorrect-confidence-fix", steps = { type("wprld wh") }),
     KbShot("smart/autocorrect-skip-allcaps", steps = { type("ASAP wprld ") }),
@@ -653,20 +787,38 @@ val KB_SHOTS: List<KbShot> = listOf(
     // ------------------------------------------------------------ languages
     KbShot("languages/probhat-key-grid", seed = { layout("builtin_probhat") }),
     KbShot("languages/avro-lenient-spelling", seed = { layout("builtin_avro") }, steps = { type("ami valo achi ") }),
-    KbShot("languages/cjk-japanese-flick", seed = { layout("asset_ja_flick") }),
+    // Without the offer to download the conversion dictionary, which covers the toolbar.
+    KbShot("languages/cjk-japanese-flick", seed = { layout("asset_ja_flick") }, steps = { runCatching { tap("Dismiss") }; settle() }),
     KbShot("languages/fancy-text-bold-field", seed = { layout("asset_fancy") }, steps = { type("hello") }),
     KbShot("languages/notation-music-field", seed = { layout("asset_music") }),
-    KbShot("languages/notation-braille-chord", seed = { layout("asset_braille_chord") }),
+    // Dots 1 and 4 down together, then up: c.
+    KbShot("languages/notation-braille-chord", seed = { layout("asset_braille_chord") }, steps = {
+        for (up in listOf(false, true)) for (dot in listOf(1, 4)) {
+            key(Key(label = "", action = KeyAction.BrailleDot(dot, release = up)))
+        }
+        settle()
+    }),
 
     // ------------------------------------------------------------ panels
     KbShot("tour/toolbox-grid", steps = { panel(PanelMode.TOOLBOX) }),
     KbShot("tools/toolbar-and-toolbox", steps = { panel(PanelMode.TOOLBOX) }),
-    KbShot("start/editions-toolbox-full", steps = { panel(PanelMode.TOOLBOX) }),
+    // The five tools the page names, first in the grid.
+    KbShot("start/editions-toolbox-full", seed = {
+        val named = toolKeysOf(
+            ToolbarTool.HANDWRITING, ToolbarTool.OCR, ToolbarTool.QR_SCAN, ToolbarTool.DOC_SCAN, ToolbarTool.GRAMMAR,
+        )
+        repo.setToolboxOrder(named + (com.wasimaster.wmkeyboard.core.settings.DefaultToolOrderKeys - named.toSet()))
+    }, steps = { panel(PanelMode.TOOLBOX) }),
     KbShot("smart/grammar-toolbox-entry", steps = { panel(PanelMode.TOOLBOX) }),
     KbShot("privacy/incognito-toolbar-badge", steps = { tool(ToolbarTool.INCOGNITO) }),
     KbShot("emoji/panel-overview", steps = { panel(PanelMode.EMOJI) }),
-    KbShot("emoji/panel-search", steps = { panel(PanelMode.EMOJI); tap("Search", substring = true); type("cat") }),
-    KbShot("emoji/kaomoji-tab", seed = { repo.setEmojiKaomojiTabs(true) }, steps = { panel(PanelMode.EMOJI); tap("^_^") }),
+    KbShot("emoji/panel-search", steps = {
+        // What the panel's search tab calls: the panel never reads idle, so nothing in it can be tapped.
+        panel(PanelMode.EMOJI); service.onEmojiSearchToggled(); settle(); type("cat"); pause(1500); settle()
+    }),
+    KbShot("emoji/kaomoji-tab", seed = {
+        repo.setEmojiKaomojiTabs(true); repo.setToolEnabled(ToolbarTool.KAOMOJI, true)
+    }, steps = { tool(ToolbarTool.KAOMOJI); pause(1500); settle() }),
     KbShot("tools/clipboard-panel", steps = {
         copy("Pick up milk and eggs on the way home")
         copy("https://wmkeyboard.app/tools/clipboard/")
@@ -683,31 +835,59 @@ val KB_SHOTS: List<KbShot> = listOf(
         copy("see https://example.com/docs")
         panel(PanelMode.CLIPBOARD)
     }),
-    KbShot("privacy/clipboard-sensitive-masked", steps = { copy("Groceries for Saturday"); copy("aB3!kZ9xQ7z"); panel(PanelMode.CLIPBOARD) }),
+    KbShot("privacy/clipboard-sensitive-masked", seed = {
+        // Kept like any other clip as it ships; hidden is a choice.
+        repo.setClipboardDetectSensitive(true)
+        repo.setClipboardSensitiveHandling(com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling.SHORT_LIVED)
+    }, steps = { copy("Groceries for Saturday"); copy("aB3!kZ9xQ7z"); panel(PanelMode.CLIPBOARD) }),
     KbShot(
         "tools/text-edit-panel", kind = "multiline",
         text = "The quick brown fox jumps over the lazy dog.\nA second line of sample text to edit.",
         steps = { panel(PanelMode.TEXT_EDIT) },
     ),
     KbShot("tools/numpad-panel", steps = { panel(PanelMode.NUMPAD) }),
-    KbShot("tools/calculator-panel", steps = { panel(PanelMode.CALCULATOR) }),
+    KbShot("tools/calculator-panel", steps = {
+        panel(PanelMode.CALCULATOR)
+        typingState { it.copy(calcExpression = "1250×1.15") }
+    }),
     KbShot("tools/unit-converter-panel", steps = { panel(PanelMode.UNIT_CONVERT) }),
     KbShot("tools/symbols-panel", steps = { panel(PanelMode.SYMBOLS) }),
     KbShot("tools/qr-generator-panel", text = "https://wmkeyboard.app", steps = { panel(PanelMode.QR_GEN) }),
     KbShot("tools/password-generator-panel", steps = { panel(PanelMode.PASSWORD_GEN) }),
-    KbShot("tools/text-repeat-panel", text = "ha", steps = { panel(PanelMode.TEXT_REPEAT) }),
-    KbShot("tools/typing-test-panel", steps = { panel(PanelMode.TYPING_TEST) }),
-    KbShot("typing/modes-tool-panel", steps = { panel(PanelMode.MODES) }),
-    KbShot("typing/modes-manual-picker", steps = { panel(PanelMode.MODES) }),
+    // Typed, not filled in: with the word there from the start, the render came out with the whole window too low.
+    KbShot("tools/text-repeat-panel", steps = { type("ha"); panel(PanelMode.TEXT_REPEAT) }),
+    KbShot("tools/typing-test-panel", steps = {
+        panel(PanelMode.TYPING_TEST)
+        // Under way: two words right, one with a wrong letter, one half typed.
+        (service as ShotKeyboard).uiState.value.typingTest.words.take(4).forEachIndexed { i, word ->
+            pause(400)
+            when (i) {
+                1 -> type(word.dropLast(1) + (if (word.last() == 'x') "z " else "x "))
+                3 -> type(word.take((word.length + 1) / 2))
+                else -> type("$word ")
+            }
+        }
+        settle()
+    }),
+    KbShot("typing/modes-tool-panel", seed = { repo.setModesEnabled(true) }, steps = { panel(PanelMode.MODES) }),
+    KbShot("typing/modes-manual-picker", seed = { repo.setModesEnabled(true) }, steps = { panel(PanelMode.MODES); tap("Email") }),
     KbShot("reference/troubleshooting-panel-captures-input", steps = { panel(PanelMode.SNIPPETS) }),
-    KbShot("typing/sound-haptics-toolbar-panel", steps = { panel(PanelMode.SOUND_HAPTICS) }),
+    KbShot("typing/sound-haptics-toolbar-panel", seed = { repo.setKeySound(true) }, steps = {
+        // The banner is for key sounds that are on with the phone on vibrate; the panel asks the service's own AudioManager.
+        service.getSystemService(android.media.AudioManager::class.java).ringerMode = android.media.AudioManager.RINGER_MODE_VIBRATE
+        panel(PanelMode.SOUND_HAPTICS)
+    }),
     KbShot("tools/moon-phase-panel", mode = "blank", steps = { panel(PanelMode.MOON_PHASE) }),
     KbShot("tools/media-access-prompt", mode = "blank", steps = { panel(PanelMode.MEDIA_CONTROL) }),
     KbShot("tools/camera-permission-gate", mode = "blank", steps = { panel(PanelMode.CAMERA) }),
     KbShot("tools/ai-need-setup", steps = { panel(PanelMode.AI) }),
-    KbShot("tools/search-needs-key", steps = { panel(PanelMode.WEB_SEARCH) }),
-    KbShot("tools/calendar-month-grid", seed = { grant(android.Manifest.permission.READ_CALENDAR) }, steps = { panel(PanelMode.CALENDAR) }),
-) + MORE_KB_SHOTS
+    // tools/search-needs-key is a settings shot (Shots.kt): without a provider the panel cannot be opened at all.
+    KbShot("tools/calendar-month-grid", seed = {
+        calendarToday()
+        repo.setCalendarAltOne(com.wasimaster.wmkeyboard.core.tools.AltCalendar.BENGALI)
+        repo.setCalendarAltTwo(com.wasimaster.wmkeyboard.core.tools.AltCalendar.HIJRI)
+    }, steps = { panel(PanelMode.CALENDAR); settle() }),
+) + MORE_KB_SHOTS + PAGE_KB_SHOTS
 
 /** Makes [id] the only other layout beside QWERTY, and the one showing. */
 internal suspend fun Seed.layout(id: String) {

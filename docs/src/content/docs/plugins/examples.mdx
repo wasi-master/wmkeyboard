@@ -5,6 +5,7 @@ sidebar:
   label: "Examples"
   order: 4
 ---
+import Shot from '@components/Shot.astro';
 
 Each example on this page is a whole plugin: its `plugin.json` and its
 `main.py`. Every one was run before it was published. To try one, make a
@@ -28,6 +29,8 @@ into the code, and paste `plugin.json` into the **plugin.json** box in the
 ## Stopwatch
 
 A timer that ticks once a second while the panel is open, with laps and a Reset button in the header.
+
+<Shot id="plugins/example-stopwatch" alt="The Stopwatch plugin running, with one lap saved." />
 
 Timers run only while the panel is open, so the stopwatch stops when you close the panel and starts over when you open it again.
 
@@ -84,6 +87,8 @@ def render():
 
 Type text or a link and get a QR code to show someone.
 
+<Shot id="plugins/example-qr-code" alt="The QR code maker plugin showing the code of a link." />
+
 ```json title="plugin.json"
 {
   "format": "wmkeyboard-plugin",
@@ -117,6 +122,8 @@ def render():
 ## Unit converter
 
 Length, weight and volume, with the result ready to insert.
+
+<Shot id="plugins/example-unit-converter" alt="The Unit converter plugin turning a mile into kilometres." />
 
 To add a kind, add a dict to `UNITS`: each unit, and how many of the first unit one of it is.
 
@@ -180,6 +187,8 @@ def render():
 
 How much each person pays, with the tip.
 
+<Shot id="plugins/example-tip-splitter" alt="The Tip splitter plugin with a bill of 48 split between two people." />
+
 The slider's label changes as it moves, so `key="tip"` keeps it the same widget from one draw to the next.
 
 ```json title="plugin.json"
@@ -222,6 +231,8 @@ def render():
 ## Quick notes
 
 Short notes that stay on the phone, newest first.
+
+<Shot id="plugins/example-quick-notes" alt="The Quick notes plugin with two notes in its list." />
 
 Each row has a **⋯** chip with **Delete**. Notes are kept after the panel closes, and the user can clear them on the plugin's page.
 
@@ -280,6 +291,8 @@ def render():
 
 Pick a mood, then press a face to type it.
 
+<Shot id="plugins/example-kaomoji" alt="The Kaomoji board plugin with rows of happy faces." />
+
 `on_press=field.insert` hands the pressed label straight to `field.insert`. In the web editor the faces go into a pretend field, and the console shows it.
 
 ```json title="plugin.json"
@@ -316,6 +329,8 @@ def render():
 ## Title Case
 
 Two buttons over selected text, Title Case and Sentence case, and no panel.
+
+<Shot id="plugins/example-title-case" alt="The Title Case and Sentence case buttons over a selected line of text." />
 
 Select some text, and the two buttons appear on the bar over it. Each press loads the plugin fresh, runs one function, and puts what it returns in place of the selection.
 
@@ -371,6 +386,8 @@ def sentence_case(text):
 ## Reply helper
 
 Paste a message, pick a tone, and the user's AI model writes a reply while you watch.
+
+<Shot id="plugins/example-reply-helper" alt="The Reply helper plugin with a message and the reply the AI wrote." />
 
 `ai` is a risky permission, off until the user turns it on. The web editor answers with a pretend reply, so you can try the flow there.
 
@@ -440,6 +457,8 @@ def render():
 ## Exchange rates
 
 Convert between eight currencies with the day's rates from the free Frankfurter API.
+
+<Shot id="plugins/example-exchange-rates" alt="The Exchange rates plugin asking for permission to use the internet." />
 
 The rates load when the panel opens, and again when the user picks a currency. Any failure, including the internet not being allowed yet, lands in `failed`.
 
@@ -525,6 +544,8 @@ def render():
 ## Tap the dot
 
 A 20-second game: press the dot as many times as you can. The best score is kept.
+
+<Shot id="plugins/example-tap-the-dot" alt="The Tap the dot plugin during a round." />
 
 Canvas coordinates are your own units, here 300 by 200, scaled to the panel. `on_tap` gets `x` and `y` in the same units.
 

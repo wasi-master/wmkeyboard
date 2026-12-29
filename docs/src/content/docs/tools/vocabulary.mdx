@@ -12,8 +12,8 @@ import Shot from '@components/Shot.astro';
 
 The **Vocabulary** tool teaches you words while you type. Install a pack (the Word Smart and Barron's GRE lists come first), and when you type a plain word that one of the pack's words says better, a chip on the suggestion strip offers it: **hate → abhor**. Tap the chip for the word's card: its meaning, how to say it, where it comes from, and the words around it. Hold the chip to swap the word in. The same packs feed flashcards, in the keyboard and in the app, and a word of the day.
 
-<PhoneFrame caption="The card for abhor: pronunciation, senses, synonyms and antonyms, the word family, and where the word came from.">
-  <Shot id="tools/vocabulary-card" alt="The card for abhor: pronunciation, senses, synonyms and antonyms, the word family, and where the word came from." />
+<PhoneFrame caption="The card for abhor: pronunciation, senses, synonyms and antonyms.">
+  <Shot id="tools/vocabulary-card" alt="The card for abhor: pronunciation, senses, synonyms and antonyms." />
 </PhoneFrame>
 
 ## Getting a pack
@@ -21,6 +21,8 @@ The **Vocabulary** tool teaches you words while you type. Install a pack (the Wo
 Vocabulary is one of the [Extensions](/reference/settings/extensions/): the tool, the packs, the word of the day and the nudges all go when the **Vocabulary** bundle is off, and come back with your progress kept.
 
 Open <SettingsPath path="Tools / Vocabulary / Vocabulary packs" /> and download a list: Word Smart 1 and 2, Barron's 333, 800 and 1100, Magoosh 1000, Kaplan 900, Powerscore 700, SparkNotes 1000, Manhattan Prep 1000 and GregMat 1100. Each pack is a study list turned into a small dictionary: for every word, the part of speech, pronunciation in American and British English, up to three senses with an example sentence and dated quotations, synonyms and antonyms, the word family, the etymology, and a mnemonic. Definitions come from Wiktionary, with WordNet filling any gaps.
+
+<Shot id="tools/vocabulary-packs" alt="The Vocabulary packs screen: the word lists to download, with the installed ones on top." />
 
 Packs also come from [add-on repositories](/addons/overview/) (type `vocabulary`), from a `.wmvocab.json` file opened in a file manager (gzipped or not), or from your own lists (see below). Several packs can be on at once; a word that appears in more than one shows every list it belongs to on its card.
 
@@ -46,6 +48,8 @@ Translations are separate, small downloads per pack and language. The languages 
 
 <SettingsPath path="Tools / Vocabulary / Browse words" /> lists every word across your installed packs, searched by word or definition. Chips filter it to one pack or to all of them, and to All, New, Learning or Learnt; tap a word for its card, and a check mark shows the ones you have learnt.
 
+<Shot id="tools/vocabulary-browse" alt="The Browse words screen, with chips for the packs and for how far along a word is." />
+
 ### Publishing your flashcards
 
 **Share with everyone** in a pack's **⋮** menu sends it to the [community repository](/addons/community/#sending-a-vocabulary-pack), where anyone can install it once a maintainer approves it. Every pack except the built-in downloads has it, an Anki, Quizlet or CSV import included. It opens a GitHub issue with the pack and its language filled in; a bot reads the pack the way the app does and counts its cards first. You need a GitHub account.
@@ -69,6 +73,8 @@ The chip appears once you have typed the whole word, stays through the space or 
 
 Nudges run last among the smart chips: a sum, a currency, "define hate", and a tool keyword all win over one.
 
+<Shot id="tools/vocabulary-nudge" alt="A chip on the strip that offers &quot;abhor&quot; after &quot;hate&quot; is typed." />
+
 A gloss in one of your languages nudges too: type ঘৃণা on a Bangla layout, or "ghrina" on the romanised one, and the chip offers *abhor*. A gloss of more than one word ("হেয় করা") is matched as a phrase.
 
 ## The card
@@ -77,15 +83,21 @@ The headword, its pronunciation and a speaker button come first, with the parts 
 
 Every section of the card can be shown in the keyboard and the app, in the app only, or not at all, under <SettingsPath path="Tools / Vocabulary / Card sections" />. The word family, the broader and narrower words, topics, etymology, origin chain, quotations from print, rhymes, hyphenation, forms, the Proto-Indo-European root, the Wikipedia link and when the word was first used are in the app only by default; the mnemonic and translations are everywhere.
 
+<Shot id="tools/vocabulary-word" alt="The page of the word &quot;abhor&quot; in the settings app, with its meanings, its examples and its word family." />
+
 ## Learning
 
 Mark a word **Learnt** from its card and it stops nudging. The **Review** tab (in the keyboard) and the Review screen (in the app) run flashcards over everything due today, plus new words up to the count set by <SettingsPath path="Tools / Vocabulary / New words a day" /> (10 by default): read the word, flip, grade yourself. The back of the card has the meaning in your language under the English one, unless <SettingsPath path="Tools / Vocabulary / Card sections" /> keeps translations off (in the keyboard, it takes translations shown there). Two schedulers are offered under <SettingsPath path="Tools / Vocabulary / Flashcards" />: five **Leitner boxes** with gaps of 1, 3, 7, 14 and 30 days, or **SM-2**, the rule Anki uses. Both write the same record, so switching keeps your progress. Once today's queue is done, or there was nothing due to start with, a **Study ahead** row lets you pull tomorrow's cards in early.
+
+<Shot id="tools/vocabulary-review" alt="The Review tab in the keyboard, with a flashcard and the button that shows its answer." />
 
 The **word of the day** is the same for everyone who has the same packs: the words are laid out in a fixed order and each day takes the next, so every word comes round once before any repeats, and a device that has learnt the day's word moves on to the next unlearnt one. It shows as a card on the settings home, with the word's meaning in your language under the English one when a translation is downloaded, and as a chip on the suggestion strip. The chip comes back in a few text fields spread over the day (how many is a setting) until you tap it or dismiss it. The card's **X** puts it away until the next word. Under <SettingsPath path="Tools / Vocabulary / Word of the day" /> you can turn either off, or have a new word every 12, 6 or 3 hours, or every hour.
 
 ## Your own lists
 
 <SettingsPath path="Tools / Vocabulary / My lists" /> shows every list you have made, each with its own switch, and a **New list** button. Name a new list to open its editor: type a word and the details fill in from an installed pack when one knows it, or from the network when you tap **Look up online**: Wiktionary's full entry (through kaikki.org, the same source the packs are built from), with the free dictionary API and Wiktionary's own definition endpoint as fallbacks when it is down. That order is the **Providers** list under <SettingsPath path="Tools / Vocabulary" />, a [provider list](/tools/providers/) you can reorder or switch sources off in. A look-up is one tap and a few kilobytes, so it is not held back by [Data saver](/privacy/data-saver/). **Add many words** takes a pasted list, one word per line. **Add to my list** on any card files the word into a list called *My words*, and the Dictionary panel has the same chip.
+
+<Shot id="tools/vocabulary-lists" alt="The My lists screen, with the button that starts a new list." />
 
 A note of terms and meanings can become a list too: with the [notes assistant](/tools/notes-assistant/#study-decks) on, **Make a study deck** on the note saves its `term: meaning` lines, tables and Q/A pairs as a list named after the note.
 
