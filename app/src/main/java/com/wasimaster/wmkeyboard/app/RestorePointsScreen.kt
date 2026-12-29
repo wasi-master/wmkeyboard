@@ -487,7 +487,7 @@ internal fun settingName(key: String): String =
 
 private const val VALUE_PREVIEW_CHARS = 40
 
-private fun valueText(context: Context, entry: SettingsBackup.Entry?): String {
+internal fun valueText(context: Context, entry: SettingsBackup.Entry?): String {
     val value = entry?.value ?: return context.getString(R.string.restore_value_default)
     return when (value) {
         is Boolean -> context.getString(if (value) R.string.restore_value_on else R.string.restore_value_off)

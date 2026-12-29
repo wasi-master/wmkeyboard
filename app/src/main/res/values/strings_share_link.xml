@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     A theme, a layout, snippets, an add-on or changed settings as a link:
+     making one, and opening one. See app/ShareLinkUi.kt.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- The dialog that offers a link or a file. The placeholder is the name of a theme or a layout. -->
+    <string name="share_link_title">Share <xliff:g id="name" example="Midnight">%1$s</xliff:g></string>
+    <string name="share_link_snippets_title">Share snippets</string>
+    <string name="share_link_copy_title">Copy link</string>
+    <string name="share_link_copy_subtitle">The link holds all of it, so nothing is uploaded</string>
+    <string name="share_link_no_pictures">The link holds the text. Pictures are left out, and a file keeps them</string>
+    <string name="share_link_making">Making the link</string>
+    <string name="share_link_too_long">Too big for a link. Save it as a file</string>
+    <string name="share_link_file_title">Save as a file</string>
+    <string name="share_link_file_subtitle">Everything in it, pictures too</string>
+    <string name="share_link_addon_subtitle">Opens this add-on in WM Keyboard</string>
+
+    <!-- Backup & restore: sending the changed settings. -->
+    <string name="share_settings_row_title">Copy settings as a link</string>
+    <string name="share_settings_row_subtitle">Send the settings you changed to another keyboard</string>
+    <string name="share_settings_title">Settings to share</string>
+    <string name="share_settings_intro">These are the settings you changed. Untick the ones to leave out. Passwords, API keys, learned words and your clipboard are never in the link.</string>
+    <string name="share_settings_none">You have not changed a setting that a link can hold.</string>
+    <!-- The placeholder is the number of ticked settings. -->
+    <plurals name="share_settings_count">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> setting</item>
+        <item quantity="other"><xliff:g id="count" example="12">%d</xliff:g> settings</item>
+    </plurals>
+    <string name="share_settings_too_long">Too many for one link. Untick some</string>
+
+    <!-- Opening a link that holds settings. -->
+    <string name="receive_settings_title">Settings from a link</string>
+    <string name="receive_settings_intro">Each line shows what you have now and what the link sets. Untick the ones to keep as they are. Nothing else changes.</string>
+    <string name="receive_settings_action">Apply</string>
+    <string name="receive_settings_nothing">You already have these settings.</string>
+    <plurals name="receive_settings_same">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> setting in the link is already the same here.</item>
+        <item quantity="other"><xliff:g id="count" example="4">%d</xliff:g> settings in the link are already the same here.</item>
+    </plurals>
+    <plurals name="receive_settings_skipped">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> setting in the link is not in this version of WM Keyboard, so it is left out.</item>
+        <item quantity="other"><xliff:g id="count" example="4">%d</xliff:g> settings in the link are not in this version of WM Keyboard, so they are left out.</item>
+    </plurals>
+    <plurals name="receive_settings_done">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> setting changed. Undo and restore points can take it back.</item>
+        <item quantity="other"><xliff:g id="count" example="12">%d</xliff:g> settings changed. Undo and restore points can take them back.</item>
+    </plurals>
+
+    <!-- Opening any link that holds something. -->
+    <string name="receive_link_opening">Opening the link</string>
+    <string name="receive_link_damaged">This link is not complete. Ask for it again, and copy all of it.</string>
+</resources>

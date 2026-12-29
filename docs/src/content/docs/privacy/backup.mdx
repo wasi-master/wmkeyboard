@@ -84,6 +84,43 @@ installed theme is in Themes, an installed icon pack is in Icon packs. See
 [Installing addons](/addons/installing/) for how that catalogue works.
 :::
 
+## Settings as a link
+
+New in 0.6.10. When you only want to give somebody your settings, or bring them
+to a second phone, a link will do. Tap **Copy settings as a link**, under
+**Files**.
+
+The list that opens holds the settings you changed from their defaults, grouped
+as in settings, with the value of each. Everything is ticked. Untick a setting,
+or a whole group, and it stays out. **Copy link** puts the link on the clipboard.
+Both phones already know every setting by a number, so the link only says which
+ones and what to: thirty switches take fewer than a hundred characters.
+
+Some things never go in:
+
+- passwords, API keys and anything you sign in with
+- server addresses, names, places and lists of your apps
+- learned words, notes, snippets, clipboard history, pictures and fonts
+- your own themes, layouts and buttons, which have links of their own
+
+A setting is only in the list after somebody checked that it says nothing
+personal. A setting added in a later version stays private until then.
+
+### Opening one
+
+The link opens a list again, this time with two values on each line: yours now,
+then the one from the link. Untick what you want to keep and tap **Apply**.
+Settings that aren't in the link stay as they are, and the ones that already
+match are only counted. Changed your mind? The whole change is one step in
+[Undo and restore points](/reference/settings/backup/#undo-and-restore-points).
+
+The two phones needn't run the same version. If the link has a setting your
+version doesn't, the list leaves it out and says so. More on that under
+[Older and newer versions](/reference/deep-links/#older-and-newer-versions).
+
+With the [app lock](/reference/settings/app-lock/) on, copying asks for it the way
+an export does, and opening a settings link asks if Backup & restore is locked.
+
 ## Importing a file
 
 <PhoneFrame side caption="The import confirmation, listing what a backup file contains before anything is applied.">

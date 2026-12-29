@@ -81,6 +81,11 @@ export function addonLink(address: string, id: string): string {
 	return `${SCHEME}://addon?repo=${encodeURIComponent(address.trim())}&id=${encodeURIComponent(id.trim())}`;
 }
 
+/** `wmkeyboard://share/<what>?d=<data>`: the thing itself. Only the app writes the data. */
+export function shareLink(what: string, data: string): string {
+	return `${SCHEME}://share/${what}?d=${data}`;
+}
+
 /** A link assembled by hand: any host, path and query. */
 export function customLink(host: string, path: string, query: [string, string][]): string {
 	const p = path.replace(/^\/+/, '');
@@ -139,7 +144,12 @@ export type Explanation =
 	| { kind: 'repo'; input: string; manifest: string }
 	| { kind: 'addon'; input: string; manifest: string; id: string }
 	| { kind: 'oauth' }
-	| { kind: 'pair'; name: string };
+	| { kind: 'pair'; name: string }
+	| { kind: 'share'; what: ShareKind; data: string };
+
+/** What a share link can hold: `ShareLink.Kind` in the app. */
+export const SHARE_KINDS = ['theme', 'layout', 'snippets', 'settings'] as const;
+export type ShareKind = (typeof SHARE_KINDS)[number];
 
 /** `SettingsRoutes.resolve`: the graph's spelling for a raw link path, or null. */
 export function resolveRoute(path: string): { route: string; pattern: string; label: string } | null {
@@ -317,8 +327,19 @@ export function explain(link: string): Explanation {
 		return { kind: 'pair', name };
 	}
 
+	// A theme, a layout, snippets or changed settings, packed into the link. The
+	// app unpacks it and shows it; nothing here can or needs to.
+	if (hostLower === 'share') {
+		const word = path.replace(/^\/+|\/+$/g, '').toLowerCase();
+		const what = SHARE_KINDS.find((k) => k === word);
+		if (!what) return { kind: 'nowhere', reason: `A shared link holds a theme, a layout, snippets or settings, not "${word}".` };
+		const data = (rawParam(query, 'd') ?? '').trim();
+		if (!data) return { kind: 'nowhere', reason: 'The end of this link is missing: what it shares comes after the #. Copy the whole link and try again.' };
+		return { kind: 'share', what, data };
+	}
+
 	return {
 		kind: 'invalid',
-		reason: `No part of the app listens for wmkeyboard://${host}. The hosts are settings, setting, addons, repo, addon and pair.`,
+		reason: `No part of the app listens for wmkeyboard://${host}. The hosts are settings, setting, addons, repo, addon, pair and share.`,
 	};
 }

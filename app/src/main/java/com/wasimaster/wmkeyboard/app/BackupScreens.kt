@@ -127,6 +127,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CloudQueue
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileDownload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileUpload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardAlt
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Link
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Group
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
@@ -1390,6 +1391,12 @@ internal fun BackupSettings(
         }
     }
 
+    // The changed settings as a link: the same lock as the export, since it
+    // takes the same things out of the app.
+    var sharingSettings by remember { mutableStateOf(false) }
+    if (sharingSettings) ShareSettingsDialog(repository) { sharingSettings = false }
+    val shareGuarded = rememberLockGuard(AppLockTargets["action_export_settings"]) { sharingSettings = true }
+
     BackupStatusCard(repository, settings) { message = it }
 
     LocationsGroup(repository, settings.watch { it.autoBackup }) { message = it }
@@ -1508,6 +1515,14 @@ internal fun BackupSettings(
                     onClick = exportGuarded,
                 )
             }
+        }
+        item {
+            WmRow(
+                title = stringResource(R.string.share_settings_row_title),
+                subtitle = stringResource(R.string.share_settings_row_subtitle),
+                icon = Icons.Outlined.Link,
+                onClick = shareGuarded,
+            )
         }
         // Nothing asked for a passphrase on the way to an export, and the
         // switch is on another page (#970): whether the file is protected is

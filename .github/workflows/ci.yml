@@ -271,6 +271,10 @@ jobs:
 
       - run: python3 scripts/check_icu_regexes.py
 
+      # The numbers settings links are written in: one that moved would change
+      # what every link already sent says.
+      - run: python3 scripts/setting_codes.py --check
+
       # Shares the runner, being as quick: that a pull of Play's translations
       # keeps the ones people wrote.
       - run: python3 tools/i18n/test_pull.py

@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.updates.MissingLink
+import com.wasimaster.wmkeyboard.app.updates.NewerLinkDialog
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.addons.AddonStore
@@ -149,6 +152,26 @@ internal fun ImportLinkFlow(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    // One of our own links that holds the thing itself: there is nothing to
+    // download, so it opens what is in it straight away.
+    val held = remember(shared) { ShareLink.find(shared) { ShortLinkCodes.table(context) } }
+    if (held != null) {
+        var newer by remember(shared) { mutableStateOf(held == ShareLink.Found.Newer) }
+        if (newer) {
+            NewerLinkDialog(MissingLink(since = "", row = false), settings, onClose)
+        } else if (held is ShareLink.Found.Here && held.shared.kind == ShareLink.Kind.SETTINGS) {
+            // Its list says what the settings are now, so it opens where the
+            // app lock is.
+            LaunchedEffect(held) {
+                val link = ShareLink.appLink(held.shared.kind.word, held.shared.data)
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link), context, MainActivity::class.java))
+                onClose()
+            }
+        } else if (held is ShareLink.Found.Here) {
+            SharedLinkDialog(held.shared, repository, onNewer = { newer = true }, onClose = onClose)
+        }
+        return
+    }
     val scope = rememberCoroutineScope()
     val store = remember { AddonStore.get(context) }
 

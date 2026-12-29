@@ -29,6 +29,7 @@ import java.net.URLEncoder
  * | `…/open/?repo=<url>&id=<addon>` | `wmkeyboard://addon?repo=<url>&id=<addon>` |
  * | `…/open/?addons` | `wmkeyboard://addons` |
  * | `…/II`, `…/o/II`, `…/open/II` | a short link; see [ShortLinks] |
+ * | `…/<code>#<data>` | a theme, a layout, snippets or settings; see [ShareLink] |
  *
  * This only rewrites; it grants nothing. What comes out is a `wmkeyboard://`
  * string that goes through [SettingsDeepLink] and [AddonDeepLink] exactly as a
@@ -80,7 +81,7 @@ object WebOpenLink {
         if (!path.equals(PATH, ignoreCase = true)) {
             val segments = ShortLinks.segments(uri.rawPath.orEmpty()) ?: return null
             val table = codes() ?: return null
-            return ShortLinks.decode(segments, uri.rawQuery.orEmpty(), table)
+            return ShortLinks.decode(segments, uri.rawQuery.orEmpty(), table, uri.rawFragment.orEmpty())
         }
         return longForm(text, uri)?.let { ShortLinks.Decoded.Link(it) }
     }

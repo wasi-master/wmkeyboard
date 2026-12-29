@@ -169,6 +169,25 @@ object LayoutFile {
     }
 
     /**
+     * [layout] for a link: what [encodeAsset] writes, on one line, and with the
+     * [icons] its keys wear. Every version reads it as a layout file.
+     */
+    fun encodeCompact(
+        layout: LayoutSpec,
+        appVersion: Int,
+        appVersionName: String,
+        icons: List<LayoutIcon> = emptyList(),
+    ): String =
+        compactJson.encodeToString(LayoutEnvelope(FORMAT, VERSION, appVersion, appVersionName, layout, icons))
+
+    private val compactJson by lazy {
+        Json(LayoutCodec.json) {
+            encodeDefaults = false
+            prettyPrint = false
+        }
+    }
+
+    /**
      * Parses [text], or returns null when it is not a layout file at all — the
      * one strict check in the import path.
      */

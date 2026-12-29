@@ -686,6 +686,18 @@ internal fun KeyLayoutsScreen(
         }
     }
 
+    // A layout's export button offers a link first, and the file behind it.
+    var sharing by remember { mutableStateOf<ShareOffer?>(null) }
+    sharing?.let { offer -> ShareLinkDialog(offer) { sharing = null } }
+    fun layoutOffer(layout: LayoutSpec) = ShareOffer(
+        kind = ShareLink.Kind.LAYOUT,
+        title = context.safeString(R.string.share_link_title, layout.name),
+        onFile = {
+            pendingExport = layout
+            exportLauncher.launch(LayoutFile.fileName(layout, System.currentTimeMillis()))
+        },
+    ) { ShareText.layout(context, layout) }
+
     // Every layout in use, in one file (#970), parked like [pendingExport].
     var pendingBundle by remember { mutableStateOf<List<LayoutSpec>?>(null) }
     val bundleLauncher = rememberLauncherForActivityResult(
@@ -968,8 +980,7 @@ internal fun KeyLayoutsScreen(
                         onToggle = { on -> toggle(layout.id, on) },
                         onEdit = { openEditor(layout.id) },
                         onExport = {
-                            pendingExport = layout
-                            exportLauncher.launch(LayoutFile.fileName(layout, System.currentTimeMillis()))
+                            sharing = layoutOffer(layout)
                         },
                         onDuplicate = { duplicateAndEdit(layout) },
                         onDelete = { confirmDelete = layout },
@@ -1003,8 +1014,7 @@ internal fun KeyLayoutsScreen(
                             onToggle = { on -> toggle(layout.id, on) },
                             onEdit = { openEditor(layout.id) },
                             onExport = {
-                                pendingExport = layout
-                                exportLauncher.launch(LayoutFile.fileName(layout, System.currentTimeMillis()))
+                                sharing = layoutOffer(layout)
                             },
                             onDuplicate = { duplicateAndEdit(layout) },
                             // An edited built-in is stored as an override under the same
@@ -1043,8 +1053,7 @@ internal fun KeyLayoutsScreen(
                         enabled = false,
                         onEdit = { openEditor(layout.id) },
                         onExport = {
-                            pendingExport = layout
-                            exportLauncher.launch(LayoutFile.fileName(layout, System.currentTimeMillis()))
+                            sharing = layoutOffer(layout)
                         },
                         onDuplicate = { duplicateAndEdit(layout) },
                         onDelete = { confirmDelete = layout },

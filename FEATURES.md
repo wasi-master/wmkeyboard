@@ -3884,6 +3884,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - One keyboard mode's row, by the mode's id — settings/mode_edit/mode_browser?setting=modes_symbol_sets_title (#323); the editor's rows are indexed on `modes` for search and carry `screenPattern` mode_edit/{modeId} for links, and the docs dump lists them once per built-in mode
   - Addon store deep links `RARE` — 3 targets: wmkeyboard://addons, ://repo?url=, ://addon?repo=&id= — browsable, so a README or a message can open one.
     - A link never installs anything and never adds a repository — It only navigates; the resulting screen shows the address and author and the user taps Install.
+    - Copy link on every add-on's page — the short form (`/o/<code>/<id>`), with codes of their own for the official and the community repository.
+  - Links that hold the thing itself `RARE` — a theme, a layout, snippets or changed settings packed after the `#` of a short link: no upload, no file, no expiry. ShareLink.kt, SettingsLink.kt.
+    - Changed settings only — one or two bytes a setting, from permanent numbers for settings and for their choices (`share/setting-codes.txt`, kept by `scripts/setting_codes.py`); opens as "yours → theirs" with a tick on each, and goes in as one undoable change.
+    - What can travel is an approved list — passwords, keys, addresses, names and app lists have no number, and a new setting is private until somebody gives it one.
+    - Works across versions — numbers and packing dictionaries are append-only; what an older app does not know is left out and counted, and a link it cannot read at all opens the "needs a newer version" dialog.
   - OAuth redirect activity `uncommon` — wmkeyboard://oauth catches the Dropbox and OneDrive sign-in codes; PKCE verifier never leaves the device.
   - File associations for the app's own export formats `RARE` — 10 compound extensions matched by pathPattern (never by MIME type, which would claim every .json), landing in a one-shot import activity rather than the settings app.
     - Extra .* variants per dot — pathPattern has no backtracking, so 'my.theme.wmtheme.json' needs its own alternative.

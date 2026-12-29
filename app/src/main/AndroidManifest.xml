@@ -595,6 +595,8 @@
                 <data android:scheme="wmkeyboard" android:host="ha-auth" />
                 <!-- SmartThings' sign-in, through the hosted /st/ page: SmartThingsAuth.REDIRECT_URI. -->
                 <data android:scheme="wmkeyboard" android:host="st-auth" />
+                <!-- A theme, a layout, snippets or settings inside the link itself: ShareLink. -->
+                <data android:scheme="wmkeyboard" android:host="share" />
             </intent-filter>
 
             <!--

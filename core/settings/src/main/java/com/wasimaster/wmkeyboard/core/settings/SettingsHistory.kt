@@ -586,7 +586,7 @@ class SettingsHistory internal constructor(
             return out
         }
 
-        private fun entryOf(name: String, value: Any): SettingsBackup.Entry? {
+        internal fun entryOf(name: String, value: Any): SettingsBackup.Entry? {
             val type = when (value) {
                 is Boolean -> "boolean"
                 is Int -> "int"

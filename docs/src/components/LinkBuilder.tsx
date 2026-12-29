@@ -22,7 +22,7 @@ import {
 	opaqueForm, repoLink, settingLink, settingsLink, type Explanation,
 } from '../lib/deep-links';
 import { resolveManifestUrl } from '../store/lib/resolve';
-import { LATEST_RELEASE, SINCE_AWARE, sinceOf, sinceParamFor, withSince } from '../lib/settings-since';
+import { LATEST_RELEASE, SHARE_SINCE, SINCE_AWARE, sinceOf, sinceParamFor, withSince } from '../lib/settings-since';
 import { SITE_URL } from '../site.mjs';
 import { shortUrl, type CodeTable } from '../lib/short-links';
 import './link-builder.css';
@@ -236,6 +236,9 @@ function Explain({ link }: { link: string }) {
  */
 function SinceView({ x }: { x: Explanation }) {
 	const since = sinceOf(x);
+	if (x.kind === 'share') {
+		return <p class={since?.released ? 'lb-explain' : 'lb-explain lb-warn'}>Needs WM Keyboard {SHARE_SINCE} or newer.</p>;
+	}
 	if (!since || (x.kind !== 'settings' && x.kind !== 'setting')) return null;
 	const param = sinceParamFor(since.version);
 	const older = param
@@ -261,6 +264,8 @@ function SinceView({ x }: { x: Explanation }) {
 function midSentence(label: string): string {
 	return label.replace(/^(The|One|A|That) /, (m) => m.toLowerCase());
 }
+
+const SHARED_THING = { theme: 'a theme', layout: 'a layout', snippets: 'snippets', settings: 'changed settings' };
 
 function ExplainView({ x }: { x: Explanation }) {
 	switch (x.kind) {
@@ -301,6 +306,13 @@ function ExplainView({ x }: { x: Explanation }) {
 				<p class="lb-explain lb-ok">
 					Opens the page of the addon <code>{x.id}</code> in the repository at <code>{x.manifest}</code>. Nothing installs until
 					you press Install.
+				</p>
+			);
+		case 'share':
+			return (
+				<p class="lb-explain lb-ok">
+					Holds {SHARED_THING[x.what]} itself, packed into the link. The app unpacks it, shows it and asks before it keeps
+					anything. Only the app can make one.
 				</p>
 			);
 		case 'oauth':

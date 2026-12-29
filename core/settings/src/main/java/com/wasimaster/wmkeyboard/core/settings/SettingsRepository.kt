@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -213,6 +214,7 @@ import com.wasimaster.wmkeyboard.core.ui.TextFitting
 import com.wasimaster.wmkeyboard.core.util.runCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.trySendBlocking
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -25004,6 +25006,38 @@ class SettingsRepository(private val context: Context) {
      */
     suspend fun importForeignSettings(entries: List<SettingsBackup.Entry>): ImportResult =
         if (entries.isEmpty()) ImportResult.Applied(0, 0) else mergeVerified(entries, 0)
+
+    /**
+     * The stored settings [wanted] names that make a difference: what a link to
+     * this keyboard's settings has to say (see [SettingsLink]). A setting is
+     * often stored at its default, because somebody turned it on and off again
+     * or an older version wrote it, and those are left out.
+     *
+     * A setting makes a difference when it changes the defaults on its own, or
+     * when leaving it out of everything stored does. The second is for the
+     * ones that are only read while another is set.
+     */
+    suspend fun changedSettings(wanted: (String) -> Boolean): List<SettingsBackup.Entry> =
+        withContext(Dispatchers.Default) {
+            val stored = context.dataStore.data.first()
+            val nothing = mapPreferences(emptyPreferences())
+            val everything = mapPreferences(stored)
+            stored.asMap().mapNotNull { (key, value) ->
+                val entry = SettingsHistory.entryOf(key.name, value)?.takeIf { wanted(key.name) }
+                    ?: return@mapNotNull null
+                ensureActive()
+                val alone = mutablePreferencesOf().also { it.put(entry) }
+                val without = stored.toMutablePreferences().also { it.minusAssign(key) }
+                entry.takeIf { mapPreferences(alone) != nothing || mapPreferences(without) != everything }
+            }
+        }
+
+    /** What is stored now for each of [names]. One that is missing is at its default. */
+    suspend fun storedSettings(names: Set<String>): Map<String, SettingsBackup.Entry> =
+        context.dataStore.data.first().asMap().entries
+            .filter { it.key.name in names }
+            .mapNotNull { SettingsHistory.entryOf(it.key.name, it.value) }
+            .associateBy { it.name }
 
     private suspend fun mergeVerified(entries: List<SettingsBackup.Entry>, skipped: Int): ImportResult {
         val snapshot = context.dataStore.data.first()

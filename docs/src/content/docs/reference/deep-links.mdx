@@ -482,6 +482,10 @@ characters after the site's name.
 | `https://wmkeyboard.app/o/Ch/en_US` | The English (US) language page |
 | `https://wmkeyboard.app/o/CC/blockland` | The Blockland addon in the official repository |
 
+An addon's page in the app has a **Copy link** row that copies this address.
+The official and the [community](/addons/community/) repository each have a code
+of their own, and an addon from anywhere else carries its repository's address.
+
 A code always starts with a capital letter, and capitals and small letters are
 different characters in it: `II` and `Ii` are two different links. The same
 code also works after `/o/` and after `/open/`, so `https://wmkeyboard.app/o/II`
@@ -503,6 +507,51 @@ The [link builder](/reference/link-builder/) shows every link's short form, the
 settings chips on this site copy and scan it, and the app copies it from a row
 (see above). Pasted into a chat, a short link to a setting previews with the
 setting's name.
+
+## Links that hold the thing itself
+
+New in 0.6.10, a theme, a layout, a set of snippets or the settings you changed
+can be a link too. There is no file and no upload: the link is a short code,
+then `#`, then the thing itself packed into letters. A browser keeps everything
+after a `#` to itself, so this site never receives it, and the link works for as
+long as somebody has it.
+
+| Copy it from | The link holds |
+|---|---|
+| The export button on a theme's card | The theme, all its looks included when the gallery is grouped |
+| **Export** in a layout's ⋮ menu | The layout, with your own icons on its keys |
+| **Export** on Text expansion, or on snippets you picked | The snippets and their folders, without pictures |
+| <SettingsPath path="Data / Backup & restore / Copy settings as a link" /> | The settings you changed and left ticked |
+
+Opening one shows what is in it, and nothing is kept until you say so. A theme,
+a layout or snippets open the same dialog a file does. Settings open a list with
+your value and the link's side by side; see
+[Settings as a link](/privacy/backup/#settings-as-a-link).
+
+The app makes no link longer than 4,000 characters, since chat apps cut longer
+messages. A theme without pictures or a layout is well under that. A theme with
+a photo is not, and the app offers the file instead.
+
+You can also hand the app a message with such a link in it: share the message to
+**Import from a link**, or paste it on the [Add-ons screen](/addons/from-a-link/).
+
+### Older and newer versions
+
+These links are written to be read by whatever version the other person has.
+
+- **Settings go by number.** Every setting that can travel has a permanent
+  number, and so has every choice, such as a theme or a gesture. Numbers are only
+  ever added at the end of the list. A setting that leaves the app keeps its
+  number, so an old link never turns into something else.
+- **A newer link on an older app** opens what that version knows. Settings it
+  doesn't have yet are left out, and the list says how many.
+- **An older link on a newer app** opens as it did. Themes, layouts and snippets
+  are read by the same code that reads files from old versions.
+- **A link the app can't read at all**, because a later version packs it in a new
+  way, opens the "needs a newer version" prompt. Versions before 0.6.10 open this
+  site in the browser instead, and the page names the version to get.
+- **A link that lost its end** on the way says that it isn't complete. A check
+  number inside catches it, so half a theme is never imported.
 
 Like settings links, these are reachable from the web: the manifest declares
 a browsable `VIEW` filter for the `addons`, `repo`, and `addon` hosts, so

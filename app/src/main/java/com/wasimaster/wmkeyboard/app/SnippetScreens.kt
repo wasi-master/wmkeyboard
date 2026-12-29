@@ -837,10 +837,14 @@ internal fun SnippetSettings(
         )
     }
 
+    var sharing by remember { mutableStateOf<ShareOffer?>(null) }
+    sharing?.let { offer -> ShareLinkDialog(offer) { sharing = null } }
+
     if (exportTarget) {
         SnippetSourceDialog(
             title = R.string.expander_export_target_title,
             options = listOf(
+                R.string.expander_target_link to R.string.expander_target_link_body,
                 R.string.expander_target_native to R.string.expander_target_native_body,
                 R.string.expander_target_espanso to R.string.expander_target_espanso_body,
                 R.string.expander_target_package to R.string.expander_target_package_body,
@@ -851,10 +855,13 @@ internal fun SnippetSettings(
             onPick = { index ->
                 exportTarget = false
                 when (index) {
-                    0 -> exportLauncher.launch(SnippetFile.fileName())
-                    1 -> espansoExportLauncher.launch(EspansoWriter.FILE_NAME)
-                    2 -> packagePrompt = true
-                    3 -> textExportLauncher.launch(SnippetText.FILE_NAME)
+                    0 -> sharing = snippetOffer(context, snippets, folders) {
+                        exportLauncher.launch(SnippetFile.fileName())
+                    }
+                    1 -> exportLauncher.launch(SnippetFile.fileName())
+                    2 -> espansoExportLauncher.launch(EspansoWriter.FILE_NAME)
+                    3 -> packagePrompt = true
+                    4 -> textExportLauncher.launch(SnippetText.FILE_NAME)
                     else -> publishing = true
                 }
             },
@@ -1194,6 +1201,20 @@ private fun SnippetSourceDialog(
         },
     )
 }
+
+/** [snippets] to share as a link, or through [onFile] as a file. */
+private fun snippetOffer(
+    context: android.content.Context,
+    snippets: List<Snippet>,
+    folders: List<SnippetFolder>,
+    onFile: () -> Unit,
+) = ShareOffer(
+    kind = ShareLink.Kind.SNIPPETS,
+    title = context.getString(R.string.share_link_snippets_title),
+    picturesLeftOut = snippets.any { it.image != null },
+    onFile = onFile,
+) { ShareText.snippets(snippets, folders) }
+
 /** Asks for an address to fetch a snippet file from. */
 @Composable
 private fun SnippetUrlDialog(busy: Boolean, onDismiss: () -> Unit, onFetch: (String) -> Unit) {
@@ -1481,6 +1502,8 @@ private fun SnippetGroup(
             ).show()
         }
     }
+    var sharing by remember { mutableStateOf<ShareOffer?>(null) }
+    sharing?.let { offer -> ShareLinkDialog(offer) { sharing = null } }
     androidx.activity.compose.BackHandler(enabled = picking) { pickedIds = emptySet() }
     if (picking) {
         RegisterDock {
@@ -1490,8 +1513,11 @@ private fun SnippetGroup(
                 onClear = { pickedIds = emptySet() },
                 onSelectAll = { pickedIds = snippets.mapTo(HashSet()) { it.id } },
                 onExport = {
-                    pendingExport = livePicked
-                    exportLauncher.launch(SnippetFile.fileName())
+                    val picked = livePicked
+                    sharing = snippetOffer(context, picked, folders) {
+                        pendingExport = picked
+                        exportLauncher.launch(SnippetFile.fileName())
+                    }
                 },
                 onDelete = onDeleteMany?.let { delete ->
                     {

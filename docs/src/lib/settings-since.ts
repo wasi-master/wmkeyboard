@@ -34,6 +34,9 @@ const modes = (data.modes ?? {}) as Record<string, string>;
  */
 export const MODE_ROWS_SINCE: string = data.modeRows ?? SINCE_FLOOR;
 
+/** The first release that opens a theme, layout, snippets or settings out of the link itself (ShareLink.kt). */
+export const SHARE_SINCE = '0.6.10';
+
 const MODE_EDIT = 'mode_edit/{modeId}';
 
 /** Numeric, part by part, the way `AppVersion.compare` in the app does it. */
@@ -61,8 +64,8 @@ export interface Since {
 const knows = (map: Record<string, string>, key: string | undefined) => !key || Object.prototype.hasOwnProperty.call(map, key);
 
 /**
- * The version a settings link needs, or null for a link that is not a
- * settings link.
+ * The version a settings link or a shared one needs, or null for any other
+ * link.
  *
  * The link's own `since=` counts only for a screen, row or mode the data does
  * not list yet. The app bundles this same table and dates a copied row from
@@ -86,6 +89,8 @@ export function sinceOf(x: Explanation): Since | null {
 		);
 	} else if (x.kind === 'setting') {
 		version = newest(settings[x.setting], knows(settings, x.setting) ? undefined : x.since);
+	} else if (x.kind === 'share') {
+		version = SHARE_SINCE;
 	} else {
 		return null;
 	}

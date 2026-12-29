@@ -8,7 +8,8 @@
  * a setting unfurls as that setting rather than as "Open in WM Keyboard".
  *
  * Only codes that stand alone get a page: a screen or a row whose route takes
- * no argument, and the add-ons list. A code with arguments after it
+ * no argument, the add-ons list, and the kinds that carry a theme, a layout,
+ * snippets or settings after the #. A code with arguments after it
  * (/o/Ch/en_US) is served the /open/ page by public/_redirects, which reads it
  * from the code list in the browser. So are /o/II and /open/II, which redirect
  * here.
@@ -32,6 +33,13 @@ export function getStaticPaths() {
 	const screenTitle = new Map<string, Row>();
 	for (const row of index) if (row.screen && !screenTitle.has(row.route)) screenTitle.set(row.route, row);
 
+	/** What a chat shows for a link that holds the thing itself. */
+	const SHARED: Record<string, { title: string; description: string }> = {
+		theme: { title: 'A theme for WM Keyboard', description: 'Open it on an Android phone to see the theme and keep it.' },
+		layout: { title: 'A layout for WM Keyboard', description: 'Open it on an Android phone to see the keyboard layout and add it.' },
+		snippets: { title: 'Snippets for WM Keyboard', description: 'Open it on an Android phone to see the snippets and add them.' },
+		settings: { title: 'Settings for WM Keyboard', description: 'Open it on an Android phone to compare the settings with your own and pick which to use.' },
+	};
 	const where = (screens: string[], title: string) => [...screens, title].join(' › ');
 	const pages = [];
 	for (let i = 0; i < LINK_CODES.keys.length; i++) {
@@ -55,6 +63,9 @@ export function getStaticPaths() {
 		} else if (key === 'k addons') {
 			title = 'Add-ons';
 			description = 'Opens the add-ons in WM Keyboard: themes, layouts, dictionaries, fonts and more.';
+		} else if (kind === 'k' && route! in SHARED) {
+			// The data follows the #, so the page is the same for every one.
+			({ title, description } = SHARED[route!]!);
 		} else {
 			continue;
 		}

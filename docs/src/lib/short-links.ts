@@ -27,6 +27,11 @@
  *   k repo             the repository address without `https://`
  *   k addon            the addon id, then the repository address
  *   k official         the addon id, in the official repository
+ *   k community        the addon id, in the community repository
+ *   k theme, k layout, k snippets, k settings
+ *                      none: the thing itself follows the #, which a browser
+ *                      never sends. ShareLink.kt has its format; this site only
+ *                      hands it on.
  *   k link             any wmkeyboard:// address without its scheme, query
  *                      included: the form every other link falls back to
  *
@@ -38,13 +43,16 @@
  * The app's half is ShortLinks.kt (app/src/main/java/.../app/). Change one,
  * change the other: ShortLinksTest checks the app against the examples here.
  */
-import { explain, SCHEME } from './deep-links';
+import { explain, SCHEME, shareLink } from './deep-links';
 
 /** The host short links are made on: the shortest one the site has. */
 export const SHORT_SITE = 'https://wmkeyboard.app';
 
 /** The official addon repository, as the app's AddonStore.SEED_URL spells it. */
 export const OFFICIAL_REPO = 'https://github.com/wasi-master/wmkeyboard-addon-repository';
+
+/** Where people's own themes and layouts are published, as AddonStore.COMMUNITY_URL spells it. */
+export const COMMUNITY_REPO = 'https://github.com/wasi-master/wmkeyboard-community-addons';
 
 const FIRST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const REST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -150,9 +158,10 @@ function repoAddress(segments: string[]): string | null {
 /**
  * The `wmkeyboard://` address [segments] name, `{ newer: true }` for a code
  * past the end of [table] (made by a newer list than this one), or null for
- * anything else. [query] is the short link's own, without `?`.
+ * anything else. [query] is the short link's own, without `?`, and [fragment]
+ * what follows its `#`.
  */
-export function decodeShort(segments: string[], query: string, table: CodeTable): Decoded | null {
+export function decodeShort(segments: string[], query: string, table: CodeTable, fragment = ''): Decoded | null {
 	const position = positionOf(segments[0] ?? '');
 	if (position === null) return null;
 	if (position >= table.keys.length) return { newer: true };
@@ -186,6 +195,15 @@ export function decodeShort(segments: string[], query: string, table: CodeTable)
 			const id = args.length === 1 ? decodePart(args[0]!) : null;
 			return id ? { link: addon(OFFICIAL_REPO, id) } : null;
 		}
+		case 'community': {
+			const id = args.length === 1 ? decodePart(args[0]!) : null;
+			return id ? { link: addon(COMMUNITY_REPO, id) } : null;
+		}
+		case 'theme':
+		case 'layout':
+		case 'snippets':
+		case 'settings':
+			return args.length === 0 ? { link: shareLink(first, fragment) } : null;
 		case 'link':
 			return args.length ? { link: `${SCHEME}://${args.join('/')}${query ? `?${query}` : ''}` } : null;
 	}
@@ -249,10 +267,16 @@ export function encodeShort(link: string, table: CodeTable): string | null {
 		case 'addon': {
 			const id = encodeURIComponent(x.id);
 			if (x.input.trim().replace(/\/+$/, '') === OFFICIAL_REPO) made = withArgs(code('k official'), [id]);
+			else if (x.input.trim().replace(/\/+$/, '') === COMMUNITY_REPO) made = withArgs(code('k community'), [id]);
 			else {
 				const parts = repoSegments(x.input);
 				made = parts ? withArgs(code('k addon'), [id, parts]) : null;
 			}
+			break;
+		}
+		case 'share': {
+			const c = code(`k ${x.what}`);
+			made = c && x.data ? `${c}#${x.data}` : null;
 			break;
 		}
 		case 'invalid':

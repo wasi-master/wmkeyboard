@@ -274,6 +274,9 @@ class MainActivity : FragmentActivity() {
         /** Saved-state key of an unanswered [PairLinkDialog][com.wasimaster.wmkeyboard.app.kdeconnect.PairLinkDialog]. */
         private const val STATE_PENDING_PAIR = "pending_pair"
 
+        /** Saved-state key of a share link whose dialog is still open; see [pendingShare]. */
+        private const val STATE_PENDING_SHARE = "pending_share"
+
         /** Saved-state key of the release notes being open. */
         private const val STATE_RELEASE_NOTES = "release_notes"
     }
@@ -317,6 +320,12 @@ class MainActivity : FragmentActivity() {
      * pairs: any page or app can open one, naming any address (#702).
      */
     private val pendingPair = MutableStateFlow<String?>(null)
+
+    /**
+     * A link holding a theme, a layout, snippets or settings, until the dialog
+     * that shows what is in it is closed. Nothing is kept before a tap there.
+     */
+    private val pendingShare = MutableStateFlow<String?>(null)
 
     /** Whether the installed version's release notes are open; see [EXTRA_SHOW_RELEASE_NOTES]. */
     private val showReleaseNotes = MutableStateFlow(false)
@@ -382,6 +391,7 @@ class MainActivity : FragmentActivity() {
         // stays closed.
         missingLink.value = if (savedInstanceState != null) MissingLink.restore(savedInstanceState) else nav?.missing
         if (savedInstanceState != null) pendingPair.value = savedInstanceState.getString(STATE_PENDING_PAIR)
+        if (savedInstanceState != null) pendingShare.value = savedInstanceState.getString(STATE_PENDING_SHARE)
         // Same rule as the link dialog: a rotation brings it back only if it
         // was still open.
         showReleaseNotes.value = if (savedInstanceState != null) {
@@ -484,6 +494,8 @@ class MainActivity : FragmentActivity() {
                     val pairState by pendingPair.collectAsStateWithLifecycle()
                     val pairLink = pairState
                     val pairCode = pairLink?.let { com.wasimaster.wmkeyboard.core.kdeconnect.KdePairCode.parse(it) }
+                    val shareState by pendingShare.collectAsStateWithLifecycle()
+                    val shared = remember(shareState) { ShareLink.parse(shareState) }
                     val releaseNotes by showReleaseNotes.collectAsStateWithLifecycle()
                     if (releaseNotes) {
                         // Asked for by a tap on "Updated to", so it goes first;
@@ -499,6 +511,16 @@ class MainActivity : FragmentActivity() {
                                 pairByLink(pairLink)
                             },
                             onDismiss = { pendingPair.value = null },
+                        )
+                    } else if (shared != null) {
+                        SharedLinkDialog(
+                            shared,
+                            repository,
+                            onNewer = {
+                                pendingShare.value = null
+                                missingLink.value = MissingLink(since = "", row = false)
+                            },
+                            onClose = { pendingShare.value = null },
                         )
                     } else if (link != null) {
                         // Holds the update offer itself, so the ordinary
@@ -531,6 +553,7 @@ class MainActivity : FragmentActivity() {
         super.onSaveInstanceState(outState)
         missingLink.value?.save(outState)
         pendingPair.value?.let { outState.putString(STATE_PENDING_PAIR, it) }
+        pendingShare.value?.let { outState.putString(STATE_PENDING_SHARE, it) }
         outState.putBoolean(STATE_RELEASE_NOTES, showReleaseNotes.value)
     }
 
@@ -591,6 +614,14 @@ class MainActivity : FragmentActivity() {
             pendingPair.value = link
             return PendingNav(route = com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub.DEVICES_ROUTE)
         }
+        // A theme, a layout, snippets or settings inside the link itself: shown
+        // over whatever is open. A kind this build has no name for is a later
+        // version's, which the dialog then looks for.
+        if (ShareLink.parse(link) != null) {
+            pendingShare.value = link
+            return PendingNav()
+        }
+        if (ShareLink.isNewerKind(link)) return PendingNav(missing = MissingLink(since = "", row = false))
         // Home Assistant's browser sign-in coming back with its code: checked
         // against the state saved when Sign in was pressed, exchanged for
         // tokens, and the tool page shows the result.

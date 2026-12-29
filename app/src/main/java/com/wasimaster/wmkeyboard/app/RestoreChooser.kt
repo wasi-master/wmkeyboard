@@ -315,7 +315,7 @@ private fun RestoreChoiceList(
     }
 }
 
-private fun tickState(on: Int, of: Int): ToggleableState = when (on) {
+internal fun tickState(on: Int, of: Int): ToggleableState = when (on) {
     0 -> ToggleableState.Off
     of -> ToggleableState.On
     else -> ToggleableState.Indeterminate
@@ -470,7 +470,7 @@ private fun shelfTitle(context: Context, group: SelectiveRestore.Group): String 
 }
 
 /** The home screen's own names where a group is one of its pages. */
-private fun settingGroupTitle(group: SettingGroup): Int = when (group) {
+internal fun settingGroupTitle(group: SettingGroup): Int = when (group) {
     SettingGroup.TYPING -> R.string.home_typing_title
     SettingGroup.KEYPRESS -> R.string.home_keypress_title
     SettingGroup.LANGUAGES -> R.string.home_languages_title

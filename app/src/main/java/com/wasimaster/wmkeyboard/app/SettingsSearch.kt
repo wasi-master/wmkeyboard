@@ -3352,6 +3352,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         backupHub(R.string.backup_auto_dest_icloud, R.string.backup_auto_dest_icloud_desc),
         backupHub(R.string.backup_auto_dest_proton, R.string.backup_auto_dest_proton_desc),
         backupHub(R.string.backup_files_export_title, R.string.backup_files_export_subtitle),
+        backupHub(R.string.share_settings_row_title, R.string.share_settings_row_subtitle),
         backupHub(R.string.backup_files_import_title, R.string.backup_files_import_subtitle),
         backupHub(R.string.backup_foreign_import_title, R.string.backup_foreign_import_subtitle),
         backupAuto(R.string.backup_auto_enabled_title, R.string.backup_auto_enabled_subtitle),

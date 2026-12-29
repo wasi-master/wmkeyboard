@@ -45,6 +45,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Extension
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Gavel
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.GraphicEq
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryMusic
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Link
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mood
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MoreVert
@@ -1885,6 +1886,7 @@ internal fun AddonDetailScreen(
         AddonPreviewSection(manifestUrl, entry)
     }
 
+    val webLink = remember(manifestUrl, entry.id) { addonWebLink(context, manifestUrl, entry.id) }
     SettingsGroup(stringResource(R.string.addon_details_section_title)) {
         item {
             // The host is the security-relevant fact — a repository can call
@@ -1921,6 +1923,7 @@ internal fun AddonDetailScreen(
         if (entry.hasLicense) {
             item { LicenseRow(manifestUrl, entry) }
         }
+        if (webLink != null) item { CopyAddonLinkRow(webLink) }
     }
 
     val minAppVersion = entry.minAppVersion
@@ -2179,6 +2182,10 @@ private fun InstalledAddonDetail(
         }
     }
 
+    // The page of a localized addon is the whole addon's, whichever language is installed.
+    val webLink = remember(key, record.manifestUrl) {
+        addonWebLink(context, record.manifestUrl, key.substringAfterLast('/').substringBefore(AddonLocalization.SEPARATOR))
+    }
     SettingsGroup(stringResource(R.string.addon_details_section_title)) {
         item {
             DetailRow(
@@ -2192,6 +2199,7 @@ private fun InstalledAddonDetail(
                 record.repoName,
             )
         }
+        if (webLink != null) item { CopyAddonLinkRow(webLink) }
     }
     StateBanner(stringResource(R.string.addon_detail_offline_body))
 
@@ -2624,6 +2632,18 @@ private fun DetailRow(label: String, value: String) {
     WmRow(
         title = label,
         subtitle = value,
+    )
+}
+
+/** Copies [link], the add-on's own web address. */
+@Composable
+private fun CopyAddonLinkRow(link: String) {
+    val context = LocalContext.current
+    WmRow(
+        title = stringResource(R.string.share_link_copy_title),
+        subtitle = stringResource(R.string.share_link_addon_subtitle),
+        icon = Icons.Outlined.Link,
+        onClick = { copyShareLink(context, link) },
     )
 }
 

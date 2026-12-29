@@ -1918,7 +1918,7 @@ fun ThemesScreen(
             onDismiss = { asking = null },
         )
     }
-    fun export(theme: ThemeSpec, shownId: String) {
+    fun exportFile(theme: ThemeSpec, shownId: String) {
         scope.launch {
             val now = settings.value
             val worn = if (now.autoTheme.enabled) now.effectiveThemeId(now.autoDarkSlotNow()) else now.keyboardThemeId
@@ -1929,6 +1929,17 @@ fun ThemesScreen(
             }
             if (setup == null) saveExport(theme, shownId, null) else asking = Triple(theme, shownId, setup)
         }
+    }
+    // The export button offers a link first, and the file behind it.
+    var sharing by remember { mutableStateOf<ShareOffer?>(null) }
+    sharing?.let { offer -> ShareLinkDialog(offer) { sharing = null } }
+    fun export(theme: ThemeSpec, shownId: String) {
+        val name = if (theme.variants.isEmpty()) themeName(context, theme) else themeFamilyName(context, theme)
+        sharing = ShareOffer(
+            kind = ShareLink.Kind.THEME,
+            title = context.safeString(R.string.share_link_title, name),
+            onFile = { exportFile(theme, shownId) },
+        ) { ShareText.theme(repository, theme, shownId) }
     }
     fun duplicateAndEdit(base: ThemeSpec) {
         scope.launch {

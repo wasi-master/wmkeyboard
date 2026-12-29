@@ -430,6 +430,8 @@ Two things stay outside the layout. While you are typing into the emoji, GIF, st
 
 ## Layout files and sharing
 
+**Export** in a layout's ⋮ menu asks for a link or a file. **Copy link**, new in 0.6.10, packs the layout into a web address, icons of your own included. Whoever opens it sees what it is and chooses whether to add it. See [Links that hold the thing itself](/reference/deep-links/#links-that-hold-the-thing-itself).
+
 A layout exports as a `.wmlayout.json` file: the same envelope format every shipped asset layout already uses internally, tagged `"format": "wmkeyboard-layout"`. Export and duplicate are in the ⋮ menu on every row of the layout gallery, both for your own layouts and the built-in ones.
 
 **Export layouts in use**, under **Import a layout** on Layout & size, puts every layout that is on and every one of your own, secondary layouts included, in one `.wmlayouts.json` file, tagged `"format": "wmkeyboard-layouts"`, named like `Layouts-20261027-1405.wmlayouts.json`. **Import a layout** reads it back: the dialog lists the layouts inside and adds them all, beside any you already have. **Import a layout** also takes several files in one pick, layouts and files of several layouts alike, and lists everything they hold in that same dialog; the names of any files it could not read are said in a message after it.

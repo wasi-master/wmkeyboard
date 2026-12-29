@@ -173,7 +173,7 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 		</div>
 
 		<p class="op-foot">
-			A link only opens a screen. It never changes a setting, adds a repository or installs anything.{' '}
+			A link never changes a setting, adds a repository or installs anything on its own. You choose in the app.{' '}
 			<a href="/reference/deep-links/">What links can point at</a>
 		</p>
 	</div>
@@ -186,7 +186,7 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 </script>
 
 <script>
-	import { explain, settingsLink, settingLink, repoLink, addonLink, addonsLink } from '../lib/deep-links';
+	import { explain, settingsLink, settingLink, repoLink, addonLink, addonsLink, type ShareKind } from '../lib/deep-links';
 	import { sinceOf, sinceLabel, withSince } from '../lib/settings-since';
 	import { decodeShort, shortSegments, shortUrl } from '../lib/short-links';
 	import { describeManifestUrl } from '../store/lib/resolve';
@@ -218,12 +218,16 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 	 */
 	async function requestedLink(): Promise<string> {
 		shortFailure = null;
+		const segments = shortSegments(location.pathname);
+		// A theme, a layout, snippets or settings: what follows the # is the thing
+		// itself, not an address, so the code in the path is read before it.
+		const shared = await sharedLink(segments);
+		if (shared) return shared;
 		const hash = decodeURIComponent(location.hash.slice(1)).trim();
 		if (hash) return hash;
 		// A prerendered code page knows its address already. It is only trusted
 		// on its own path: a host that matched the path to the file without
 		// regard to case would otherwise open /II's target for /Ii.
-		const segments = shortSegments(location.pathname);
 		if (card.dataset.link && segments?.length === 1 && segments[0] === card.dataset.code) return card.dataset.link;
 		if (segments) {
 			const { LINK_CODES } = await import('../lib/link-codes');
@@ -252,6 +256,14 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 		return '';
 	}
 
+	/** The wmkeyboard://share/ address of a short link whose data follows its `#`, or null for any other path. */
+	async function sharedLink(segments: string[] | null): Promise<string | null> {
+		if (segments?.length !== 1) return null;
+		const { LINK_CODES } = await import('../lib/link-codes');
+		const decoded = decodeShort(segments, '', LINK_CODES, location.hash.slice(1).trim());
+		return decoded && 'link' in decoded && decoded.link.startsWith('wmkeyboard://share/') ? decoded.link : null;
+	}
+
 	/* ---------- naming what a link opens ---------- */
 
 	interface SettingRow {
@@ -275,6 +287,14 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 		/** Filled in from the settings index afterwards, when a row can be named properly. */
 		settingName?: string;
 	}
+
+	/** What each kind of shared link says it holds. The data stays in the browser, so this is all the page knows. */
+	const SHARED: Record<ShareKind, { title: string; detail: string }> = {
+		theme: { title: 'A theme', detail: 'You see it first and choose whether to keep it.' },
+		layout: { title: 'A keyboard layout', detail: 'You see it first and choose whether to add it.' },
+		snippets: { title: 'Snippets', detail: 'You see how many there are and choose whether to add them.' },
+		settings: { title: 'Keyboard settings', detail: 'You see each one beside your own and tick what to change.' },
+	};
 
 	function headlineFor(x: ReturnType<typeof explain>): Headline {
 		switch (x.kind) {
@@ -312,6 +332,12 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 					kicker: 'Pairs WM Keyboard with a computer',
 					title: x.name || 'A computer with WM Keyboard',
 					detail: 'The phone and the computer pair over KDE Connect and keep the same settings and words. Both must be on the same network.',
+				};
+			case 'share':
+				return {
+					kicker: 'Shared from WM Keyboard',
+					title: SHARED[x.what].title,
+					detail: SHARED[x.what].detail,
 				};
 			case 'nowhere':
 				return { kicker: 'Nothing to open', title: 'This link goes nowhere', detail: x.reason };
@@ -502,6 +528,9 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 					.then((QR) => {
 						// A third address may have arrived while the library loaded.
 						if (token !== runToken) return;
+						// A shared theme can run to thousands of characters, and a
+						// code that dense cannot be read off a screen.
+						if (here.length > 700) throw new Error('too long to scan');
 						return QR.toCanvas(canvas, here, {
 							margin: 1,
 							width: 200,
@@ -512,7 +541,8 @@ const head: { tag: 'meta'; attrs: Record<string, string> }[] = [
 					.catch(() => {
 						// The address is still readable without a code to scan.
 						canvas.hidden = true;
-						qrFallback.textContent = here;
+						qrFallback.textContent =
+							x.kind === 'share' ? 'This link is too long for a QR code. Send it to your phone and open it there.' : here;
 						qrFallback.hidden = false;
 					});
 			}

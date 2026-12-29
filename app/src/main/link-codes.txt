@@ -8,7 +8,8 @@
 #
 #   r <route>            a screen; {arg} segments follow the code
 #   s <route> <name>     one row on a screen, by its title's resource name
-#   k <kind>             addons, repo, addon, official, link (see short-links.ts)
+#   k <kind>             addons, repo, addon, official, link, community, theme,
+#                        layout, snippets, settings (see short-links.ts)
 #   -                    retired
 r home
 r languages
@@ -2569,3 +2570,8 @@ s tool/CURRENCY tooldetail_currency_own_rates_title
 s sticker_packs import_sticker_folder_title
 s rows rows_app_room_needed_title
 s themes theme_key_borders_title
+k community
+k theme
+k layout
+k snippets
+k settings

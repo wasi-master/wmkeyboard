@@ -180,6 +180,8 @@
     <string name="expander_source_url_body">Paste a link to an Espanso package or match file.</string>
 
     <string name="expander_export_target_title">Export snippets as</string>
+    <string name="expander_target_link">A link</string>
+    <string name="expander_target_link_body">For a few snippets. The link holds them, so nothing is uploaded.</string>
     <string name="expander_target_native">A WM Keyboard file</string>
     <string name="expander_target_native_body">Keeps everything, including folders and which snippets ask first.</string>
     <string name="expander_target_espanso">An Espanso match file</string>

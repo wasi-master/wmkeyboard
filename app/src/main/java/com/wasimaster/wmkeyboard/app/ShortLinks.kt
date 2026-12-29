@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.addons.AddonRepoCodec
 import com.wasimaster.wmkeyboard.core.addons.AddonStore
 import com.wasimaster.wmkeyboard.core.util.StartedActivities
 import java.net.URLDecoder
@@ -23,6 +24,7 @@ import java.net.URLEncoder
  * | `…/o/Ch/en_US` | `wmkeyboard://settings/language/en_US`: the route's `{arg}`s follow the code |
  * | `…/o/CC/blockland` | that addon in the official repository |
  * | `…/o/CD/pair?h=…` | `wmkeyboard://pair?h=…`: any address, carried whole |
+ * | `…/<theme code>#AQm3…` | `wmkeyboard://share/theme?d=AQm3…`: the thing itself; see [ShareLink] |
  *
  * The capital letter is what lets a code sit straight after the host: the
  * manifest claims every path that starts with one, and the site has no page
@@ -47,6 +49,9 @@ object ShortLinks {
 
     /** The official addon repository, for the `k official` kind. */
     private const val OFFICIAL_REPO = AddonStore.SEED_URL
+
+    /** The community repository, for the `k community` kind. */
+    private const val COMMUNITY_REPO = AddonStore.COMMUNITY_URL
 
     /** What a short link names. */
     sealed interface Decoded {
@@ -118,9 +123,10 @@ object ShortLinks {
     /**
      * The address [segments] name, [Decoded.Newer] for a code past the end of
      * [table], or null for anything else. [query] is the short link's own,
-     * without `?`; only the `k link` kind reads it.
+     * without `?`; only the `k link` kind reads it. [fragment] is what follows
+     * the `#`, which only the kinds that carry their data there read.
      */
-    fun decode(segments: List<String>, query: String, table: ShortLinkTable): Decoded? {
+    fun decode(segments: List<String>, query: String, table: ShortLinkTable, fragment: String = ""): Decoded? {
         val position = positionOf(segments.firstOrNull() ?: return null) ?: return null
         if (position >= table.keys.size) return Decoded.Newer
         val parts = table.keys[position].split(' ')
@@ -152,6 +158,9 @@ object ShortLinks {
                 "official" -> args.singleOrNull()?.let(::decodePart)?.takeIf { it.isNotEmpty() }
                     ?.let { Decoded.Link(addonLink(OFFICIAL_REPO, it)) }
 
+                "community" -> args.singleOrNull()?.let(::decodePart)?.takeIf { it.isNotEmpty() }
+                    ?.let { Decoded.Link(addonLink(COMMUNITY_REPO, it)) }
+
                 "link" -> if (args.isEmpty()) {
                     null
                 } else {
@@ -159,7 +168,10 @@ object ShortLinks {
                     Decoded.Link("${SettingsDeepLink.SCHEME}://${args.joinToString("/")}$tail")
                 }
 
-                else -> null
+                // The thing itself, after the '#'. Without any it is a link
+                // that lost its end on the way, which the dialog says.
+                else -> first?.takeIf { args.isEmpty() && ShareLink.Kind.entries.any { kind -> kind.word == it } }
+                    ?.let { Decoded.Link(ShareLink.appLink(it, fragment)) }
             }
 
             // "-": a retired code, which opens nothing.
@@ -169,8 +181,8 @@ object ShortLinks {
 
     /**
      * The part after the host of [link]'s short form (`II`, `o/Ch/en_US`), or
-     * null when [table] has no code for it. Settings links only, which is all
-     * the app copies; the documentation site writes every other kind.
+     * null when [table] has no code for it. Settings links only; see
+     * [encodeAddon] and [ShareLink.webLink] for the others the app copies.
      */
     fun encode(link: String, table: ShortLinkTable): String? {
         val scheme = "${SettingsDeepLink.SCHEME}://"
@@ -196,6 +208,24 @@ object ShortLinks {
         val filled = route.split('/')
         val args = pattern.split('/').withIndex().filter { it.value.startsWith("{") }.map { filled[it.index] }
         return if (args.isEmpty()) codeFor(at) else "o/${codeFor(at)}/${args.joinToString("/")}"
+    }
+
+    /**
+     * The part after the host of the link to add-on [id] in [repository], which
+     * is the address the user added or a seed. Null when [table] is too old to
+     * have the kind, or the repository is not at an https address.
+     */
+    fun encodeAddon(repository: String, id: String, table: ShortLinkTable): String? {
+        val address = repository.trim().trimEnd('/')
+        val name = encode(id)
+        fun coded(kind: String, rest: String) = table.index["k $kind"]?.let { "o/${codeFor(it)}/$rest" }
+        val home = AddonRepoCodec.resolveManifestUrl(address) ?: return null
+        when (home) {
+            AddonRepoCodec.resolveManifestUrl(OFFICIAL_REPO) -> coded("official", name)?.let { return it }
+            AddonRepoCodec.resolveManifestUrl(COMMUNITY_REPO) -> coded("community", name)?.let { return it }
+        }
+        val bare = address.substringAfter("://")
+        return coded("addon", "$name/" + bare.split('/').joinToString("/", transform = ::encode))
     }
 
     private val NAME = Regex("[a-z][a-z0-9_]{0,127}")

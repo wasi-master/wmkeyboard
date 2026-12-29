@@ -21,7 +21,8 @@
  *
  *   r home and the home list's own screens   1-character codes
  *   r <pattern>      every screen SettingsRoutes.all lists without an {arg}
- *   k <kind>         addons, repo, addon, official, link
+ *   k <kind>         addons, repo, addon, official, link; later community and
+ *                    the kinds whose data follows the #
  *   r <pattern>      the screens that take an argument
  *   r <route>        every screen the settings index names, arguments filled
  *   s <route> <name> every row a <SettingsPath> chip in the docs links to
@@ -53,11 +54,12 @@ const HEADER = `# Short-link codes. https://wmkeyboard.app/<code> opens the Nth 
 #
 #   r <route>            a screen; {arg} segments follow the code
 #   s <route> <name>     one row on a screen, by its title's resource name
-#   k <kind>             addons, repo, addon, official, link (see short-links.ts)
+#   k <kind>             addons, repo, addon, official, link, community, theme,
+#                        layout, snippets, settings (see short-links.ts)
 #   -                    retired
 `;
 
-const KINDS = ['addons', 'repo', 'addon', 'official', 'link'];
+const KINDS = ['addons', 'repo', 'addon', 'official', 'link', 'community', 'theme', 'layout', 'snippets', 'settings'];
 
 function kotlinStringList(source, name) {
 	const start = source.indexOf(`val ${name}: List<String> = listOf(`);
@@ -108,7 +110,7 @@ function targets() {
 	return out;
 }
 
-const KEY = /^(r [^ ]+|s [^ ]+ [a-z][a-z0-9_]{0,127}|k (addons|repo|addon|official|link)|-)$/;
+const KEY = /^(r [^ ]+|s [^ ]+ [a-z][a-z0-9_]{0,127}|k (addons|repo|addon|official|link|community|theme|layout|snippets|settings)|-)$/;
 
 const path = join(root, LIST);
 let existing = [];

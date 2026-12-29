@@ -135,6 +135,13 @@ object SnippetFile {
         prettyPrint = true
     }
 
+    private val compactJson by lazy {
+        Json(json) {
+            encodeDefaults = false
+            prettyPrint = false
+        }
+    }
+
     fun fileName(): String = "snippets.$FILE_EXTENSION"
 
     /**
@@ -147,6 +154,9 @@ object SnippetFile {
      *
      * [images] are the picture files' bytes by [Snippet.image] name; only the
      * ones a written snippet uses are kept, up to [MAX_IMAGES_BYTES].
+     *
+     * [compact] is the same file on one line and without the fields left at
+     * their defaults, for a link.
      */
     @OptIn(ExperimentalEncodingApi::class)
     fun encode(
@@ -155,8 +165,9 @@ object SnippetFile {
         appVersionName: String,
         folders: List<SnippetFolder> = emptyList(),
         images: Map<String, ByteArray> = emptyMap(),
+        compact: Boolean = false,
     ): String =
-        json.encodeToString(
+        (if (compact) compactJson else json).encodeToString(
             SnippetEnvelope(
                 format = FORMAT,
                 version = VERSION,

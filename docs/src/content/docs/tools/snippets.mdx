@@ -385,11 +385,13 @@ Import takes two more formats that nothing exports to:
 
 Both show the same confirm dialog as an Espanso file, with a folder name to put the snippets in.
 
-**Export** writes every current snippet to a `.wmsnippets.json` file (see [file formats](/reference/file-formats/)), along with the folders they're filed in. A folder with nothing in it isn't written, so exporting doesn't carry empty shelves along. **Import** always adds alongside what's already there rather than replacing it, so importing the same file twice leaves you with two copies. The file's folders come back as new folders of the same name, and a snippet that was in none stays in none.
+**A link**, the first choice under **Export** and new in 0.6.10, packs your snippets into a web address you can paste in a chat. It suits a handful: press and hold a snippet, tick a few more, then press the upload icon in the bar and pick **Copy link**. The folders come along and pictures don't. If the snippets don't fit in a link, the dialog offers the file. See [Links that hold the thing itself](/reference/deep-links/#links-that-hold-the-thing-itself).
+
+**A WM Keyboard file** writes every current snippet to a `.wmsnippets.json` file (see [file formats](/reference/file-formats/)), along with the folders they're filed in. A folder with nothing in it isn't written, so exporting doesn't carry empty shelves along. **Import** always adds alongside what's already there rather than replacing it, so importing the same file twice leaves you with two copies. The file's folders come back as new folders of the same name, and a snippet that was in none stays in none.
 
 <Shot id="tools/snippets-export" alt="The question that Export starts with: which format to write the snippets in." />
 
-**A text file** is the fourth choice under **Export** and the fifth under **Import**: every snippet as `=== trigger ===` blocks in one `.txt`, the same text [Edit all as text](#edit-all-as-text) shows. A text file can't hold a picture, so picture snippets keep only the picture's file name. Importing one from another phone brings those in as their words, or leaves out the ones that have none, and says how many. A block with a mistake in it is skipped and named by its line.
+**A text file** is the fifth choice under **Export** and the fifth under **Import**: every snippet as `=== trigger ===` blocks in one `.txt`, the same text [Edit all as text](#edit-all-as-text) shows. A text file can't hold a picture, so picture snippets keep only the picture's file name. Importing one from another phone brings those in as their words, or leaves out the ones that have none, and says how many. A block with a mistake in it is skipped and named by its line.
 
 The last choice under **Export**, **Share with everyone**, sends one folder of snippets, or all of them, to the [community repository](/addons/community/) for anyone to install. It asks which folder, and reminds you to check there's nothing personal in them first.
 

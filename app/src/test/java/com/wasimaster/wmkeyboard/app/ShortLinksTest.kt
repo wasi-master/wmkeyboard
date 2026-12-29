@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
+import com.wasimaster.wmkeyboard.core.addons.AddonRepoCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -60,6 +61,14 @@ class ShortLinksTest {
                 "wmkeyboard://addon?repo=https%3A%2F%2Fgithub.com%2Fwasi-master%2Fwmkeyboard-addon-repository&id=blockland",
             "o/CB/my%20pack/codeberg.org/x/y" to "wmkeyboard://addon?repo=https%3A%2F%2Fcodeberg.org%2Fx%2Fy&id=my%20pack",
             "o/CD/pair?h=192.168.1.4&p=1716&t=abc" to "wmkeyboard://pair?h=192.168.1.4&p=1716&t=abc",
+            "o/ANl/my%20theme" to
+                "wmkeyboard://addon?repo=https%3A%2F%2Fgithub.com%2Fwasi-master%2Fwmkeyboard-community-addons&id=my%20theme",
+            "ANm#AQID_-" to "wmkeyboard://share/theme?d=AQID_-",
+            "ANn#AQID_-" to "wmkeyboard://share/layout?d=AQID_-",
+            "ANo#AQID_-" to "wmkeyboard://share/snippets?d=AQID_-",
+            "ANp#AQID_-" to "wmkeyboard://share/settings?d=AQID_-",
+            // Cut off at the hash: still opens, and the dialog says what is wrong.
+            "ANm" to "wmkeyboard://share/theme?d=",
         )
         for ((path, app) in expected) assertEquals(path, app, link("$site/$path"))
     }
@@ -101,7 +110,9 @@ class ShortLinksTest {
     @Test
     fun `every code in the list is a target the app can name`() {
         val name = Regex("[a-z][a-z0-9_]{0,127}")
-        val kinds = setOf("addons", "repo", "addon", "official", "link")
+        val kinds = setOf(
+            "addons", "repo", "addon", "official", "link", "community", "theme", "layout", "snippets", "settings",
+        )
         val seen = HashSet<String>()
         for (key in table.keys) {
             if (key == "-") continue
@@ -131,6 +142,27 @@ class ShortLinksTest {
             ShortLinks.encode("wmkeyboard://settings/mode_edit/mode_browser?setting=modes_use_title&since=0.5.12", table),
         )
         assertEquals("Mr", ShortLinks.encode("wmkeyboard://setting/typing_autocorrect_title?since=0.6.1", table))
+    }
+
+    @Test
+    fun `an add-on's link opens the page it was copied from`() {
+        val official = "https://github.com/wasi-master/wmkeyboard-addon-repository"
+        val community = "https://github.com/wasi-master/wmkeyboard-community-addons"
+        val sent = listOf(
+            Triple(official, "blockland", "o/CC/blockland"),
+            Triple(community, "my theme", "o/ANl/my%20theme"),
+            Triple("https://codeberg.org/x/y", "my pack", "o/CB/my%20pack/codeberg.org/x/y"),
+        )
+        for ((repository, id, path) in sent) {
+            assertEquals(path, ShortLinks.encodeAddon(repository, id, table))
+            // The app holds the address of the manifest, not the one that was typed.
+            val manifest = AddonRepoCodec.resolveManifestUrl(repository)!!
+            val copied = ShortLinks.encodeAddon(manifest, id, table)!!
+            assertEquals(
+                AddonDeepLink.routeFor(link("$site/$path")),
+                AddonDeepLink.routeFor(link("$site/$copied")),
+            )
+        }
     }
 
     @Test
