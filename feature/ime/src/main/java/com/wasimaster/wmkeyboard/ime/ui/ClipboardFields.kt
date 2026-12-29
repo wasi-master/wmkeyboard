@@ -199,6 +199,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.expiresAt
 import com.wasimaster.wmkeyboard.core.clipboard.orderKey
 import com.wasimaster.wmkeyboard.core.clipboard.shelfAmong
 import com.wasimaster.wmkeyboard.core.clipboard.shownName
+import com.wasimaster.wmkeyboard.core.clipboard.takesCaption
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
 import com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut
 import com.wasimaster.wmkeyboard.core.settings.ClipHoldAction
@@ -505,7 +506,7 @@ internal object ClipTrail {
  * while it is open.
  */
 private object ClipChangeWatch {
-    var seen: Map<Long, Triple<Long?, List<String>, String>>? = null
+    var seen: Map<Long, List<Any?>>? = null
 }
 
 /** Each card's last drawn height by clip, so a deleted clip's place keeps its size (#1354). */
@@ -1359,7 +1360,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     // during a search is where the history goes when the search closes.
     val changes = ClipChangeWatch
     LaunchedEffect(state.clipboardItems) {
-        val now = state.clipboardItems.associate { it.id to Triple(it.editedAt, it.tags, it.name) }
+        val now = state.clipboardItems.associate { it.id to listOf(it.editedAt, it.tags, it.name, it.caption) }
         val before = changes.seen
         changes.seen = now
         if (before == null) return@LaunchedEffect
@@ -4328,8 +4329,12 @@ private fun ClipHoldPopup(
         onSendSticker = if (image) {
             { callbacks.onSticker(item); onDismiss() }
         } else null,
-        onEdit = if (item.clipEditable) {
+        onEdit = if (item.clipEditable || item.takesCaption) {
             { onDismiss(); callbacks.actions.onEdit(item) }
+        } else null,
+        // A caption longer than the lines a card gives it (#612).
+        onExpand = if (item.takesCaption && item.caption.isNotEmpty() && hold.picked == null) {
+            { onDismiss(); callbacks.actions.onExpand(item, !item.expanded) }
         } else null,
         onOpenLink = if (link) {
             { onDismiss(); callbacks.actions.onOpenLink(item) }
@@ -4999,7 +5004,7 @@ private fun ClipActions(item: ClipItem, hold: ClipHold, callbacks: ClipboardFiel
 private fun clipShortcut(item: ClipItem, hold: ClipHold): Boolean = clipViewShortcut(item, hold) || when (hold.shortcut) {
     ClipCardShortcut.EDITED_MARK -> item.editedAt != null
     ClipCardShortcut.NONE -> false
-    ClipCardShortcut.EDIT -> item.clipEditable && hold.picked == null
+    ClipCardShortcut.EDIT -> (item.clipEditable || item.takesCaption) && hold.picked == null
     ClipCardShortcut.SELECT -> hold.picked == null && !item.isNote
     ClipCardShortcut.QR -> clipQrable(item) && hold.picked == null
 }
@@ -5012,7 +5017,7 @@ private fun clipShortcutUnpicked(item: ClipItem, hold: ClipHold): Boolean =
     (hold.imageView && item.kind == ClipKind.IMAGE) || when (hold.shortcut) {
         ClipCardShortcut.EDITED_MARK -> item.editedAt != null
         ClipCardShortcut.NONE -> false
-        ClipCardShortcut.EDIT -> item.clipEditable
+        ClipCardShortcut.EDIT -> item.clipEditable || item.takesCaption
         ClipCardShortcut.SELECT -> !item.isNote
         ClipCardShortcut.QR -> clipQrable(item)
     }
@@ -5036,7 +5041,10 @@ private fun ClipShortcutButton(item: ClipItem, hold: ClipHold, callbacks: Clipbo
         return
     }
     when (hold.shortcut) {
-        ClipCardShortcut.EDIT -> ClipShortcutGlyph(Icons.Outlined.Edit, stringResource(R.string.ime_clip_edit)) {
+        ClipCardShortcut.EDIT -> ClipShortcutGlyph(
+            Icons.Outlined.Edit,
+            stringResource(if (item.takesCaption) R.string.ime_clip_caption else R.string.ime_clip_edit),
+        ) {
             callbacks.actions.onEdit(item)
         }
         ClipCardShortcut.SELECT -> ClipShortcutGlyph(Icons.Outlined.Checklist, stringResource(R.string.ime_clip_select)) {
@@ -5210,14 +5218,14 @@ private fun ClipCard(
 }
 
 /**
- * The lines [item]'s card or row shows: [lines], the preview setting's, or
- * its whole text when the user asked for that from its hold popup (#612).
+ * The lines [item]'s card or row shows of its text or its caption: [lines],
+ * the preview setting's, or its whole text when the user asked for that from its hold popup (#612).
  * Whole still means up to [CLIP_PREVIEW_CHAR_CAP] characters, cut before
  * layout as every preview is; the hold popup reads on past that. Not for a
  * secret's text, which is masked whatever the clip asks.
  */
 private fun clipShownLines(item: ClipItem, lines: Int): Int =
-    if (item.expanded && item.kind.isTextual && !item.sensitive) Int.MAX_VALUE else lines
+    if (item.expanded && (item.takesCaption || !item.sensitive)) Int.MAX_VALUE else lines
 
 /** The source app's icon, small, at the head of a card's or a row's footer (#970). */
 @Composable
@@ -5434,7 +5442,9 @@ private fun ClipRow(
             ) { ClipBody(item, maxLines = lines, hold = hold) }
             Column(modifier = Modifier.weight(1f)) {
                 ClipNameText(item, Modifier.padding(bottom = 2.dp))
-                Text(
+                ClipCaptionText(item, lines, hold)
+                // The picture says what it is; a caption takes the word's place.
+                if (item.caption.isEmpty()) Text(
                     stringResource(
                         if (item.kind == ClipKind.IMAGE) R.string.ime_clip_type_image else R.string.ime_clip_type_video,
                     ),
@@ -5488,6 +5498,9 @@ private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
     if (face == null) {
         ClipNameText(item, Modifier.padding(bottom = gap))
         ClipBody(item, maxLines = clipShownLines(item, lines), hold = hold)
+        // A picture's card insets half what a text clip's does, so the caption makes up the rest.
+        val side = if (item.kind == ClipKind.IMAGE || item.kind == ClipKind.VIDEO) 5.dp else 0.dp
+        ClipCaptionText(item, lines, hold, Modifier.padding(start = side, end = side, top = 5.dp))
         return
     }
     val body = remember(item, face) { item.copy(text = face.body) }
@@ -5497,6 +5510,25 @@ private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
         }
         ClipBody(body, maxLines = clipShownLines(item, lines), hold = hold)
     }
+}
+
+/**
+ * What the user wrote under [item], a picture or a file (#612), set as a text
+ * clip's words are and cut to the same [lines]; nothing without a caption.
+ */
+@Composable
+private fun ClipCaptionText(item: ClipItem, lines: Int, hold: ClipHold, modifier: Modifier = Modifier) {
+    if (item.caption.isEmpty()) return
+    val shown = clipShownLines(item, lines)
+    Text(
+        text = remember(item.caption, shown) { clipPreviewText(item.caption, shown) },
+        maxLines = shown,
+        overflow = TextOverflow.Ellipsis,
+        fontSize = 13.sp,
+        lineHeight = hold.lineHeight,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -5731,12 +5763,13 @@ internal fun ClipEditDialog(
         PanelFocusTarget(panel = PanelMode.CLIPBOARD, region = region, count = 0, columns = 1, onActivate = {})
     }
     // The other editor for this clip (#612), at the end of the box: tags for
-    // any clip, and its text unless it has none, or a secret's.
+    // any clip, and its text, or a picture's caption, but not a secret's text.
     val clip = state.clipboardItems.firstOrNull { it.id == edit.id }
     // None beside a name, which is one line and done.
-    val switchable = clip != null && !edit.name && (!edit.tags || clip.clipEditable)
-    // Saving an empty list takes the tags off (#612), and an empty name the
-    // name; an empty clip is never saved.
+    val switchable = clip != null && !edit.name && (!edit.tags || clip.clipEditable || clip.takesCaption)
+    val captioned = edit.caption || clip?.takesCaption == true
+    // Saving an empty list takes the tags off (#612), and an empty name or
+    // caption the name or the caption; an empty clip is never saved.
     val savable = !edit.text || edit.draft.isNotBlank()
     // Cancel, Save and that button, for a physical keyboard, whose Enter is a line break here.
     PanelFocusTarget(
@@ -5777,6 +5810,7 @@ internal fun ClipEditDialog(
                                 when {
                                     edit.tags -> R.string.ime_clip_tags_title
                                     edit.name -> R.string.ime_clip_name_title
+                                    edit.caption -> R.string.ime_clip_caption
                                     edit.fresh -> R.string.ime_clip_new_title
                                     else -> R.string.ime_clip_edit_title
                                 },
@@ -5831,6 +5865,7 @@ internal fun ClipEditDialog(
                                 when {
                                     edit.tags -> R.string.ime_clip_tags_placeholder
                                     edit.name -> R.string.ime_clip_name_placeholder
+                                    edit.caption -> R.string.ime_clip_caption_placeholder
                                     else -> R.string.ime_clip_edit_placeholder
                                 },
                             ),
@@ -5852,7 +5887,11 @@ internal fun ClipEditDialog(
                     }
                     if (switchable) {
                         val name = stringResource(
-                            if (edit.tags) R.string.ime_clip_edit_save_and_edit_desc else R.string.ime_clip_edit_save_and_tags_desc,
+                            when {
+                                !edit.tags -> R.string.ime_clip_edit_save_and_tags_desc
+                                captioned -> R.string.ime_clip_edit_save_and_caption_desc
+                                else -> R.string.ime_clip_edit_save_and_edit_desc
+                            },
                         )
                         IconHint(name) {
                             IconButton(
@@ -6287,6 +6326,7 @@ private fun ClipReorderRow(
             Text(
                 text = when {
                     item.sensitive -> "•".repeat(8)
+                    item.caption.isNotEmpty() -> remember(item.caption) { clipPreviewText(item.caption, 2).replace('\n', ' ') }
                     item.kind == ClipKind.IMAGE -> stringResource(R.string.ime_clip_type_image)
                     item.kind == ClipKind.VIDEO -> stringResource(R.string.ime_clip_type_video)
                     item.kind.isUriBacked -> item.fileName.orEmpty().ifBlank { item.text }

@@ -1180,6 +1180,10 @@
     <string name="ime_clip_name_title">Name this clip</string>
     <string name="ime_clip_name_placeholder">A name for this clip. Save it empty to have none.</string>
     <string name="ime_clip_name_desc">Clip named %1$s</string>
+    <!-- Text the user writes under a picture, video or file in the clipboard: the hold popup's button, the editor's title, and the button that saves the tags and opens it. -->
+    <string name="ime_clip_caption">Caption</string>
+    <string name="ime_clip_caption_placeholder">Text to show under this clip. Save it empty to have none.</string>
+    <string name="ime_clip_edit_save_and_caption_desc">Save and edit the caption</string>
     <!-- The hold popup's action and the clip shortcut button that open the QR code tool on a text clip (#766). -->
     <string name="ime_clip_qr">QR code</string>
     <!-- Clipboard hold menu: search for the clip's text with the web search tool, or on Wikipedia. -->

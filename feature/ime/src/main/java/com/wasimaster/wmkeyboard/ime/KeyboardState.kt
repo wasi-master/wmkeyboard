@@ -3312,14 +3312,24 @@ data class ClipEdit(
      * search: [id] is no clip's, and saving adds the draft pinned.
      */
     val fresh: Boolean = false,
+    /**
+     * The editor is on the caption of a clip with no text (#612), such as a
+     * picture. It takes line breaks as a text does, and saving it empty takes
+     * the caption off.
+     */
+    val caption: Boolean = false,
 ) {
     /** The editor is on the clip's text, which is never saved blank and takes line breaks. */
-    val text: Boolean get() = !tags && !name
+    val text: Boolean get() = !tags && !name && !caption
+
+    /** One line, so Enter saves it: the tags or the name. */
+    val oneLine: Boolean get() = tags || name
 
     /** Whether saving would change anything. Blank never saves a text. */
     val canSave: Boolean get() = when {
         tags -> draft.trim().trimEnd(',').trim() != original
         name -> parseClipName(draft) != original
+        caption -> draft.trim() != original
         else -> draft.isNotBlank() && draft.trim() != original
     }
 

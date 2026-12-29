@@ -177,6 +177,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.ClipboardStore
 import com.wasimaster.wmkeyboard.core.clipboard.CLIP_NAME_MAX_LENGTH
 import com.wasimaster.wmkeyboard.core.clipboard.capClipText
 import com.wasimaster.wmkeyboard.core.clipboard.clipEditable
+import com.wasimaster.wmkeyboard.core.clipboard.takesCaption
 import com.wasimaster.wmkeyboard.core.clipboard.shownName
 import com.wasimaster.wmkeyboard.core.settings.AddedEmoji
 import com.wasimaster.wmkeyboard.core.settings.AutoThemeTrigger
@@ -19586,7 +19587,7 @@ open class WMKeyboardService : InputMethodService() {
             // the editor's own button.
             // The tags editor is one list: Enter keeps it (#612).
             // So is a name.
-            CaptureTarget.CLIP_EDIT -> if (state.clipEdit?.text == false) onClipEditSave() else captureTyped("\n")
+            CaptureTarget.CLIP_EDIT -> if (state.clipEdit?.oneLine == true) onClipEditSave() else captureTyped("\n")
             // A line break is a fair thing to join clips with; the other two
             // boxes move on, and the last one combines (#612).
             CaptureTarget.CLIP_JOINER -> captureTyped("\n")
@@ -77569,9 +77570,9 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Opens a clip in the panel's editor, and the keys with it. Only text is
-     * editable: an image or a file has no words of its own to change. Nor is a
-     * masked secret — the panel never shows one's text (see
+     * Opens a clip in the panel's editor, and the keys with it. An image or a
+     * file has no words of its own to change, so the editor opens on its
+     * caption (#612). Not editable is a masked secret — the panel never shows one's text (see
      * `ClipSensitiveBody`), and an editor is a way to show it.
      *
      * Read back from the store rather than trusted from the card, because the
@@ -77582,15 +77583,17 @@ open class WMKeyboardService : InputMethodService() {
             onClipNoteEdit(item.noteId)
             return
         }
-        if (!isClipboardAccessible() || !item.clipEditable) return
+        if (!isClipboardAccessible() || !(item.clipEditable || item.takesCaption)) return
         val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
-        if (!current.clipEditable) return
+        val caption = current.takesCaption
+        if (!current.clipEditable && !caption) return
         vibrate()
         _uiState.update {
             it.copy(
                 clipEdit = ClipEdit(
                     id = current.id,
-                    original = current.text,
+                    original = if (caption) current.caption else current.text,
+                    caption = caption,
                     rich = current.kind == ClipKind.HTML,
                     // Back to this search when the editor closes (#612).
                     returnQuery = it.clipboardQuery.takeIf { _ -> it.clipboardSearchActive },
@@ -77735,8 +77738,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The button at the end of the editor's box (#612): saves, as Save does,
-     * and opens the clip's other editor, its tags from its text or the other
-     * way round. A search the first was opened from is still where the second
+     * and opens the clip's other editor, its tags from its text (or a
+     * picture's caption) or the other way round. A search the first was opened from is still where the second
      * goes back to: saving reopens it, and the second takes it from there.
      */
     fun onClipEditSwitch() {
@@ -77757,10 +77760,13 @@ open class WMKeyboardService : InputMethodService() {
     private fun saveClipEdit(): Long? {
         val edit = _uiState.value.clipEdit ?: return null
         if (!edit.text) {
-            val changed = if (edit.name) {
-                clipboardStore.setName(edit.id, edit.draft)
-            } else {
-                clipboardStore.setTags(edit.id, com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft))
+            // A caption keeps the room a text has, and is not stored cut either.
+            if (edit.caption && edit.canSave && clipTooLongToKeep(edit.draft)) return null
+            val changed = when {
+                edit.name -> clipboardStore.setName(edit.id, edit.draft)
+                edit.caption -> edit.canSave && clipboardStore.setCaption(edit.id, edit.draft)
+                else ->
+                    clipboardStore.setTags(edit.id, com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft))
             }
             if (changed) saveClipboardSoon()
             _uiState.update { backToClipSearch(it.copy(clipEdit = null, clipboardItems = clipboardStore.items()), edit.returnQuery) }

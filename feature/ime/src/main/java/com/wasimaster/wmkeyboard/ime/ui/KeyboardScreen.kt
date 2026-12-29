@@ -411,6 +411,7 @@ import com.wasimaster.wmkeyboard.ime.inAnotherLetterCore
 import com.wasimaster.wmkeyboard.ime.NoLetter
 import com.wasimaster.wmkeyboard.core.clipboard.clipPreviewText
 import com.wasimaster.wmkeyboard.core.clipboard.shownName
+import com.wasimaster.wmkeyboard.core.clipboard.takesCaption
 import com.wasimaster.wmkeyboard.ime.KeyFlickDirection
 import com.wasimaster.wmkeyboard.ime.keyFlick
 import com.wasimaster.wmkeyboard.ime.globeDragAction
@@ -589,6 +590,8 @@ import com.wasimaster.wmkeyboard.core.settings.customButtonById
 import com.wasimaster.wmkeyboard.core.settings.customButtonId
 import com.wasimaster.wmkeyboard.core.settings.ClipRecentChipsMax
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldLess
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalAlignTop
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Inventory2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Sell
@@ -41481,8 +41484,10 @@ internal fun ClipInfoPopup(
     onSendSticker: (() -> Unit)? = null,
     /** A picture clip's Share: Android's share sheet, which a tap used to open (#1178). */
     onShare: (() -> Unit)? = null,
-    /** Opens the clip in the panel's editor; null for a clip that has no text to edit. */
+    /** Opens the clip in the panel's editor, on a picture's or a file's caption (#612); null for a secret. */
     onEdit: (() -> Unit)? = null,
+    /** The whole caption on the clip's card, or its first lines again (#612); null without one. */
+    onExpand: (() -> Unit)? = null,
     /** Deletes the clip; null while a swipe does that instead (#344). */
     onDelete: (() -> Unit)? = null,
     /** Opens a bare-address clip in the browser; null for any other clip (#371). */
@@ -41593,6 +41598,16 @@ internal fun ClipInfoPopup(
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        // All of a caption (#612), however little of it the card shows.
+                        if (item.caption.isNotEmpty()) {
+                            Text(
+                                item.caption,
+                                fontSize = 14.sp,
+                                lineHeight = 19.sp,
+                                color = kb.popupText,
+                                modifier = Modifier.padding(end = 8.dp, bottom = 4.dp),
+                            )
+                        }
                         if (item.shownName.isNotEmpty()) {
                             ClipInfoRow(stringResource(R.string.ime_clip_name), item.shownName, kb.popupText)
                         }
@@ -41663,7 +41678,20 @@ internal fun ClipInfoPopup(
                                             ClipTextActionIcon(Icons.Outlined.ContentPaste, stringResource(R.string.ime_clip_paste_next), tint, it)
                                         }
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.EDIT -> onEdit?.let {
-                                            ClipTextActionIcon(Icons.Outlined.Edit, stringResource(R.string.ime_clip_edit), tint, it)
+                                            ClipTextActionIcon(
+                                                Icons.Outlined.Edit,
+                                                stringResource(if (item.takesCaption) R.string.ime_clip_caption else R.string.ime_clip_edit),
+                                                tint,
+                                                it,
+                                            )
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.EXPAND -> onExpand?.let {
+                                            ClipTextActionIcon(
+                                                if (item.expanded) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
+                                                stringResource(if (item.expanded) R.string.ime_clip_collapse else R.string.ime_clip_expand),
+                                                tint,
+                                                it,
+                                            )
                                         }
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.OPEN_LINK -> onOpenLink?.let {
                                             ClipTextActionIcon(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.ime_clip_open_link), tint, it)

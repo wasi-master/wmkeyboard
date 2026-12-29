@@ -176,6 +176,31 @@ class ClipboardStoreTest {
         assertEquals(0, store.search("home").size)
     }
 
+    @Test fun aCaptionGoesUnderAClipWithNoText() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val file = store.addUri("content://f/1", "a.pdf", "application/pdf", isDirectory = false, now = 1000)!!
+        val text = store.add("plain", now = 2000)!!
+        assertTrue(file.takesCaption)
+        assertFalse(text.takesCaption)
+        // Line breaks stay, and nothing else about the clip changes.
+        assertTrue(store.setCaption(file.id, " The signed copy\nfor the bank "))
+        assertFalse(store.setCaption(file.id, "The signed copy\nfor the bank"))
+        val captioned = store.items(now = 3000).first { it.id == file.id }
+        assertEquals(file.copy(caption = "The signed copy\nfor the bank"), captioned)
+        assertEquals(file.id, store.search("signed copy").single().id)
+        assertTrue(clipQueryMatcher("^the signed", regex = true)(captioned))
+        assertFalse("a text clip has its own words", store.setCaption(text.id, "Nope"))
+        assertFalse(store.setCaption(999, "Nobody"))
+        // The same file copied while this one was deleted takes the caption over.
+        val gone = store.detach(file.id)!!
+        store.addUri("content://f/1", "a.pdf", "application/pdf", isDirectory = false, now = 4000)
+        assertNull(store.reattach(gone, now = 5000))
+        val again = store.items(now = 6000).first { it.takesCaption }
+        assertEquals("The signed copy\nfor the bank", again.caption)
+        assertTrue(store.setCaption(again.id, "  "))
+        assertEquals("", store.items(now = 7000).first { it.takesCaption }.caption)
+    }
+
     @Test fun aNameStaysWithItsClip() {
         val store = ClipboardStore(null, expiryMillis = 0)
         val clip = store.add("first", now = 1000)!!

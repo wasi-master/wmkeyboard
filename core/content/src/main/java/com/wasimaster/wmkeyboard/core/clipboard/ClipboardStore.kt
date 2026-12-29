@@ -104,9 +104,9 @@ data class ClipItem(
      */
     val tags: List<String> = emptyList(),
     /**
-     * The user asked for this clip's whole text on its card (#612), from its
-     * hold popup, rather than the few lines the preview setting gives every
-     * clip. Kept with the clip, so it stays open across panel opens and
+     * The user asked for this clip's whole text on its card (#612), or its
+     * whole [caption], from its hold popup, rather than the few lines the
+     * preview setting gives every clip. Kept with the clip, so it stays open across panel opens and
      * restarts until it is asked back.
      */
     val expanded: Boolean = false,
@@ -126,6 +126,13 @@ data class ClipItem(
      * place. Show it through [shownName].
      */
     val name: String = "",
+    /**
+     * What the user wrote under a clip that has no text of its own (#612; see
+     * [takesCaption]): a picture's caption, drawn at the bottom of its card
+     * the way a text clip's words are, line breaks and all. Searched, and
+     * like [name] never pasted with the clip.
+     */
+    val caption: String = "",
 )
 
 /** [raw], a clip's name as typed, as the clip keeps it: one line, cut to [CLIP_NAME_MAX_LENGTH]. */
@@ -200,6 +207,7 @@ fun ClipItem.searchHaystack(): String = searchParts().joinToString(" ")
 private fun ClipItem.searchParts(): List<String> = buildList {
     add(text)
     if (name.isNotEmpty()) add(name)
+    if (caption.isNotEmpty()) add(caption)
     fileName?.let(::add)
     linkPreview?.let { preview ->
         if (!preview.failed) {
@@ -313,6 +321,7 @@ private val CountWithSpaces = Regex("""\{\s*(\d+)\s*,\s*(\d*)\s*\}""")
 private fun ClipItem.patternParts(): List<String> = buildList {
     add(text)
     if (name.isNotEmpty()) add(name)
+    if (caption.isNotEmpty()) add(caption)
     fileName?.let(::add)
     linkPreview?.let { preview ->
         if (!preview.failed) {
@@ -328,6 +337,12 @@ private fun ClipItem.patternParts(): List<String> = buildList {
  * unless it is a secret, whose text the panel never puts on screen.
  */
 val ClipItem.clipEditable: Boolean get() = kind.isTextual && !sensitive
+
+/**
+ * Whether this clip has no text to edit and can have a [ClipItem.caption]
+ * instead (#612): a picture, a video, a file or a folder.
+ */
+val ClipItem.takesCaption: Boolean get() = !kind.isTextual
 
 /** Recognises clips that are a bare URL, so they can be shown as links. */
 object ClipLinks {
@@ -1021,6 +1036,20 @@ class ClipboardStore(
     }
 
     /**
+     * Writes [caption] under a clip that takes one ([takesCaption]), or takes
+     * it off when that is blank. Cut where a text clip's words are, at
+     * [maxTextChars]. Returns whether there was such a clip and it changed.
+     */
+    @Synchronized
+    fun setCaption(id: Long, caption: String): Boolean {
+        val kept = capClipText(caption.trim(), effectiveMaxTextChars(maxTextChars))
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0 || !items[index].takesCaption || items[index].caption == kept) return false
+        items[index] = items[index].copy(caption = kept)
+        return true
+    }
+
+    /**
      * Shows a clip's whole text on its card, or its preview again (#612; see
      * [ClipItem.expanded]). Returns whether there was such a clip and it changed.
      */
@@ -1144,7 +1173,7 @@ class ClipboardStore(
      *
      * Not when the same text or file was copied again in the meantime: that
      * copy already stands where the clip would, and copying the same thing
-     * twice never makes two entries. It takes the clip's name. Expiry and the entry cap still apply, so
+     * twice never makes two entries. It takes the clip's name and caption. Expiry and the entry cap still apply, so
      * a clip that ran out while it was away does not come back.
      *
      * Returns the clip as stored, or null when it was not put back.
@@ -1163,6 +1192,9 @@ class ClipboardStore(
         // The name the user gave it is theirs, so the copy standing in for it takes it over.
         if (copiedAgain && items[copyIndex].name.isEmpty()) {
             items[copyIndex] = items[copyIndex].copy(name = held.name)
+        }
+        if (copiedAgain && items[copyIndex].takesCaption && items[copyIndex].caption.isEmpty()) {
+            items[copyIndex] = items[copyIndex].copy(caption = held.caption)
         }
         if (copiedAgain || (held.kind == ClipKind.IMAGE && held.imagePath?.let { File(it).exists() } != true)) {
             held.imagePath?.let { File(it).delete() }

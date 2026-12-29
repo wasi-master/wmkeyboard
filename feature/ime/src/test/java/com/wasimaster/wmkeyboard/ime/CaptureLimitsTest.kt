@@ -46,6 +46,9 @@ class CaptureLimitsTest {
         assertEquals(ClipEdit.MAX_LENGTH, CaptureLimits.of(text, CaptureTarget.CLIP_EDIT, 0))
         assertEquals(1_000, CaptureLimits.of(text, CaptureTarget.CLIP_EDIT, 1_000))
         assertEquals(ClipEdit.MAX_LENGTH, CaptureLimits.of(text, CaptureTarget.CLIP_EDIT, 100_000))
+        // A picture's caption is kept like a text, so it has a text's room.
+        val caption = KeyboardUiState(clipEdit = ClipEdit(id = 1, original = "", caption = true))
+        assertEquals(1_000, CaptureLimits.of(caption, CaptureTarget.CLIP_EDIT, 1_000))
         // Tags have the editor's limit only, and a name is cut by its own setter.
         val tags = KeyboardUiState(clipEdit = ClipEdit(id = 1, original = "", tags = true))
         assertEquals(ClipEdit.MAX_LENGTH, CaptureLimits.of(tags, CaptureTarget.CLIP_EDIT, 1_000))
