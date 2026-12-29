@@ -669,19 +669,29 @@ class AssetLayoutsTest {
         assertTrue(AssetLayouts.SIGNWRITING_ID in LanguageRegistry.byId("signwriting").layoutIds)
     }
 
-    /**
-     * The page of vowel signs a layout names in `afterConsonant` stands in for
-     * its letters while the text ends in a consonant, so it has to exist, keep
-     * every other key where it is, and still reach each vowel it covers.
-     */
-    @Test
-    fun `a layout's consonant page is its letters with vowel signs for vowels`() {
-        val boards = layoutFiles
+    /** The layouts with a page of vowel signs to show after a consonant, by file name. */
+    private val consonantBoards: Map<String, LayoutSpec> by lazy {
+        layoutFiles
             .associate { it.name.removeSuffix(".${LayoutFile.FILE_EXTENSION}") to LayoutFile.decode(it.readText())!!.layout }
             .filterValues { it.layer(LayoutLayer.LETTERS)?.afterConsonant != null }
-        assertEquals(62, boards.keys.count { it.startsWith("sam_") })
-        assertEquals(setOf("gb_ta_tamil"), boards.keys.filterNot { it.startsWith("sam_") }.toSet())
-        for ((name, layout) in boards) {
+    }
+
+    /** Each key of the letters with the key in its seat on the consonant page. */
+    private fun consonantSeats(layout: LayoutSpec): List<Pair<Key, Key>> {
+        val letters = layout.layer(LayoutLayer.LETTERS)!!
+        return letters.rows.flatten().zip(layout.layers.getValue(letters.afterConsonant!!).rows.flatten())
+    }
+
+    /**
+     * The page of vowel signs a layout names in `afterConsonant` stands in for
+     * its letters while the text ends in a consonant, so it has to exist and
+     * have a key in every seat the letters have one.
+     */
+    @Test
+    fun `a layout's consonant page has the shape of its letters`() {
+        assertEquals(62, consonantBoards.keys.count { it.startsWith("sam_") })
+        assertEquals(89, consonantBoards.keys.count { it.startsWith("gb_") })
+        for ((name, layout) in consonantBoards) {
             val letters = layout.layer(LayoutLayer.LETTERS)!!
             val page = layout.layers[letters.afterConsonant]
             assertNotNull("$name names a page it does not have", page)
@@ -689,16 +699,37 @@ class AssetLayoutsTest {
         }
     }
 
+    /**
+     * On Gboard's boards only the vowels change, and each stays on its sign's
+     * hold, because most of them have no page key to go back to the vowels with.
+     */
+    @Test
+    fun `a Gboard consonant page swaps vowels for signs and nothing else`() {
+        for ((name, layout) in consonantBoards.filterKeys { it.startsWith("gb_") }) {
+            val turned = consonantSeats(layout).filter { (letter, onPage) -> letter != onPage }
+            assertTrue("$name turns only ${turned.size} keys", turned.size >= 9)
+            assertEquals("$name has one sign on two keys", turned.size, turned.map { it.second.label }.toSet().size)
+            for ((vowel, sign) in turned) {
+                assertNotNull("$name: ${vowel.label} turns into no sign", IndicSyllable.slotOf(sign.label.single()))
+                assertEquals("$name: the sign of ${vowel.label} holds it", vowel.label, sign.longPress.first())
+                assertEquals("$name: ${vowel.label} keeps its width", vowel.width, sign.width)
+            }
+        }
+    }
+
+    /** Gujarati, Kannada and Assamese had no virama on any key or hold, so no conjunct could be typed. */
+    @Test
+    fun `every Gboard consonant page has a virama`() {
+        val without = consonantBoards.filterKeys { it.startsWith("gb_") }.filterValues { layout ->
+            consonantSeats(layout).none { (_, key) -> (key.output ?: key.label).singleOrNull()?.let(IndicSyllable::isVirama) == true }
+        }
+        assertEquals(emptySet<String>(), without.keys)
+    }
+
     /** Gboard's Tamil board after க: the vowel keys read க் கா கி கீ, and each holds its vowel. */
     @Test
     fun `Tamil (Gboard) turns its vowels into signs after a consonant`() {
-        val layout = LayoutFile.decode(
-            layoutFiles.first { it.name == "gb_ta_tamil.${LayoutFile.FILE_EXTENSION}" }.readText(),
-        )!!.layout
-        val letters = layout.layer(LayoutLayer.LETTERS)!!
-        val page = layout.layers.getValue(letters.afterConsonant!!)
-        val seats = letters.rows.flatten().zip(page.rows.flatten())
-        val (same, turned) = seats.partition { (letter, onPage) -> letter == onPage }
+        val turned = consonantSeats(consonantBoards.getValue("gb_ta_tamil")).filter { (letter, onPage) -> letter != onPage }
 
         assertEquals(
             "அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ".split(" "),
@@ -708,8 +739,16 @@ class AssetLayoutsTest {
             "க் கா கி கீ கு கூ கெ கே கை கொ கோ கௌ".split(" "),
             turned.map { (_, sign) -> IndicSyllable.place(IndicSyllable.trailing("க")!!, sign.label.single()) },
         )
-        assertTrue(turned.all { (vowel, sign) -> sign.longPress.first() == vowel.label && sign.width == vowel.width })
-        assertTrue(same.any { (letter, _) -> letter.label == "க" })
+    }
+
+    /** Their first hold on these keys is another mark: Sanskrit's short ॆ and ॊ, Telugu's length mark. */
+    @Test
+    fun `Sanskrit and Telugu (Gboard) type the right sign for e, o and a`() {
+        val sanskrit = consonantSeats(consonantBoards.getValue("gb_sa_sanskrit")).associate { it.first.label to it.second.label }
+        assertEquals("े", sanskrit["ए"])
+        assertEquals("ो", sanskrit["ओ"])
+        val telugu = consonantSeats(consonantBoards.getValue("gb_te_telugu_india")).associate { it.first.label to it.second.label }
+        assertEquals("అ", telugu["అ"])
     }
 
     @Test

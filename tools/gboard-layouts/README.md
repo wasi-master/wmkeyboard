@@ -22,7 +22,7 @@ python3 -I symbols.py base.apk resources.txt <repo>
 python3 -I english.py <repo>
 ```
 
-`consonant_page.py` then gives Tamil's board the page of vowel signs Gboard shows after a consonant, built from the signs on its vowel keys' holds:
+`consonant_page.py` then gives the Indic boards the page of vowel signs shown after a consonant, built from the signs on their vowel keys' holds:
 
 ```bash
 python3 -I consonant_page.py <repo>

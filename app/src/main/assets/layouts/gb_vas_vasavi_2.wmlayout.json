@@ -371,7 +371,8 @@
               "width": 1.5
             }
           ]
-        ]
+        ],
+        "afterConsonant": "page3"
       },
       "page2": {
         "rows": [
@@ -1058,6 +1059,389 @@
                 "≥",
                 "»",
                 "›"
+              ],
+              "role": "Period"
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.5
+            }
+          ]
+        ]
+      },
+      "page3": {
+        "rows": [
+          [
+            {
+              "label": "્",
+              "longPress": [
+                "અ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ા",
+              "longPress": [
+                "આ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "િ",
+              "longPress": [
+                "ઇ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ી",
+              "longPress": [
+                "ઈ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ુ",
+              "longPress": [
+                "ઉ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ૂ",
+              "longPress": [
+                "ઊ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ે",
+              "longPress": [
+                "એ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ૈ",
+              "longPress": [
+                "ઐ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ો",
+              "longPress": [
+                "ઓ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ૌ",
+              "longPress": [
+                "ઔ"
+              ],
+              "hideHint": true
+            }
+          ],
+          [
+            {
+              "label": "ં",
+              "longPress": [
+                "અં"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ઃ",
+              "longPress": [
+                "અઃ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ૃ",
+              "longPress": [
+                "ઋ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ૅ",
+              "longPress": [
+                "ઍ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ૉ",
+              "longPress": [
+                "ઑ"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "ક",
+              "longPress": [
+                "ક્ર",
+                "ક્ષ"
+              ]
+            },
+            {
+              "label": "ખ"
+            },
+            {
+              "label": "ગ",
+              "longPress": [
+                "ગ્ર"
+              ]
+            },
+            {
+              "label": "ઘ",
+              "longPress": [
+                "ઘ્ર"
+              ]
+            },
+            {
+              "label": "ઙ"
+            }
+          ],
+          [
+            {
+              "label": "ચ"
+            },
+            {
+              "label": "છ"
+            },
+            {
+              "label": "જ",
+              "longPress": [
+                "જ્ર"
+              ]
+            },
+            {
+              "label": "ઝ"
+            },
+            {
+              "label": "ઞ"
+            },
+            {
+              "label": "ટ",
+              "longPress": [
+                "ટ્ટ",
+                "ટ્ર"
+              ]
+            },
+            {
+              "label": "ઠ",
+              "longPress": [
+                "ઠ્ઠ",
+                "ઠ્ર"
+              ]
+            },
+            {
+              "label": "ડ",
+              "longPress": [
+                "ડ્ડ",
+                "ડ્ર"
+              ]
+            },
+            {
+              "label": "ઢ"
+            },
+            {
+              "label": "ણ"
+            }
+          ],
+          [
+            {
+              "label": "ત",
+              "longPress": [
+                "ત્ત",
+                "ત્ર"
+              ]
+            },
+            {
+              "label": "થ",
+              "longPress": [
+                "થ્ર"
+              ]
+            },
+            {
+              "label": "દ",
+              "longPress": [
+                "દ્ગ",
+                "દ્દ",
+                "દ્ધ",
+                "દ્ભ",
+                "દ્મ",
+                "દ્ય",
+                "દ્ર",
+                "દ્વ"
+              ]
+            },
+            {
+              "label": "ધ",
+              "longPress": [
+                "ધ્ર"
+              ]
+            },
+            {
+              "label": "ન",
+              "longPress": [
+                "ન્ન"
+              ]
+            },
+            {
+              "label": "પ",
+              "longPress": [
+                "પ્ર"
+              ]
+            },
+            {
+              "label": "ફ",
+              "longPress": [
+                "ફ્ર"
+              ]
+            },
+            {
+              "label": "બ",
+              "longPress": [
+                "બ્ર"
+              ]
+            },
+            {
+              "label": "ભ",
+              "longPress": [
+                "ભ્ર"
+              ]
+            },
+            {
+              "label": "મ",
+              "longPress": [
+                "મ્ર"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "1/2",
+              "action": {
+                "type": "layer",
+                "layer": "page2"
+              }
+            },
+            {
+              "label": "ય"
+            },
+            {
+              "label": "ર",
+              "longPress": [
+                "ર્ક",
+                "ર્ટ",
+                "ર્ણ",
+                "ર્ત",
+                "ર્થ",
+                "ર્મ",
+                "ર્ય",
+                "ર્વ",
+                "ર્શ",
+                "ર્ષ"
+              ]
+            },
+            {
+              "label": "લ"
+            },
+            {
+              "label": "વ",
+              "longPress": [
+                "વ્ર"
+              ]
+            },
+            {
+              "label": "શ",
+              "longPress": [
+                "શ્ચ",
+                "શ્ન",
+                "શ્ર",
+                "શ્લ",
+                "શ્વ"
+              ]
+            },
+            {
+              "label": "ષ"
+            },
+            {
+              "label": "સ",
+              "longPress": [
+                "સ્ર"
+              ]
+            },
+            {
+              "label": "હ",
+              "longPress": [
+                "હ્ન",
+                "હ્મ",
+                "હ્ર",
+                "હ્વ"
+              ]
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              }
+            }
+          ],
+          [
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.5
+            },
+            {
+              "label": ",",
+              "longPress": [
+                "!",
+                "?"
+              ],
+              "role": "Comma"
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 4.0
+            },
+            {
+              "label": ".",
+              "longPress": [
+                "…",
+                ",",
+                "?",
+                "!",
+                ":",
+                ";"
               ],
               "role": "Period"
             },
