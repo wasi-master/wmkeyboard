@@ -152,6 +152,13 @@ private val glideFlicks: List<HelpShot> = listOf(
         crop = HelpCrop.TEXT,
     ) { setCapitalFlick(it) },
     toggle(
+        "typing_lowercase_flick_title",
+        // The first letter of an empty field has its automatic capital.
+        glideOff { glideSwipe("h", 0f, 100f, millis = 96); type("ello") }
+            .seededWith { repo.setAutoCapitalizeAnyField(true) },
+        crop = HelpCrop.TEXT,
+    ) { setLowercaseFlick(it) },
+    toggle(
         "typing_divided_flick_title",
         KbShot("", seed = {
             layout("asset_en_hex_large")

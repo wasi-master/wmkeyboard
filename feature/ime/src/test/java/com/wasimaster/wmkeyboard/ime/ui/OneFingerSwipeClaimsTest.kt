@@ -74,6 +74,14 @@ class OneFingerSwipeClaimsTest {
         val hint = claims(distanceDp = 40, behavior = LayoutBehaviorSettings(hintFlick = true))
         assertEquals(40f, hint(SwipeDirection.UP), 0f)
         assertEquals(64f, hint(SwipeDirection.DOWN), 0f)
+        // The lowercase flick (#2025) keeps the same room, beside the capital too.
+        val lower = claims(
+            distanceDp = 40,
+            behavior = LayoutBehaviorSettings(capitalFlick = true, lowercaseFlick = true),
+        )
+        assertEquals(64f, lower(SwipeDirection.DOWN), 0f)
+        assertEquals(64f, lower(SwipeDirection.UP), 0f)
+        assertEquals(40f, lower(SwipeDirection.RIGHT), 0f)
     }
 
     @Test
@@ -164,6 +172,15 @@ class OneFingerSwipeClaimsTest {
             assertEquals(Is.FLICK to direction, read(62f, degrees))
             assertEquals(Is.SWIPE to direction, read(66f, degrees))
         }
+    }
+
+    @Test
+    fun `with lowercase on the swipe down, a short stroke is the letter and a long one the action`() {
+        val both = LayoutBehaviorSettings(capitalFlick = true, lowercaseFlick = true)
+        assertEquals(Is.FLICK to SwipeDirection.DOWN, read(40f, 180f, behavior = both))
+        assertEquals(Is.SWIPE to SwipeDirection.DOWN, read(66f, 180f, behavior = both))
+        assertEquals(Is.FLICK to SwipeDirection.UP, read(40f, 0f, behavior = both))
+        assertEquals(Is.SWIPE to SwipeDirection.LEFT, read(40f, 270f, behavior = both))
     }
 
     @Test

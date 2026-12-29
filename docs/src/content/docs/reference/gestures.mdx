@@ -92,6 +92,7 @@ Full mechanics on [Swiping down on a key for its hint](/typing/gestures/#swiping
 | Gesture | Where | What it does | Setting |
 | --- | --- | --- | --- |
 | Quick swipe down | Any key with press-and-hold characters and no flick arms | Types the character in the key's corner | Swipe down to type the hint (Off); Flick distance (22&nbsp;dp, half the key's height) |
+| Quick swipe down | Any key Shift changes, with no flick arms | Types the lowercase letter or the plain character, even with Shift or Caps Lock on | Swipe down for lowercase (Off, since 0.6.10; only while Swipe down to type the hint is off); Flick distance (22&nbsp;dp, half the key's height) |
 | Quick swipe up | Any key Shift changes, with no flick arms | Types the key's capital or shifted character | Swipe up for a capital (Off); Flick distance (22&nbsp;dp, half the key's height) |
 
 With glide typing on, the swipe is within 30° of straight, no longer than two keys, lifted within 250&nbsp;ms and not lifted on another letter. With glide typing off, it can lean up to 45°, be any length and end anywhere, and it has to end 20&nbsp;ms before the press and hold (280&nbsp;ms by default, never over 500&nbsp;ms).
@@ -211,7 +212,7 @@ Two jolts within about 0.7&nbsp;s make a shake, and the next 1.5&nbsp;s are igno
 | One finger swiped right | From any letter, glide typing off | Next language | One-finger swipes (Off); Swipe right bindable |
 | One finger swiped left and back | From any letter, glide typing off, finger kept down | Deletes a character or a word a step, and puts it back going right | Swipe left to delete as you go (Off) |
 
-The finger travels 64&nbsp;dp (**One-finger swipe distance**, 24–96&nbsp;dp) within about 0.35&nbsp;s of landing, within 35° of one direction, with no second finger down. Up and down never need less than 64&nbsp;dp while Swipe up for a capital or Swipe down to type the hint is on for that direction, and need more if Flick distance is raised. Nor do left and right on a row with more pages. A shorter swipe there is the flick or the page turn. A direction set to Nothing is never a swipe. A key with flick arms or swipes of its own keeps them. The action runs at the lift. Never while glide typing is on.
+The finger travels 64&nbsp;dp (**One-finger swipe distance**, 24–96&nbsp;dp) within about 0.35&nbsp;s of landing, within 35° of one direction, with no second finger down. Up and down never need less than 64&nbsp;dp while Swipe up for a capital, Swipe down to type the hint or Swipe down for lowercase is on for that direction, and need more if Flick distance is raised. Nor do left and right on a row with more pages. A shorter swipe there is the flick or the page turn. A direction set to Nothing is never a swipe. A key with flick arms or swipes of its own keeps them. The action runs at the lift. Never while glide typing is on.
 
 <Shot id="reference/gestures-one-finger" alt="The One-finger swipes settings." />
 

@@ -155,6 +155,16 @@ The same flick the other way. With this on, a short, quick swipe straight up on 
 
 The rules are the ones the [hint flick](#swiping-down-on-a-key-for-its-hint) uses, pointed up, **Flick distance** included. With glide typing off, a swipe up can be longer, lean further and take a little more time. With [one-finger swipes](#swiping-one-finger-across-the-letters) on as well, a swipe up of 64&nbsp;dp or more runs that action instead, unless it's set to **Nothing**. The swipe down for the hint works the same way. When [Words on the keys](/typing/words-on-the-keys/) shows a word on the key, a swipe up still takes that word, as it always has. The glide rule is the mirror image too: with glide typing on, a swipe that lifts in the middle of another letter, "de" from <KeyCap>d</KeyCap> to <KeyCap>e</KeyCap> for instance, is the word, and only one that ends between keys can type a capital instead. With glide typing off there is no word to make, so a flick up off a middle-row letter types its capital even when it ends on the key above.
 
+## Swiping down on a letter for lowercase
+
+<SettingsPath path="Typing / Gestures / Swipe down for lowercase" />
+
+The opposite of the swipe above, since 0.6.10. With this on, a short, quick swipe straight down on a letter types the small letter whatever <KeyCap>Shift</KeyCap> is doing. It's for the sentence that starts with a capital you don't want: swipe down on <KeyCap>i</KeyCap> and you get "iPhone" without turning Shift off first. A Shift that was on for one letter goes off, as it does after any letter, so the rest of the word is lowercase too. Caps Lock stays on. On a key with a shifted character of its own the swipe types the plain one, `1` and not `!`. The keys that take it are the ones that take [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital), and both can be on together. Off by default.
+
+It follows the same rules as the other two flicks, **Flick distance** and the 64&nbsp;dp of a [one-finger swipe down](#swiping-one-finger-across-the-letters) included. With [two-thumb typing](/typing/glide-typing/#typing-with-both-thumbs) on, the letter joins the word your thumbs are building.
+
+[Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) is the same movement, so only one of them can have it. While the hint is on, **Swipe down for lowercase** is grey and does nothing. Press and hold the grey row to go to the setting that has the swipe.
+
 ## Flick keys
 
 <SettingsPath path="Typing / Gestures / Show flick arms on keys" />
@@ -171,7 +181,7 @@ Each key draws its arms small, in the hint colour, at the edge or corner you swi
 
 On a [honeycomb layout](/languages/custom-layouts/#honeycomb-layouts), **Divided keys on honeycomb layouts** draws a key with a flick up in two halves instead, the way Typewise draws its punctuation keys. What the flick types is in the top half, and the key's own character is in the bottom half, which is shaded. Its other arms and its corner hint stay small. Only the drawing changes: a tap still types the bottom character and a swipe up the top one. It's off by default and needs **Show flick arms on keys**.
 
-**Flick distance** is how far the finger has to travel from where it landed before the press reads as a flick rather than a tap, 22&nbsp;dp by default. Past that, the swipe's direction picks the nearest arm the key actually has, so a key with only four edge arms still has the generous quarter-circle each of them always had, a key with all eight gets a 45° sector for each, and a swipe towards an edge or corner that carries nothing types the centre character, as a drifting tap always did. The same slider sets how short [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) and [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital) can be, as a share of the key's height: half of it at 22&nbsp;dp.
+**Flick distance** is how far the finger has to travel from where it landed before the press reads as a flick rather than a tap, 22&nbsp;dp by default. Past that, the swipe's direction picks the nearest arm the key actually has, so a key with only four edge arms still has the generous quarter-circle each of them always had, a key with all eight gets a 45° sector for each, and a swipe towards an edge or corner that carries nothing types the centre character, as a drifting tap always did. The same slider sets how short [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) and [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital) can be, as a share of the key's height: half of it at 22&nbsp;dp. [Swipe down for lowercase](#swiping-down-on-a-letter-for-lowercase) follows it too.
 
 Two more things a flick key does, both borrowed from FlickBoard and Thumb-Key. Swipe out to a letter and back again to where you started, and the swipe types that letter's capital: `q` from a swipe up-left on `o`, `Q` from the same swipe brought more than halfway back. That only applies to an arm that has a capital of its own (or a **with Shift** form set in the editor); on a kana arm, an action arm or an arm whose shift changes nothing, coming back to the centre cancels to a plain tap, exactly as before. And a held flick key still opens its press-and-hold alternates, since the hold only starts once the finger has stayed inside the flick distance.
 
@@ -521,7 +531,7 @@ Each step is as long as a step of the [Backspace swipe](#deleting-more-than-a-ch
 
 Some directions need at least 64&nbsp;dp even if the slider is set lower:
 
-- **Up**, while [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital) is on, and **down**, while [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) is on. A shorter swipe is the flick, and one that reaches 64&nbsp;dp in time runs the action. If you raise **Flick distance** above 22&nbsp;dp, the 64&nbsp;dp goes up by as much as the shortest flick does, so there's always room for the flick.
+- **Up**, while [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital) is on, and **down**, while [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) or [Swipe down for lowercase](#swiping-down-on-a-letter-for-lowercase) is on. A shorter swipe is the flick, and one that reaches 64&nbsp;dp in time runs the action. If you raise **Flick distance** above 22&nbsp;dp, the 64&nbsp;dp goes up by as much as the shortest flick does, so there's always room for the flick.
 - **Left** and **right** on a [row with more pages](/languages/custom-layouts/#row-pages), where a shorter swipe turns the page.
 
 The flicks only go up and down, so a swipe left or right is never one of them, however short. A direction set to **Nothing** is never a swipe either. Its flick can be any length, and without one the touch is left to the key.
@@ -631,6 +641,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Swipe down to hide the keyboard | Off |
 | Swipe down to type the hint | Off |
 | Swipe up for a capital | Off |
+| Swipe down for lowercase | Off |
 | Show flick arms on keys | On |
 | Divided keys on honeycomb layouts | Off |
 | Flick popup | On |

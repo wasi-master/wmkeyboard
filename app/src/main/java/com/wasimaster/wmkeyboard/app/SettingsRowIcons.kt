@@ -3358,6 +3358,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_backspace_empty_pair_title) { Icons.AutoMirrored.Outlined.Backspace }
         put(R.string.languages_bengali_vowel_no_glide_title) { Icons.Outlined.TouchApp }
         put(R.string.typing_one_finger_symbols_title) { Icons.Outlined.Numbers }
+        put(R.string.typing_lowercase_flick_title) { Icons.Outlined.TextFormat }
         put(R.string.hardware_sound_headphone_volume_on_title) { Icons.AutoMirrored.Outlined.VolumeUp }
         put(R.string.hardware_sound_headphone_volume_title) { Icons.AutoMirrored.Outlined.VolumeUp }
         put(R.string.privacy_password_shuffle_title) { Icons.Outlined.Shuffle }

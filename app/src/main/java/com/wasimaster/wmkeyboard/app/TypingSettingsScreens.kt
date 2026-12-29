@@ -4244,6 +4244,21 @@ internal fun TypingFlicksSettings(
             ) { scope.launch { repository.setCapitalFlick(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
+            // Issue #2025: a quick flick down types the lowercase letter. The
+            // hint is the same swipe and has it while it is on.
+            val hintHasIt = settings.watch { it.layoutBehavior.hintFlick }
+            val takenByHint = stringResource(R.string.typing_lowercase_flick_taken)
+            ToggleSetting(
+                R.string.typing_lowercase_flick_title,
+                if (hintHasIt) takenByHint else stringResource(R.string.typing_lowercase_flick_subtitle),
+                settings.watch { it.layoutBehavior.lowercaseFlick },
+                info = stringResource(R.string.typing_lowercase_flick_info),
+                enabled = !hintHasIt,
+                disabledReason = rememberDisabledReason(takenByHint, R.string.typing_hint_flick_title),
+                default = SettingsDefaults.layoutBehavior.lowercaseFlick,
+            ) { scope.launch { repository.setLowercaseFlick(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
             // Issue #410: keys with flick arms draw them on the face.
             ToggleSetting(
                 R.string.typing_flick_hints_title,

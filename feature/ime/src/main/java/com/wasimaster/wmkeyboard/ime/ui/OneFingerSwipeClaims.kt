@@ -17,11 +17,12 @@ import com.wasimaster.wmkeyboard.ime.flickMinTravelPx
  * swipe needs at least the usual distance, so a shorter setting cannot take
  * the shorter gesture's strokes:
  *
- *  - up and down, while the capital or the hint flick is on that way. A stroke
- *    that lifts short of the swipe is the flick and one that gets there is the
- *    swipe. [flickExtraPx] is how much further than its default Flick distance
- *    makes that flick go, and the swipe moves out by as much, so there is
- *    always the same room for the flick. Null while the flick is off;
+ *  - up and down, while a flick is on that way: the capital up, the hint or
+ *    the lowercase letter down. A stroke that lifts short of the swipe is the
+ *    flick and one that gets there is the swipe. [flickExtraPx] is how much
+ *    further than its default Flick distance makes that flick go, and the
+ *    swipe moves out by as much, so there is always the same room for the
+ *    flick. Null while the flick is off;
  *  - left and right on a row with more pages ([rowPages]), where a shorter
  *    swipe turns the page.
  *
@@ -63,7 +64,7 @@ internal fun oneFingerClaims(
     return { direction ->
         val flickOn = when (direction) {
             SwipeDirection.UP -> behavior.capitalFlick
-            SwipeDirection.DOWN -> behavior.hintFlick
+            SwipeDirection.DOWN -> behavior.downFlick() != DownFlick.NONE
             SwipeDirection.LEFT, SwipeDirection.RIGHT -> false
         }
         oneFingerClaimPx(

@@ -24520,12 +24520,13 @@ private fun KeyRows(
     // Whether the glide loop should hand short strokes on rather than dropping
     // them: true whenever a flick could be what is happening, glide or no.
     val octopusFlickWanted = octopusSettings.enabled && octopusSettings.flickCommits
-    // Issue #178: a short flick down off a key types its corner hint. Asked at
-    // the lift, like the octopus flick, and in two places for the same reason:
-    // a stroke the glide loop claimed is judged inside it, and every stroke it
-    // never claimed — glide off, a symbol layer, a punctuation key — by the
-    // loop of its own further down.
-    val hintFlickOn = state.settings.layoutBehavior.hintFlick
+    // Issue #178: a short flick down off a key types its corner hint, or its
+    // lowercase letter (#2025), whichever is on. Asked at the lift, like the
+    // octopus flick, and in two places for the same reason: a stroke the glide
+    // loop claimed is judged inside it, and every stroke it never claimed —
+    // glide off, a symbol layer, a punctuation key — by the loop of its own
+    // further down.
+    val downFlick = state.settings.layoutBehavior.downFlick()
     // Its upward twin: a short flick up off a letter types the capital. Judged
     // at the same two places, and it gives way to an octopus word on the key,
     // whose flick is also upward.
@@ -24539,8 +24540,8 @@ private fun KeyRows(
     val flickGlideLive = rememberUpdatedState(state.settings.layoutBehavior)
     // The same two, read live by the two-thumb loop (#746), which asks them at
     // each finger's down and does not restart when they change.
-    val hintFlickLive = rememberUpdatedState(hintFlickOn)
-    // What it types: what the corner shows, which Shift can change (#1591).
+    val downFlickLive = rememberUpdatedState(downFlick)
+    // What a hint types: what the corner shows, which Shift can change (#1591).
     val hintTextLive = rememberUpdatedState(hintFlickTextUnder(state, layout))
     val hintSourceLive = rememberUpdatedState(state.hintSourceOf(layout))
     val capitalFlickLive = rememberUpdatedState(capitalFlickOn)
@@ -24687,6 +24688,16 @@ private fun KeyRows(
             lastKeyPressTime.longValue = SystemClock.uptimeMillis()
             lastTapWasLetter[0] = typesWordLetters(t)
             onText(t)
+        }
+    }
+    // A flick down off a key, typed: its lowercase letter as a tap of the key
+    // is, its hint as a pick from the key's popup is, which already decides
+    // how a character meets an open word.
+    val typeDownFlick = rememberUpdatedState { key: Key ->
+        if (downFlick == DownFlick.LOWERCASE) {
+            stampedOnKey(key.lowercaseFlickKey() ?: key)
+        } else {
+            stampedOnText(hintTextLive.value(key))
         }
     }
     KeyGridChords(
@@ -25484,7 +25495,7 @@ private fun KeyRows(
                             liveRects.value.keyAt(at + boxOrigin)?.let { strayTap.value(it, id) }
                         },
                         hintAt = { at ->
-                            if (hintFlickLive.value) liveRects.value.hintFlickTarget(at + boxOrigin, hintSourceLive.value) else null
+                            liveRects.value.downFlickTarget(at + boxOrigin, downFlickLive.value, hintSourceLive.value)
                         },
                         capitalAt = { at ->
                             if (capitalFlickLive.value) {
@@ -25496,9 +25507,7 @@ private fun KeyRows(
                                 null
                             }
                         },
-                        // Typed as a pick from the key's popup is, which already
-                        // decides how a character meets an open word.
-                        onHintFlick = { key -> stampedOnText(hintTextLive.value(key)) },
+                        onDownFlick = { key -> typeDownFlick.value(key) },
                         // A shifted tap of the letter, so it joins the open word
                         // the way a tap under a held shift does: a capital flick
                         // can start "Hello" and the thumbs carry on.
@@ -25569,16 +25578,14 @@ private fun KeyRows(
                     ) {
                         return@awaitEachGesture
                     }
-                    // The key a flick down would type the hint of (#178), fixed
-                    // at the down the way the octopus anchor is: the stroke is
-                    // judged at the lift, but the key it began on cannot change.
-                    val hintTarget = if (hintFlickOn) {
-                        liveRects.value.hintFlickTarget(down.position + boxOrigin, hintSourceLive.value)
-                    } else {
-                        null
-                    }
+                    // The key a flick down would type the hint of (#178) or the
+                    // lowercase of (#2025), fixed at the down the way the
+                    // octopus anchor is: the stroke is judged at the lift, but
+                    // the key it began on cannot change.
+                    val hintTarget =
+                        liveRects.value.downFlickTarget(down.position + boxOrigin, downFlickLive.value, hintSourceLive.value)
                     // And the capital an up-flick would type, fixed the same way.
-                    val capitalTarget = if (capitalFlickOn) {
+                    val capitalTarget = if (capitalFlickLive.value) {
                         liveRects.value.capitalFlickTarget(down.position + boxOrigin)
                     } else {
                         null
@@ -26323,13 +26330,13 @@ private fun KeyRows(
                             if (!carry.carried && droppedPoints == null) typeFirst()
                             return@awaitEachGesture
                         }
-                        // A short flick down off the key it began on is its hint,
-                        // not a word (#178). Asked before the picker's verdict and
-                        // the decoder alike: a stroke this quick never froze the
-                        // picker and crossed no spacebar, and there is nothing to
-                        // decode. A preview it managed to send is retired the way
-                        // a cancelled stroke's is, and the hint is typed as a
-                        // popup's pick would be.
+                        // A short flick down off the key it began on is its hint
+                        // or its lowercase letter, not a word (#178, #2025).
+                        // Asked before the picker's verdict and the decoder
+                        // alike: a stroke this quick never froze the picker and
+                        // crossed no spacebar, and there is nothing to decode. A
+                        // preview it managed to send is retired the way a
+                        // cancelled stroke's is.
                         val flickPoints = liftAt?.let { seg + it } ?: seg
                         if (hintTarget != null && fromDown && !picker.isOpen &&
                             hintFlick(
@@ -26347,7 +26354,7 @@ private fun KeyRows(
                             if (previewed) {
                                 keyList?.let { onGesture(seg, it, keyWidth.value, GlideVerdict.Cancel) }
                             }
-                            stampedOnText(hintTextLive.value(hintTarget.first))
+                            typeDownFlick.value(hintTarget.first)
                             return@awaitEachGesture
                         }
                         // Its upward twin, the capital. Not over a key carrying
@@ -26528,9 +26535,9 @@ private fun KeyRows(
                     hwActiveStroke.value = emptyList()
                 }
             }
-            // Issue #178: a short flick down off a key types its corner hint.
-            // Below the glide and handwriting loops on purpose, and on the same
-            // Initial pass: a stroke either of them took arrives here consumed
+            // Issue #178: a short flick down off a key types its corner hint, or
+            // its lowercase letter (#2025). Below the glide and handwriting loops
+            // on purpose, and on the same Initial pass: a stroke either of them took arrives here consumed
             // and is theirs — the glide loop asks this same question at its own
             // lift. What reaches this loop unconsumed is every stroke they never
             // claimed: a board with glide typing off, a symbol layer, a
@@ -26543,12 +26550,12 @@ private fun KeyRows(
             // lift against whichever of the two its key takes. An upward stroke
             // off a key carrying an octopus word is left for the octopus loop,
             // which runs on the Main pass after this one.
-            .pointerInput(hintFlickOn, capitalFlickOn, octopusFlickWanted, gestureEnabled) {
-                if (!hintFlickOn && !capitalFlickOn) return@pointerInput
+            .pointerInput(downFlick, capitalFlickOn, octopusFlickWanted, gestureEnabled) {
+                if (downFlick == DownFlick.NONE && !capitalFlickOn) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val at = down.position + boxOrigin
-                    val hint = if (hintFlickOn) liveRects.value.hintFlickTarget(at, hintSourceLive.value) else null
+                    val hint = liveRects.value.downFlickTarget(at, downFlick, hintSourceLive.value)
                     val capital = if (capitalFlickOn) {
                         liveRects.value.capitalFlickTarget(at)?.takeUnless {
                             octopusFlickWanted &&
@@ -26598,17 +26605,14 @@ private fun KeyRows(
                             } else {
                                 { _, _ -> false }
                             }
-                            val typed = when {
-                                hint != null && hintFlick(points, cell.height, minTravel, limits, ontoLetter) ->
-                                    hintTextLive.value(hint.first)
-                                capital != null &&
-                                    keyFlick(points, cell.height, minTravel, KeyFlickDirection.UP, limits, ontoLetter) ->
-                                    capital.first
-                                else -> null
-                            }
-                            if (typed != null) {
+                            if (hint != null && hintFlick(points, cell.height, minTravel, limits, ontoLetter)) {
                                 change.consume()
-                                stampedOnText(typed)
+                                typeDownFlick.value(hint.first)
+                            } else if (capital != null &&
+                                keyFlick(points, cell.height, minTravel, KeyFlickDirection.UP, limits, ontoLetter)
+                            ) {
+                                change.consume()
+                                stampedOnText(capital.first)
                             }
                             return@awaitEachGesture
                         }
@@ -29292,7 +29296,7 @@ internal class ThumbStroke(
     /** The furthest it got from where it landed, for [glideStrokeIsTap] at the lift. */
     var reachPx = 0f
 
-    /** The key a hint flick off it would type from, and that key's cell, fixed at the down (#746). */
+    /** The key a flick down off it would type from, and that key's cell, fixed at the down (#746). */
     var hint: Pair<Key, Rect>? = null
 
     /** The key an up-flick off it would type the capital of, and its cell (#746). */
@@ -29309,12 +29313,12 @@ internal class ThumbStroke(
 }
 
 /** What a lifted two-thumb stroke was, as a flick off the key it began on (#746). */
-internal enum class ThumbFlick { NONE, HINT, CAPITAL }
+internal enum class ThumbFlick { NONE, DOWN, CAPITAL }
 
 /**
  * Whether a lifted two-thumb stroke is a flick for the key it began on (#746):
- * a short flick down off a key that takes a hint flick, or up off one that
- * takes a capital. [hintKeyHeightPx] and [capitalKeyHeightPx] are those keys'
+ * a short flick down off a key that takes one (its hint, or its lowercase
+ * letter), or up off one that takes a capital. [hintKeyHeightPx] and [capitalKeyHeightPx] are those keys'
  * cell heights, null where the key takes none or the setting is off.
  *
  * The one-finger loop's tests, unchanged, so #178's trade between a flick and a
@@ -29338,7 +29342,7 @@ internal fun flickForKey(
     if (hintKeyHeightPx != null &&
         hintFlick(points, hintKeyHeightPx, floor(hintKeyHeightPx), landsOnLetter = landsOnLetter)
     ) {
-        return ThumbFlick.HINT
+        return ThumbFlick.DOWN
     }
     if (capitalKeyHeightPx != null &&
         keyFlick(
@@ -29427,11 +29431,11 @@ private suspend fun PointerInputScope.twoThumbGlide(
     cooldownMs: Int,
     /** Types the key under this point as its own tap would: a stroke that was a tap (#738). */
     onStrayTap: (Offset, PointerId) -> Unit,
-    /** The key a hint flick from this point would type the hint of, with its cell, or null (#746). */
+    /** The key a flick down from this point would type the hint or the lowercase of, with its cell, or null (#746, #2025). */
     hintAt: (Offset) -> Pair<Key, Rect>?,
     /** The key an up-flick from this point would type the capital of, with its cell, or null (#746). */
     capitalAt: (Offset) -> Pair<Key, Rect>?,
-    onHintFlick: (Key) -> Unit,
+    onDownFlick: (Key) -> Unit,
     onCapitalFlick: (Key) -> Unit,
     /**
      * Whether a box-space point lifts in another letter's core than the one
@@ -29605,7 +29609,7 @@ private suspend fun PointerInputScope.twoThumbGlide(
                             onGesture(stroke.points, keys, keyWidth.value, GlideVerdict.Cancel)
                         }
                         when (flick) {
-                            ThumbFlick.HINT -> stroke.hint?.let { onHintFlick(it.first) }
+                            ThumbFlick.DOWN -> stroke.hint?.let { onDownFlick(it.first) }
                             ThumbFlick.CAPITAL -> stroke.capital?.let { onCapitalFlick(it.first) }
                             ThumbFlick.NONE -> Unit
                         }

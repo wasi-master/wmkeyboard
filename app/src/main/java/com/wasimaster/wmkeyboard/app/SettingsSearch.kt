@@ -1012,6 +1012,7 @@ private fun SearchStrings.typingFlicksRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.typing_hint_flick_title, R.string.typing_hint_flick_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.typing_capital_flick_title, R.string.typing_capital_flick_subtitle),
+        row(R.string.typing_lowercase_flick_title, R.string.typing_lowercase_flick_subtitle),
         row(R.string.typing_flick_hints_title, R.string.typing_flick_hints_subtitle),
         row(R.string.typing_divided_flick_title, R.string.typing_divided_flick_subtitle),
         row(R.string.typing_flick_popup_title, R.string.typing_flick_popup_subtitle),

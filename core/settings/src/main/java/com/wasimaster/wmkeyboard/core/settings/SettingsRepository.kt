@@ -12513,6 +12513,16 @@ data class LayoutBehaviorSettings(
      */
     val capitalFlick: Boolean = false,
     /**
+     * [capitalFlick] turned over (#2025): a short, quick swipe down on a letter
+     * types it in lowercase whatever Shift is doing, for the first letter of a
+     * sentence that should not have its automatic capital. On a key with a
+     * shifted character of its own it types the plain one.
+     *
+     * The same movement as [hintFlick], which has it while both are on; the
+     * settings page greys this one then. Off by default, as the other two are.
+     */
+    val lowercaseFlick: Boolean = false,
+    /**
      * Whether a key with flick arms ([com.wasimaster.wmkeyboard.core.layout.Key.flick])
      * draws them on its face, small, at the edge or corner each is flicked
      * towards, the way MessagEase-style boards and Multiling O show what a
@@ -18966,6 +18976,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.labelCase,
             hintFlick = p[HINT_FLICK] ?: defaults.layoutBehavior.hintFlick,
             capitalFlick = p[CAPITAL_FLICK] ?: defaults.layoutBehavior.capitalFlick,
+            lowercaseFlick = LowercaseFlickPrefs.on(p) ?: defaults.layoutBehavior.lowercaseFlick,
             globeTypingGuardMs = p[GLOBE_TYPING_GUARD_MS]?.coerceIn(GlobeTypingGuardMsRange)
                 ?: defaults.layoutBehavior.globeTypingGuardMs,
             boardCornerTopDp = p[BOARD_CORNER_TOP]?.coerceIn(BoardCornerRadiusRange)
@@ -29339,6 +29350,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCapitalFlick(value: Boolean) =
         editPrefs { it[CAPITAL_FLICK] = value }
+
+    suspend fun setLowercaseFlick(value: Boolean) =
+        editPrefs { LowercaseFlickPrefs.setOn(it, value) }
 
     suspend fun setGlobeTypingGuardMs(value: Int) =
         editPrefs { it[GLOBE_TYPING_GUARD_MS] = value.coerceIn(GlobeTypingGuardMsRange) }

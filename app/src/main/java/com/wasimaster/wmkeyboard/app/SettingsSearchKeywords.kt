@@ -273,6 +273,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.typing_group_otp_title, R.string.search_kw_typing_group_otp)
     put(R.string.typing_hint_flick_title, R.string.search_kw_typing_hint_flick)
     put(R.string.typing_capital_flick_title, R.string.search_kw_typing_capital_flick)
+    put(R.string.typing_lowercase_flick_title, R.string.search_kw_typing_lowercase_flick)
     put(R.string.typing_divided_flick_title, R.string.search_kw_typing_divided_flick)
     put(R.string.typing_flick_hints_title, R.string.search_kw_typing_flick_hints)
     put(R.string.typing_flick_popup_title, R.string.search_kw_typing_flick_popup)
