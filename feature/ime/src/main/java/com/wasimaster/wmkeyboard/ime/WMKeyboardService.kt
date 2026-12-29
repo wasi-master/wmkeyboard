@@ -5427,6 +5427,8 @@ open class WMKeyboardService : InputMethodService() {
             ClipboardDiagnostics.onSelfWriteSkip()
             return@OnPrimaryClipChangedListener
         }
+        // About the copy before this one.
+        if (_uiState.value.clipLeftOut != null) _uiState.update { it.copy(clipLeftOut = null) }
         val state = _uiState.value
         // A copy caught up on ([catchUpCopy]) is only for the history: no
         // other device is waiting for it by now.
@@ -75283,12 +75285,8 @@ open class WMKeyboardService : InputMethodService() {
         spentChipClipId = item.id
         clearClipboardSuggestion()
         purgeAfterPasswordPaste(item)
-        // Kept private, the clip just pasted from the history is what the
-        // paste keys and flicks give next (#970), as a copy of it would be.
-        // Nothing reaches the system clipboard; a secret is never held.
-        if (item.kind.isTextual && !item.sensitive && !_uiState.value.secureField) {
-            KeyboardClipboard.holdForPaste(item.text)
-        }
+        // What the paste keys give next stays the latest copy (#612), unless
+        // Move a pasted clip to the top is on.
         bumpPastedClip(item)
         closePanelAfterInsertIfEnabled()
     }
@@ -75300,7 +75298,8 @@ open class WMKeyboardService : InputMethodService() {
      * The app's own paste does it, from the system clipboard. A clip that is
      * already there, as the last copy made is, is not written again: Android
      * shows its copy preview for every write. A clip written here is one the
-     * copy listener lets go by, since nobody copied anything.
+     * copy listener lets go by, since nobody copied anything, and what was
+     * there before comes back once the app has read it.
      */
     private fun pasteWithFormatting(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem): Boolean {
         val state = _uiState.value
@@ -75314,12 +75313,37 @@ open class WMKeyboardService : InputMethodService() {
         val html = item.htmlText
         if (!wanted || html == null) return false
         val ic = currentInputConnection ?: return false
-        if (!systemClipHolds(html) && !ClipboardWriteGate.writeHtml(this, item.text, html, selfWrite = true)) return false
+        val before = if (systemClipHolds(html)) {
+            null
+        } else {
+            val held = runCatching { (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip }.getOrNull()
+            if (!ClipboardWriteGate.writeHtml(this, item.text, html, selfWrite = true)) return false
+            held
+        }
         commitComposing(ic, autocorrect = false)
         spaceBeforePaste(ic) { item.text }
-        if (!ic.performContextMenuAction(android.R.id.paste)) return false
+        val pasted = ic.performContextMenuAction(android.R.id.paste)
+        if (before != null) putBackAfterPaste(before, html)
+        if (!pasted) return false
         notePasted(item.text)
         return true
+    }
+
+    /**
+     * Puts [before], what the system clipboard held until [pasteWithFormatting]
+     * needed it for [html], back there (#612): the next paste is the latest
+     * copy again, not the old clip tapped in the history. A moment later, as
+     * the app reads the clipboard in its own time. Not when "Move a pasted
+     * clip to the top" is on, which keeps the tapped clip there, nor over a
+     * copy made since. A secret is not put back: the password manager it came
+     * from was told it was replaced, and would no longer wipe it.
+     */
+    private fun putBackAfterPaste(before: ClipData, html: String) {
+        if (_uiState.value.settings.clipboard.bumpOnPaste || clipMarkedSensitive(before)) return
+        serviceScope.launch {
+            delay(CLIP_PUT_BACK_MS)
+            if (systemClipHolds(html)) ClipboardWriteGate.writeClip(this@WMKeyboardService, before, selfWrite = true)
+        }
     }
 
     /** Whether the system clipboard's clip carries exactly the markup [html]. */
@@ -82558,6 +82582,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** The clipboard panel's Undo bar, before accessibility asks for longer. */
         private const val CLIP_UNDO_TIMEOUT_MS = 5_000
+
+        /** How long an app gets to read a formatted clip it was told to paste, before the last copy goes back. */
+        private const val CLIP_PUT_BACK_MS = 1_500L
 
         /** The editor's clip id while it holds a new clip (#1900), which no clip in the history has. */
         private const val NEW_CLIP_ID = -1L
