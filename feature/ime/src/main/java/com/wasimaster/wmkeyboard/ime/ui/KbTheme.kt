@@ -532,6 +532,8 @@ data class KbTouchBloom(
     val dip: Float,
     val wobble: Float,
     val motion: KeyPressMotion = KeyPressMotion.SINK,
+    /** Each touch moves its key in a way picked for it, and [motion] is not read (Appearance > Animations' Random). */
+    val random: Boolean = false,
 )
 
 /** [spec] ready to draw, or null when both halves are turned down to nothing. */

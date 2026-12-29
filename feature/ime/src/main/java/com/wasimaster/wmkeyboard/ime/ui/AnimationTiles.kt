@@ -40,6 +40,11 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.settings.BoardMotion
 import com.wasimaster.wmkeyboard.core.settings.KeyPopupMotion
 import com.wasimaster.wmkeyboard.core.settings.PanelMotionStyle
+import com.wasimaster.wmkeyboard.core.settings.RandomKeyPopupMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomLayerMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomOpeningMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomPanelMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomSuggestionMotions
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import kotlinx.coroutines.delay
@@ -70,6 +75,12 @@ class AnimationTileClock internal constructor() {
     internal var still by mutableStateOf(false)
     internal var plays by mutableIntStateOf(0)
 
+    /** How many times it has played, on its own or after a tap. */
+    internal var rounds by mutableIntStateOf(0)
+
+    /** What a Random tile plays this time: the ones it picks from, one after the other, so all of them are seen. */
+    internal fun <T> turnOf(motions: List<T>): T = motions[rounds % motions.size]
+
     /** Plays the tile from its beginning now, for a tile that was just tapped. */
     fun replay() {
         plays++
@@ -94,6 +105,7 @@ fun rememberAnimationTileClock(animate: Boolean): AnimationTileClock {
                 do {
                     clock.still = false
                     val from = withFrameMillis { it }
+                    clock.rounds++
                     clock.ms = 0f
                     while (clock.ms < PLAY_MS) withFrameMillis { clock.ms = (it - from).toFloat() }
                     clock.ms = RESTING_MS
@@ -118,16 +130,21 @@ private const val REST_BETWEEN_MS = 900L
 private fun AnimationTileClock.along(durationMs: Int, speed: Float, waitMs: Int = 0): Float =
     if (durationMs <= 0) 1f else ((ms * speed - waitMs) / durationMs).coerceIn(0f, 1f)
 
-/** The keys of a small board coming in with [style]: as the keyboard opens, or as it changes layer. */
+/** The keys of a small board coming in with [picked]: as the keyboard opens, or as it changes layer. */
 @Composable
 fun BoardMotionTile(
-    style: BoardMotion,
+    picked: BoardMotion,
     opening: Boolean,
     speed: Float,
     clock: AnimationTileClock,
     colors: SwatchColors,
     modifier: Modifier = Modifier,
 ) {
+    val style = when {
+        picked != BoardMotion.RANDOM -> picked
+        opening -> clock.turnOf(RandomOpeningMotions)
+        else -> clock.turnOf(RandomLayerMotions)
+    }
     val duration = boardMotionMs(style, opening)
     val pose = remember { KeyPose() }
     TileFrame(colors, modifier) {
@@ -141,16 +158,17 @@ fun BoardMotionTile(
     }
 }
 
-/** Three words of a suggestion strip coming in with [style]. */
+/** Three words of a suggestion strip coming in with [picked]. */
 @Composable
 fun SuggestionMotionTile(
-    style: SuggestionMotion,
+    picked: SuggestionMotion,
     words: List<String>,
     speed: Float,
     clock: AnimationTileClock,
     colors: SwatchColors,
     modifier: Modifier = Modifier,
 ) {
+    val style = if (picked == SuggestionMotion.RANDOM) clock.turnOf(RandomSuggestionMotions) else picked
     TileFrame(colors, modifier) {
         Row(
             modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 4.dp),
@@ -173,15 +191,20 @@ fun SuggestionMotionTile(
     }
 }
 
-/** A key pressed and let go with [motion], between two it is or is not shared with. Null is the theme's own. */
+/**
+ * A key pressed and let go with [picked], between two it is or is not shared
+ * with. Null is the theme's own, or with [random] a different one each time.
+ */
 @Composable
 fun KeyPressMotionTile(
-    motion: KeyPressMotion?,
+    picked: KeyPressMotion?,
+    random: Boolean,
     strength: Float,
     clock: AnimationTileClock,
     colors: SwatchColors,
     modifier: Modifier = Modifier,
 ) {
+    val motion = if (random) clock.turnOf(KeyPressMotion.entries) else picked
     TileFrame(colors, modifier) {
         Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             for (index in 0 until 3) {
@@ -205,15 +228,16 @@ fun KeyPressMotionTile(
     }
 }
 
-/** The bubble over a pressed key opening with [style]. */
+/** The bubble over a pressed key opening with [picked]. */
 @Composable
 fun KeyPopupMotionTile(
-    style: KeyPopupMotion,
+    picked: KeyPopupMotion,
     speed: Float,
     clock: AnimationTileClock,
     colors: SwatchColors,
     modifier: Modifier = Modifier,
 ) {
+    val style = if (picked == KeyPopupMotion.RANDOM) clock.turnOf(RandomKeyPopupMotions) else picked
     TileFrame(colors, modifier) {
         Column(
             modifier = Modifier.align(Alignment.Center),
@@ -241,15 +265,16 @@ fun KeyPopupMotionTile(
     }
 }
 
-/** A panel opening over a small board with [style], or at once with null. */
+/** A panel opening over a small board with [picked], or at once with null. */
 @Composable
 fun PanelMotionTile(
-    style: PanelMotionStyle?,
+    picked: PanelMotionStyle?,
     speed: Float,
     clock: AnimationTileClock,
     colors: SwatchColors,
     modifier: Modifier = Modifier,
 ) {
+    val style = if (picked == PanelMotionStyle.RANDOM) clock.turnOf(RandomPanelMotions) else picked
     val pose = remember { KeyPose() }
     TileFrame(colors, modifier) {
         Canvas(Modifier.matchParentSize()) {

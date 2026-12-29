@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toOffset
 import com.wasimaster.wmkeyboard.core.settings.AnimationSettings
 import com.wasimaster.wmkeyboard.core.settings.PanelMotionStyle
+import com.wasimaster.wmkeyboard.core.settings.RandomMotion
+import com.wasimaster.wmkeyboard.core.settings.RandomPanelMotions
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import kotlinx.coroutines.launch
 
@@ -232,10 +234,15 @@ internal class PanelSlotState {
         )
     }
 
+    private val randoms = RandomMotion(RandomPanelMotions)
+
+    /** How the panel on screen came in, for its way out. */
+    private var cameIn = PanelMotionStyle.GROW
+
     fun begin(
         panel: PanelMode,
         animate: Boolean,
-        style: PanelMotionStyle,
+        picked: PanelMotionStyle,
         origins: PanelOrigins,
         layers: Array<GraphicsLayer>,
     ): PanelChange {
@@ -244,6 +251,13 @@ internal class PanelSlotState {
         // Taken whatever happens, so a stale press never carries over.
         val fresh = origins.take(SystemClock.uptimeMillis())
         val closing = panel == PanelMode.NONE
+        // A panel leaves the way it came, whatever Random would pick next.
+        val style = when {
+            picked != PanelMotionStyle.RANDOM -> picked
+            closing -> cameIn
+            else -> randoms.next()
+        }
+        cameIn = style
         if (previous == null || previous == panel || !animate) {
             openOrigin = if (closing) null else fresh
             return PanelChange(
@@ -473,7 +487,7 @@ private fun DrawScope.drawFrozen(change: PanelChange, frozen: GraphicsLayer, t: 
         }
         val size = Size(change.frozenSize.width.toFloat(), change.frozenSize.height.toFloat())
         when (change.style) {
-            PanelMotionStyle.GROW -> Unit
+            PanelMotionStyle.GROW, PanelMotionStyle.RANDOM -> Unit
             PanelMotionStyle.FADE -> {
                 drawLayer(frozen)
                 return@translate

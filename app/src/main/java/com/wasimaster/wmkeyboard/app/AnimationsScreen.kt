@@ -106,7 +106,8 @@ private fun AnimationsTypingGroup(
     colors: SwatchColors,
     update: ((AnimationSettings) -> AnimationSettings) -> Unit,
 ) {
-    val pressPicked = settings.watch { it.accessibility.animations.keyPress != null }
+    val press = settings.watch { PressPick(it.accessibility.animations.keyPress, it.accessibility.animations.keyPressRandom) }
+    val pressPicked = press != PressPick(null)
     val wordsPicked = settings.watch { it.accessibility.animations.suggestions != SuggestionMotion.OFF }
     val popupPicked = settings.watch { it.accessibility.animations.keyPopup != KeyPopupMotion.OFF }
     SettingsGroup(stringResource(R.string.animations_typing_section_title)) {
@@ -139,14 +140,20 @@ private fun AnimationsTypingGroup(
                 R.string.animations_key_press_title,
                 stringResource(R.string.animations_key_press_subtitle),
                 info = stringResource(R.string.animations_key_press_info),
-                options = listOf<KeyPressMotion?>(null) + KeyPressMotion.entries,
-                selected = settings.watch { it.accessibility.animations.keyPress },
+                options = PressPicks,
+                selected = press,
                 animate = animate,
                 label = {
-                    stringResource(if (it == null) R.string.animations_key_press_from_theme else keyPressMotionLabel(it))
+                    stringResource(
+                        when {
+                            it.random -> R.string.animations_random_label
+                            it.motion == null -> R.string.animations_key_press_from_theme
+                            else -> keyPressMotionLabel(it.motion)
+                        },
+                    )
                 },
-                tile = { option, clock -> KeyPressMotionTile(option, strength, clock, colors) },
-            ) { picked -> update { it.copy(keyPress = picked) } }
+                tile = { option, clock -> KeyPressMotionTile(option.motion, option.random, strength, clock, colors) },
+            ) { picked -> update { it.copy(keyPress = picked.motion, keyPressRandom = picked.random) } }
         }
         dependsOn(pressPicked) {
             item {
@@ -363,9 +370,15 @@ private fun MotionTile(
 
 private val TileMinWidth = 104.dp
 
+/** A choice of the Key press grid: a [motion], a [random] one each press, or with neither the theme's own. */
+private data class PressPick(val motion: KeyPressMotion?, val random: Boolean = false)
+
+private val PressPicks = listOf(PressPick(null), PressPick(null, random = true)) + KeyPressMotion.entries.map { PressPick(it) }
+
 @StringRes
 private fun suggestionMotionLabel(value: SuggestionMotion): Int = when (value) {
     SuggestionMotion.OFF -> CommonR.string.common_off
+    SuggestionMotion.RANDOM -> R.string.animations_random_label
     SuggestionMotion.WAVE -> R.string.animations_wave_label
     SuggestionMotion.BOUNCE -> R.string.animations_bounce_label
     SuggestionMotion.SHRINK_POP -> R.string.animations_shrink_pop_label
@@ -377,6 +390,7 @@ private fun suggestionMotionLabel(value: SuggestionMotion): Int = when (value) {
 @StringRes
 private fun boardMotionLabel(value: BoardMotion): Int = when (value) {
     BoardMotion.OFF -> CommonR.string.common_off
+    BoardMotion.RANDOM -> R.string.animations_random_label
     BoardMotion.SPRING -> R.string.animations_spring_label
     BoardMotion.DOMINO -> R.string.animations_domino_label
     BoardMotion.SHOCKWAVE -> R.string.animations_shockwave_label
@@ -397,6 +411,7 @@ private fun boardMotionLabel(value: BoardMotion): Int = when (value) {
 @StringRes
 private fun keyPopupMotionLabel(value: KeyPopupMotion): Int = when (value) {
     KeyPopupMotion.OFF -> CommonR.string.common_off
+    KeyPopupMotion.RANDOM -> R.string.animations_random_label
     KeyPopupMotion.BOUNCE -> R.string.animations_bounce_label
     KeyPopupMotion.ZOOM -> R.string.animations_popup_zoom_label
     KeyPopupMotion.SLIDE -> R.string.animations_slide_label
@@ -405,6 +420,7 @@ private fun keyPopupMotionLabel(value: KeyPopupMotion): Int = when (value) {
 
 @StringRes
 private fun panelMotionLabel(value: PanelMotionStyle): Int = when (value) {
+    PanelMotionStyle.RANDOM -> R.string.animations_random_label
     PanelMotionStyle.GROW -> R.string.animations_grow_label
     PanelMotionStyle.SLIDE -> R.string.animations_slide_label
     PanelMotionStyle.ZOOM -> R.string.animations_zoom_label

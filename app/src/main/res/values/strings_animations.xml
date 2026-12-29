@@ -48,6 +48,8 @@
     <string name="animations_speed_each_subtitle">How fast the animation picked above plays</string>
 
     <!-- Names of the animations, each under its small moving preview. One or two words. -->
+    <!-- A different animation each time, picked from the others in the grid. -->
+    <string name="animations_random_label">Random</string>
     <string name="animations_wave_label">Soft wave</string>
     <string name="animations_bounce_label">Bounce</string>
     <string name="animations_shrink_pop_label">Shrink pop</string>

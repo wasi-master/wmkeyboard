@@ -24,7 +24,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import com.wasimaster.wmkeyboard.core.settings.AnimationSettings
 import com.wasimaster.wmkeyboard.core.settings.BoardMotion
 import com.wasimaster.wmkeyboard.core.settings.KeyPopupMotion
+import com.wasimaster.wmkeyboard.core.settings.RandomKeyPopupMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomLayerMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomMotion
+import com.wasimaster.wmkeyboard.core.settings.RandomOpeningMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomSuggestionMotions
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
+import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import com.wasimaster.wmkeyboard.ime.LayoutMode
 import kotlinx.coroutines.flow.collectLatest
 
@@ -55,8 +61,18 @@ internal object KeyboardArrivals {
     private var taken by mutableIntStateOf(0)
     private var atMs = 0L
 
+    private val randoms = RandomMotion(RandomOpeningMotions)
+
+    /**
+     * What Random opens this arrival with. Picked here and not when it plays:
+     * the keys are held at its first frame from before the grid hears of it.
+     */
+    var opening: BoardMotion = randoms.next()
+        private set
+
     fun arrived() {
         atMs = SystemClock.uptimeMillis()
+        opening = randoms.next()
         count++
     }
 
@@ -107,8 +123,12 @@ internal class BoardMotionState {
     private var shownMode: LayoutMode? = null
 
     private val pose = KeyPose()
+    private val layerRandoms = RandomMotion(RandomLayerMotions)
 
     val opens: Boolean get() = opening != BoardMotion.OFF
+
+    /** [opening], or what Random made of it for the keyboard that just came up. */
+    private val arriving: BoardMotion get() = if (opening == BoardMotion.RANDOM) KeyboardArrivals.opening else opening
 
     fun configure(opening: BoardMotion, layers: BoardMotion, openingSpeed: Float, layersSpeed: Float) {
         this.opening = opening
@@ -141,7 +161,7 @@ internal class BoardMotionState {
      */
     fun open(): Int? {
         val started = if (opens && KeyboardArrivals.pending()) {
-            start(opening, opening = true, pace = openingSpeed, holdMs = OPEN_HOLD_MS)
+            start(arriving, opening = true, pace = openingSpeed, holdMs = OPEN_HOLD_MS)
         } else {
             null
         }
@@ -162,7 +182,8 @@ internal class BoardMotionState {
         shownLayout = layoutId
         shownMode = mode
         return if (!first && changed && layers != BoardMotion.OFF) {
-            start(layers, opening = false, pace = layersSpeed, holdMs = 0f)
+            val next = if (layers == BoardMotion.RANDOM) layerRandoms.next() else layers
+            start(next, opening = false, pace = layersSpeed, holdMs = 0f)
         } else {
             run
         }
@@ -197,7 +218,7 @@ internal class BoardMotionState {
         // An arrival the clock has not got to yet holds the keys at its first
         // frame: the window is drawn before the grid hears that it is up.
         if (opens && KeyboardArrivals.pending()) {
-            pose.set(opening, 0f, opening = true, key = bounds, board = board, dp = scope.density)
+            pose.set(arriving, 0f, opening = true, key = bounds, board = board, dp = scope.density)
             scope.wear(pose)
             return
         }
@@ -265,9 +286,11 @@ internal fun Modifier.boardMotion(state: BoardMotionState?, bounds: () -> Rect):
  * is the motion alone.
  */
 internal fun withOwnKeyPress(bloom: KbTouchBloom?, animations: AnimationSettings): KbTouchBloom? {
-    val motion = animations.keyPress ?: return bloom
+    val random = animations.keyPressRandom
+    // Under Random each touch has a motion of its own, and this one is not read.
+    val motion = animations.keyPress ?: if (random) KeyPressMotion.SINK else return bloom
     val dip = animations.keyPressStrength
-    return bloom?.copy(motion = motion, dip = dip)
+    return bloom?.copy(motion = motion, dip = dip, random = random)
         ?: KbTouchBloom(
             color = Color.Transparent,
             light = 0f,
@@ -275,6 +298,7 @@ internal fun withOwnKeyPress(bloom: KbTouchBloom?, animations: AnimationSettings
             dip = dip,
             wobble = OWN_PRESS_WOBBLE,
             motion = motion,
+            random = random,
         )
 }
 
@@ -320,15 +344,41 @@ internal class MotionRun {
 @Composable
 internal fun suggestionMotion(word: String, slot: Int): Modifier {
     val animations = LocalKbTheme.current.motion.animations
-    val style = animations.suggestions
-    if (style == SuggestionMotion.OFF || slot >= MOVING_WORDS) return Modifier
+    val picked = animations.suggestions
+    if (picked == SuggestionMotion.OFF || slot >= MOVING_WORDS) return Modifier
     val speed = animations.suggestionsSpeed.coerceAtLeast(0.1f)
-    val run = remember(word, style) { MotionRun() }
+    val run = remember(word, picked) { MotionRun() }
+    val style = remember(run) {
+        if (picked == SuggestionMotion.RANDOM) RandomWords.next(SystemClock.uptimeMillis()) else picked
+    }
     LaunchedEffect(run) { run.play(wordMs(style) / speed, wordWaitMs(slot) / speed) }
     return Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
 }
 
 private const val MOVING_WORDS = 6
+
+/**
+ * What Random brings the strip's words in with. The words that change together
+ * come in the same way: each asks as it is composed, and what is asked within
+ * [SAME_CHANGE_MS] of a pick is still that change.
+ */
+internal object RandomWords {
+    private val randoms = RandomMotion(RandomSuggestionMotions)
+    private var style: SuggestionMotion? = null
+    private var pickedAt = 0L
+
+    fun next(now: Long): SuggestionMotion {
+        val current = style
+        if (current != null && now - pickedAt in 0 until SAME_CHANGE_MS) return current
+        pickedAt = now
+        return randoms.next().also { style = it }
+    }
+
+    /** A few frames: longer than one pass over the strip, shorter than two quick letters are apart. */
+    const val SAME_CHANGE_MS = 50L
+}
+
+private val popupRandoms = RandomMotion(RandomKeyPopupMotions)
 
 /**
  * The motion a pressed key's bubble opens with. [press] tells one press from
@@ -337,9 +387,10 @@ private const val MOVING_WORDS = 6
 @Composable
 internal fun keyPopupMotion(press: Int): Modifier {
     val animations = LocalKbTheme.current.motion.animations
-    val style = animations.keyPopup
-    if (style == KeyPopupMotion.OFF) return Modifier
-    val run = remember(press, style) { MotionRun() }
+    val picked = animations.keyPopup
+    if (picked == KeyPopupMotion.OFF) return Modifier
+    val run = remember(press, picked) { MotionRun() }
+    val style = remember(run) { if (picked == KeyPopupMotion.RANDOM) popupRandoms.next() else picked }
     LaunchedEffect(run) { run.play(popupMs(style) / animations.keyPopupSpeed.coerceAtLeast(0.1f), 0f) }
     return Modifier.graphicsLayer { popupPose(style, run.progress) }
 }

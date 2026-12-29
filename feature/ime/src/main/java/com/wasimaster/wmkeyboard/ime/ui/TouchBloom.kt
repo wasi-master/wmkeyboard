@@ -29,6 +29,7 @@ import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import com.wasimaster.wmkeyboard.core.settings.RandomMotion
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import com.wasimaster.wmkeyboard.core.theme.TouchRingMode
 import kotlinx.coroutines.flow.collectLatest
@@ -61,6 +62,9 @@ internal object TouchBloom {
     private val downAt = LongArray(SLOTS)
     /** 0 while the finger is still down. */
     private val upAt = LongArray(SLOTS)
+    /** How each touch moves its key under Random, picked as it lands so a key still springing back keeps its own. */
+    private val motions = Array(SLOTS) { KeyPressMotion.SINK }
+    private val randoms = RandomMotion(KeyPressMotion.entries)
 
     /** Bumped on every down and lift. */
     var revision by mutableIntStateOf(0)
@@ -89,6 +93,7 @@ internal object TouchBloom {
         ys[slot] = y
         downAt[slot] = now
         upAt[slot] = 0L
+        motions[slot] = randoms.next()
         revision++
     }
 
@@ -137,13 +142,14 @@ internal object TouchBloom {
     /**
      * How far a key centred at ([cx], [cy]) in root space is pushed in: 1 is a
      * full dip, below 0 is the overshoot past rest as it springs back. The
-     * deepest touch wins, so two fingers do not dig twice as deep.
+     * deepest touch wins, so two fingers do not dig twice as deep. Only the
+     * touches Random gave [KeyPressMotion.SINK] count with [sinksOnly].
      */
-    fun dipAt(cx: Float, cy: Float, radiusPx: Float, wobble: Float, now: Long): Float {
+    fun dipAt(cx: Float, cy: Float, radiusPx: Float, wobble: Float, now: Long, sinksOnly: Boolean = false): Float {
         val r2 = radiusPx * radiusPx
         var best = 0f
         for (i in 0 until SLOTS) {
-            if (ids[i] == -1L) continue
+            if (ids[i] == -1L || sinksOnly && motions[i] != KeyPressMotion.SINK) continue
             val dx = cx - xs[i]
             val dy = cy - ys[i]
             val d2 = dx * dx + dy * dy
@@ -164,6 +170,10 @@ internal object TouchBloom {
     var pressSide = 0f
         private set
 
+    /** How Random moves that touch's key; read like [pressSide]. */
+    var pressMotion = KeyPressMotion.SINK
+        private set
+
     /**
      * How far in the key whose root rect is [bounds] is pushed by a finger on
      * it, as [dipAt] measures it but with no falloff and nothing for a finger
@@ -182,6 +192,7 @@ internal object TouchBloom {
             val v = dipEnvelope(now - downAt[i], held, wobble)
             if (abs(v) > abs(best)) {
                 best = v
+                pressMotion = motions[i]
                 val half = bounds.width / 2f
                 pressSide = if (half > 0f) ((x - bounds.center.x) / half).coerceIn(-1f, 1f) else 0f
             }
@@ -414,6 +425,10 @@ internal fun Modifier.touchDip(bloom: KbTouchBloom, bounds: () -> Rect): Modifie
 private fun GraphicsLayerScope.applyDip(bloom: KbTouchBloom, bounds: Rect) {
     val now = TouchBloom.frame
     if (bounds.isEmpty) return
+    if (bloom.random) {
+        applyRandomMotion(bloom, bounds, now)
+        return
+    }
     if (bloom.motion != KeyPressMotion.SINK) {
         applyKeyMotion(bloom, bounds, now)
         return
@@ -434,6 +449,23 @@ private fun GraphicsLayerScope.applyKeyMotion(bloom: KbTouchBloom, bounds: Rect,
     val d = TouchBloom.pressIn(bounds, bloom.wobble, now) * bloom.dip
     if (d == 0f) return
     pressMotion(bloom.motion, d, TouchBloom.pressSide)
+}
+
+/**
+ * [applyDip] where each touch has a motion of its own: a key under a finger
+ * moves in that finger's way, and one near a finger that sinks its key sinks
+ * with it.
+ */
+private fun GraphicsLayerScope.applyRandomMotion(bloom: KbTouchBloom, bounds: Rect, now: Long) {
+    val pressed = TouchBloom.pressIn(bounds, bloom.wobble, now) * bloom.dip
+    val motion = TouchBloom.pressMotion
+    if (pressed != 0f && motion != KeyPressMotion.SINK) {
+        pressMotion(motion, pressed, TouchBloom.pressSide)
+        return
+    }
+    val c = bounds.center
+    val d = TouchBloom.dipAt(c.x, c.y, bloom.radiusDp * density, bloom.wobble, now, sinksOnly = true) * bloom.dip
+    if (d != 0f) pressMotion(KeyPressMotion.SINK, d, 0f)
 }
 
 /**

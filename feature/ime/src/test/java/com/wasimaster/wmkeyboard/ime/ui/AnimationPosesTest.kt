@@ -9,6 +9,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.LoadLevel
 import com.wasimaster.wmkeyboard.core.settings.LayerMotions
 import com.wasimaster.wmkeyboard.core.settings.OpeningMotions
+import com.wasimaster.wmkeyboard.core.settings.RandomSuggestionMotions
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
 import com.wasimaster.wmkeyboard.core.settings.underLoad
 import com.wasimaster.wmkeyboard.core.settings.underPowerSaving
@@ -36,8 +37,8 @@ class AnimationPosesTest {
     /** A dp, in the units of [board]: a phone of 3x density. */
     private val dp = 3f
 
-    /** Every motion, played as the keyboard opens and as it changes layer. */
-    private val plays = BoardMotion.entries.flatMap { style -> listOf(style to true, style to false) }
+    /** Every motion, played as the keyboard opens and as it changes layer. Random is only ever one of the others. */
+    private val plays = (BoardMotion.entries - BoardMotion.RANDOM).flatMap { style -> listOf(style to true, style to false) }
 
     @Test
     fun `every key is at rest when its motion is over`() {
@@ -142,6 +143,17 @@ class AnimationPosesTest {
         assertEquals(BoardMotion.OFF, animations.layers)
         assertEquals(KeyPopupMotion.OFF, animations.keyPopup)
         assertNull(animations.keyPress)
+        assertFalse(animations.keyPressRandom)
+    }
+
+    /** #1404: the words that change together come in the same way, and the next change in another. */
+    @Test
+    fun `random words of one change move alike`() {
+        val first = RandomWords.next(10_000)
+        assertTrue(first in RandomSuggestionMotions)
+        assertEquals(first, RandomWords.next(10_000))
+        assertEquals(first, RandomWords.next(10_000 + RandomWords.SAME_CHANGE_MS - 1))
+        assertFalse(first == RandomWords.next(10_000 + RandomWords.SAME_CHANGE_MS))
     }
 
     /** #1885, #1894: picked by hand, they play through reduce motion and the load trim; power saving stills them. */
@@ -174,6 +186,9 @@ class AnimationPosesTest {
         val own = AnimationSettings(keyPress = KeyPressMotion.POP, keyPressStrength = 0.8f)
         assertEquals(bloom.copy(motion = KeyPressMotion.POP, dip = 0.8f), withOwnKeyPress(bloom, own))
         assertEquals(0f, withOwnKeyPress(null, own)!!.light, 0f)
+        val random = AnimationSettings(keyPressRandom = true, keyPressStrength = 0.8f)
+        assertEquals(bloom.copy(dip = 0.8f, random = true), withOwnKeyPress(bloom, random))
+        assertTrue(withOwnKeyPress(null, random)!!.random)
     }
 
     @Test

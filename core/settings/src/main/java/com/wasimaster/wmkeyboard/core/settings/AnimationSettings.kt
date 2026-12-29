@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import com.wasimaster.wmkeyboard.core.theme.keyPressMotionOrNull
+import kotlin.random.Random
 
 /**
  * The keyboard's optional animations (#1860): the words of the suggestion
@@ -31,6 +32,12 @@ data class AnimationSettings(
      * the theme, whose touch bloom may carry a motion of its own.
      */
     val keyPress: KeyPressMotion? = null,
+    /**
+     * A different motion on each press (#1404), with [keyPress] null. A flag
+     * of its own and no [KeyPressMotion], which is also what a theme's touch
+     * bloom can name.
+     */
+    val keyPressRandom: Boolean = false,
     /** How far [keyPress] moves a key, in [KeyPressStrengthRange]. */
     val keyPressStrength: Float = 0.5f,
     /** How the bubble over a pressed key opens. */
@@ -61,6 +68,7 @@ fun AnimationSettings.stilled(): AnimationSettings = copy(
     suggestions = SuggestionMotion.OFF,
     opening = BoardMotion.OFF,
     keyPress = null,
+    keyPressRandom = false,
     keyPopup = KeyPopupMotion.OFF,
     layers = BoardMotion.OFF,
 )
@@ -68,6 +76,9 @@ fun AnimationSettings.stilled(): AnimationSettings = copy(
 /** How a suggestion comes in. Each word of the strip starts a little after the one before it. */
 enum class SuggestionMotion {
     OFF,
+
+    /** A different one of the rest each time the words change. */
+    RANDOM,
 
     /** Each word grows in from a little small and a little low, fading in, one after the other. */
     WAVE,
@@ -91,6 +102,9 @@ enum class SuggestionMotion {
 /** How the keys of the board come in, when it opens or when it changes layer. */
 enum class BoardMotion {
     OFF,
+
+    /** A different one of the rest offered there each time ([RandomOpeningMotions], [RandomLayerMotions]). */
+    RANDOM,
 
     /** The keys rise from below as they grow, the bottom row first. */
     SPRING,
@@ -141,6 +155,7 @@ enum class BoardMotion {
 /** The motions the keyboard can open with, in the order they are offered. */
 val OpeningMotions: List<BoardMotion> = listOf(
     BoardMotion.OFF,
+    BoardMotion.RANDOM,
     BoardMotion.SPRING,
     BoardMotion.DOMINO,
     BoardMotion.SHOCKWAVE,
@@ -156,6 +171,7 @@ val OpeningMotions: List<BoardMotion> = listOf(
 /** The motions the keys can change layer with, in the order they are offered. */
 val LayerMotions: List<BoardMotion> = listOf(
     BoardMotion.OFF,
+    BoardMotion.RANDOM,
     BoardMotion.WAVE,
     BoardMotion.WAVE_ZOOM,
     BoardMotion.CENTER_OUT,
@@ -172,6 +188,9 @@ val LayerMotions: List<BoardMotion> = listOf(
 enum class KeyPopupMotion {
     OFF,
 
+    /** A different one of the rest on each press. */
+    RANDOM,
+
     /** It grows past its size and settles back. */
     BOUNCE,
 
@@ -187,6 +206,9 @@ enum class KeyPopupMotion {
 
 /** How a panel comes in over the keys. */
 enum class PanelMotionStyle {
+    /** A different one of the rest each time a panel opens; it closes the way it came. */
+    RANDOM,
+
     /** Out of the button that opened it, and back into it on close. */
     GROW,
 
@@ -201,6 +223,23 @@ enum class PanelMotionStyle {
 
     /** It fades in, and nothing moves. */
     FADE,
+}
+
+/** What each Random picks from (#1404): everything offered beside it that moves. */
+val RandomSuggestionMotions: List<SuggestionMotion> = SuggestionMotion.entries - SuggestionMotion.OFF - SuggestionMotion.RANDOM
+val RandomOpeningMotions: List<BoardMotion> = OpeningMotions - BoardMotion.OFF - BoardMotion.RANDOM
+val RandomLayerMotions: List<BoardMotion> = LayerMotions - BoardMotion.OFF - BoardMotion.RANDOM
+val RandomKeyPopupMotions: List<KeyPopupMotion> = KeyPopupMotion.entries - KeyPopupMotion.OFF - KeyPopupMotion.RANDOM
+val RandomPanelMotions: List<PanelMotionStyle> = PanelMotionStyle.entries - PanelMotionStyle.RANDOM
+
+/** One Random's picks from [pool]: never the same twice in a row, which would look like it had stopped choosing. */
+class RandomMotion<T>(private val pool: List<T>, private val random: Random = Random) {
+    private var last: T? = null
+
+    fun next(): T {
+        val others = if (pool.size > 1) pool.filter { it != last } else pool
+        return others.random(random).also { last = it }
+    }
 }
 
 /** [AnimationSettings.keyPressStrength]'s reach. */
@@ -223,6 +262,9 @@ internal object AnimationPrefs {
     private val LAYERS = stringPreferencesKey("animation_layers")
     private val PANELS = stringPreferencesKey("animation_panels")
 
+    /** What [KEY_PRESS] holds for [AnimationSettings.keyPressRandom]; no [KeyPressMotion] has the name. */
+    private const val RANDOM_PRESS = "RANDOM"
+
     /** The one speed 0.6.9 had for all of them: what each reads until it has its own. */
     private val SPEED = floatPreferencesKey("animation_speed")
     private val SUGGESTIONS_SPEED = floatPreferencesKey("animation_suggestions_speed")
@@ -238,6 +280,7 @@ internal object AnimationPrefs {
             suggestions = entry(p[SUGGESTIONS], SuggestionMotion.entries) ?: defaults.suggestions,
             opening = entry(p[OPENING], OpeningMotions) ?: defaults.opening,
             keyPress = keyPressMotionOrNull(p[KEY_PRESS]) ?: defaults.keyPress,
+            keyPressRandom = p[KEY_PRESS] == RANDOM_PRESS,
             keyPressStrength = within(p[KEY_PRESS_STRENGTH], KeyPressStrengthRange) ?: defaults.keyPressStrength,
             keyPopup = entry(p[KEY_POPUP], KeyPopupMotion.entries) ?: defaults.keyPopup,
             layers = entry(p[LAYERS], LayerMotions) ?: defaults.layers,
@@ -259,9 +302,9 @@ internal object AnimationPrefs {
         val new = change(old)
         if (new.suggestions != old.suggestions) p[SUGGESTIONS] = new.suggestions.name
         if (new.opening != old.opening) p[OPENING] = new.opening.name
-        if (new.keyPress != old.keyPress) {
-            val press = new.keyPress
-            if (press == null) p.remove(KEY_PRESS) else p[KEY_PRESS] = press.name
+        if (new.keyPress != old.keyPress || new.keyPressRandom != old.keyPressRandom) {
+            val press = if (new.keyPressRandom) RANDOM_PRESS else new.keyPress?.name
+            if (press == null) p.remove(KEY_PRESS) else p[KEY_PRESS] = press
         }
         if (new.keyPressStrength != old.keyPressStrength) {
             p[KEY_PRESS_STRENGTH] = new.keyPressStrength.coerceIn(KeyPressStrengthRange)

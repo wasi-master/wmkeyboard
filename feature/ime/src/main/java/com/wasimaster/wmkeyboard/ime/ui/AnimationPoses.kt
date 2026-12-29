@@ -184,7 +184,7 @@ internal class KeyPose {
             BoardMotion.SLIDE -> wholeSlide(ms, at, slideMs = 240f)
             BoardMotion.FADE -> alpha = FastOutSlowInEasing.transform((ms / 200f).coerceIn(0f, 1f))
             // Not offered for the opening; played as on a change of layer.
-            BoardMotion.OFF, BoardMotion.CENTER_OUT, BoardMotion.FLIP, BoardMotion.WAVE,
+            BoardMotion.OFF, BoardMotion.RANDOM, BoardMotion.CENTER_OUT, BoardMotion.FLIP, BoardMotion.WAVE,
             BoardMotion.WAVE_ZOOM, BoardMotion.SWEEP,
             -> changed(style, ms, at, dp)
         }
@@ -249,7 +249,7 @@ internal class KeyPose {
             BoardMotion.SLIDE -> wholeSlide(ms, at, slideMs = 175f)
             BoardMotion.FADE -> alpha = FastOutSlowInEasing.transform((ms / WHOLE_FADE_MS).coerceIn(0f, 1f))
             // Only offered for the opening; played as it opens.
-            BoardMotion.OFF, BoardMotion.SPRING, BoardMotion.DOMINO, BoardMotion.SHOCKWAVE,
+            BoardMotion.OFF, BoardMotion.RANDOM, BoardMotion.SPRING, BoardMotion.DOMINO, BoardMotion.SHOCKWAVE,
             BoardMotion.ORIGAMI, BoardMotion.RAIN,
             -> opened(style, ms, at, dp)
         }
@@ -331,7 +331,8 @@ internal fun boardMotionMs(style: BoardMotion, opening: Boolean): Int = if (open
 
 /** How long [style] runs at its own pace as the keyboard opens. */
 internal fun openingMs(style: BoardMotion): Int = when (style) {
-    BoardMotion.OFF -> 0
+    // Random is never what plays: whatever it picked is.
+    BoardMotion.OFF, BoardMotion.RANDOM -> 0
     BoardMotion.SPRING -> 520
     BoardMotion.DOMINO, BoardMotion.SHOCKWAVE -> 580
     BoardMotion.ROWS, BoardMotion.CURTAIN, BoardMotion.RAIN -> 540
@@ -345,7 +346,7 @@ internal fun openingMs(style: BoardMotion): Int = when (style) {
 
 /** The same as the board changes layer, which happens in the middle of typing and so is quicker. */
 internal fun layerMs(style: BoardMotion): Int = when (style) {
-    BoardMotion.OFF -> 0
+    BoardMotion.OFF, BoardMotion.RANDOM -> 0
     BoardMotion.WAVE, BoardMotion.WAVE_ZOOM, BoardMotion.CENTER_OUT, BoardMotion.CURTAIN, BoardMotion.FLIP ->
         KEY_WAVE_MS.toInt()
     BoardMotion.ROWS, BoardMotion.SWEEP -> 340
@@ -373,7 +374,7 @@ private const val WHOLE_FADE_MS = 145f
 
 /** How long a word of the strip takes to come in with [style]. */
 internal fun wordMs(style: SuggestionMotion): Int = when (style) {
-    SuggestionMotion.OFF -> 0
+    SuggestionMotion.OFF, SuggestionMotion.RANDOM -> 0
     SuggestionMotion.BOUNCE -> 300
     SuggestionMotion.WOBBLE -> 310
     SuggestionMotion.WAVE, SuggestionMotion.SHRINK_POP, SuggestionMotion.ZOOM_POP, SuggestionMotion.SLIDE_WAVE -> 290
@@ -395,7 +396,7 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
     transformOrigin = WordOrigin
     compositingStrategy = CompositingStrategy.ModulateAlpha
     when (style) {
-        SuggestionMotion.OFF -> Unit
+        SuggestionMotion.OFF, SuggestionMotion.RANDOM -> Unit
         SuggestionMotion.WAVE -> {
             val e = SoftOut.transform(p.coerceIn(0f, 1f))
             alpha = e
@@ -443,7 +444,7 @@ private val WordOrigin = TransformOrigin(0.5f, 0.6f)
 
 /** How long the bubble over a key takes to open: it is up for a fast tap, so this has to be done by then. */
 internal fun popupMs(style: KeyPopupMotion): Int = when (style) {
-    KeyPopupMotion.OFF -> 0
+    KeyPopupMotion.OFF, KeyPopupMotion.RANDOM -> 0
     KeyPopupMotion.BOUNCE -> 170
     else -> 120
 }
@@ -455,7 +456,7 @@ internal fun GraphicsLayerScope.popupPose(style: KeyPopupMotion, p: Float) {
     // Out of the key, which is under the bubble.
     transformOrigin = FootOrigin
     when (style) {
-        KeyPopupMotion.OFF -> Unit
+        KeyPopupMotion.OFF, KeyPopupMotion.RANDOM -> Unit
         KeyPopupMotion.BOUNCE -> {
             val s = 0.6f + 0.4f * overshootOut(p, 2.0f)
             scaleX = s
@@ -491,7 +492,7 @@ internal fun GraphicsLayerScope.panelPose(style: PanelMotionStyle, p: Float) {
     compositingStrategy = CompositingStrategy.ModulateAlpha
     alpha = p.coerceIn(0f, 1f)
     when (style) {
-        PanelMotionStyle.GROW, PanelMotionStyle.FADE -> Unit
+        PanelMotionStyle.GROW, PanelMotionStyle.FADE, PanelMotionStyle.RANDOM -> Unit
         PanelMotionStyle.SLIDE -> translationY = panelSlide(size, 1f - p)
         PanelMotionStyle.ZOOM -> {
             scaleX = panelZoom(1f - p)

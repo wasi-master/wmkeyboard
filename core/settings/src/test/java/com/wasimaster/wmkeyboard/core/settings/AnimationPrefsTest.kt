@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -38,6 +40,40 @@ class AnimationPrefsTest {
         assertEquals(picked, AnimationPrefs.read(prefs, defaults))
         AnimationPrefs.update(prefs) { it.copy(keyPress = null) }
         assertEquals(picked.copy(keyPress = null), AnimationPrefs.read(prefs, defaults))
+    }
+
+    /** #1404: each grid has a Random, and the key press one is no motion a theme could name. */
+    @Test
+    fun `random comes back everywhere, and a pick after it replaces it`() {
+        val random = AnimationSettings(
+            suggestions = SuggestionMotion.RANDOM,
+            opening = BoardMotion.RANDOM,
+            keyPressRandom = true,
+            keyPopup = KeyPopupMotion.RANDOM,
+            layers = BoardMotion.RANDOM,
+            panels = PanelMotionStyle.RANDOM,
+        )
+        val prefs = mutablePreferencesOf()
+        AnimationPrefs.update(prefs) { random }
+        assertEquals(random, AnimationPrefs.read(prefs, defaults))
+        assertFalse(random.stilled().keyPressRandom)
+        AnimationPrefs.update(prefs) { it.copy(keyPress = KeyPressMotion.POP, keyPressRandom = false) }
+        assertEquals(random.copy(keyPress = KeyPressMotion.POP, keyPressRandom = false), AnimationPrefs.read(prefs, defaults))
+        AnimationPrefs.update(prefs) { it.copy(keyPress = null) }
+        assertEquals(random.copy(keyPressRandom = false), AnimationPrefs.read(prefs, defaults))
+    }
+
+    @Test
+    fun `random plays all of what is offered beside it, never one twice in a row`() {
+        for (pool in listOf(RandomOpeningMotions, RandomLayerMotions)) {
+            assertFalse(BoardMotion.OFF in pool || BoardMotion.RANDOM in pool)
+            val picks = RandomMotion(pool, kotlin.random.Random(1)).let { random -> List(500) { random.next() } }
+            assertEquals(pool.toSet(), picks.toSet())
+            picks.zipWithNext { a, b -> assertNotEquals(a, b) }
+        }
+        assertEquals(SuggestionMotion.entries.size - 2, RandomSuggestionMotions.size)
+        assertEquals(KeyPopupMotion.entries.size - 2, RandomKeyPopupMotions.size)
+        assertEquals(PanelMotionStyle.entries.size - 1, RandomPanelMotions.size)
     }
 
     @Test

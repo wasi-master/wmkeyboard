@@ -211,16 +211,18 @@ Optional animations for the words you are offered, the keys, and what opens over
 
 | Setting | Options | Default |
 |---|---|---|
-| Suggestions | Off, Soft wave, Bounce, Shrink pop, Zoom pop, Wobble, Slide wave | Off |
-| Key press | From the theme, Sink, Grow, Shrink, Rise, Tilt, Jelly, Pop, Squish, Fade | From the theme |
+| Suggestions | Off, Random, Soft wave, Bounce, Shrink pop, Zoom pop, Wobble, Slide wave | Off |
+| Key press | From the theme, Random, Sink, Grow, Shrink, Rise, Tilt, Jelly, Pop, Squish, Fade | From the theme |
 | Key press strength *(shown only once a key press is picked)* | Slider, 10–100% | 50% |
-| Key popup | Off, Bounce, Zoom from a point, Slide, Fade | Off |
-| Keyboard opening | Off, Spring launch, Domino, Shockwave, Cascading rows, Split apart, Origami, Rain, Zoom, Slide, Fade | Off |
-| Letters, symbols and numbers | Off, Key wave, Key wave with zoom, From the middle, Split apart, Flip, Cascading rows, Sweeping rows, Zoom, Slide, Fade | Off |
-| Panels | Off, Grow, Slide, Zoom, Flip, Fade | Grow |
+| Key popup | Off, Random, Bounce, Zoom from a point, Slide, Fade | Off |
+| Keyboard opening | Off, Random, Spring launch, Domino, Shockwave, Cascading rows, Split apart, Origami, Rain, Zoom, Slide, Fade | Off |
+| Letters, symbols and numbers | Off, Random, Key wave, Key wave with zoom, From the middle, Split apart, Flip, Cascading rows, Sweeping rows, Zoom, Slide, Fade | Off |
+| Panels | Off, Random, Grow, Slide, Zoom, Flip, Fade | Grow |
 | Animation speed *(one under each of Suggestions, Key popup, Keyboard opening, Letters, symbols and numbers, and Panels, shown once that one is on)* | Slider, ×0.50–×2.00 | ×1.00 |
 
 **Suggestions** plays on a word of the suggestion strip when the word changes, each word a moment after the one before it. A word that stays the same holds still.
+
+**Random** (since 0.6.10) plays a different one of the others each time, and never the same one twice in a row: a new one for each change of the suggestions, each key press, each time the keyboard opens, and so on. The words of the strip that change together all move the same way, and a panel closes the way it opened. Its tile runs through all of them.
 
 Each animation has a speed of its own, so quick suggestions can go with a slow opening. Version 0.6.9 had one speed for all of them, and each starts from that one.
 
