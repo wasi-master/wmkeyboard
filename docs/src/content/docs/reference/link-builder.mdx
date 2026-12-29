@@ -119,8 +119,9 @@ widely, since link shorteners and preview bots drop fragments.
 
 ### When the link opens the app by itself
 
-The app claims `/open`, everything under `/open/` and `/o/`, and the paths
-that start with a capital letter, which are the short links, on this site,
+The app claims `/open`, everything under `/open/` and `/o/`, the paths
+that start with a capital letter, which are the short links, and `/t`, `/l`,
+`/n` and `/s`, which hold a theme, a layout, snippets or settings, on this site,
 and nothing else, so reading any other page still opens a browser. Android checks the claim when the app is
 installed: it fetches the site's `assetlinks.json` and confirms it names the
 app and the key the installed build was signed with. Released, F-Droid and

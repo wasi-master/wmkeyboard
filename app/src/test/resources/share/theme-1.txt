@@ -1,0 +1,1704 @@
+Prose	theme.name
+Fields	theme	name	dark	boardBackground	boardGradient	backgroundImage	backgroundImageLandscape	backgroundImageOpacity	backgroundImageBrightness	backgroundImageBlur	backgroundAnimated	backgroundImageBase64	backgroundImageLandscapeBase64	backgroundPhoto	backgroundPhotoLandscape	suggestionBarBackground	toolbarBackground	oneHandedPanelBackground	oneHandedPanelIcon	navigationBarBackground	keyShape	honeycomb	honeycombPointed	honeycombPlainBottomRow	keyTexture	keyTextureModifier	keyTextureEnter	keyTextureSpace	keyTexturePressed	keyTextureScale	keyTextureOpacity	keyGradient	keyGradientEveryKey	keyBackground	keyText	keyTextOutline	modifierKeyBackground	modifierKeyText	hintText	enterKeyBackground	enterKeyText	pressedKeyBackground	pressedKeyText	pressedModifierKeyText	pressedEnterKeyText	keyBorderColor	keyBorderWidthDp	keyElevationDp	keyShadowColor	accent	gestureTrailColor	popupBackground	popupText	popupPlacement	popupBorderColor	popupBorderWidthDp	popupElevationDp	popupSelectedBackground	popupSelectedText	popupTexture	menuShape	toolbarIcon	toolCircleBackground	toolCircleActiveBackground	toolCircleActiveIcon	toolBorderColor	toolBorderWidthDp	toolElevationDp	chipBackground	suggestionText	secondarySuggestionText	secondarySuggestionScale	suggestionPillBackground	primarySuggestionPillBackground	secondaryText	dividerColor	emojiSearchBackground	emojiSearchText	clipboardChipBackground	clipboardChipText	cardButtonBackground	cardButtonIcon	chipText	chipActiveBackground	chipActiveText	chipBorderColor	chipBorderWidthDp	cardElevationDp	chipShape	chipCornerRadiusDp	cardShape	keyCornerRadiusDp	modifierKeyCornerRadiusDp	actionKeyCornerRadiusDp	popupCornerRadiusDp	toolCircleRadiusDp	popupShape	toolShape	toolWidthDp	toolbarHeightDp	popupHeightDp	popupFloatingHeightDp	keyHeightDp	numberRowHeightDp	keyGapScale	sidePadScale	sidePadLeftScale	sidePadRightScale	fontScale	boldKeyLabels	hintFontScale	gestureTrailWidthDp	gestureTrailOpacity	animation	animationSpeed	fontId	scriptFontIds	fontAxes	scriptFontAxes	fontMotions	soundStyle	soundCustomId	decals	keyEffect	keyEffectParam	keyEffectIntensity	keyEffectImages	keyEffectColor	keyEffectCustomColor	keyEffectSize	keyEffectSpeed	keyEffectSpread	keyEffectGravity	keyEffectDurationMs	keyOverrides	keyIcons	keyIconPack	textureSlices	ruleSheet	assets	followWallpaper	wallpaperRoles	wallpaperPicks	frost	keyMaterial	boardEffect	keyLighting	touchBloom	glideTrail	keySkin	familyName	variants	basedOn	openLook
+Fields	theme.boardGradient	colors	type	angleDeg
+Fields	theme.backgroundPhoto	provider	photoId	photographer	photographerUrl	photoUrl	altText	avgColor
+Fields	theme.backgroundPhotoLandscape	provider	photoId	photographer	photographerUrl	photoUrl	altText	avgColor
+Keys	theme.fontAxes	keys	hints	strip	popup
+Fields	theme.scriptFontAxes.*	keys	hints	strip	popup
+Fields	theme.fontMotions.[]	trigger	pattern	axes	target	speed	radiusDp	decayMs	wobble	scale
+Fields	theme.decals.[]	id	image	x	y	scale	rotationDeg	opacity
+Fields	theme.keyOverrides.*	background	pressedBackground	text	pressedText	border	popupBackground	popupText	hint	texture	pressedTexture	effect	effectParam	labelScale	bold	shape	gradient	glow	glowDp	glowSpill	pressedGlow	pressedGlowStrength	cornerRadiusDp	glass	fontAxes
+Fields	theme.textureSlices.*	left	top	right	bottom	widthDp	heightDp	tint	path
+Fields	theme.frost	enabled	windowBlur	windowBlurRadiusDp	fallbackOpacity	surfaces	backdropBlur	saturation	brightness	rim	rimColor	grain	backdrop	wallpaperBand	style	refraction	dispersion	blurBoard	accentBoard	cutout	beforeCutout	beforeImage	popupHighlight	pictureKeys	keyPicture	pressedKey	blurBehindPopups
+Fields	theme.frost.beforeCutout	board	key	modifierKey	keyGradient	glass
+Fields	theme.frost.beforeImage	boardAlpha	keyAlpha	modifierKeyAlpha
+Fields	theme.frost.pressedKey	shape	highlight	highlightWidthDp
+Fields	theme.keyMaterial	kind	bevelDp	topInsetDp	skirtShade	gloss	lightAngleDeg	texture	textureOpacity	edge	edgeColor	edgeWidthDp	label	labelColor	iridescence	softShadow
+Fields	theme.boardEffect	kind	colors	density	speed	intensity	scale	reactive	halfLifeMs	orbSpots	keycapWash	keycapWashIntensity
+Fields	theme.boardEffect.orbSpots.[]	x	y	radius
+Fields	theme.keyLighting	pattern	target	color	intensity	sizeDp	speed	hueSpanDeg	decayMs	colorMode	palette
+Fields	theme.touchBloom	color	light	radiusDp	dip	wobble	motion
+Fields	theme.glideTrail	colors	flow	glow	sparkles	sparkleAmount	liftBurst	ring	ringSizeDp	lightsKeys
+Fields	theme.keySkin	slots	board
+Fields	theme.keySkin.slots.*	size	stretchX	stretchY	labelShift	layers
+Fields	theme.keySkin.slots.*.layers.[]	d	fill	stroke	strokeWidth	opacity	glow	evenOdd	press
+Fields	theme.keySkin.slots.*.layers.[].fill	color	linear	radial	stops
+Fields	theme.keySkin.slots.*.layers.[].fill.stops.[]	at	color
+Fields	theme.keySkin.slots.*.layers.[].stroke	color	linear	radial	stops
+Fields	theme.keySkin.slots.*.layers.[].stroke.stops.[]	at	color
+Fields	theme.keySkin.slots.*.layers.[].glow	width	color	alpha
+Fields	theme.keySkin.slots.*.layers.[].press	translate	opacity	scale	rotate	squash	pivot
+Fields	theme.keySkin.board	size	stretchX	stretchY	labelShift	layers
+Fields	theme.basedOn	key	name	author
+Keys	theme.scriptFontIds
+Keys	theme.fontAxes.keys
+Keys	theme.fontAxes.hints
+Keys	theme.fontAxes.strip
+Keys	theme.fontAxes.popup
+Keys	theme.scriptFontAxes.*.keys
+Keys	theme.scriptFontAxes.*.hints
+Keys	theme.scriptFontAxes.*.strip
+Keys	theme.scriptFontAxes.*.popup
+Keys	theme.fontMotions.[].axes
+Keys	theme.keyOverrides
+Keys	theme.keyIcons
+Keys	theme.textureSlices
+Keys	theme.assets
+Keys	theme.wallpaperRoles
+Keys	theme.wallpaperPicks
+Keys	theme.keySkin.slots
+Choices	theme.boardGradient.type	LINEAR	RADIAL	SWEEP
+Choices	theme.keyShape	NONE	ROUNDED	SHARP	PILL	CUT	SQUIRCLE	ARCH	LEAF	SLANT	HEXAGON	SCALLOP	TICKET	CIRCLE	COOKIE	SUNNY	FLOWER	CLOVER	OVAL	SEMICIRCLE	TRIANGLE	ARROW	FAN	DIAMOND	CLAMSHELL	PENTAGON	GEM	VERY_SUNNY	COOKIE_4	COOKIE_6	COOKIE_7	COOKIE_9	CLOVER_8	BURST	SOFT_BURST	BOOM	SOFT_BOOM	PUFFY	PUFFY_DIAMOND	GHOST	PIXEL_CIRCLE	PIXEL_TRIANGLE	BUN	HEART
+Choices	theme.animation	NONE	FLOW	HUE_CYCLE
+Default	theme	{"dark":true,"boardBackground":4279703580,"boardGradient":null,"backgroundImage":null,"backgroundImageLandscape":null,"backgroundImageOpacity":1,"backgroundImageBrightness":1,"backgroundImageBlur":0,"backgroundAnimated":false,"backgroundImageBase64":null,"backgroundImageLandscapeBase64":null,"backgroundPhoto":null,"backgroundPhotoLandscape":null,"suggestionBarBackground":null,"toolbarBackground":null,"oneHandedPanelBackground":null,"oneHandedPanelIcon":null,"navigationBarBackground":null,"keyShape":"ROUNDED","honeycomb":false,"honeycombPointed":false,"honeycombPlainBottomRow":false,"keyTexture":null,"keyTextureModifier":null,"keyTextureEnter":null,"keyTextureSpace":null,"keyTexturePressed":null,"keyTextureScale":null,"keyTextureOpacity":1,"keyGradient":null,"keyGradientEveryKey":false,"keyBackground":4281348920,"keyText":4293519854,"keyTextOutline":null,"modifierKeyBackground":4280427560,"modifierKeyText":null,"hintText":null,"enterKeyBackground":4283207158,"enterKeyText":4278915616,"pressedKeyBackground":null,"pressedKeyText":null,"pressedModifierKeyText":null,"pressedEnterKeyText":null,"keyBorderColor":null,"keyBorderWidthDp":0,"keyElevationDp":0,"keyShadowColor":null,"accent":4287280376,"gestureTrailColor":null,"popupBackground":null,"popupText":null,"popupPlacement":null,"popupBorderColor":null,"popupBorderWidthDp":0,"popupElevationDp":null,"popupSelectedBackground":null,"popupSelectedText":null,"popupTexture":null,"menuShape":null,"toolbarIcon":null,"toolCircleBackground":null,"toolCircleActiveBackground":null,"toolCircleActiveIcon":null,"toolBorderColor":null,"toolBorderWidthDp":0,"toolElevationDp":0,"chipBackground":null,"suggestionText":null,"secondarySuggestionText":null,"secondarySuggestionScale":null,"suggestionPillBackground":null,"primarySuggestionPillBackground":null,"secondaryText":null,"dividerColor":null,"emojiSearchBackground":null,"emojiSearchText":null,"clipboardChipBackground":null,"clipboardChipText":null,"cardButtonBackground":null,"cardButtonIcon":null,"chipText":null,"chipActiveBackground":null,"chipActiveText":null,"chipBorderColor":null,"chipBorderWidthDp":0,"cardElevationDp":0,"chipShape":null,"chipCornerRadiusDp":null,"cardShape":null,"keyCornerRadiusDp":null,"modifierKeyCornerRadiusDp":null,"actionKeyCornerRadiusDp":null,"popupCornerRadiusDp":null,"toolCircleRadiusDp":null,"popupShape":null,"toolShape":null,"toolWidthDp":null,"toolbarHeightDp":null,"popupHeightDp":null,"popupFloatingHeightDp":null,"keyHeightDp":null,"numberRowHeightDp":null,"keyGapScale":null,"sidePadScale":null,"sidePadLeftScale":null,"sidePadRightScale":null,"fontScale":null,"boldKeyLabels":null,"hintFontScale":null,"gestureTrailWidthDp":null,"gestureTrailOpacity":null,"animation":"NONE","animationSpeed":1,"fontId":null,"scriptFontIds":{},"fontAxes":null,"scriptFontAxes":{},"fontMotions":[],"soundStyle":null,"soundCustomId":null,"decals":[],"keyEffect":null,"keyEffectParam":null,"keyEffectIntensity":1,"keyEffectImages":[],"keyEffectColor":null,"keyEffectCustomColor":null,"keyEffectSize":1,"keyEffectSpeed":1,"keyEffectSpread":1,"keyEffectGravity":1,"keyEffectDurationMs":650,"keyOverrides":{},"keyIcons":{},"keyIconPack":null,"textureSlices":{},"ruleSheet":null,"assets":{},"followWallpaper":false,"wallpaperRoles":{},"wallpaperPicks":{},"frost":null,"keyMaterial":null,"boardEffect":null,"keyLighting":null,"touchBloom":null,"glideTrail":null,"keySkin":null,"familyName":null,"basedOn":null}
+Default	theme.keyGradient	{"colors":[],"type":"LINEAR","angleDeg":45}
+Default	theme.keyOverrides.*	{"background":null,"pressedBackground":null,"text":null,"pressedText":null,"border":null,"popupBackground":null,"popupText":null,"hint":null,"texture":null,"pressedTexture":null,"effect":null,"effectParam":null,"labelScale":null,"bold":null,"shape":null,"gradient":null,"glow":null,"glowDp":null,"glowSpill":null,"pressedGlow":null,"pressedGlowStrength":null,"cornerRadiusDp":null,"glass":null,"fontAxes":null}
+Default	theme.fontAxes	{"keys":{},"hints":null,"strip":null,"popup":null}
+Default	theme.fontMotions.[]	{"trigger":"","pattern":null,"axes":{},"target":null,"speed":1,"radiusDp":96,"decayMs":500,"wobble":0.3,"scale":1}
+Default	theme.decals.[]	{"id":"","image":null,"x":0.5,"y":0.5,"scale":0.25,"rotationDeg":0,"opacity":1}
+Default	theme.textureSlices.*	{"left":0,"top":0,"right":1,"bottom":1,"widthDp":null,"heightDp":null,"tint":null,"path":null}
+Default	theme.frost	{"enabled":true,"windowBlur":false,"windowBlurRadiusDp":24,"fallbackOpacity":0.92,"surfaces":["KEYS","MODIFIER_KEYS","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":14,"saturation":1.25,"brightness":0,"rim":0.5,"rimColor":null,"grain":0.06,"backdrop":"AUTO","wallpaperBand":"BOTTOM","style":"FROSTED","refraction":0.6,"dispersion":0.25,"blurBoard":true,"accentBoard":true,"cutout":false,"beforeCutout":null,"beforeImage":null,"popupHighlight":null,"pictureKeys":null,"keyPicture":null,"pressedKey":null,"blurBehindPopups":true}
+Default	theme.keyMaterial	{"kind":"CAP","bevelDp":null,"topInsetDp":null,"skirtShade":null,"gloss":null,"lightAngleDeg":null,"texture":null,"textureOpacity":null,"edge":null,"edgeColor":null,"edgeWidthDp":null,"label":null,"labelColor":null,"iridescence":null,"softShadow":null}
+Default	theme.boardEffect	{"kind":"","colors":[],"density":0.5,"speed":1,"intensity":0.6,"scale":1,"reactive":0,"halfLifeMs":1200,"orbSpots":[],"keycapWash":false,"keycapWashIntensity":0.85}
+Default	theme.keyLighting	{"pattern":"","target":"GLOW","color":null,"intensity":0.6,"sizeDp":8,"speed":1,"hueSpanDeg":0,"decayMs":700,"colorMode":null,"palette":[]}
+Default	theme.touchBloom	{"color":null,"light":0.6,"radiusDp":96,"dip":0.5,"wobble":0.5,"motion":null}
+Default	theme.glideTrail	{"colors":[],"flow":0,"glow":0,"sparkles":null,"sparkleAmount":1,"liftBurst":false,"ring":null,"ringSizeDp":72,"lightsKeys":true}
+Default	theme.keySkin	{"slots":{},"board":null}
+Number	0
+Number	0
+Number	0
+Number	0.01
+Number	1
+Number	0.02
+Number	2
+Number	0.03
+Number	3
+Number	0.04
+Number	4
+Number	0.05
+Number	0.25
+Number	5
+Number	0.06
+Number	6
+Number	0.07
+Number	7
+Number	0.08
+Number	8
+Number	0.09
+Number	9
+Number	0.1
+Number	0.5
+Number	10
+Number	0.11
+Number	11
+Number	0.12
+Number	12
+Number	0.13
+Number	13
+Number	0.14
+Number	14
+Number	0.15
+Number	0.75
+Number	15
+Number	0.16
+Number	16
+Number	0.17
+Number	17
+Number	0.18
+Number	18
+Number	0.19
+Number	19
+Number	0.2
+Number	1
+Number	20
+Number	0.21
+Number	21
+Number	0.22
+Number	22
+Number	0.23
+Number	23
+Number	0.24
+Number	24
+Number	0.25
+Number	1.25
+Number	25
+Number	0.26
+Number	26
+Number	0.27
+Number	27
+Number	0.28
+Number	28
+Number	0.29
+Number	29
+Number	0.3
+Number	1.5
+Number	30
+Number	0.31
+Number	31
+Number	0.32
+Number	32
+Number	0.33
+Number	33
+Number	0.34
+Number	34
+Number	0.35
+Number	1.75
+Number	35
+Number	0.36
+Number	36
+Number	0.37
+Number	37
+Number	0.38
+Number	38
+Number	0.39
+Number	39
+Number	0.4
+Number	2
+Number	40
+Number	0.41
+Number	41
+Number	0.42
+Number	42
+Number	0.43
+Number	43
+Number	0.44
+Number	44
+Number	0.45
+Number	2.25
+Number	45
+Number	0.46
+Number	46
+Number	0.47
+Number	47
+Number	0.48
+Number	48
+Number	0.49
+Number	49
+Number	0.5
+Number	2.5
+Number	50
+Number	0.51
+Number	51
+Number	0.52
+Number	52
+Number	0.53
+Number	53
+Number	0.54
+Number	54
+Number	0.55
+Number	2.75
+Number	55
+Number	0.56
+Number	56
+Number	0.57
+Number	57
+Number	0.58
+Number	58
+Number	0.59
+Number	59
+Number	0.6
+Number	3
+Number	60
+Number	0.61
+Number	61
+Number	0.62
+Number	62
+Number	0.63
+Number	63
+Number	0.64
+Number	64
+Number	0.65
+Number	3.25
+Number	65
+Number	0.66
+Number	66
+Number	0.67
+Number	67
+Number	0.68
+Number	68
+Number	0.69
+Number	69
+Number	0.7
+Number	3.5
+Number	70
+Number	0.71
+Number	71
+Number	0.72
+Number	72
+Number	0.73
+Number	73
+Number	0.74
+Number	74
+Number	0.75
+Number	3.75
+Number	75
+Number	0.76
+Number	76
+Number	0.77
+Number	77
+Number	0.78
+Number	78
+Number	0.79
+Number	79
+Number	0.8
+Number	4
+Number	80
+Number	0.81
+Number	81
+Number	0.82
+Number	82
+Number	0.83
+Number	83
+Number	0.84
+Number	84
+Number	0.85
+Number	4.25
+Number	85
+Number	0.86
+Number	86
+Number	0.87
+Number	87
+Number	0.88
+Number	88
+Number	0.89
+Number	89
+Number	0.9
+Number	4.5
+Number	90
+Number	0.91
+Number	91
+Number	0.92
+Number	92
+Number	0.93
+Number	93
+Number	0.94
+Number	94
+Number	0.95
+Number	4.75
+Number	95
+Number	0.96
+Number	96
+Number	0.97
+Number	97
+Number	0.98
+Number	98
+Number	0.99
+Number	99
+Number	1
+Number	5
+Number	1.01
+Number	1.02
+Number	1.03
+Number	1.04
+Number	1.05
+Number	5.25
+Number	1.06
+Number	1.07
+Number	1.08
+Number	1.09
+Number	1.1
+Number	5.5
+Number	1.11
+Number	1.12
+Number	1.13
+Number	1.14
+Number	1.15
+Number	5.75
+Number	1.16
+Number	1.17
+Number	1.18
+Number	1.19
+Number	1.2
+Number	6
+Number	1.21
+Number	1.22
+Number	1.23
+Number	1.24
+Number	1.25
+Number	6.25
+Number	1.26
+Number	1.27
+Number	1.28
+Number	1.29
+Number	1.3
+Number	6.5
+Number	1.31
+Number	1.32
+Number	1.33
+Number	1.34
+Number	1.35
+Number	6.75
+Number	1.36
+Number	1.37
+Number	1.38
+Number	1.39
+Number	1.4
+Number	7
+Number	1.41
+Number	1.42
+Number	1.43
+Number	1.44
+Number	1.45
+Number	7.25
+Number	1.46
+Number	1.47
+Number	1.48
+Number	1.49
+Number	1.5
+Number	7.5
+Number	1.51
+Number	1.52
+Number	1.53
+Number	1.54
+Number	1.55
+Number	7.75
+Number	1.56
+Number	1.57
+Number	1.58
+Number	1.59
+Number	1.6
+Number	8
+Number	1.61
+Number	1.62
+Number	1.63
+Number	1.64
+Number	1.65
+Number	8.25
+Number	1.66
+Number	1.67
+Number	1.68
+Number	1.69
+Number	1.7
+Number	8.5
+Number	1.71
+Number	1.72
+Number	1.73
+Number	1.74
+Number	1.75
+Number	8.75
+Number	1.76
+Number	1.77
+Number	1.78
+Number	1.79
+Number	1.8
+Number	9
+Number	1.81
+Number	1.82
+Number	1.83
+Number	1.84
+Number	1.85
+Number	9.25
+Number	1.86
+Number	1.87
+Number	1.88
+Number	1.89
+Number	1.9
+Number	9.5
+Number	1.91
+Number	1.92
+Number	1.93
+Number	1.94
+Number	1.95
+Number	9.75
+Number	1.96
+Number	1.97
+Number	1.98
+Number	1.99
+Number	2
+Number	10
+Word	themselves
+Word	ordinary
+Word	accepts
+Word	path
+Word	immich
+Word	kit
+Word	live
+Word	controls
+Word	been
+Word	undone
+Word	pressing
+Word	runtime
+Word	whats
+Word	tall
+Word	secondary
+Word	wiktionary
+Word	exact
+Word	snooze
+Word	call
+Word	conversion
+Word	droid
+Word	answered
+Word	providers
+Word	permissions
+Word	further
+Word	reached
+Word	styles
+Word	local
+Word	mouse
+Word	record
+Word	sources
+Word	theme's
+Word	presses
+Word	suggested
+Word	known
+Word	listening
+Word	area
+Word	llama
+Word	points
+Word	slider
+Word	cards
+Word	level
+Word	high
+Word	alt
+Word	glided
+Word	engines
+Word	least
+Word	heading
+Word	forms
+Word	rings
+Word	big
+Word	remember
+Word	gone
+Word	reaches
+Word	higher
+Word	certificate
+Word	running
+Word	signed
+Word	wrote
+Word	transcription
+Word	sizes
+Word	allows
+Word	almost
+Word	landscape
+Word	mean
+Word	meaning
+Word	candidates
+Word	reduce
+Word	switched
+Word	outline
+Word	load
+Word	readings
+Word	included
+Word	espanso
+Word	limit
+Word	brave
+Word	marked
+Word	instance
+Word	random
+Word	dot
+Word	slow
+Word	calculator
+Word	launcher
+Word	store
+Word	rather
+Word	better
+Word	remote
+Word	sure
+Word	command
+Word	caps
+Word	tells
+Word	user
+Word	thing
+Word	question
+Word	failed
+Word	compact
+Word	cancel
+Word	trash
+Word	happens
+Word	fits
+Word	me
+Word	tasks
+Word	hugging
+Word	columns
+Word	translations
+Word	break
+Word	carry
+Word	older
+Word	messages
+Word	along
+Word	telegram
+Word	today
+Word	fills
+Word	log
+Word	hints
+Word	checking
+Word	convert
+Word	redo
+Word	black
+Word	wallpaper
+Word	kana
+Word	moved
+Word	drawing
+Word	shizuku
+Word	pill
+Word	bold
+Word	feedback
+Word	forget
+Word	key's
+Word	taken
+Word	costs
+Word	internet
+Word	bot
+Word	tell
+Word	since
+Word	looking
+Word	candidate
+Word	circle
+Word	spacing
+Word	latin
+Word	decides
+Word	arabic
+Word	json
+Word	screenshots
+Word	control
+Word	tick
+Word	slot
+Word	fetched
+Word	near
+Word	listed
+Word	block
+Word	phonetic
+Word	current
+Word	drop
+Word	sits
+Word	gestures
+Word	public
+Word	single
+Word	converts
+Word	fancy
+Word	checks
+Word	blur
+Word	radioactive
+Word	sherpa
+Word	google's
+Word	constant
+Word	repeats
+Word	options
+Word	taps
+Word	checked
+Word	faces
+Word	newest
+Word	handed
+Word	fingerprint
+Word	radius
+Word	very
+Word	working
+Word	who
+Word	site
+Word	fewer
+Word	four
+Word	direction
+Word	turning
+Word	unlock
+Word	choice
+Word	bring
+Word	available
+Word	apart
+Word	alternates
+Word	mozc
+Word	join
+Word	soon
+Word	soft
+Word	contacts
+Word	vibrate
+Word	correct
+Word	reader
+Word	folders
+Word	upload
+Word	manager
+Word	currency
+Word	videos
+Word	requests
+Word	kaomoji
+Word	panels
+Word	gap
+Word	root
+Word	common
+Word	error
+Word	anywhere
+Word	entry
+Word	onto
+Word	rename
+Word	notifications
+Word	spell
+Word	items
+Word	templates
+Word	square
+Word	paired
+Word	low
+Word	alarms
+Word	labels
+Word	waiting
+Word	bengali
+Word	boxes
+Word	corrections
+Word	others
+Word	timer
+Word	gemini
+Word	wrong
+Word	mixes
+Word	opening
+Word	point
+Word	view
+Word	writing
+Word	filter
+Word	private
+Word	real
+Word	twice
+Word	drive
+Word	named
+Word	came
+Word	things
+Word	native
+Word	cpp
+Word	accessibility
+Word	glass
+Word	appears
+Word	minute
+Word	accent
+Word	outside
+Word	past
+Word	extra
+Word	steps
+Word	passwords
+Word	shade
+Word	values
+Word	double
+Word	finished
+Word	gboard
+Word	normal
+Word	ring
+Word	https
+Word	blank
+Word	kind
+Word	yours
+Word	libraries
+Word	video
+Word	saves
+Word	item
+Word	document
+Word	exactly
+Word	mobile
+Word	vibration
+Word	pairs
+Word	newer
+Word	category
+Word	removes
+Word	fixed
+Word	connected
+Word	template
+Word	pressed
+Word	music
+Word	enough
+Word	raise
+Word	animated
+Word	appear
+Word	sideways
+Word	sheet
+Word	addresses
+Word	tone
+Word	recognizer
+Word	switches
+Word	position
+Word	wait
+Word	whose
+Word	replaces
+Word	apply
+Word	distance
+Word	unicode
+Word	entries
+Word	missing
+Word	gesture
+Word	round
+Word	good
+Word	finish
+Word	audio
+Word	whether
+Word	zip
+Word	hour
+Word	keywords
+Word	trail
+Word	offered
+Word	separate
+Word	just
+Word	moving
+Word	screens
+Word	normally
+Word	pin
+Word	stopped
+Word	alternate
+Word	know
+Word	fill
+Word	report
+Word	modes
+Word	grammar
+Word	plays
+Word	saver
+Word	usually
+Word	searches
+Word	holding
+Word	dictionaries
+Word	locked
+Word	table
+Word	servers
+Word	picker
+Word	people
+Word	ctrl
+Word	would
+Word	picks
+Word	tabs
+Word	had
+Word	digit
+Word	scroll
+Word	sounds
+Word	pad
+Word	screenshot
+Word	services
+Word	faster
+Word	speak
+Word	keyboards
+Word	weather
+Word	battery
+Word	wide
+Word	pinyin
+Word	hand
+Word	licence
+Word	against
+Word	reply
+Word	rates
+Word	form
+Word	asked
+Word	media
+Word	covers
+Word	click
+Word	corners
+Word	assistant
+Word	well
+Word	trigger
+Word	knows
+Word	active
+Word	clock
+Word	scanner
+Word	taller
+Word	passphrase
+Word	dp
+Word	window
+Word	prompt
+Word	month
+Word	whatever
+Word	correction
+Word	motion
+Word	phones
+Word	waits
+Word	little
+Word	old
+Word	vocabulary
+Word	release
+Word	face
+Word	moment
+Word	personal
+Word	wikipedia
+Word	stroke
+Word	best
+Word	cloud
+Word	several
+Word	matches
+Word	rule
+Word	middle
+Word	across
+Word	held
+Word	repeat
+Word	storage
+Word	tag
+Word	ready
+Word	usual
+Word	shortcuts
+Word	gallery
+Word	were
+Word	slide
+Word	length
+Word	smart
+Word	app's
+Word	around
+Word	connect
+Word	can't
+Word	places
+Word	format
+Word	opened
+Word	front
+Word	minutes
+Word	spaces
+Word	event
+Word	parts
+Word	case
+Word	tags
+Word	result
+Word	privacy
+Word	thumb
+Word	even
+Word	will
+Word	colors
+Word	accept
+Word	volume
+Word	shorter
+Word	either
+Word	notification
+Word	hides
+Word	input
+Word	suggest
+Word	spelling
+Word	shared
+Word	events
+Word	fonts
+Word	fast
+Word	say
+Word	whisper
+Word	step
+Word	task
+Word	tool's
+Word	anything
+Word	must
+Word	says
+Word	dictation
+Word	auto
+Word	sentence
+Word	days
+Word	title
+Word	pass
+Word	finds
+Word	removed
+Word	rest
+Word	applies
+Word	yourself
+Word	custom
+Word	scan
+Word	fit
+Word	half
+Word	results
+Word	chips
+Word	drawn
+Word	restore
+Word	recognition
+Word	chinese
+Word	smaller
+Word	larger
+Word	closes
+Word	often
+Word	room
+Word	shape
+Word	want
+Word	lift
+Word	favourites
+Word	offer
+Word	script
+Word	alone
+Word	dark
+Word	hint
+Word	group
+Word	label
+Word	lines
+Word	update
+Word	shown
+Word	images
+Word	reset
+Word	less
+Word	fix
+Word	feature
+Word	seconds
+Word	lower
+Word	hub
+Word	export
+Word	links
+Word	edge
+Word	cut
+Word	comma
+Word	standard
+Word	count
+Word	answers
+Word	translation
+Word	something
+Word	account
+Word	written
+Word	bubble
+Word	metal
+Word	capital
+Word	token
+Word	deep
+Word	unless
+Word	replace
+Word	speech
+Word	done
+Word	handwriting
+Word	follow
+Word	com
+Word	git
+Word	alarm
+Word	backups
+Word	hidden
+Word	camera
+Word	together
+Word	icons
+Word	much
+Word	downloading
+Word	repository
+Word	sync
+Word	symbol
+Word	editor
+Word	lets
+Word	capitals
+Word	found
+Word	marks
+Word	test
+Word	email
+Word	sets
+Word	times
+Word	power
+Word	copies
+Word	online
+Word	devices
+Word	codes
+Word	looks
+Word	follows
+Word	everything
+Word	different
+Word	preview
+Word	speed
+Word	lock
+Word	ends
+Word	phrase
+Word	numbers
+Word	straight
+Word	colours
+Word	rows
+Word	source
+Word	provider
+Word	becomes
+Word	wi
+Word	japanese
+Word	shortcut
+Word	learned
+Word	punctuation
+Word	per
+Word	turned
+Word	browser
+Word	three
+Word	fi
+Word	saving
+Word	pair
+Word	draw
+Word	card
+Word	arrow
+Word	large
+Word	my
+Word	behind
+Word	style
+Word	permission
+Word	reach
+Word	plugins
+Word	few
+Word	picked
+Word	counts
+Word	date
+Word	else
+Word	let
+Word	fields
+Word	touch
+Word	photos
+Word	request
+Word	pattern
+Word	may
+Word	find
+Word	swipes
+Word	allow
+Word	rules
+Word	far
+Word	quick
+Word	later
+Word	longer
+Word	split
+Word	none
+Word	width
+Word	optional
+Word	need
+Word	inside
+Word	fs
+Word	corner
+Word	play
+Word	match
+Word	android's
+Word	bottom
+Word	autocorrect
+Word	microphone
+Word	symbols
+Word	imported
+Word	deleted
+Word	pages
+Word	side
+Word	incognito
+Word	light
+Word	changed
+Word	writes
+Word	free
+Word	digits
+Word	flick
+Word	stops
+Word	beside
+Word	mark
+Word	message
+Word	reading
+Word	keyboard's
+Word	recent
+Word	ones
+Word	those
+Word	draws
+Word	insert
+Word	phone's
+Word	clear
+Word	give
+Word	deletes
+Word	plain
+Word	location
+Word	installed
+Word	board
+Word	menu
+Word	computer
+Word	second
+Word	away
+Word	holds
+Word	layer
+Word	access
+Word	pinned
+Word	sign
+Word	selection
+Word	both
+Word	network
+Word	built
+Word	memory
+Word	names
+Word	comes
+Word	themes
+Word	actions
+Word	turns
+Word	kept
+Word	pause
+Word	hide
+Word	gives
+Word	calendar
+Word	buttons
+Word	chat
+Word	value
+Word	answer
+Word	edit
+Word	library
+Word	close
+Word	home
+Word	backspace
+Word	snippet
+Word	toolbox
+Word	selected
+Word	color
+Word	sound
+Word	grid
+Word	automatic
+Word	enter
+Word	because
+Word	install
+Word	undo
+Word	sends
+Word	leaves
+Word	tab
+Word	height
+Word	google
+Word	colour
+Word	snippets
+Word	connection
+Word	choose
+Word	layouts
+Word	makes
+Word	now
+Word	day
+Word	gets
+Word	moves
+Word	image
+Word	leave
+Word	web
+Word	build
+Word	example
+Word	floating
+Word	empty
+Word	look
+Word	translate
+Word	spacebar
+Word	drag
+Word	but
+Word	short
+Word	background
+Word	packs
+Word	come
+Word	version
+Word	clips
+Word	ask
+Word	copied
+Word	already
+Word	sent
+Word	asks
+Word	offers
+Word	history
+Word	part
+Word	action
+Word	lists
+Word	take
+Word	adds
+Word	characters
+Word	added
+Word	service
+Word	english
+Word	top
+Word	shift
+Word	save
+Word	puts
+Word	starts
+Word	order
+Word	engine
+Word	made
+Word	work
+Word	most
+Word	system
+Word	note
+Word	popup
+Word	used
+Word	many
+Word	small
+Word	check
+Word	font
+Word	notes
+Word	like
+Word	through
+Word	some
+Word	downloads
+Word	see
+Word	stickers
+Word	pictures
+Word	works
+Word	always
+Word	itself
+Word	remove
+Word	paste
+Word	did
+Word	downloaded
+Word	photo
+Word	below
+Word	glide
+Word	was
+Word	share
+Word	yet
+Word	put
+Word	models
+Word	place
+Word	backup
+Word	could
+Word	whole
+Word	down
+Word	character
+Word	make
+Word	full
+Word	run
+Word	plugin
+Word	these
+Word	write
+Word	get
+Word	folder
+Word	clip
+Word	box
+Word	between
+Word	runs
+Word	end
+Word	android
+Word	offline
+Word	stop
+Word	switch
+Word	finger
+Word	try
+Word	icon
+Word	saved
+Word	password
+Word	stay
+Word	last
+Word	start
+Word	data
+Word	takes
+Word	import
+Word	about
+Word	reads
+Word	way
+Word	bar
+Word	cursor
+Word	suggestion
+Word	without
+Word	select
+Word	voice
+Word	types
+Word	right
+Word	sticker
+Word	instead
+Word	chip
+Word	size
+Word	dictionary
+Word	picture
+Word	mode
+Word	any
+Word	link
+Word	than
+Word	suggestions
+Word	do
+Word	toolbar
+Word	changes
+Word	once
+Word	clipboard
+Word	address
+Word	pack
+Word	into
+Word	another
+Word	apps
+Word	languages
+Word	over
+Word	number
+Word	such
+Word	until
+Word	too
+Word	above
+Word	code
+Word	also
+Word	line
+Word	typed
+Word	tools
+Word	left
+Word	long
+Word	go
+Word	their
+Word	never
+Word	stays
+Word	move
+Word	uses
+Word	files
+Word	page
+Word	new
+Word	letter
+Word	two
+Word	there
+Word	send
+Word	field
+Word	copy
+Word	server
+Word	goes
+Word	theme
+Word	where
+Word	pick
+Word	have
+Word	cannot
+Word	next
+Word	needs
+Word	be
+Word	still
+Word	out
+Word	letters
+Word	if
+Word	keep
+Word	keeps
+Word	name
+Word	under
+Word	strip
+Word	delete
+Word	they
+Word	opens
+Word	which
+Word	download
+Word	then
+Word	here
+Word	before
+Word	panel
+Word	space
+Word	all
+Word	button
+Word	set
+Word	layout
+Word	typing
+Word	change
+Word	device
+Word	read
+Word	same
+Word	swipe
+Word	how
+Word	show
+Word	search
+Word	more
+Word	hold
+Word	tap
+Word	time
+Word	emoji
+Word	screen
+Word	other
+Word	list
+Word	turn
+Word	nothing
+Word	up
+Word	settings
+Word	again
+Word	shows
+Word	what
+Word	does
+Word	every
+Word	row
+Word	first
+Word	add
+Word	language
+Word	after
+Word	back
+Word	setting
+Word	file
+Word	use
+Word	has
+Word	while
+Word	tool
+Word	phone
+Word	model
+Word	default
+Word	open
+Word	them
+Word	press
+Word	at
+Word	an
+Word	own
+Word	type
+Word	each
+Word	keys
+Word	can
+Word	by
+Word	words
+Word	are
+Word	only
+Word	when
+Word	so
+Word	no
+Word	text
+Word	off
+Word	from
+Word	its
+Word	word
+Word	key
+Word	app
+Word	not
+Word	as
+Word	one
+Word	your
+Word	with
+Word	keyboard
+Word	or
+Word	for
+Word	that
+Word	of
+Word	this
+Word	you
+Word	in
+Word	is
+Word	to
+Word	on
+Word	it
+Word	and
+Word	the
+Word	Midnight
+Word	Dark Mode
+Word	Light Mode
+Word	My Theme
+Word	My Layout
+Word	My Keyboard
+Word	Custom Theme
+Word	Custom Layout
+Word	New Theme
+Word	Untitled
+Word	Ocean Blue
+Word	Deep Ocean
+Word	Sunset
+Word	Sunrise
+Word	Forest Green
+Word	Rose Gold
+Word	Lavender
+Word	Pastel Pink
+Word	Pastel Dreams
+Word	Neon Nights
+Word	Neon Green
+Word	Cyberpunk
+Word	Dracula
+Word	Nord
+Word	Gruvbox
+Word	Solarized Dark
+Word	Solarized Light
+Word	Catppuccin Mocha
+Word	Tokyo Night
+Word	One Dark
+Word	Monokai
+Word	Material You
+Word	Material Dark
+Word	Material Light
+Word	AMOLED Black
+Word	Pure Black
+Word	Pitch Black
+Word	Pure White
+Word	Snow White
+Word	Minimal
+Word	Minimalist Grey
+Word	Simple Clean
+Word	Glass
+Word	Frosted Glass
+Word	Liquid Glass
+Word	Dark Glass
+Word	Clear
+Word	Transparent
+Word	iOS Dark
+Word	iOS Light
+Word	iPhone
+Word	Samsung
+Word	Pixel
+Word	Gboard Dark
+Word	Gboard Light
+Word	SwiftKey
+Word	Android
+Word	Windows
+Word	Nothing OS
+Word	Retro Terminal
+Word	Hacker Green
+Word	Matrix
+Word	Vintage Paper
+Word	Coffee
+Word	Chocolate
+Word	Mint
+Word	Mint Green
+Word	Lemon
+Word	Orange
+Word	Cherry Blossom
+Word	Sakura
+Word	Strawberry
+Word	Peach
+Word	Coral
+Word	Sky Blue
+Word	Royal Blue
+Word	Navy
+Word	Teal
+Word	Purple Haze
+Word	Violet
+Word	Crimson Red
+Word	Blood Moon
+Word	Fire
+Word	Ice
+Word	Winter Frost
+Word	Autumn Leaves
+Word	Spring
+Word	Summer
+Word	Christmas
+Word	Halloween
+Word	Galaxy
+Word	Space
+Word	Starry Night
+Word	Aurora
+Word	Rainbow
+Word	Gradient
+Word	Cute Cat
+Word	Kawaii
+Word	Anime
+Word	Marble
+Word	Wood
+Word	Carbon Fiber
+Word	Steel
+Word	Silver
+Word	Golden Hour
+Word	Black and Gold
+Word	Black and White
+Word	Blue and Orange
+Word	Red and Black
+Word	High Contrast
+Word	Rounded
+Word	Rounded Dark
+Word	Square
+Word	Flat
+Word	Borderless
+Word	Compact
+Word	Big Keys
+Word	Large Text
+Word	One Handed
+Word	Split
+Word	English (US)
+Word	English QWERTY
+Word	QWERTY Plus
+Word	QWERTY with numbers
+Word	AZERTY
+Word	QWERTZ
+Word	Dvorak
+Word	Colemak DH
+Word	Workman
+Word	Programmer
+Word	Coding
+Word	Developer Symbols
+Word	Symbols
+Word	Number Row
+Word	Numpad
+Word	Arrow Keys
+Word	Phonetic
+Word	Transliteration
+Word	My QWERTY
+Word	Swipe Layout
+Word	Accents
+Word	Math
+Word	Greek Letters
+Word	Emoji Row
+Word	Copy of English
+Word	Copy
+Word	Backup
+Word	Test
+Word	Version 2
+Word	Pro
+Word	Edition
+Word	Style
+Word	Classic
+Word	Modern
+Word	Soft
+Word	Bold
+Word	Warm
+Word	Cool
+Word	Bright
+Word	Calm
+Word	Night Sky
+Word	Moonlight
+Word	Thunder
+Word	Storm
+Word	Cloud
+Word	Rainy Day
+Word	Desert Sand
+Word	Mountain
+Word	River
+Word	Garden
+Word	Butterfly
+Word	Dragon
+Word	Tiger
+Word	Panda
+Word	Wolf
+Word	Phoenix
+Word	Shadow
+Word	Ghost
+Word	Ninja
+Word	Samurai
+Word	Royal
+Word	King
+Word	Queen
+Word	Angel
+Word	Devil
+Word	Magic
+Word	Dream
+Word	Love
+Word	Heart
+Word	Candy
+Word	Bubble Gum
+Word	Cotton Candy
+Word	Ice Cream
+Word	Honey
+Word	Berry
+Word	Grape
+Word	Cherry
+Word	Olive
+Word	Sage Green
+Word	Emerald
+Word	Ruby
+Word	Sapphire
+Word	Amethyst
+Word	Pearl
+Word	Diamond
+Word	Crystal
+Word	Bronze
+Word	Copper
+Word	Slate Grey
+Word	Charcoal
+Word	Ash
+Word	Smoke
+Word	Cream
+Word	Beige
+Word	Ivory
+Word	Sand
+Word	Brown
+Word	Pink
+Word	Red
+Word	Blue
+Word	Green
+Word	Yellow
+Word	White
+Word	Black
+Word	Grey
+Word	Gray
+Word	Purple
+Example	theme	{"boardBackground":4280957732,"toolbarBackground":4278190080,"keyBackground":4281878832,"keyText":4289379714,"modifierKeyBackground":4281878832,"enterKeyBackground":4281878832,"enterKeyText":4289379714,"keyShadowColor":1394278655,"accent":4289854594,"popupBackground":4282405432,"toolbarIcon":4290108583,"toolCircleBackground":4281944880,"toolCircleActiveIcon":4290168321,"cardElevationDp":1.6,"chipShape":"ROUNDED","toolShape":"ROUNDED","animationSpeed":0.25,"followWallpaper":true,"frost":{"windowBlur":true,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":16,"saturation":1.65,"brightness":0.08,"rim":1,"grain":0.12,"wallpaperBand":"CENTER"},"keyMaterial":{"kind":"CARBON","bevelDp":0,"topInsetDp":0,"skirtShade":0.25,"gloss":0.15,"lightAngleDeg":55,"textureOpacity":1,"edge":"INK","edgeWidthDp":1.5,"label":"DEBOSS","iridescence":0},"boardEffect":{"kind":"CONTOUR","density":1,"speed":3,"intensity":1,"scale":2,"reactive":1},"keyLighting":{"pattern":"KEY","color":4294967295,"intensity":1,"sizeDp":5,"speed":4,"hueSpanDeg":360,"decayMs":440},"touchBloom":{"light":0,"radiusDp":124,"dip":0.65,"wobble":0.25}}
+Example	theme	{"boardBackground":4278982154,"keyBackground":4281813021,"keyText":4294899414,"modifierKeyBackground":4279312398,"modifierKeyText":4292279203,"enterKeyBackground":4282546905,"enterKeyText":4294967295,"pressedKeyBackground":4289472255,"accent":4289209849,"popupSelectedBackground":4287415676,"toolbarIcon":4287075458,"suggestionText":4287075458,"keyCornerRadiusDp":7,"popupCornerRadiusDp":12,"toolCircleRadiusDp":0,"popupShape":"ROUNDED","toolWidthDp":38,"toolbarHeightDp":53,"popupHeightDp":80,"popupFloatingHeightDp":65,"keyHeightDp":53,"keyGapScale":1.1,"sidePadLeftScale":0.017,"sidePadRightScale":0.016,"fontScale":1.244,"boldKeyLabels":false,"hintFontScale":1,"gestureTrailWidthDp":10,"gestureTrailOpacity":0.55,"keyOverrides":{"SHIFT":{"background":4292731756,"text":4279771144},"SPACE":{"background":4280168730}},"keyMaterial":{"kind":"STITCHED"},"keyLighting":{"pattern":"ECHO","target":"EDGE","color":4287415676,"intensity":0.4,"sizeDp":11},"touchBloom":{"color":4287415676}}
+Example	theme	{"boardBackground":2373203,"suggestionBarBackground":2373203,"toolbarBackground":2105380,"keyShape":"NONE","keyGradient":{"colors":[654311423,16777215],"angleDeg":90},"keyBackground":7240602,"keyText":4293982193,"modifierKeyBackground":125540974,"enterKeyBackground":125540974,"enterKeyText":4293982193,"accent":4293066713,"popupBackground":2570077986,"popupText":4293982193,"toolCircleBackground":15855863,"toolCircleActiveBackground":7240602,"toolBorderColor":15855863,"chipBackground":7240602,"toolShape":"ROUNDED","followWallpaper":true,"wallpaperRoles":{"dark:primarycontainer":4281750308,"dark:primary":4286290542,"dark:inverseprimary":4284454463,"dark:onprimarycontainer":4293066713,"dark:onsurface":4293982193,"dark:surfacecontainerhigh":4281354018},"frost":{"windowBlur":true,"windowBlurRadiusDp":4,"fallbackOpacity":0.94,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":15}}
+Example	theme	{"boardBackground":4283673464,"keyBackground":4279571988,"keyText":4292365689,"modifierKeyBackground":4279576092,"modifierKeyText":4292365689,"hintText":4290735756,"enterKeyBackground":4292365689,"enterKeyText":4279308816,"pressedKeyBackground":4281094714,"pressedKeyText":4293946267,"pressedEnterKeyText":4279308816,"accent":4292365689,"popupBackground":4279775266,"popupText":4292365689,"popupSelectedBackground":4292365689,"popupSelectedText":4279308816,"toolbarIcon":4292365689,"toolCircleBackground":4280237354,"toolCircleActiveBackground":4292365689,"chipBackground":4279576092,"suggestionText":4293454056,"secondarySuggestionText":4290735756,"secondaryText":4290735756,"dividerColor":4281094714,"emojiSearchBackground":4279775266,"emojiSearchText":4292365689,"clipboardChipBackground":4279576092,"clipboardChipText":4292365689,"chipText":4292365689,"chipActiveBackground":4292365689,"chipActiveText":4279308816,"boldKeyLabels":true,"frost":{"enabled":false,"windowBlur":true,"dispersion":0.42},"keyLighting":{"pattern":"ECHO","sizeDp":12,"speed":1.7},"touchBloom":{"color":4292365689,"radiusDp":110}}
+Example	theme	{"boardBackground":1325400064,"keyBackground":779852398,"keyText":4294967295,"modifierKeyBackground":526358079,"hintText":4289527552,"enterKeyBackground":3410126380,"enterKeyText":4289472255,"pressedKeyBackground":2155584110,"accent":4293066713,"gestureTrailColor":4289396480,"popupBackground":2570077986,"popupText":4293982193,"popupPlacement":"float","toolbarIcon":4294967295,"toolCircleBackground":779852398,"chipBackground":779852398,"suggestionText":4293982193,"secondaryText":4290117376,"keyCornerRadiusDp":16,"followWallpaper":true,"wallpaperRoles":{"dark:primarycontainer":4281750308,"dark:primary":4286290542,"dark:inverseprimary":4284454463,"dark:onprimarycontainer":4293066713,"dark:onsurface":4293982193,"dark:surfacecontainerhigh":4281354018},"frost":{"windowBlur":true,"windowBlurRadiusDp":33,"fallbackOpacity":0.8,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":11,"saturation":1.65,"brightness":-0.01,"rim":0.74,"rimColor":3019898879,"grain":0,"style":"LIQUID","refraction":0.46,"dispersion":0.3}}
+Example	theme	{"boardBackground":4280889640,"suggestionBarBackground":4284653919,"navigationBarBackground":4280889640,"keyBackground":4281810740,"keyText":4290808075,"modifierKeyBackground":4281020968,"enterKeyBackground":4291982586,"enterKeyText":4281877560,"pressedKeyBackground":4284048978,"accent":4287200000,"popupBackground":4283716692,"toolCircleBackground":4281876532,"chipBackground":4281284140,"chipShape":"PILL","popupShape":"ROUNDED","toolShape":"CIRCLE","keyOverrides":{"SHIFT":{}},"frost":{"enabled":false}}
+Example	theme	{"dark":false,"boardBackground":4290367223,"keyBackground":4291878649,"keyText":4281479990,"modifierKeyBackground":4291287031,"modifierKeyText":4284376176,"hintText":4283981418,"enterKeyBackground":4284516065,"enterKeyText":4294573309,"keyElevationDp":1.4,"accent":4284516065,"toolCircleBackground":1862270975,"suggestionText":4281479990,"keyOverrides":{"ENTER":{"shape":"PILL"},"SYMBOLS":{"shape":"PILL"}}}
+Example	theme	{"boardBackground":4281084972,"keyBackground":4283914071,"keyText":4290295992,"modifierKeyBackground":4289424500,"modifierKeyText":4284829549,"hintText":3421236,"enterKeyBackground":4284108204,"enterKeyText":4280884844,"accent":4284108204,"toolbarIcon":4294835709,"suggestionText":4294835709,"keyCornerRadiusDp":13,"toolCircleRadiusDp":0,"keyOverrides":{"SPACE":{"background":660035415}},"keyMaterial":{"kind":"LETTERPRESS","bevelDp":0,"topInsetDp":0,"skirtShade":0.45,"gloss":0.1,"textureOpacity":0.4,"edge":"DOUBLE","edgeWidthDp":4,"label":"NONE","iridescence":0},"keyLighting":{"pattern":"RIPPLE"},"touchBloom":{}}
+Example	theme	{"boardBackground":4282144284,"keyGradient":{"colors":[4283207158,4280165434],"type":"RADIAL","angleDeg":85},"keyBackground":4286947926,"keyText":4294836211,"modifierKeyBackground":4286947926,"hintText":15990271,"enterKeyBackground":4286947926,"enterKeyText":4294836211,"keyElevationDp":3.731,"keyShadowColor":4286759995,"accent":4284777273,"toolbarIcon":4289048975,"suggestionText":4289048975,"keyCornerRadiusDp":9,"popupCornerRadiusDp":13,"toolCircleRadiusDp":0,"popupShape":"ROUNDED","keyOverrides":{"SHIFT":{"background":4291950709},"SPACE":{"background":4287013721}},"keyMaterial":{"gloss":0.35,"lightAngleDeg":20,"texture":"CARBON","textureOpacity":0.55},"keyLighting":{"pattern":"RIPPLE"},"touchBloom":{"light":0.7,"radiusDp":172,"dip":0.65,"wobble":0.7}}
+Example	theme	{"boardBackground":2302758,"keyShape":"SQUIRCLE","keyGradient":{"colors":[654311423,16777215],"angleDeg":90},"keyBackground":642402885,"keyText":4293980400,"modifierKeyBackground":439563056,"modifierKeyText":4293980400,"hintText":15790320,"enterKeyBackground":4286250752,"enterKeyText":4294967295,"pressedKeyBackground":4283058757,"keyBorderColor":4279243024,"keyBorderWidthDp":1,"keyElevationDp":4,"accent":4293980400,"gestureTrailColor":4293980400,"popupBackground":2571782725,"popupText":4293980400,"popupSelectedBackground":4286250752,"popupSelectedText":4293980400,"toolbarIcon":4293980400,"suggestionText":4293980400,"dividerColor":4283058757,"keyCornerRadiusDp":15,"toolWidthDp":38,"toolbarHeightDp":44,"popupHeightDp":80,"popupFloatingHeightDp":65,"keyHeightDp":48,"keyGapScale":0.649,"sidePadScale":0,"sidePadLeftScale":0,"sidePadRightScale":0,"fontScale":1,"boldKeyLabels":false,"hintFontScale":0.95,"gestureTrailWidthDp":10,"gestureTrailOpacity":0.55,"keyOverrides":{"SPACE":{"background":1212828229,"shape":"ROUNDED"}},"frost":{"windowBlurRadiusDp":48,"fallbackOpacity":0.78,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":21,"saturation":1,"brightness":-0.2,"grain":0.03}}
+Example	theme	{"boardBackground":1696868640,"suggestionBarBackground":2485397792,"keyGradient":{"colors":[872415231,16777215],"angleDeg":90},"keyBackground":778463843,"keyText":4294967295,"modifierKeyBackground":526805603,"hintText":4009754623,"enterKeyBackground":1634101859,"enterKeyText":4294967295,"pressedKeyBackground":3486766290,"keyElevationDp":1,"keyShadowColor":555227160,"accent":4284730881,"gestureTrailColor":4117157120,"popupBackground":2573625955,"popupText":3623878655,"popupSelectedBackground":4286250752,"popupSelectedText":3623878655,"toolbarIcon":4294967295,"chipBackground":16777215,"suggestionText":3623878655,"dividerColor":1717987939,"keyCornerRadiusDp":5,"popupCornerRadiusDp":8,"toolCircleRadiusDp":7,"popupShape":"ROUNDED","keyOverrides":{"SPACE":{"background":2722317123,"text":3489660927}},"followWallpaper":true,"frost":{"windowBlurRadiusDp":30,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":5,"saturation":1.15,"brightness":0.03,"rim":0.9,"grain":0,"style":"LIQUID","refraction":0.81,"dispersion":0.5},"variants":[{"boardBackground":4280559904,"suggestionBarBackground":941893920,"keyBackground":16777215,"modifierKeyBackground":16777215,"modifierKeyText":4294967295,"enterKeyBackground":4284730881,"pressedKeyBackground":4291282887,"popupBackground":4284901987,"keyOverrides":{"SPACE":{"background":0}}}]}
+Example	theme	{"dark":false,"boardBackground":4294967295,"suggestionBarBackground":33554432,"toolbarBackground":4294506710,"keyBackground":3439314113,"keyText":4278190080,"modifierKeyBackground":3472883667,"modifierKeyText":4278190080,"enterKeyBackground":3472883667,"enterKeyText":4278190080,"keyBorderColor":4278190080,"keyBorderWidthDp":1,"keyShadowColor":4060086272,"accent":4285339926,"popupBackground":2399141887,"popupText":4278190335,"toolbarIcon":4278190080,"toolCircleActiveBackground":4294905600,"toolBorderColor":4278190080,"toolBorderWidthDp":1.1,"suggestionText":4283518819,"keyCornerRadiusDp":7,"toolShape":"ROUNDED","fontScale":0.93,"frost":{}}
+Example	theme	{"dark":false,"boardBackground":4287411284,"keyBackground":4290767240,"keyText":4282408704,"modifierKeyBackground":4293852928,"modifierKeyText":4286218103,"enterKeyBackground":4293852928,"enterKeyText":4285099365,"keyElevationDp":4.7,"accent":4285976639,"popupElevationDp":6.5,"toolbarIcon":4283133696,"toolCircleBackground":4293852928,"toolElevationDp":4.2,"chipBackground":4292536785,"cardElevationDp":4.1,"popupShape":"ROUNDED","toolShape":"ROUNDED","animationSpeed":0.25,"soundStyle":"PACK","keyEffect":"EMOJI","keyEffectParam":"🗿🗿🪨🗿🪨🕳️","keyEffectIntensity":2.4,"keyEffectSize":0.4,"keyEffectSpeed":1.9,"keyEffectGravity":2.9,"keyEffectDurationMs":600,"followWallpaper":true,"frost":{"windowBlur":true,"windowBlurRadiusDp":57,"fallbackOpacity":0.71,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":6,"saturation":1.1,"brightness":0.05,"rim":0.85,"grain":0.02,"wallpaperBand":"CENTER"},"keyMaterial":{"kind":"CUSTOM","bevelDp":0,"topInsetDp":0,"skirtShade":0,"gloss":0,"lightAngleDeg":-60,"texture":"STONE","textureOpacity":1,"edge":"RIM","edgeWidthDp":2.5,"label":"DEBOSS","iridescence":0},"boardEffect":{"kind":"DOT_GRID","density":1,"speed":1.3,"intensity":1,"scale":0.7,"reactive":1},"keyLighting":{"pattern":"KEY"},"touchBloom":{}}
+Example	theme	{"boardBackground":4279638550,"keyBackground":4281152557,"keyText":4294639610,"modifierKeyBackground":4281617465,"modifierKeyText":4294639610,"hintText":4294639610,"enterKeyBackground":3411790736,"enterKeyText":4294244596,"pressedKeyBackground":4282810205,"accent":4288937931,"gestureTrailColor":3849584565,"popupBackground":4281944892,"popupSelectedBackground":2997092299,"toolbarIcon":4294508536,"toolCircleBackground":4281218094,"toolCircleActiveBackground":3196977083,"toolCircleActiveIcon":4278190080,"chipBackground":4197202478,"chipText":4294639610,"chipShape":"ROUNDED","chipCornerRadiusDp":12,"keyCornerRadiusDp":28,"popupCornerRadiusDp":40,"toolCircleRadiusDp":20,"popupShape":"ROUNDED","keyOverrides":{"ENTER":{"background":2574516149,"text":4294639610},"SPACE":{"background":4281152301,"text":4294639610,"popupBackground":4283262545,"hint":4294639610},"SYMBOLS":{"background":2608136116,"popupBackground":4280107310},"SHIFT":{"background":2574516149,"text":4294967295,"hint":4294967295},"DELETE":{"background":3010723765},"LETTERS":{"background":2993946549},",":{"background":3010723765},".":{"background":3010723765},"EDIT_SELECT":{"background":3413376949},"EDIT_UP":{"background":4281152557},"EDIT_LEFT":{"background":4281152557},"EDIT_RIGHT":{"background":4281152557},"EDIT_DOWN":{"background":4281152557}},"followWallpaper":true,"frost":{"enabled":false,"backdropBlur":6,"saturation":1.1,"brightness":0.05,"rim":0.85,"grain":0.02}}
+Example	theme	{"dark":false,"boardBackground":4293388774,"keyGradient":{"colors":[4291349455,4289638837],"angleDeg":90},"keyBackground":4291218115,"keyText":4280822821,"modifierKeyBackground":4291218115,"enterKeyBackground":4291218115,"enterKeyText":4280822821,"keyElevationDp":6.84,"keyShadowColor":4288389017,"accent":4292599513,"toolbarIcon":4286414971,"suggestionText":4286414971,"keyCornerRadiusDp":4,"popupCornerRadiusDp":12,"toolCircleRadiusDp":0,"popupShape":"ROUNDED","keyOverrides":{"SHIFT":{"background":4286285173,"text":4294967295}},"keyMaterial":{"kind":"METAL","gloss":0.2,"texture":"NOISE"},"keyLighting":{"pattern":"RIPPLE"}}
+Example	theme	{"boardBackground":4278650887,"boardGradient":{"colors":[4278979596,4278255873],"angleDeg":135},"keyGradient":{"colors":[3741779719,2115772453],"angleDeg":225},"keyBackground":2368548,"keyText":4294967295,"modifierKeyBackground":437391890,"modifierKeyText":4293247712,"hintText":4288588177,"enterKeyBackground":3842311429,"enterKeyText":4292579032,"pressedKeyBackground":4280558628,"keyShadowColor":1023410175,"accent":4294931190,"gestureTrailColor":3019873271,"popupBackground":4280754982,"popupText":4286479998,"popupPlacement":"float","popupElevationDp":2.9,"popupSelectedBackground":4281475889,"popupSelectedText":4294967295,"toolbarIcon":4293903346,"toolCircleActiveIcon":4294938095,"secondarySuggestionText":4288322202,"secondaryText":4294043391,"dividerColor":4284038743,"chipActiveText":4289956018,"chipBorderColor":4294951415,"keyCornerRadiusDp":11,"keyOverrides":{"SPACE":{"background":263172,"border":4278190080,"shape":"ROUNDED"}},"followWallpaper":true,"frost":{"windowBlurRadiusDp":48,"fallbackOpacity":0.58,"surfaces":["KEYS","ENTER_KEY","SPACE_BAR","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":12,"saturation":1,"brightness":-0.01,"rim":0.92,"rimColor":3629406035,"grain":0.04,"backdrop":"IMAGE","wallpaperBand":"CENTER","refraction":0.62,"dispersion":0.88}}
+Example	theme	{"dark":false,"boardBackground":4291155928,"keyBackground":4289709813,"keyText":4279968023,"modifierKeyBackground":4282480483,"modifierKeyText":4294704634,"enterKeyBackground":4292300789,"enterKeyText":4279968023,"pressedKeyBackground":4292399233,"accent":4292300789,"popupBackground":4289709813,"popupText":4279968023,"popupPlacement":"key","toolbarIcon":4278190080,"toolCircleBackground":4285451222,"boldKeyLabels":false,"keyOverrides":{"0":{"background":4294937979},"1":{"background":4294937979},"2":{"background":4294937979},"3":{"background":4294937979},"4":{"background":4294937979},"5":{"background":4294937979},"6":{"background":4294937979},"7":{"background":4294937979},"8":{"background":4294937979},"9":{"background":4294937979},"SPACE":{"background":4292300789,"text":4279968023},"SYMBOLS":{"background":4292300789,"text":4279968023},"q":{"background":4289709813,"text":4279968023},"w":{"background":4289709813,"text":4279968023},"e":{"background":4289709813,"text":4279968023},"r":{"background":4289709813,"text":4279968023},"t":{"background":4289709813,"text":4279968023},"y":{"background":4289709813,"text":4279968023},"u":{"background":4289709813,"text":4279968023},"i":{"background":4289709813,"text":4279968023},"o":{"background":4289709813,"text":4279968023},"p":{"background":4289709813,"text":4279968023},"a":{"background":4292399233,"text":4279968023},"s":{"background":4292399233,"text":4279968023},"d":{"background":4292399233,"text":4279968023},"f":{"background":4292399233,"text":4279968023},"g":{"background":4292399233,"text":4279968023},"h":{"background":4292399233,"text":4279968023},"j":{"background":4292399233,"text":4279968023},"k":{"background":4292399233,"text":4279968023},"l":{"background":4292399233,"text":4279968023},"z":{"background":4290833884,"text":4279968023},"x":{"background":4290833884,"text":4279968023},"c":{"background":4290833884,"text":4279968023},"v":{"background":4290833884,"text":4279968023},"b":{"background":4290833884,"text":4279968023},"n":{"background":4290833884,"text":4279968023},"m":{"background":4290833884,"text":4279968023}},"keyMaterial":{"bevelDp":3.5,"topInsetDp":2.5}}
+Example	theme	{"boardBackground":4279507221,"keyBackground":4280297759,"modifierKeyBackground":4279250632,"modifierKeyText":4294967295,"enterKeyBackground":4279250632,"enterKeyText":4294244596,"pressedKeyBackground":4288324250,"keyBorderColor":4278190080,"keyShadowColor":4280296480,"accent":4294967295,"gestureTrailColor":2148544200,"popupBackground":4279507221,"popupText":4294967295,"popupPlacement":"key","popupSelectedBackground":4279250632,"popupSelectedText":4294967295,"toolbarIcon":4294967295,"toolCircleBackground":4279250632,"toolCircleActiveBackground":2131369344,"toolCircleActiveIcon":4294967295,"chipBackground":4280297759,"suggestionText":4294967295,"secondarySuggestionScale":0.8,"dividerColor":4279250632,"chipText":4294967295,"chipActiveText":4294967295,"chipBorderColor":4279571711,"chipCornerRadiusDp":11,"keyCornerRadiusDp":5,"popupCornerRadiusDp":8,"toolCircleRadiusDp":20,"popupShape":"ROUNDED","toolWidthDp":43,"toolbarHeightDp":32,"popupHeightDp":75,"popupFloatingHeightDp":65,"keyHeightDp":40,"keyGapScale":1.5,"sidePadScale":0.01,"sidePadLeftScale":0.01,"sidePadRightScale":0.01,"fontScale":0.85,"boldKeyLabels":false,"hintFontScale":1,"gestureTrailWidthDp":10,"gestureTrailOpacity":0.55,"fontId":"google:Orbitron","keyOverrides":{"SPACE":{"background":4280297759,"labelScale":1,"shape":"ROUNDED"}},"variants":[{"dark":false,"boardBackground":4292863208,"keyBackground":4294967295,"keyText":4280033307,"modifierKeyBackground":4291481817,"pressedKeyBackground":4290887415,"accent":4278986152,"popupBackground":4294967295,"toolCircleBackground":4294967295,"chipBackground":4292008158}]}
+Example	theme	{"boardBackground":4279638816,"keyBackground":4281283903,"modifierKeyBackground":4280559666,"enterKeyBackground":4279250632,"enterKeyText":4294244596,"pressedKeyBackground":4281349500,"keyBorderColor":4278190080,"keyShadowColor":4280296480,"accent":4285361377,"gestureTrailColor":2148544200,"popupBackground":4281810503,"popupPlacement":"key","popupSelectedBackground":4279250632,"popupSelectedText":4294967295,"toolCircleBackground":4281283649,"toolCircleActiveIcon":4294967295,"chipBackground":4280888629,"secondarySuggestionScale":0.8,"dividerColor":4279250632,"chipText":4294967295,"chipActiveText":4294967295,"chipBorderColor":4279571711,"chipCornerRadiusDp":11,"keyCornerRadiusDp":5,"popupCornerRadiusDp":8,"toolCircleRadiusDp":20,"popupShape":"ROUNDED","toolWidthDp":43,"toolbarHeightDp":32,"popupHeightDp":75,"popupFloatingHeightDp":65,"keyHeightDp":40,"keyGapScale":1.5,"sidePadScale":0.01,"sidePadLeftScale":0.01,"sidePadRightScale":0.01,"fontScale":0.85,"boldKeyLabels":false,"hintFontScale":1,"gestureTrailWidthDp":10,"gestureTrailOpacity":0.55,"fontId":"google:Orbitron","keyOverrides":{"SPACE":{"background":4280297759,"labelScale":1,"shape":"ROUNDED"}}}
+Example	theme	{"boardBackground":4279837727,"keyBackground":4281219380,"keyText":4291493861,"modifierKeyBackground":522922803,"enterKeyBackground":4286265824,"enterKeyText":4288020423,"pressedKeyBackground":4283842180,"keyElevationDp":16,"keyShadowColor":4278217530,"accent":4288969453,"gestureTrailColor":4284546931,"popupBackground":2571059271,"popupSelectedBackground":3023502754,"popupSelectedText":4294967295,"toolCircleBackground":773399583,"toolCircleActiveBackground":4279562894,"toolCircleActiveIcon":4294967295,"chipText":4294639610,"chipActiveBackground":4282673775,"chipActiveText":4292607985,"cardElevationDp":6,"chipShape":"ROUNDED","chipCornerRadiusDp":12,"keyCornerRadiusDp":12,"popupCornerRadiusDp":24,"toolCircleRadiusDp":20,"popupShape":"ROUNDED","animationSpeed":3,"keyOverrides":{"ENTER":{"background":2583743867,"text":4294639610,"shape":"PILL"},"SPACE":{"background":4281219893,"popupBackground":4283262545,"hint":4294639610,"shape":"PILL"},"SYMBOLS":{"background":2566966651,"popupBackground":4280107310},"SHIFT":{"background":2566966651,"text":4294967295,"hint":4294967295,"shape":"PILL"},"DELETE":{"background":4278230359,"shape":"CIRCLE"},"LETTERS":{"background":2550189435},",":{"background":2583743867,"shape":"PILL"},".":{"background":2550189435,"shape":"PILL"},"EDIT_SELECT":{"background":2583743867},"EDIT_UP":{"background":4281152557},"EDIT_LEFT":{"background":4281152557},"EDIT_RIGHT":{"background":4281152557},"EDIT_DOWN":{"background":4281152557},"NUMPAD":{"background":3415351513,"labelScale":0.5}},"followWallpaper":true,"frost":{"backdropBlur":5,"saturation":1.15,"brightness":0.03,"rim":0.9,"grain":0,"style":"LIQUID","refraction":0.7,"dispersion":0.5},"touchBloom":{"light":1,"radiusDp":100,"dip":1,"wobble":1},"variants":[{"dark":false,"boardBackground":4292996834,"toolbarBackground":16777215,"keyBackground":4294967295,"keyText":4280170804,"modifierKeyBackground":4294967295,"hintText":4280561707,"enterKeyBackground":4278243966,"enterKeyText":4280170804,"pressedKeyBackground":4279037072,"accent":4280170804,"gestureTrailColor":3849584565,"popupBackground":4294967295,"popupText":4281552971,"popupSelectedBackground":2997092299,"toolbarIcon":4282187685,"toolCircleBackground":1744830463,"toolCircleActiveBackground":2991914927,"toolCircleActiveIcon":4292607985,"chipBackground":4292208086,"chipCornerRadiusDp":10,"keyCornerRadiusDp":15,"animation":"FLOW","keyOverrides":{"ENTER":{"background":2574516149,"text":4294639610},"SPACE":{"popupBackground":4283262545,"hint":4294639610},"SYMBOLS":{"background":2608136116,"popupBackground":4280107310},"SHIFT":{"background":2574516149,"text":4294967295,"hint":4294967295},"DELETE":{"background":3010723765},"LETTERS":{"background":2993946549},",":{"background":3010723765},".":{"background":3010723765},"EDIT_SELECT":{"background":3413376949},"EDIT_UP":{"background":4281152557},"EDIT_LEFT":{"background":4281152557},"EDIT_RIGHT":{"background":4281152557},"EDIT_DOWN":{"background":4281152557},"NUMPAD":{"background":3415351513,"labelScale":0.5}},"frost":{"enabled":false,"backdropBlur":6,"saturation":1.1,"brightness":0.05,"rim":0.85,"grain":0.02}}]}
+Example	theme	{"boardBackground":4278190080,"keyBackground":4279573012,"keyText":4291426500,"modifierKeyBackground":4280429601,"modifierKeyText":4294505208,"enterKeyBackground":4288477592,"enterKeyText":4280956456,"pressedKeyBackground":4285703266,"accent":4287887805,"gestureTrailColor":4286170879,"popupBackground":4281812532,"popupText":4294505208,"toolbarIcon":4292737241,"toolCircleBackground":4279771159,"toolCircleActiveBackground":4288085880,"toolCircleActiveIcon":4278190080,"chipBackground":4280429601,"suggestionText":4294505208,"soundStyle":"CUSTOM","keyOverrides":{"SPACE":{"background":4279771159,"popupText":4291885262},"DELETE":{"background":4279771159,"text":4284763640,"popupText":4292409555},"SHIFT":{"background":4279771159,"text":4288477331},"k":{"background":4279771159},"ENTER":{"background":4288610192},"SYMBOLS":{"background":4279771159,"text":4291491264},".":{"background":4279771159},",":{"background":4279771159},"h":{"background":4279771159}},"frost":{"enabled":false,"windowBlur":true,"windowBlurRadiusDp":64,"fallbackOpacity":0.5,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":21,"saturation":1.55,"brightness":0.07,"rim":0},"keyLighting":{"pattern":"SPLASH","color":4283327737,"intensity":0.75,"sizeDp":18,"hueSpanDeg":15,"colorMode":"RANDOM"},"touchBloom":{"motion":"SHRINK"}}
+Example	theme	{"dark":false,"boardBackground":4279435519,"boardGradient":{"colors":[4293519078,4285923269],"type":"RADIAL","angleDeg":135},"keyShape":"SQUIRCLE","keyBackground":16777215,"keyText":4278190080,"modifierKeyBackground":16775670,"enterKeyBackground":16361509,"enterKeyText":4278190080,"keyBorderColor":4278190080,"keyBorderWidthDp":1.1,"keyElevationDp":1.2,"accent":4278196473,"popupBackground":2581455581,"popupElevationDp":0,"popupSelectedBackground":16318505,"popupSelectedText":4278202111,"menuShape":"ROUNDED","toolbarIcon":4278190080,"toolCircleBackground":16777215,"toolBorderColor":4278190080,"toolBorderWidthDp":1.5,"suggestionText":4278190080,"chipShape":"ROUNDED","cardShape":"ROUNDED","popupShape":"ROUNDED","toolShape":"SQUIRCLE","animation":"HUE_CYCLE","animationSpeed":0.25,"soundStyle":"PACK","keyEffectParam":"🖕","keyEffectIntensity":0.4,"keyEffectColor":"NATURAL","keyEffectSize":3,"keyEffectSpeed":0.3,"keyEffectSpread":0.9,"keyEffectGravity":-1,"keyOverrides":{"SPACE":{"shape":"ROUNDED"}},"frost":{"enabled":false,"windowBlur":true,"windowBlurRadiusDp":61,"fallbackOpacity":0.99,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":25,"saturation":1.3,"brightness":0.3,"rim":0.98,"grain":0.09,"wallpaperBand":"CENTER"},"variants":[{"boardBackground":4293323487,"keyBackground":4294967295,"keyText":4280033307,"modifierKeyBackground":4292205002,"enterKeyBackground":4289302351,"enterKeyText":4294244596,"pressedKeyBackground":4293254348,"accent":4287526977,"popupBackground":4294967295,"toolCircleBackground":4294967295,"chipBackground":4292665554},{"boardBackground":4293061095,"keyBackground":4294967295,"keyText":4280033307,"modifierKeyBackground":4291811543,"enterKeyBackground":4285171145,"enterKeyText":4294244596,"pressedKeyBackground":4292008434,"accent":4283985833,"popupBackground":4294967295,"toolCircleBackground":4294967295,"chipBackground":4292337629},{"boardBackground":4293125860,"keyBackground":4294967295,"keyText":4280033307,"modifierKeyBackground":4291941331,"enterKeyBackground":4286599849,"enterKeyText":4294244596,"pressedKeyBackground":4292397797,"accent":4285219982,"popupBackground":4294967295,"toolCircleBackground":4294967295,"chipBackground":4292402137},{"boardBackground":4293127391,"boardGradient":{"colors":[4292733431,4293587950,4294373095],"angleDeg":20},"keyBackground":4294967295,"keyText":4280033307,"modifierKeyBackground":4291878346,"enterKeyBackground":4286427483,"enterKeyText":4294244596,"pressedKeyBackground":4292339916,"accent":4285044043,"popupBackground":4294967295,"toolCircleBackground":4294967295,"chipBackground":4292404178}]}
+Example	theme	{"boardBackground":4278387459,"suggestionBarBackground":4278387459,"toolbarBackground":4278387459,"keyGradient":{"colors":[1881548326,1343229968],"angleDeg":90},"keyBackground":1881153568,"keyText":4294506744,"modifierKeyBackground":1611994389,"modifierKeyText":4290624957,"hintText":4286019447,"enterKeyBackground":4278203391,"enterKeyText":4294967295,"pressedKeyBackground":4281423103,"keyBorderColor":905969663,"keyBorderWidthDp":0.55,"accent":4278203391,"gestureTrailColor":4279715071,"popupBackground":3087797260,"popupText":4294506744,"popupBorderColor":1174405119,"popupBorderWidthDp":0.6,"popupSelectedBackground":4278203391,"popupSelectedText":4294967295,"toolCircleBackground":1611994389,"toolCircleActiveBackground":4278203391,"toolCircleActiveIcon":4294967295,"toolBorderColor":822083583,"toolBorderWidthDp":0.55,"chipBackground":1611994389,"suggestionText":4294177779,"secondarySuggestionText":4286940549,"suggestionPillBackground":1343822105,"primarySuggestionPillBackground":1343822105,"chipText":4293585642,"chipActiveBackground":4278203391,"chipActiveText":4294967295,"keyCornerRadiusDp":15,"popupCornerRadiusDp":15,"toolCircleRadiusDp":15,"boldKeyLabels":false,"frost":{"windowBlurRadiusDp":0,"fallbackOpacity":0.48,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":24,"saturation":1.08,"brightness":0.04,"rim":0.92,"rimColor":1979711487,"grain":0.008,"backdrop":"WALLPAPER","style":"LIQUID","refraction":0.9,"dispersion":0.06,"blurBoard":false,"accentBoard":false}}
+Example	theme	{"boardBackground":4280163870,"suggestionBarBackground":4280163870,"keyBackground":4292334294,"keyText":4283256141,"modifierKeyBackground":4283123013,"modifierKeyText":4292662496,"hintText":4284900966,"enterKeyBackground":4283123013,"enterKeyText":4294967295,"pressedKeyBackground":4281671352,"keyBorderColor":4279242768,"keyBorderWidthDp":1.5,"accent":4282590167,"popupBackground":4283123013,"popupText":4292662496,"toolbarIcon":4292662496,"toolCircleBackground":4283123013,"toolCircleActiveBackground":4282590167,"keyCornerRadiusDp":9}
+Example	theme	{"boardBackground":4279836439,"keyShape":"PILL","keyBackground":4281613360,"modifierKeyBackground":4281613360,"hintText":15329774,"enterKeyBackground":4281613360,"enterKeyText":4293521129,"pressedKeyBackground":4283258688,"accent":4288127109,"gestureTrailColor":4294954098,"popupBackground":4282139960,"popupSelectedBackground":4284041775,"popupSelectedText":4294967295,"toolCircleBackground":4281678896,"chipBackground":4281152297,"keyCornerRadiusDp":8,"popupCornerRadiusDp":0,"toolCircleRadiusDp":20,"popupShape":"PILL","frost":{"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"grain":0,"wallpaperBand":"CENTER"}}
+Example	theme	{"dark":false,"boardBackground":4293192673,"backgroundImageOpacity":0.904,"keyShape":"CIRCLE","keyBackground":4294967295,"keyText":4280033307,"modifierKeyBackground":4291943117,"enterKeyBackground":4287011194,"enterKeyText":4294244596,"pressedKeyBackground":4292468949,"keyElevationDp":2.5,"keyShadowColor":4278190080,"accent":4285562982,"popupBackground":4294967295,"popupPlacement":"float","popupBorderColor":4280033307,"popupElevationDp":2.1,"toolCircleBackground":4294967295,"toolElevationDp":2.4,"chipBackground":4292469205,"cardElevationDp":3.5,"popupShape":"ROUNDED","toolWidthDp":38,"toolbarHeightDp":40,"popupHeightDp":100,"popupFloatingHeightDp":65,"keyHeightDp":50,"keyGapScale":0.7,"sidePadScale":0,"sidePadLeftScale":0,"sidePadRightScale":0,"fontScale":1,"boldKeyLabels":false,"hintFontScale":1,"gestureTrailWidthDp":10,"gestureTrailOpacity":0.72,"animation":"FLOW","animationSpeed":0.85,"fontId":"google:Ubuntu","soundStyle":"PACK","keyOverrides":{"ENTER":{"background":4292077001,"text":4278190080,"shape":"PILL","cornerRadiusDp":0},"।":{"background":4292077001},"SPACE":{"background":4292077001,"text":4278190080,"popupText":4278190080,"hint":4278190080,"shape":"PILL"},"SYMBOLS":{"background":4292077001,"shape":"PILL"},".":{"background":4292077001,"glow":12763076},"DELETE":{"background":4292077001},"EMOJI":{"background":4292077001},"SHIFT":{"background":4292077001}},"frost":{"windowBlur":true},"keyLighting":{"pattern":"RIPPLE","intensity":1,"colorMode":"RANDOM"},"touchBloom":{"motion":"SHRINK"}}
+Example	theme	{"boardBackground":2500395,"suggestionBarBackground":4280757030,"navigationBarBackground":197379,"keyBackground":2703698726,"keyText":4294572537,"modifierKeyBackground":2703698726,"modifierKeyText":4294967295,"hintText":16382457,"enterKeyBackground":2703698726,"enterKeyText":4294572537,"accent":4282335039,"toolbarIcon":4294704122,"suggestionText":4294704122,"keyCornerRadiusDp":7,"popupCornerRadiusDp":10,"toolCircleRadiusDp":0,"popupShape":"ROUNDED","toolWidthDp":38,"toolbarHeightDp":49,"popupHeightDp":80,"popupFloatingHeightDp":65,"keyHeightDp":47,"keyGapScale":1.49,"sidePadScale":0.007,"sidePadLeftScale":0.007,"sidePadRightScale":0.007,"fontScale":1.221,"boldKeyLabels":false,"hintFontScale":1,"gestureTrailWidthDp":10,"gestureTrailOpacity":0.55,"followWallpaper":true,"frost":{"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"grain":0,"wallpaperBand":"CENTER"},"keyMaterial":{"kind":"GLASS"},"keyLighting":{"pattern":"ECHO","sizeDp":9}}
+Example	theme	{"boardBackground":4279500830,"keyBackground":2989293632,"keyText":4292780799,"modifierKeyBackground":4284826955,"modifierKeyText":4293853172,"hintText":4285670804,"enterKeyBackground":4290576337,"enterKeyText":4280315699,"pressedKeyBackground":4284201330,"keyElevationDp":16,"accent":4290576337,"popupBackground":4285670804,"popupText":4293853172,"popupElevationDp":16,"popupSelectedBackground":4290576337,"popupSelectedText":4280315699,"toolbarIcon":4293853172,"toolCircleBackground":2049737532,"toolCircleActiveBackground":4290576337,"toolCircleActiveIcon":4280315699,"toolElevationDp":16,"chipBackground":4281107260,"suggestionText":4292988909,"secondarySuggestionScale":0.95,"primarySuggestionPillBackground":2594526413,"chipText":4293853172,"cardElevationDp":16,"chipShape":"PILL","chipCornerRadiusDp":20,"cardShape":"ROUNDED","keyCornerRadiusDp":13,"popupCornerRadiusDp":24,"toolCircleRadiusDp":16,"popupShape":"ROUNDED","toolShape":"COOKIE","boldKeyLabels":true,"fontAxes":{"keys":{"wght":200,"wdth":100,"ital":0}},"fontMotions":[{"trigger":"TOUCH","axes":{"wght":900},"radiusDp":110,"wobble":0.45,"scale":1.3}],"keyOverrides":{"SHIFT":{"background":3010805940,"shape":"GEM"},"DELETE":{"background":4290030335,"text":4278192745,"shape":"PILL"},"ENTER":{"shape":"COOKIE_4"},"SPACE":{"background":3008235115,"shape":"PILL"},"SYMBOLS":{"background":4289025229,"text":4281012791,"shape":"ARCH"},"LETTERS":{"shape":"PILL"},"LANGUAGESWITCH":{"shape":"CIRCLE"},"EMOJI":{"shape":"CIRCLE"},",":{"background":4283894646,"text":4293853172,"shape":"OVAL"},".":{"background":4283264343,"text":4293853172,"shape":"OVAL"}},"followWallpaper":true,"wallpaperRoles":{"tone:primary:10":4279322141,"tone:primary:25":4281107260,"tone:primary:95":4293853172,"tone:secondary:35":4283264343,"tone:primary:80":4290576337,"tone:primary:20":4280315699,"tone:tertiary:80":4290030335,"tone:tertiary:20":4278192745,"tone:primary:45":4284201330,"tone:primary:40":4283411300},"keyLighting":{"pattern":"KEY","target":"FILL","intensity":1,"sizeDp":24,"speed":0.25},"glideTrail":{"sparkles":"SPARKLES","sparkleAmount":3,"liftBurst":true}}
+Example	theme	{"boardBackground":4278650887,"boardGradient":{"colors":[4278979596,4278255873],"angleDeg":135},"toolbarBackground":0,"keyShape":"SHARP","keyBackground":2368548,"keyText":4294967295,"modifierKeyBackground":2368548,"hintText":4288588177,"enterKeyBackground":2368548,"enterKeyText":4294967295,"keyShadowColor":1023410175,"accent":4294931190,"gestureTrailColor":3019873271,"popupBackground":2569478950,"popupText":4286479998,"popupPlacement":"float","popupElevationDp":2.9,"popupSelectedBackground":4281475889,"popupSelectedText":4294967295,"toolbarIcon":4294967295,"toolCircleBackground":4282466625,"toolCircleActiveBackground":4282400832,"toolCircleActiveIcon":4294938095,"toolBorderColor":4282400832,"secondarySuggestionText":4288322202,"secondaryText":4294043391,"dividerColor":4284038743,"chipActiveText":4289956018,"chipBorderColor":4294951415,"keyCornerRadiusDp":11,"toolShape":"HEXAGON","keyOverrides":{"SPACE":{"background":263172,"border":4278190080,"shape":"SHARP"}},"frost":{"enabled":false,"windowBlur":true,"windowBlurRadiusDp":48,"fallbackOpacity":0.58,"surfaces":["KEYS","ENTER_KEY","SPACE_BAR","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":6,"saturation":1.1,"brightness":0.05,"rim":0.85,"rimColor":3629406035,"grain":0.02,"backdrop":"NONE","wallpaperBand":"CENTER"},"keyMaterial":{"kind":"TERMINAL","texture":"SCANLINES","edge":"DOUBLE","edgeColor":4282335039}}
+Example	theme	{"name":"Bounce House","dark":false,"boardBackground":4294961649,"keyShape":"SOFT_BOOM","keyBackground":4294967295,"keyText":4281998666,"modifierKeyBackground":4294956004,"enterKeyBackground":4294922138,"enterKeyText":4294967295,"accent":4294922138,"chipShape":"PILL","popupShape":"PUFFY","toolShape":"SOFT_BOOM","fontId":"installed:Shantell Sans","fontAxes":{"keys":{"wght":500,"INFM":30}},"fontMotions":[{"trigger":"PATTERN","pattern":"WAVE","axes":{"BNCE":100},"target":"ALL","speed":1.2,"scale":1.18},{"trigger":"TOUCH","axes":{"INFM":100,"wght":800},"radiusDp":90,"wobble":0.6,"scale":1.4},{"trigger":"GLIDE","axes":{"BNCE":-100},"radiusDp":80,"scale":1.3}],"keyOverrides":{"ENTER":{"shape":"HEART"},"SHIFT":{"shape":"PUFFY"}},"touchBloom":{"light":0,"radiusDp":110,"dip":0.4,"wobble":0.8,"motion":"JELLY"}}
+Example	theme	{"name":"Breathing Room","dark":false,"boardBackground":4294176762,"keyShape":"PUFFY","keyBackground":4294967295,"keyText":4281148480,"modifierKeyBackground":4293320691,"enterKeyBackground":4287393750,"enterKeyText":4294967295,"accent":4287393750,"chipShape":"PILL","popupShape":"PUFFY","toolShape":"PUFFY","fontId":"installed:Inter","fontAxes":{"keys":{"wght":350,"opsz":20}},"fontMotions":[{"trigger":"PATTERN","pattern":"BREATHE","axes":{"wght":800,"opsz":32},"target":"ALL","speed":0.45,"scale":1.18},{"trigger":"TOUCH","axes":{"wght":900},"radiusDp":80,"decayMs":400,"wobble":0.2,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"HEART"},"SHIFT":{"shape":"PUFFY_DIAMOND"}},"keyLighting":{"pattern":"BREATHE","color":4290356464,"intensity":0.35,"sizeDp":10,"speed":0.45}}
+Example	theme	{"name":"Casual Friday","boardBackground":4279966495,"keyShape":"GEM","keyBackground":4280953393,"keyText":4294437320,"modifierKeyBackground":4280427048,"enterKeyBackground":4294095677,"enterKeyText":4279964678,"accent":4294095677,"chipShape":"CUT","popupShape":"GEM","toolShape":"GEM","fontId":"installed:Recursive","fontAxes":{"keys":{"MONO":1,"CASL":0,"wght":420,"CRSV":0}},"fontMotions":[{"trigger":"TOUCH","axes":{"CASL":1,"wght":900,"slnt":-15,"CRSV":1},"radiusDp":100,"decayMs":600,"wobble":0.4,"scale":1.4},{"trigger":"ENERGY","axes":{"MONO":0,"CASL":1},"target":"ALL","decayMs":1400,"scale":1.15},{"trigger":"SHIFT","axes":{"wght":1000},"target":"ALL","scale":1.1}],"keyOverrides":{"ENTER":{"shape":"ARROW"},"SHIFT":{"shape":"PENTAGON"}}}
+Example	theme	{"name":"CRT Signal","boardBackground":4278324485,"keyShape":"SQUIRCLE","keyBackground":4278589451,"keyText":4281991034,"modifierKeyBackground":4278456840,"enterKeyBackground":4281991034,"enterKeyText":4278324485,"accent":4281991034,"chipShape":"SHARP","popupShape":"SQUIRCLE","toolShape":"PIXEL_CIRCLE","fontScale":0.75,"fontId":"installed:Sixtyfour","fontAxes":{"keys":{"SCAN":0,"BLED":0}},"fontMotions":[{"trigger":"PATTERN","pattern":"HEARTBEAT","axes":{"SCAN":100},"target":"ALL","speed":0.6,"scale":1.18},{"trigger":"TOUCH","axes":{"BLED":100},"radiusDp":80,"decayMs":700,"wobble":0.15,"scale":1.4},{"trigger":"GLIDE","axes":{"SCAN":-53},"radiusDp":80,"decayMs":450,"scale":1.3}],"keyOverrides":{"ENTER":{"shape":"PIXEL_TRIANGLE"},"SHIFT":{"shape":"PIXEL_TRIANGLE"}},"keyLighting":{"pattern":"HEARTBEAT","color":4281991034,"intensity":0.3,"sizeDp":6,"speed":0.6}}
+Example	theme	{"name":"Dheu (ঢেউ)","boardBackground":4278594094,"boardGradient":{"colors":[4278594094,4278929999],"angleDeg":0},"keyShape":"SCALLOP","keyBackground":4278991680,"keyText":4293328889,"modifierKeyBackground":4278727222,"enterKeyBackground":4281255094,"enterKeyText":4278594094,"accent":4281255094,"chipShape":"PILL","popupShape":"SCALLOP","toolShape":"SCALLOP","fontId":"installed:Anybody","scriptFontIds":{"BENGALI":"installed:Anek Bangla"},"fontAxes":{"keys":{"wdth":90,"wght":500}},"scriptFontAxes":{"BENGALI":{"keys":{"wdth":90,"wght":500}}},"fontMotions":[{"trigger":"PATTERN","pattern":"WAVE","axes":{"wdth":125,"wght":700},"target":"ALL","speed":0.55,"scale":1.18},{"trigger":"TOUCH","axes":{"wght":800,"wdth":75},"radiusDp":100,"decayMs":550,"wobble":0.4,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"CLAMSHELL"},"SPACE":{"shape":"PILL"}}}
+Example	theme	{"name":"Flare Up","boardBackground":4280490514,"keyShape":"SUNNY","keyBackground":4281542170,"keyText":4294962130,"modifierKeyBackground":4280950806,"enterKeyBackground":4293436221,"enterKeyText":4280490514,"accent":4293436221,"chipShape":"PILL","popupShape":"SUNNY","toolShape":"SUNNY","fontId":"installed:Commissioner","fontAxes":{"keys":{"wght":400,"FLAR":0,"VOLM":0}},"fontMotions":[{"trigger":"TOUCH","axes":{"FLAR":100,"VOLM":100,"wght":800},"radiusDp":100,"decayMs":600,"wobble":0.4,"scale":1.4},{"trigger":"SHIFT","axes":{"slnt":-12,"wght":700},"target":"ALL","scale":1.1}],"keyOverrides":{"ENTER":{"shape":"VERY_SUNNY"},"SHIFT":{"shape":"FAN"}}}
+Example	theme	{"name":"Flex Bloom","boardBackground":4279505434,"keyShape":"SOFT_BURST","keyBackground":4280426027,"keyText":4294242040,"modifierKeyBackground":4279899938,"enterKeyBackground":4294930265,"enterKeyText":4279896840,"accent":4294930265,"chipShape":"PUFFY","popupShape":"COOKIE","toolShape":"SOFT_BURST","fontId":"installed:Roboto Flex","fontAxes":{"keys":{"wght":420,"opsz":32}},"fontMotions":[{"trigger":"TOUCH","axes":{"wght":1000,"wdth":151,"GRAD":150},"radiusDp":120,"decayMs":520,"wobble":0.45,"scale":1.4},{"trigger":"GLIDE","axes":{"wght":900,"wdth":140},"radiusDp":90,"decayMs":420,"scale":1.3},{"trigger":"SHIFT","axes":{"opsz":144,"wght":700},"target":"ALL","wobble":0.25,"scale":1.1}],"keyOverrides":{"ENTER":{"shape":"FLOWER"},"SHIFT":{"shape":"COOKIE"}},"touchBloom":{"color":4294930265,"light":0.45,"radiusDp":120,"dip":0.25,"motion":"SINK"}}
+Example	theme	{"name":"Flex Tide","dark":false,"boardBackground":4293456375,"boardGradient":{"colors":[4293456375,4292274419],"angleDeg":90},"keyShape":"OVAL","keyBackground":4294967295,"keyText":4279183933,"modifierKeyBackground":4292076526,"enterKeyBackground":4280253068,"enterKeyText":4294967295,"accent":4280253068,"chipShape":"PILL","popupShape":"OVAL","toolShape":"CLOVER","fontId":"installed:Roboto Flex","fontAxes":{"keys":{"wdth":60,"wght":380,"opsz":24}},"fontMotions":[{"trigger":"PATTERN","pattern":"WAVE","axes":{"wdth":151,"wght":640},"target":"ALL","speed":0.6,"scale":1.18},{"trigger":"ENERGY","axes":{"GRAD":150,"wght":800},"decayMs":900,"scale":1.15}],"keyOverrides":{"ENTER":{"shape":"PILL"},"SPACE":{"shape":"PILL"}}}
+Example	theme	{"name":"Grotesk Gallery","dark":false,"boardBackground":4293783014,"keyShape":"SHARP","keyBackground":4294638325,"keyText":4279308561,"modifierKeyBackground":4292532944,"enterKeyBackground":4279308561,"enterKeyText":4294638325,"keyBorderColor":4279308561,"keyBorderWidthDp":1.5,"accent":4293016872,"chipShape":"SHARP","popupShape":"SHARP","toolShape":"DIAMOND","fontId":"installed:Bricolage Grotesque","fontAxes":{"keys":{"opsz":96,"wght":450,"wdth":92}},"fontMotions":[{"trigger":"ENERGY","axes":{"wght":800,"wdth":75},"target":"ALL","decayMs":1100,"scale":1.15},{"trigger":"TOUCH","axes":{"opsz":12,"wght":800},"radiusDp":70,"decayMs":450,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"ARROW"},"SHIFT":{"shape":"TRIANGLE"},"DELETE":{"shape":"PENTAGON"}}}
+Example	theme	{"name":"Ink Bloom","dark":false,"boardBackground":4294241501,"keyShape":"LEAF","keyBackground":4294702828,"keyText":4281015830,"modifierKeyBackground":4293582795,"enterKeyBackground":4286197294,"enterKeyText":4294702828,"keyBorderColor":4291409820,"keyBorderWidthDp":1,"accent":4286197294,"chipShape":"PILL","popupShape":"BUN","toolShape":"FLOWER","fontId":"installed:Fraunces","fontAxes":{"keys":{"opsz":72,"wght":420,"SOFT":0,"WONK":0}},"fontMotions":[{"trigger":"TOUCH","axes":{"SOFT":100,"WONK":1,"wght":800},"radiusDp":110,"decayMs":750,"wobble":0.5,"scale":1.4},{"trigger":"PATTERN","pattern":"RIPPLE","axes":{"opsz":144,"wght":900},"target":"ALL","decayMs":900,"scale":1.3}],"keyOverrides":{"ENTER":{"shape":"FLOWER"},"SHIFT":{"shape":"CLAMSHELL"}}}
+Example	theme	{"name":"Kaboom","dark":false,"boardBackground":4294955583,"keyShape":"BURST","keyBackground":4294964164,"keyText":4279900698,"modifierKeyBackground":4294948391,"enterKeyBackground":4293804646,"enterKeyText":4294967295,"keyBorderColor":4279900698,"keyBorderWidthDp":2,"accent":4293804646,"chipShape":"SOFT_BURST","popupShape":"SOFT_BURST","toolShape":"BOOM","fontId":"installed:Kablammo","fontAxes":{"keys":{"MORF":0}},"fontMotions":[{"trigger":"TOUCH","axes":{"MORF":60},"radiusDp":100,"decayMs":600,"wobble":0.6,"scale":1.4},{"trigger":"PATTERN","pattern":"TWINKLE","axes":{"MORF":30},"target":"ALL","speed":0.8,"scale":1.18}],"keyEffect":"STARS","keyEffectIntensity":0.8,"keyEffectColor":"ACCENT","keyOverrides":{"ENTER":{"shape":"BOOM"},"SHIFT":{"shape":"VERY_SUNNY"}}}
+Example	theme	{"name":"LED Marquee","boardBackground":4278650631,"keyShape":"PIXEL_CIRCLE","keyBackground":4279374096,"keyText":4294946816,"modifierKeyBackground":4279045131,"enterKeyBackground":4294946816,"enterKeyText":4278650631,"accent":4294946816,"chipShape":"SHARP","popupShape":"SHARP","toolShape":"PIXEL_CIRCLE","fontId":"installed:Handjet","fontAxes":{"keys":{"ELSH":2,"ELGR":1,"wght":500}},"fontMotions":[{"trigger":"PATTERN","pattern":"SWEEP","axes":{"ELSH":16},"target":"ALL","speed":0.7,"scale":1.18},{"trigger":"TOUCH","axes":{"ELGR":2,"wght":900},"radiusDp":90,"wobble":0.2,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"PIXEL_TRIANGLE"},"SHIFT":{"shape":"PIXEL_TRIANGLE"}},"keyLighting":{"pattern":"SWEEP","target":"EDGE","color":4294946816,"intensity":0.5,"sizeDp":2,"speed":0.7}}
+Example	theme	{"name":"Melting Point","boardBackground":4279897096,"boardGradient":{"colors":[4279897096,4281995784,4284226054],"angleDeg":90},"keyShape":"GHOST","keyBackground":4281013776,"keyText":4294960066,"modifierKeyBackground":4280422665,"enterKeyBackground":4294924831,"enterKeyText":4279897096,"accent":4294924831,"chipShape":"PILL","popupShape":"GHOST","toolShape":"GHOST","fontScale":0.8,"fontId":"installed:Climate Crisis","fontAxes":{"keys":{"YEAR":1979}},"fontMotions":[{"trigger":"ENERGY","axes":{"YEAR":2050},"target":"ALL","decayMs":2000,"scale":1.15},{"trigger":"TOUCH","axes":{"YEAR":2035},"radiusDp":90,"decayMs":900,"wobble":0.1,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"SEMICIRCLE"}}}
+Example	theme	{"name":"Mono Rain","boardBackground":4278914836,"keyBackground":4279507748,"keyText":4291351520,"modifierKeyBackground":4279244318,"enterKeyBackground":4284131814,"enterKeyText":4278914836,"accent":4284131814,"chipShape":"PILL","popupShape":"ROUNDED","toolShape":"CIRCLE","fontId":"installed:JetBrains Mono","fontAxes":{"keys":{"wght":300}},"fontMotions":[{"trigger":"PATTERN","pattern":"RAIN","axes":{"wght":800},"target":"ALL","decayMs":900,"scale":1.3},{"trigger":"TOUCH","axes":{"wght":100},"radiusDp":60,"decayMs":300,"wobble":0,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"ARROW"},"SHIFT":{"shape":"TRIANGLE"},"DELETE":{"shape":"SEMICIRCLE"}},"keyLighting":{"pattern":"RAIN","target":"FACE","color":4284131814,"intensity":0.45,"decayMs":900}}
+Example	theme	{"name":"Noto Pulse","dark":false,"boardBackground":4294047214,"keyShape":"CLOVER","keyBackground":4294967295,"keyText":4279644203,"modifierKeyBackground":4292667352,"enterKeyBackground":4281302351,"enterKeyText":4294967295,"accent":4281302351,"chipShape":"PILL","popupShape":"CLOVER","toolShape":"CLOVER","fontId":"installed:Roboto Flex","scriptFontIds":{"BENGALI":"installed:Noto Sans Bengali (variable)"},"fontAxes":{"keys":{"wght":420}},"scriptFontAxes":{"BENGALI":{"keys":{"wght":420}}},"fontMotions":[{"trigger":"ENERGY","axes":{"wght":900},"target":"ALL","decayMs":1000,"scale":1.15},{"trigger":"TOUCH","axes":{"wdth":62.5,"wght":800},"radiusDp":90,"wobble":0.35,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"HEART"},"SHIFT":{"shape":"FLOWER"}}}
+Example	theme	{"name":"Rubber Band","boardBackground":4279114260,"keyShape":"BUN","keyBackground":4279642143,"keyText":4290183018,"modifierKeyBackground":4279378202,"enterKeyBackground":4290183018,"enterKeyText":4279114260,"accent":4290183018,"chipShape":"PILL","popupShape":"BUN","toolShape":"OVAL","fontId":"installed:Anybody","fontAxes":{"keys":{"wdth":80,"wght":600}},"fontMotions":[{"trigger":"TOUCH","axes":{"wdth":150,"wght":900},"radiusDp":110,"decayMs":650,"wobble":0.85,"scale":1.4},{"trigger":"GLIDE","axes":{"wdth":50},"radiusDp":80,"decayMs":400,"scale":1.3},{"trigger":"SHIFT","axes":{"wdth":150},"target":"ALL","wobble":0.6,"scale":1.1}],"keyOverrides":{"ENTER":{"shape":"SOFT_BURST"},"SHIFT":{"shape":"OVAL"}},"touchBloom":{"color":4290183018,"light":0.3,"radiusDp":110,"dip":0.35,"wobble":0.85,"motion":"JELLY"}}
+Example	theme	{"name":"Scribble","dark":false,"boardBackground":4294835187,"keyShape":"NONE","keyBackground":4294835187,"keyText":4280104279,"modifierKeyBackground":4294044890,"enterKeyBackground":4280104279,"enterKeyText":4294835187,"accent":4293278022,"chipShape":"PILL","popupShape":"CLAMSHELL","toolShape":"CLOVER","fontScale":1.25,"fontId":"installed:Caveat","fontAxes":{"keys":{"wght":400}},"fontMotions":[{"trigger":"ENERGY","axes":{"wght":700},"target":"ALL","decayMs":1000,"scale":1.15},{"trigger":"TOUCH","axes":{"wght":700},"radiusDp":70,"decayMs":400,"scale":1.4}],"keyOverrides":{"ENTER":{"shape":"HEART"}}}
+Example	theme	{"name":"Tilt-a-Whirl","boardBackground":4279244086,"boardGradient":{"colors":[4279244086,4280947800],"type":"RADIAL","angleDeg":90},"keyShape":"PUFFY_DIAMOND","keyBackground":4279968340,"keyText":4294967295,"modifierKeyBackground":4279573317,"enterKeyBackground":4278243839,"enterKeyText":4279244086,"accent":4278243839,"chipShape":"PILL","popupShape":"DIAMOND","toolShape":"PUFFY_DIAMOND","fontId":"installed:Tilt Warp","fontAxes":{"keys":{"XROT":0,"YROT":0}},"fontMotions":[{"trigger":"GLIDE","axes":{"XROT":45,"YROT":-45},"radiusDp":110,"scale":1.3},{"trigger":"TOUCH","axes":{"YROT":45},"radiusDp":90,"decayMs":550,"wobble":0.7,"scale":1.4},{"trigger":"PATTERN","pattern":"WAVE","axes":{"XROT":-30},"target":"ALL","speed":0.5,"scale":1.18}],"keyOverrides":{"ENTER":{"shape":"ARROW"},"SPACE":{"shape":"PILL"}}}
+Example	theme	{"name":"Arcade Cabinet","boardBackground":4278848020,"boardGradient":{"colors":[2351169596,2348817724,2352742450,2351169596],"type":"SWEEP","angleDeg":90},"keyShape":"SHARP","keyTextureScale":"TILE","keyTextureOpacity":0.55,"keyBackground":4279242788,"keyText":4278255516,"modifierKeyBackground":4278979612,"modifierKeyText":4288348122,"enterKeyBackground":4294912373,"enterKeyText":4279500810,"keyBorderColor":4278248959,"keyBorderWidthDp":1,"accent":4294959174,"gestureTrailColor":4278255516,"popupBackground":4279769140,"popupText":4278255516,"toolbarIcon":4278248959,"toolCircleBackground":4279242794,"toolBorderColor":4278248959,"toolBorderWidthDp":1,"chipActiveBackground":4280295498,"chipActiveText":4278248959,"chipBorderColor":4278248959,"chipBorderWidthDp":1,"chipShape":"SHARP","chipCornerRadiusDp":0,"popupShape":"SHARP","toolShape":"SHARP","fontScale":0.72,"animation":"HUE_CYCLE","animationSpeed":0.6,"fontId":"google:Press Start 2P","soundStyle":"CUSTOM","keyEffect":"CUSTOM_IMAGE","keyEffectIntensity":1.2,"keyOverrides":{"w":{"background":4280295498,"text":4278248959},"a":{"background":4280295498,"text":4278248959},"s":{"background":4280295498,"text":4278248959},"d":{"background":4280295498,"text":4278248959}}}
+Example	theme	{"name":"Michil","dark":false,"boardBackground":4290946174,"keyShape":"SHARP","keyTextureScale":"STRETCH","keyBackground":4292923573,"keyText":4284103211,"modifierKeyBackground":4292267185,"modifierKeyText":4284103211,"enterKeyBackground":4282277438,"enterKeyText":4292267185,"pressedKeyBackground":4293309278,"keyBorderColor":4286205754,"keyBorderWidthDp":2,"accent":4285440586,"gestureTrailColor":4294956800,"popupBackground":4292267185,"popupText":4284103211,"popupBorderColor":4286205754,"popupBorderWidthDp":2,"toolbarIcon":4282277438,"toolCircleBackground":3017855157,"toolBorderColor":4286205754,"toolBorderWidthDp":1,"chipBackground":3436629169,"suggestionText":4284103211,"chipText":4284103211,"chipActiveBackground":4284103211,"chipActiveText":4292267185,"chipBorderColor":4286205754,"chipBorderWidthDp":1.5,"chipShape":"SHARP","chipCornerRadiusDp":0,"popupCornerRadiusDp":0,"popupShape":"SHARP","toolShape":"SHARP","fontScale":0.9,"boldKeyLabels":false,"hintFontScale":0.9,"fontId":"installed:Bloxat","scriptFontIds":{"BENGALI":"installed:Pixelborno"},"soundStyle":"CUSTOM","keyEffect":"CUSTOM_IMAGE","keyEffectIntensity":1.4,"keyOverrides":{"m":{"background":4294956800,"text":4284103211,"border":4291657522},"ENTER":{"border":4285440586,"popupBackground":4282277438,"popupText":4292267185}}}
+Example	theme	{"name":"Synthwave Highway","boardBackground":1024065568,"backgroundAnimated":true,"keyShape":"SLANT","keyBackground":3004501806,"keyText":4294956530,"modifierKeyBackground":3004041760,"modifierKeyText":4288342271,"enterKeyBackground":4294913455,"enterKeyText":4280025108,"keyBorderColor":4294913455,"keyBorderWidthDp":1,"accent":4278248959,"gestureTrailColor":4278248959,"popupBackground":4280161344,"popupText":4294956530,"popupPlacement":"float","popupBorderColor":4294913455,"popupBorderWidthDp":1,"toolbarIcon":4288342271,"toolCircleBackground":1712656174,"chipActiveBackground":4280949854,"chipActiveText":4288342271,"chipBorderColor":4294913455,"chipBorderWidthDp":1,"chipShape":"SLANT","toolCircleRadiusDp":12,"popupShape":"SLANT","toolShape":"SLANT","toolWidthDp":52,"popupHeightDp":64,"gestureTrailWidthDp":14,"gestureTrailOpacity":0.8}
+Example	theme	{"name":"Typewriter Noir","boardBackground":4279702286,"keyShape":"CIRCLE","keyTextureScale":"CROP","keyTextureOpacity":0.5,"keyBackground":4294175448,"keyText":4280557337,"modifierKeyBackground":4292464052,"modifierKeyText":4280557337,"enterKeyBackground":4289931309,"enterKeyText":4294505188,"pressedKeyBackground":4291542948,"keyBorderColor":4285423946,"keyBorderWidthDp":2,"accent":4289931309,"popupBackground":4294175448,"popupText":4280557337,"popupBorderColor":4285423946,"popupBorderWidthDp":2,"toolbarIcon":4291344528,"toolCircleBackground":4280951576,"toolCircleActiveBackground":4283055914,"chipBackground":4280557077,"suggestionText":4293451720,"chipText":4293451720,"chipActiveBackground":4289931309,"chipActiveText":4294505188,"chipShape":"PILL","popupShape":"CIRCLE","toolShape":"CIRCLE","hintFontScale":0.8,"fontId":"google:JetBrains Mono","soundStyle":"CUSTOM","keyOverrides":{"ENTER":{"popupBackground":4289931309,"popupText":4294505188},"SHIFT":{"background":4282004266,"text":4293451720},"DELETE":{"background":4282004266,"text":4293451720}}}
+Example	theme	{"name":"Ocean","boardBackground":4279638820,"keyBackground":4281218884,"modifierKeyBackground":4280494903,"enterKeyBackground":4282090180,"enterKeyText":4294243576,"pressedKeyBackground":4281817211,"accent":4286097623,"popupBackground":4281745229,"toolCircleBackground":4281218885,"chipBackground":4280758074,"variants":[{"name":"Forest","boardBackground":4279639069,"keyBackground":4281284665,"modifierKeyBackground":4280495148,"enterKeyBackground":4282289754,"pressedKeyBackground":4281883976,"accent":4286296201,"popupBackground":4281811010,"toolCircleBackground":4281219385,"chipBackground":4280823857},{"name":"Sunset","boardBackground":4280294172,"keyBackground":4282332983,"modifierKeyBackground":4281543467,"enterKeyBackground":4292901689,"pressedKeyBackground":4286862910,"accent":4293764218,"popupBackground":4282859328,"toolCircleBackground":4282464055,"chipBackground":4281675568},{"name":"Berry","boardBackground":4280162336,"keyBackground":4282135102,"modifierKeyBackground":4281280049,"enterKeyBackground":4290267790,"pressedKeyBackground":4285677409,"accent":4291920559,"popupBackground":4282661447,"toolCircleBackground":4282200639,"chipBackground":4281477941},{"name":"Crimson","boardBackground":4280293405,"keyBackground":4282266168,"modifierKeyBackground":4281476652,"enterKeyBackground":4291707479,"pressedKeyBackground":4286397766,"accent":4293099399,"popupBackground":4282858049,"toolCircleBackground":4282462520,"chipBackground":4281674288},{"name":"Slate","boardBackground":4279835425,"keyBackground":4281612095,"modifierKeyBackground":4280822578,"enterKeyBackground":4286219929,"pressedKeyBackground":4283586918,"accent":4288719287,"popupBackground":4282138440,"toolCircleBackground":4281612352,"chipBackground":4281085750},{"name":"Pitch black","boardBackground":4278190080,"keyBackground":4279901217,"modifierKeyBackground":4279243286,"pressedKeyBackground":4282277267,"accent":4286755324,"popupBackground":4280559148,"toolCircleBackground":4280164389,"chipBackground":4279572251},{"name":"All black","boardBackground":4278190080,"keyBackground":4279901217,"modifierKeyBackground":4279243286,"enterKeyBackground":4279243286,"enterKeyText":4293519854,"pressedKeyBackground":4282277267,"accent":4286755324,"popupBackground":4280559148,"toolCircleBackground":4280164389,"chipBackground":4279572251}]}
+Example	theme	{"name":"Snow","dark":false,"boardBackground":4292862956,"keyBackground":4294967295,"keyText":4279966752,"modifierKeyBackground":4291481821,"enterKeyBackground":4284186033,"enterKeyText":4294243576,"pressedKeyBackground":4291614696,"accent":4283132053,"popupBackground":4294967295,"toolCircleBackground":4294967295,"chipBackground":4292008163,"variants":[{"name":"Mint","boardBackground":4292863722,"modifierKeyBackground":4291483097,"enterKeyBackground":4283410831,"pressedKeyBackground":4291618268,"accent":4282486392,"chipBackground":4292009184},{"name":"Rose","boardBackground":4293386985,"modifierKeyBackground":4292333528,"enterKeyBackground":4291390085,"pressedKeyBackground":4294103769,"accent":4289288303,"chipBackground":4292728799},{"name":"Sand","boardBackground":4293190630,"modifierKeyBackground":4292071891,"enterKeyBackground":4289298514,"pressedKeyBackground":4293253322,"accent":4287523652,"chipBackground":4292466907},{"name":"Glacier","boardGradient":{"colors":[4292733431,4293587950,4294373095],"angleDeg":20}}]}
+Example	theme	{"name":"Deep sea","boardBackground":4279638820,"boardGradient":{"colors":[4279118410,4278654243],"type":"RADIAL","angleDeg":0},"keyBackground":1495156072,"modifierKeyBackground":1075064906,"enterKeyBackground":4282090180,"enterKeyText":4294243576,"pressedKeyBackground":4281817211,"accent":4286097623,"popupBackground":4279975004,"toolCircleBackground":1495156072,"chipBackground":1075064906,"variants":[{"name":"Sunset drift","boardBackground":4280294172,"boardGradient":{"colors":[4282060853,4286193212,4290925611],"angleDeg":100},"keyBackground":1498816307,"keyText":4294963172,"modifierKeyBackground":1077744680,"enterKeyBackground":4292901689,"pressedKeyBackground":4286862910,"accent":4294946940,"popupBackground":4283899962,"toolCircleBackground":1498816307,"chipBackground":1077744680,"animation":"FLOW"},{"name":"Aurora","boardBackground":4279639069,"boardGradient":{"colors":[4279122755,4279522363,4279513679],"type":"SWEEP","angleDeg":0},"keyBackground":1495288388,"keyText":4293328884,"modifierKeyBackground":1075198000,"enterKeyBackground":4282289754,"pressedKeyBackground":4281883976,"accent":4286376117,"popupBackground":4280044098,"toolCircleBackground":1495288388,"chipBackground":1075198000,"animation":"HUE_CYCLE","animationSpeed":0.6},{"name":"Nebula","boardBackground":4279900196,"boardGradient":{"colors":[4280948568,4279578731,4278917946],"angleDeg":135},"keyBackground":1497706614,"keyText":4294110463,"modifierKeyBackground":1076961116,"enterKeyBackground":4287519432,"enterKeyText":4294373631,"pressedKeyBackground":4284237181,"accent":4290223359,"popupBackground":4281673561,"toolCircleBackground":1497706614,"chipBackground":1076961116}]}
+Example	theme	{"name":"Bubble","boardBackground":4279573279,"boardGradient":{"colors":[4279644206,4279047447],"type":"RADIAL","angleDeg":0},"keyShape":"PILL","keyBackground":1495683147,"modifierKeyBackground":1075526455,"enterKeyBackground":4278225275,"enterKeyText":4294243576,"pressedKeyBackground":4281031511,"accent":4285115553,"popupBackground":4281679685,"toolCircleBackground":1495683147,"chipBackground":1075526455}
+Example	theme	{"name":"Facet","boardBackground":4279835425,"boardGradient":{"colors":[4280493612,4279506458],"angleDeg":90},"keyShape":"CUT","keyGradient":{"colors":[352321535,16777215],"angleDeg":90},"keyBackground":4281612095,"modifierKeyBackground":4280822578,"enterKeyBackground":4286219929,"enterKeyText":4294243576,"pressedKeyBackground":4283586918,"keyBorderColor":864720038,"keyBorderWidthDp":1,"accent":4288719287,"popupBackground":4282138440,"toolCircleBackground":4281612352,"chipBackground":4281085750}
+Example	theme	{"name":"Expressive","dark":false,"boardBackground":4293516799,"keyBackground":4294835455,"keyText":4280095046,"modifierKeyBackground":4291674597,"modifierKeyText":4280095046,"enterKeyBackground":4284764075,"enterKeyText":4294967295,"pressedKeyBackground":4290223103,"accent":4284764075,"popupBackground":4291935487,"popupText":4280095046,"popupSelectedBackground":4284764075,"popupSelectedText":4294967295,"toolbarIcon":4280095046,"toolCircleBackground":4294835455,"toolCircleActiveBackground":4284764075,"toolCircleActiveIcon":4294967295,"chipBackground":4294835455,"suggestionText":4280095046,"chipText":4280095046,"chipShape":"PILL","chipCornerRadiusDp":20,"cardShape":"ROUNDED","keyCornerRadiusDp":16,"popupCornerRadiusDp":20,"popupShape":"ROUNDED","toolShape":"CIRCLE","boldKeyLabels":true,"keyOverrides":{"SHIFT":{"shape":"COOKIE_4"},"DELETE":{"background":4294948010,"text":4285071370,"shape":"PILL"},"ENTER":{"shape":"COOKIE"},"SPACE":{"shape":"PILL"},"SYMBOLS":{"shape":"PILL"},"LETTERS":{"shape":"PILL"},"LANGUAGESWITCH":{"shape":"CIRCLE"},"EMOJI":{"shape":"CIRCLE"},",":{"background":4291674597,"text":4280095046,"shape":"CIRCLE"},".":{"background":4291674597,"text":4280095046,"shape":"CIRCLE"}},"followWallpaper":true,"wallpaperRoles":{"tone:primary:90":4293516799,"tone:primary:99":4294835455,"tone:primary:10":4280095046,"tone:secondary:80":4291674597,"tone:primary:40":4284764075,"tone:primary:100":4294967295,"tone:tertiary:80":4294948010,"tone:tertiary:20":4285071370,"tone:primary:70":4290223103,"tone:primary:80":4291935487},"touchBloom":{"light":0,"wobble":0.6,"motion":"JELLY"},"glideTrail":{"colors":[4294948010,4284764075]},"variants":[{"name":"Expressive dark","boardBackground":4280095046,"keyBackground":4282133635,"keyText":4294242047,"modifierKeyBackground":4283911533,"modifierKeyText":4294242047,"enterKeyBackground":4291935487,"enterKeyText":4281540719,"pressedKeyBackground":4285684665,"accent":4291935487,"popupBackground":4284764075,"popupText":4294242047,"popupSelectedBackground":4291935487,"popupSelectedText":4281540719,"toolbarIcon":4294242047,"toolCircleBackground":4282133635,"toolCircleActiveBackground":4291935487,"toolCircleActiveIcon":4281540719,"chipBackground":4282133635,"suggestionText":4294242047,"chipText":4294242047,"keyOverrides":{"SHIFT":{"shape":"COOKIE_4"},"DELETE":{"background":4294948010,"text":4285071370,"shape":"PILL"},"ENTER":{"shape":"COOKIE"},"SPACE":{"shape":"PILL"},"SYMBOLS":{"shape":"PILL"},"LETTERS":{"shape":"PILL"},"LANGUAGESWITCH":{"shape":"CIRCLE"},"EMOJI":{"shape":"CIRCLE"},",":{"background":4283911533,"text":4294242047,"shape":"CIRCLE"},".":{"background":4283911533,"text":4294242047,"shape":"CIRCLE"}},"wallpaperRoles":{"tone:primary:10":4280095046,"tone:primary:25":4282133635,"tone:primary:95":4294242047,"tone:secondary:35":4283911533,"tone:primary:80":4291935487,"tone:primary:20":4281540719,"tone:tertiary:80":4294948010,"tone:tertiary:20":4285071370,"tone:primary:45":4285684665,"tone:primary:40":4284764075},"glideTrail":{"colors":[4294948010,4291935487]}}]}
+Example	theme	{"name":"Frost","boardBackground":1344550483,"keyBackground":1198422938,"keyText":4294045943,"modifierKeyBackground":3862912918,"enterKeyBackground":3862912918,"enterKeyText":4294045943,"pressedKeyBackground":2154724250,"accent":4292469503,"popupBackground":3424792647,"popupText":4294045943,"toolCircleBackground":1198422938,"chipBackground":1198422938,"suggestionText":4294045943,"keyCornerRadiusDp":16,"followWallpaper":true,"wallpaperRoles":{"dark:primarycontainer":4280563283,"dark:primary":4285430682,"dark:inverseprimary":4282343318,"dark:onprimarycontainer":4292469503,"dark:onsurface":4294045943,"dark:surfacecontainerhigh":4280430663},"frost":{"windowBlur":true,"windowBlurRadiusDp":25,"fallbackOpacity":0.94,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":16,"saturation":1.3,"rim":0,"grain":0},"variants":[{"name":"Frost wallpaper","boardBackground":2148143136,"keyGradient":{"colors":[788529151,16777215],"angleDeg":90},"keyBackground":872415231,"keyText":4294244351,"modifierKeyBackground":872415231,"enterKeyBackground":3867849976,"pressedKeyBackground":1946157055,"accent":4288465407,"popupText":4294244351,"toolCircleBackground":872415231,"chipBackground":872415231,"suggestionText":4294244351,"keyCornerRadiusDp":12,"frost":{"windowBlurRadiusDp":28,"fallbackOpacity":0.94,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":16,"saturation":1.3,"rim":0.6,"backdrop":"WALLPAPER"}},{"name":"Frost light","dark":false,"boardBackground":3019044346,"keyGradient":{"colors":[1509949439,16777215],"angleDeg":90},"keyBackground":2583691263,"keyText":4279902512,"modifierKeyBackground":2583691263,"enterKeyBackground":4282085334,"enterKeyText":4294967295,"pressedKeyBackground":3657433087,"accent":4281295556,"popupBackground":3657433087,"popupText":4279902512,"toolCircleBackground":2164260863,"chipBackground":2164260863,"suggestionText":4279902512,"keyCornerRadiusDp":12,"frost":{"windowBlur":true,"windowBlurRadiusDp":28,"fallbackOpacity":0.95,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":16,"saturation":1.3,"rim":0.6}},{"name":"Frost liquid","boardBackground":654311424,"keyGradient":{"colors":[654311423,16777215],"angleDeg":90},"keyBackground":788529151,"keyText":4294244351,"modifierKeyBackground":536870911,"enterKeyBackground":3872115659,"pressedKeyBackground":1946157055,"accent":4291546059,"popupBackground":2583697199,"popupText":4294244351,"popupSelectedBackground":4291611852,"toolCircleBackground":788529151,"chipBackground":788529151,"suggestionText":4294244351,"keyCornerRadiusDp":12,"frost":{"windowBlur":true,"windowBlurRadiusDp":20,"fallbackOpacity":0.96,"surfaces":["KEYS","MODIFIER_KEYS","ENTER_KEY","SPACE_BAR","BARS","TOOLS","CHIPS","CARDS","POPUPS","MENUS"],"backdropBlur":5,"saturation":1.15,"brightness":0.03,"rim":0.71,"grain":0,"backdrop":"NONE","style":"LIQUID","refraction":1,"dispersion":0.2}}]}
+Example	theme	{"name":"Swell","boardBackground":4280229149,"keyBackground":4282268216,"modifierKeyBackground":4281478699,"enterKeyBackground":4292911152,"enterKeyText":4294243576,"pressedKeyBackground":4286801470,"accent":4293574010,"popupBackground":4282860097,"toolCircleBackground":4282465080,"chipBackground":4281610544,"fontMotions":[{"trigger":"TOUCH","axes":{"wght":900},"radiusDp":120,"decayMs":550,"wobble":0.5,"scale":1.35},{"trigger":"GLIDE","axes":{"wght":800},"radiusDp":90,"decayMs":450,"scale":1.25},{"trigger":"SHIFT","axes":{"wght":700},"target":"ALL","scale":1.1}]}
+Example	theme	{"name":"Soft","dark":false,"boardBackground":4293323505,"keyGradient":{"colors":[1509949439,16777215],"angleDeg":135},"keyBackground":4293520883,"keyText":4281942095,"modifierKeyBackground":4293323505,"modifierKeyText":4285034890,"enterKeyBackground":4285235184,"enterKeyText":4294967295,"pressedKeyBackground":4292468455,"accent":4285235184,"popupBackground":4294046712,"popupText":4281942095,"popupSelectedBackground":4285235184,"popupSelectedText":4294967295,"toolCircleBackground":4293520883,"chipBackground":4293520883,"suggestionText":4281942095,"keyCornerRadiusDp":16,"keyMaterial":{"kind":"NEUMORPH","softShadow":0.8},"variants":[{"name":"Soft dark","boardBackground":4280691250,"keyGradient":{"colors":[352321535,16777215],"angleDeg":135},"keyBackground":4280888629,"keyText":4292731628,"modifierKeyBackground":4280691250,"modifierKeyText":4288719034,"enterKeyBackground":4286353151,"pressedKeyBackground":4280230697,"accent":4286353151,"popupBackground":4281349439,"popupText":4293323248,"popupSelectedBackground":4286353151,"toolCircleBackground":4281086009,"chipBackground":4281086009,"suggestionText":4292731628,"keyMaterial":{"kind":"NEUMORPH","softShadow":0.85}}]}
+Example	theme	{"name":"Dot matrix","dark":false,"boardBackground":4294111986,"keyBackground":4294967295,"keyText":4278190080,"modifierKeyBackground":4293190884,"modifierKeyText":4278190080,"enterKeyBackground":4292286753,"enterKeyText":4294967295,"pressedKeyBackground":4291085508,"accent":4292286753,"gestureTrailColor":4292286753,"popupBackground":4278190080,"popupText":4294967295,"popupSelectedBackground":4292286753,"popupSelectedText":4294967295,"toolCircleBackground":4294967295,"chipBackground":4294967295,"suggestionText":4278190080,"keyCornerRadiusDp":12,"keyMaterial":{"kind":"DOT_MATRIX","edgeColor":4288322202},"variants":[{"name":"Dot matrix dark","boardBackground":4278190080,"keyBackground":4279374354,"keyText":4294967295,"modifierKeyBackground":4280098077,"modifierKeyText":4294967295,"pressedKeyBackground":4282006074,"popupBackground":4294967295,"popupText":4278190080,"toolCircleBackground":4279374354,"chipBackground":4279374354,"suggestionText":4294967295,"keyMaterial":{"kind":"DOT_MATRIX","edgeColor":4283058762}}]}
+Example	theme	{"name":"Stone","boardBackground":4282066969,"keyShape":"SHARP","keyBackground":4285493103,"keyText":4294967295,"modifierKeyBackground":4283782485,"modifierKeyText":4294967295,"enterKeyBackground":4284189746,"enterKeyText":4294967295,"pressedKeyBackground":4286351042,"accent":4284189746,"gestureTrailColor":4294967125,"popupBackground":4027580432,"popupText":4294967295,"popupBorderColor":4283433215,"popupBorderWidthDp":1.5,"popupSelectedBackground":4284189746,"popupSelectedText":4294967295,"toolCircleBackground":4283782485,"chipBackground":4283782485,"suggestionText":4294967295,"keyCornerRadiusDp":0,"keyMaterial":{"kind":"PIXEL","texture":"PIXELS"},"variants":[{"name":"Planks","keyBackground":4287392830,"modifierKeyBackground":4285222443,"toolCircleBackground":4285222443,"chipBackground":4285222443,"keyMaterial":{"kind":"PIXEL","texture":"PLANKS"}},{"name":"Basalt","boardBackground":4280098081,"keyBackground":4283256144,"modifierKeyBackground":4281742906,"enterKeyBackground":4280520843,"accent":4280520843,"gestureTrailColor":4283826175,"popupSelectedBackground":4280520843,"toolCircleBackground":4281742906,"chipBackground":4281742906},{"name":"Magma","boardBackground":4280946448,"keyBackground":4285478196,"modifierKeyBackground":4283048482,"enterKeyBackground":4291777801,"accent":4291777801,"gestureTrailColor":4294945280,"popupSelectedBackground":4291777801,"toolCircleBackground":4283048482,"chipBackground":4283048482}]}
+Example	theme	{"name":"Droplet","dark":false,"boardBackground":4293323506,"boardGradient":{"colors":[4294046712,4293126127],"angleDeg":90},"keyGradient":{"colors":[1090519039,16777215],"angleDeg":90},"keyBackground":2365587455,"keyText":4279572252,"modifierKeyBackground":1509949439,"modifierKeyText":4279572252,"enterKeyBackground":4281297919,"enterKeyText":4294967295,"pressedKeyBackground":4294967295,"accent":4281297919,"gestureTrailColor":2570021887,"popupBackground":3875536895,"popupText":4279572252,"popupSelectedBackground":4281297919,"popupSelectedText":4294967295,"toolCircleBackground":2365587455,"chipBackground":1509949439,"suggestionText":4279572252,"keyCornerRadiusDp":14,"keyMaterial":{"kind":"GLASS"},"boardEffect":{"kind":"MELD","intensity":1},"touchBloom":{"light":0,"dip":0.6,"wobble":0.6,"motion":"JELLY"},"variants":[{"name":"Droplet dark","boardBackground":4279375135,"boardGradient":{"colors":[4279572773,4279111962],"angleDeg":90},"keyGradient":{"colors":[654311423,16777215],"angleDeg":90},"keyBackground":2151037770,"keyText":4294244091,"modifierKeyBackground":1713316656,"modifierKeyText":4293323250,"enterKeyBackground":4284255743,"pressedKeyBackground":2690014320,"accent":4284255743,"gestureTrailColor":3439329279,"popupBackground":3861524026,"popupText":4294967295,"popupSelectedBackground":4284255743,"toolCircleBackground":2151037770,"chipBackground":1713316656,"suggestionText":4294244091},{"name":"Orbs","boardEffect":{"kind":"ORBS","colors":[1505019647,1308608990],"density":0,"speed":0,"intensity":1}},{"name":"Orbs dark","boardBackground":4279375135,"boardGradient":{"colors":[4279572773,4279111962],"angleDeg":90},"keyGradient":{"colors":[654311423,16777215],"angleDeg":90},"keyBackground":2151037770,"keyText":4294244091,"modifierKeyBackground":1713316656,"modifierKeyText":4293323250,"enterKeyBackground":4284255743,"pressedKeyBackground":2690014320,"accent":4284255743,"gestureTrailColor":3439329279,"popupBackground":3861524026,"popupText":4294967295,"popupSelectedBackground":4284255743,"toolCircleBackground":2151037770,"chipBackground":1713316656,"suggestionText":4294244091,"boardEffect":{"kind":"ORBS","colors":[1194220543,948850175],"density":0,"speed":0,"intensity":1}}]}
+Example	theme	{"name":"Dracula","boardBackground":4280822326,"keyBackground":4282664794,"keyText":4294506738,"modifierKeyBackground":4280361516,"modifierKeyText":4294506738,"enterKeyBackground":4290614265,"enterKeyText":4280822326,"pressedKeyBackground":4284641956,"accent":4290614265,"gestureTrailColor":4294932934,"popupBackground":4281612102,"popupText":4294506738,"toolbarIcon":4294506738,"toolCircleBackground":4282664794,"toolCircleActiveBackground":4284641956,"chipBackground":4280361516,"suggestionText":4294506738,"variants":[{"name":"Alucard","dark":false,"boardBackground":4294966251,"keyBackground":4291809246,"keyText":4280229663,"modifierKeyBackground":4290558643,"modifierKeyText":4280229663,"enterKeyBackground":4284762825,"enterKeyText":4294966251,"pressedKeyBackground":4288848028,"accent":4284762825,"gestureTrailColor":4288877645,"popupBackground":4293914076,"popupText":4280229663,"toolbarIcon":4280229663,"toolCircleBackground":4291809246,"toolCircleActiveBackground":4290558643,"chipBackground":4292795599,"suggestionText":4280229663}]}
+Example	theme	{"name":"Nord","boardBackground":4281218112,"keyBackground":4282600542,"keyText":4293718004,"modifierKeyBackground":4282073682,"modifierKeyText":4293257712,"enterKeyBackground":4287152336,"enterKeyText":4281218112,"pressedKeyBackground":4283192938,"accent":4287152336,"gestureTrailColor":4287610043,"popupBackground":4283192938,"popupText":4293718004,"toolbarIcon":4292402921,"toolCircleBackground":4282073682,"toolCircleActiveBackground":4283192938,"chipBackground":4282073682,"suggestionText":4293718004}
+Example	theme	{"name":"Solarized Dark","boardBackground":4278201142,"keyBackground":4278662722,"keyText":4287865249,"modifierKeyBackground":4278198571,"modifierKeyText":4286813334,"enterKeyBackground":4280716242,"enterKeyText":4278201142,"pressedKeyBackground":4281028441,"keyBorderColor":2153279093,"keyBorderWidthDp":1,"accent":4280716242,"gestureTrailColor":4280983960,"popupBackground":4278662722,"popupText":4287865249,"toolbarIcon":4286813334,"toolCircleBackground":4278662722,"toolCircleActiveBackground":4283985525,"chipBackground":4278662722,"suggestionText":4287865249,"variants":[{"name":"Solarized Light","dark":false,"boardBackground":4294833891,"keyBackground":4293847253,"keyText":4283985525,"modifierKeyBackground":4293188804,"modifierKeyText":4284840835,"enterKeyText":4294833891,"pressedKeyBackground":4291414976,"keyBorderColor":2157158817,"popupBackground":4294833891,"popupText":4283985525,"toolbarIcon":4284840835,"toolCircleBackground":4293847253,"toolCircleActiveBackground":4280716242,"chipBackground":4293847253,"suggestionText":4283985525}]}
+Example	theme	{"name":"Catppuccin Mocha","boardBackground":4280163886,"keyBackground":4281414212,"keyText":4291679988,"modifierKeyBackground":4279769125,"modifierKeyText":4290429662,"enterKeyBackground":4291536631,"enterKeyText":4279308571,"pressedKeyBackground":4282730330,"accent":4291536631,"gestureTrailColor":4294296295,"popupBackground":4282730330,"popupText":4291679988,"toolbarIcon":4289113544,"toolCircleBackground":4281414212,"toolCircleActiveBackground":4283980656,"chipBackground":4279769125,"suggestionText":4291679988,"variants":[{"name":"Catppuccin Latte","dark":false,"boardBackground":4292665576,"keyBackground":4293915125,"keyText":4283191145,"modifierKeyBackground":4293323247,"modifierKeyText":4284243831,"enterKeyBackground":4287117807,"enterKeyText":4293915125,"pressedKeyBackground":4291612890,"accent":4287117807,"gestureTrailColor":4293555915,"popupBackground":4293915125,"popupText":4283191145,"toolbarIcon":4285296517,"toolCircleBackground":4293915125,"toolCircleActiveBackground":4291612890,"chipBackground":4293323247,"suggestionText":4283191145},{"name":"Catppuccin Frappé","boardBackground":4281349190,"keyBackground":4282467673,"keyText":4291219701,"modifierKeyBackground":4280888380,"modifierKeyText":4290101218,"enterKeyBackground":4291469030,"enterKeyText":4280493620,"pressedKeyBackground":4283520877,"accent":4291469030,"gestureTrailColor":4294228196,"popupBackground":4283520877,"popupText":4291219701,"toolbarIcon":4289048014,"toolCircleBackground":4282467673,"toolCircleActiveBackground":4284639360,"chipBackground":4280888380,"suggestionText":4291219701},{"name":"Catppuccin Macchiato","boardBackground":4280559418,"keyBackground":4281743951,"keyText":4291482613,"modifierKeyBackground":4280164400,"modifierKeyText":4290298080,"enterKeyBackground":4291207414,"enterKeyText":4279769382,"pressedKeyBackground":4282994020,"accent":4291207414,"gestureTrailColor":4294295014,"popupBackground":4282994020,"popupText":4291482613,"toolbarIcon":4289048011,"toolCircleBackground":4281743951,"toolCircleActiveBackground":4284178552,"chipBackground":4280164400,"suggestionText":4291482613}]}
+Example	theme	{"name":"Tokyo Night","boardBackground":4279900966,"keyBackground":4280888898,"keyText":4290824949,"modifierKeyBackground":4279637534,"modifierKeyText":4289311190,"enterKeyBackground":4286227191,"enterKeyText":4279900966,"pressedKeyBackground":4282073697,"accent":4286227191,"gestureTrailColor":4290484983,"popupBackground":4282073697,"popupText":4290824949,"toolbarIcon":4289311190,"toolCircleBackground":4280888898,"toolCircleActiveBackground":4282468456,"chipBackground":4279637534,"suggestionText":4290824949}
+Example	theme	{"name":"Cyberpunk","boardBackground":4278913582,"boardGradient":{"colors":[4279960883,4278913582,4278391839],"angleDeg":135},"keyShape":"CUT","keyGradient":{"colors":[637917672,383464],"angleDeg":90},"keyBackground":1495278663,"keyText":4291950591,"modifierKeyBackground":1074924088,"modifierKeyText":4288407794,"enterKeyBackground":4294912621,"enterKeyText":4279304735,"pressedKeyBackground":4283043637,"keyBorderColor":1711659496,"keyBorderWidthDp":1,"accent":4278573544,"gestureTrailColor":4294912621,"popupBackground":4279831098,"popupText":4291950591,"toolbarIcon":4288407794,"toolCircleBackground":1495278663,"toolCircleActiveBackground":4281011789,"chipBackground":1075382842,"suggestionText":4291950591,"animation":"FLOW","animationSpeed":0.7}

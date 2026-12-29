@@ -28,6 +28,12 @@ A key line is "<type> <key>":
     s          free text, sent as it is
     t          a set of texts
 
+and may end in what most links will say of it, which then costs next to
+nothing: "on" or "off", what a switch is until somebody touches it, or the
+choices the setting offers, "SYSTEM,LIGHT,DARK". That is part of how the links
+are read, so it is written with the line or never: a default that changes, or a
+choice that is added, is not changed or added there, and still works.
+
 A "w <word>" line is one choice (an enum constant or a built-in id), numbered
 separately. Choices are read from the enums the "c" settings are stored from.
 """
@@ -47,12 +53,13 @@ HEADER = """# The numbers a settings link is written in (SettingsLink.kt).
 #
 # Append only: a line's place is its number, and moving or deleting one changes
 # what every link already sent says. A setting that is gone keeps its line as
-# "b- old_key". Only settings listed here can travel in a link.
+# "b- old_key", and what follows the name never changes either. Only settings
+# listed here can travel in a link.
 # Written by scripts/setting_codes.py, which explains the line types.
 """
 
 TYPES = {"boolean": "b", "int": "i", "long": "l", "float": "f", "string": "cs", "stringSet": "t"}
-KEY_LINE = re.compile(r"^([bilfcst])(-?) ([a-z][a-z0-9_]*)$")
+KEY_LINE = re.compile(r"^([bilfcst])(-?) ([a-z][a-z0-9_]*)(?: ([A-Za-z0-9_.,-]+))?$")
 WORD_LINE = re.compile(r"^w ([A-Za-z0-9_.-]{2,64})$")
 
 # Keys made from a base name and a screen shape or a side, which no literal in
@@ -190,6 +197,11 @@ def built_in_ids(files):
     return [w for w in dict.fromkeys(out) if w not in HELD_BACK and len(w) > 1]
 
 
+def hinted(hint, table):
+    """The choices in [hint] that have no number."""
+    return [w for w in hint.split(",") if f"w {w}" not in table]
+
+
 def lines_of(text):
     return [line for line in text.split("\n") if line and not line.startswith("#")]
 
@@ -222,7 +234,9 @@ def main():
         seen.add(name)
         if word:
             words.add(word[1])
-        elif not key[2]:
+        elif key[4] and (key[4] not in ("on", "off") if key[1] == "b" else key[1] != "c" or hinted(key[4], table)):
+            problems.append(f'neither a default nor choices of the table: "{line}"')
+        if key and not key[2]:
             shared[key[3]] = key[1]
     for key, kind in shared.items():
         if key in secrets:

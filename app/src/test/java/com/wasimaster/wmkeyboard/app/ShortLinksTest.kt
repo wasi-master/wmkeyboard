@@ -69,6 +69,10 @@ class ShortLinksTest {
             "ANp#AQID_-" to "wmkeyboard://share/settings?d=AQID_-",
             // Cut off at the hash: still opens, and the dialog says what is wrong.
             "ANm" to "wmkeyboard://share/theme?d=",
+            "t#AQID_-" to "wmkeyboard://share/theme?d=AQID_-",
+            "l#AQID_-" to "wmkeyboard://share/layout?d=AQID_-",
+            "n#AQID_-" to "wmkeyboard://share/snippets?d=AQID_-",
+            "s/#AQID_-" to "wmkeyboard://share/settings?d=AQID_-",
         )
         for ((path, app) in expected) assertEquals(path, app, link("$site/$path"))
     }

@@ -24,7 +24,7 @@ import java.net.URLEncoder
  * | `…/o/Ch/en_US` | `wmkeyboard://settings/language/en_US`: the route's `{arg}`s follow the code |
  * | `…/o/CC/blockland` | that addon in the official repository |
  * | `…/o/CD/pair?h=…` | `wmkeyboard://pair?h=…`: any address, carried whole |
- * | `…/<theme code>#AQm3…` | `wmkeyboard://share/theme?d=AQm3…`: the thing itself; see [ShareLink] |
+ * | `…/t#Kq3…` | `wmkeyboard://share/theme?d=Kq3…`: the thing itself, by [ShareLink.Kind.path]; see [ShareLink] |
  *
  * The capital letter is what lets a code sit straight after the host: the
  * manifest claims every path that starts with one, and the site has no page
@@ -113,12 +113,17 @@ object ShortLinks {
             rawPath.startsWith("/o/") -> rawPath.substring(3)
             rawPath.startsWith("/open/", ignoreCase = true) -> rawPath.substring(6)
             rawPath.length > 1 && rawPath[1] in 'A'..'Z' && rawPath[0] == '/' -> rawPath.substring(1)
+            // One small letter, which is no code: a link that holds the thing itself.
+            shared(rawPath.trim('/')) != null -> return listOf(rawPath.trim('/'))
             else -> return null
         }
         val parts = rest.split('/').dropLastWhile { it.isEmpty() }
         if (parts.isEmpty() || parts.any { it.isEmpty() }) return null
         return parts.takeIf { positionOf(it[0]) != null }
     }
+
+    /** What the one small letter [path] holds after the `#`, which no list has to be read for. */
+    fun shared(path: String?): ShareLink.Kind? = ShareLink.Kind.entries.firstOrNull { it.path == path }
 
     /**
      * The address [segments] name, [Decoded.Newer] for a code past the end of

@@ -184,11 +184,9 @@ internal fun ShareLinkDialog(offer: ShareOffer, onDismiss: () -> Unit) {
     LaunchedEffect(offer) {
         val link = withContext(Dispatchers.IO) {
             runCancellable {
-                val dictionary = ShareLinkFiles.dictionary(context)
-                val text = offer.text()
-                if (dictionary == null || text == null) return@runCancellable null
-                val shared = ShareLink.Shared(offer.kind, ShareLink.pack(text, dictionary))
-                ShareLink.webLink(shared, ShortLinkCodes.table(context))
+                val text = offer.text() ?: return@runCancellable null
+                val lesson = ShareLinkFiles.lesson(context, offer.kind) ?: return@runCancellable null
+                ShareLink.pack(offer.kind, text, lesson)?.let { ShareLink.webLink(ShareLink.Shared(offer.kind, it)) }
             }.getOrNull()
         }
         made = if (link == null) MadeLink.TooLong else MadeLink.Ready(link)
@@ -359,8 +357,8 @@ internal fun ShareSettingsDialog(repository: SettingsRepository, onDismiss: () -
         val table = codes.value ?: return@LaunchedEffect
         made = MadeLink.Making
         val link = withContext(Dispatchers.Default) {
-            ShareLink.packSettings(all.filter { it.name in ticked }, table)?.let { data ->
-                ShareLink.webLink(ShareLink.Shared(ShareLink.Kind.SETTINGS, data), ShortLinkCodes.table(context))
+            SettingsLink.write(all.filter { it.name in ticked }, table)?.let { data ->
+                ShareLink.webLink(ShareLink.Shared(ShareLink.Kind.SETTINGS, data))
             }
         }
         made = if (link == null) MadeLink.TooLong else MadeLink.Ready(link)
@@ -456,7 +454,7 @@ private fun ReceiveSettingsDialog(
     LaunchedEffect(data, open) {
         if (!open) return@LaunchedEffect
         val read = withContext(Dispatchers.Default) {
-            ShareLinkFiles.codes(context)?.let { ShareLink.unpackSettings(data, it) }
+            ShareLinkFiles.codes(context)?.let { SettingsLink.read(data, it) }
         }
         when (read) {
             is SettingsLink.Read.Newer -> onNewer()
@@ -611,7 +609,8 @@ private sealed interface Held {
  * backup would be offered where the reader expects a theme.
  */
 private fun openShared(context: Context, shared: ShareLink.Shared): Held {
-    val text = when (val held = ShareLink.unpack(shared.data) { ShareLinkFiles.dictionary(context, it) }) {
+    val lesson = ShareLinkFiles.lesson(context, shared.kind) ?: return Held.Damaged
+    val text = when (val held = ShareLink.unpack(shared.kind, shared.data, lesson)) {
         is ShareLink.Unpacked.Text -> held.text
         ShareLink.Unpacked.Newer -> return Held.Newer
         ShareLink.Unpacked.Damaged -> return Held.Damaged

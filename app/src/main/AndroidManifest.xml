@@ -634,7 +634,9 @@
                  The paths: /open and everything under /open/, the short
                  links under /o/, and every path that starts with a capital
                  letter, which is a short link on its own (ShortLinks: a code
-                 always starts with A to Z, and no page of the site does), so
+                 always starts with A to Z, and no page of the site does),
+                 and /l, /n, /s and /t, which hold a layout, snippets, settings
+                 or a theme after the # (ShareLink.Kind.path), so
                  reading the documentation still opens a browser. Query and
                  fragment take no part in matching, so /open/?link=… and
                  /open/#wmkeyboard://… both arrive. Every <data> in one filter
@@ -653,6 +655,10 @@
                 <data android:path="/open" />
                 <data android:pathPrefix="/open/" />
                 <data android:pathPrefix="/o/" />
+                <data android:path="/l" />
+                <data android:path="/n" />
+                <data android:path="/s" />
+                <data android:path="/t" />
                 <data android:pathPrefix="/A" />
                 <data android:pathPrefix="/B" />
                 <data android:pathPrefix="/C" />

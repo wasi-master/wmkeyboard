@@ -2,80 +2,81 @@
 #
 # Append only: a line's place is its number, and moving or deleting one changes
 # what every link already sent says. A setting that is gone keeps its line as
-# "b- old_key". Only settings listed here can travel in a link.
+# "b- old_key", and what follows the name never changes either. Only settings
+# listed here can travel in a link.
 # Written by scripts/setting_codes.py, which explains the line types.
-b raw_clipboard_shortcuts
-c theme_mode
-b dynamic_color
+b raw_clipboard_shortcuts off
+c theme_mode LIGHT,DARK,AMOLED
+b dynamic_color off
 c keyboard_theme_id
-b auto_theme_enabled
+b auto_theme_enabled off
 c auto_theme_light_id
 c auto_theme_dark_id
-c auto_theme_trigger
+c auto_theme_trigger SUN,SCHEDULE
 i auto_theme_day_start
 i auto_theme_night_start
-b auto_theme_light_random
-b auto_theme_dark_random
-c auto_theme_shuffle_interval
-b app_colors_enabled
-c app_colors_scope
-c app_colors_source
-c app_colors_style
-b photo_rotate_enabled
-c photo_rotate_interval
-c photo_rotate_scope
-b photo_landscape_only
-b photo_safe_search
-b photo_fetch_on_metered
+b auto_theme_light_random off
+b auto_theme_dark_random off
+c auto_theme_shuffle_interval DAILY,HOURLY,MANUAL,SIX_HOURLY,WEEKLY
+b app_colors_enabled off
+c app_colors_scope ALL
+c app_colors_source APP_THEME,ICON
+c app_colors_style RAINBOW,EXPRESSIVE,FIDELITY,FRUIT_SALAD,MONOCHROME,NEUTRAL,VIBRANT
+b photo_rotate_enabled off
+c photo_rotate_interval HOURLY,MANUAL,EVERY_OPEN,SIX_HOURLY,WEEKLY
+c photo_rotate_scope ALL_THEMES,SELECTED_THEMES
+b photo_landscape_only on
+b photo_safe_search on
+b photo_fetch_on_metered off
 i photo_pool_target
 f photo_key_opacity
 i photo_pool_budget_mb
-b photo_seed_palette
-b photo_readability_guard
+b photo_seed_palette off
+b photo_readability_guard on
 i key_height
 i number_row_height
 i bottom_padding
-b split_keyboard
+b split_keyboard off
 i split_gap_percent
-c floating_handle_position
+c floating_handle_position TOP
 i floating_width
 f floating_height_scale
-b persistent_keyboard
-b summon_button
-b ai_button
-c floating_button_tap
-c floating_button_double_tap
-c floating_button_hold
-c floating_button_tap_typing
-c floating_button_double_tap_typing
-c floating_button_menu
-b floating_button_menu_labels
+b persistent_keyboard off
+b summon_button off
+b ai_button off
+c floating_button_tap none,ask_ai,look_up,translate_screen,write_clip,menu,hide
+c floating_button_double_tap keyboard,ask_ai,look_up,translate_screen,write_clip,menu,hide
+c floating_button_hold none,keyboard,ask_ai,look_up,translate_screen,write_clip,hide
+c floating_button_tap_typing none,keyboard,ask_ai,look_up,translate_screen,write_clip,menu,hide
+c floating_button_double_tap_typing none,keyboard,ask_ai,look_up,translate_screen,write_clip,menu,hide
+c floating_button_menu OFF,keyboard,ask_ai,look_up,translate_screen,write_clip,hide
+b floating_button_menu_labels on
 i floating_button_size
-c floating_button_style
+c floating_button_style LIGHT,DARK,ACCENT
 f floating_button_opacity
 i floating_button_idle_fade
 f floating_button_idle_opacity
-b floating_button_tuck
-b floating_box_close_outside
-b floating_box_gestures
-b floating_box_hold_to_move
-b floating_box_hide_title
-b floating_box_hide_frame
+b floating_button_tuck off
+b floating_box_close_outside off
+b floating_box_gestures off
+b floating_box_hold_to_move off
+b floating_box_hide_title off
+b floating_box_hide_frame off
 i floating_button_corner_roundness
 i floating_button_menu_item_size
-b floating_button_menu_hold_floats
-b floating_button_while_typing
-b floating_button_hide_landscape
-b floating_button_stay_away
-b floating_button_haptics
-c floating_button_drop_hide
+b floating_button_menu_hold_floats off
+b floating_button_while_typing on
+b floating_button_hide_landscape off
+b floating_button_stay_away off
+b floating_button_haptics on
+c floating_button_drop_hide MINUTES_5,MINUTE_1,SECONDS_15,SECONDS_30,TURN_OFF
 c floating_button_categories
 i floating_button_menu_gap
-c floating_button_menu_animation
-c floating_button_shape
-b floating_button_over_keyboard
-b floating_button_pill
-b floating_button_docked
+c floating_button_menu_animation NONE,FADE,POP,SWEEP
+c floating_button_shape DIAMOND,HEART,HEXAGON,OVAL,PENTAGON,SQUARE,SQUIRCLE,OCTAGON,ROUNDED_SQUARE,STAR
+b floating_button_over_keyboard off
+b floating_button_pill off
+b floating_button_docked off
 c floating_button_flicks
 s floating_button_flick_angles
 i floating_button_flick_distance
@@ -84,40 +85,40 @@ i floating_button_pill_thickness
 i floating_button_pill_length
 i floating_button_pill_touch
 i keyboard_width_percent
-c keyboard_alignment
+c keyboard_alignment LEFT,RIGHT
 i key_corner_radius
 f font_scale
 f key_gap_scale
 c key_font_id
 c bengali_font_id
-b auto_pair_romanized
+b auto_pair_romanized on
 i morse_commit_ms
-b auto_download_language_data
-c emoji_font
-b auto_apostrophe
-b curly_apostrophe
-b haptic
+b auto_download_language_data on
+c emoji_font CUSTOM,INSTALLED,NOTO
+b auto_apostrophe on
+b curly_apostrophe off
+b haptic on
 i haptic_strength
 i haptic_amplitude
-c haptic_style
-b haptic_on_long_press
-b haptic_on_long_press_release
-b haptic_on_cursor_move
-b feedback_vibrate_space
-b feedback_vibrate_delete_swipe
-b feedback_vibrate_repeat
-b feedback_sound_repeat
-b feedback_respect_system_touch
-b feedback_haptics_as_hardware
-b feedback_toast_on_copy
-b feedback_haptics_respect_dnd
-b key_sound
-b key_popup
+c haptic_style CUSTOM,SHARP,CLICK,HEAVY_CLICK,SYSTEM_KEY
+b haptic_on_long_press on
+b haptic_on_long_press_release off
+b haptic_on_cursor_move on
+b feedback_vibrate_space on
+b feedback_vibrate_delete_swipe on
+b feedback_vibrate_repeat on
+b feedback_sound_repeat on
+b feedback_respect_system_touch off
+b feedback_haptics_as_hardware on
+b feedback_toast_on_copy off
+b feedback_haptics_respect_dnd off
+b key_sound off
+b key_popup on
 i key_popup_min_duration
 i key_popup_max_duration
-b key_popup_on_key
-b key_popup_in_numeric_fields
-b key_popup_window_band
+b key_popup_on_key on
+b key_popup_in_numeric_fields off
+b key_popup_window_band on
 f popup_font_scale
 i key_popup_height
 i key_popup_floating_height
@@ -128,176 +129,176 @@ l key_popup_text_color
 i key_popup_radius
 f key_popup_preview_width_scale
 i key_popup_preview_radius
-c key_popup_pop_text
-c key_popup_shape
+c key_popup_pop_text WORDS,CORRECTIONS,EVERY_KEY,KEYS
+c key_popup_shape NONE,CUT,CIRCLE,DIAMOND,HEART,HEXAGON,OVAL,PENTAGON,SQUIRCLE,SHARP,ARCH,ARROW,BOOM,BUN,BURST,CLAMSHELL,CLOVER,CLOVER_8,COOKIE,COOKIE_4,COOKIE_6,COOKIE_7,COOKIE_9,FAN,FLOWER,GEM,GHOST,LEAF,PILL,PIXEL_CIRCLE,PIXEL_TRIANGLE,PUFFY,PUFFY_DIAMOND,SCALLOP,SEMICIRCLE,SLANT,SOFT_BOOM,SOFT_BURST,SUNNY,TICKET,TRIANGLE,VERY_SUNNY
 f alternates_font_scale
 i alternates_padding
 i alternates_columns
-b alternates_nearest_first
-b alternates_balanced
-b remember_punctuation_pick
-b alternates_by_use
-b alternates_centred
-b alternates_tiles
-c alternates_order
-b alternates_hold_to_select
-b alternates_classic
-c color_vision_filter
-b high_contrast_keys
-b key_outlines
-b bold_key_labels
-b reduce_motion
-c screen_reader_mode
+b alternates_nearest_first off
+b alternates_balanced off
+b remember_punctuation_pick off
+b alternates_by_use off
+b alternates_centred on
+b alternates_tiles off
+c alternates_order ACCENTS,SHIFTED
+b alternates_hold_to_select on
+b alternates_classic off
+c color_vision_filter DEUTERANOPIA,GRAYSCALE,PROTANOPIA,TRITANOPIA
+b high_contrast_keys off
+b key_outlines off
+b bold_key_labels off
+b reduce_motion off
+c screen_reader_mode OFF,LABELS,PASSTHROUGH
 i key_debounce_ms
-b panel_motion
-b selection_motion
-b language_switch_motion
-b tool_result_motion
-b theme_effects_with_reduce_motion
+b panel_motion on
+b selection_motion on
+b language_switch_motion off
+b tool_result_motion off
+b theme_effects_with_reduce_motion off
 b number_row
-b autocorrect
+b autocorrect on
 f autocorrect_confidence
-b autocorrect_space_takes_top
-b autocorrect_adaptive
-c autocorrect_undo_memory
+b autocorrect_space_takes_top off
+b autocorrect_adaptive on
+c autocorrect_undo_memory OFF,LIGHT,STRICT
 i autocorrect_stop_after_declines
-b autocorrect_two_letter_words
+b autocorrect_two_letter_words off
 i autocorrect_typo_percent
-b autocorrect_learned_gate
-b autocorrect_whole_phrases
-b revert_autocorrect_on_backspace
-b autocorrect_skip_all_caps
-b autocorrect_on_enter
-b autocorrect_mark_in_field
-b autocorrect_on_punctuation
-b autocorrect_on_emoji
-b autocorrect_in_address_fields
+b autocorrect_learned_gate on
+b autocorrect_whole_phrases on
+b revert_autocorrect_on_backspace on
+b autocorrect_skip_all_caps on
+b autocorrect_on_enter on
+b autocorrect_mark_in_field on
+b autocorrect_on_punctuation on
+b autocorrect_on_emoji on
+b autocorrect_in_address_fields off
 t autocorrect_off_langs
-b dictionary_capitals
-b auto_capitalize
-b auto_capitalize_words
-b auto_capitalize_word_parts
-b auto_capitalize_any_field
-b double_space_period
-b double_space_tab
-b double_space_undo
-b auto_space_after_punctuation
+b dictionary_capitals on
+b auto_capitalize on
+b auto_capitalize_words off
+b auto_capitalize_word_parts off
+b auto_capitalize_any_field off
+b double_space_period on
+b double_space_tab off
+b double_space_undo off
+b auto_space_after_punctuation off
 s auto_space_punctuation_marks
-b auto_space_dot_endings
-b hug_punctuation
+b auto_space_dot_endings on
+b hug_punctuation on
 s hug_punctuation_marks
-b language_punctuation_spacing
-b continue_lists
-b smart_punctuation
-b smart_punctuation_comma
+b language_punctuation_spacing on
+b continue_lists off
+b smart_punctuation off
+b smart_punctuation_comma off
 t smart_punctuation_off_langs
-b wrap_selection_with_pair
-b auto_close_brackets
+b wrap_selection_with_pair on
+b auto_close_brackets off
 s auto_close_custom_pairs
-b auto_close_quotes
+b auto_close_quotes off
 c text_edit_layout
-b recapitalize_selection_with_shift
-b suggestions
-b show_suggestions_all_fields
-b suggestions_first
-b suggestion_primary_center
-c suggestion_overflow
-b block_offensive_words
-b context_rerank
-b neural_context
+b recapitalize_selection_with_shift on
+b suggestions on
+b show_suggestions_all_fields on
+b suggestions_first off
+b suggestion_primary_center on
+c suggestion_overflow END
+b block_offensive_words on
+b context_rerank on
+b neural_context on
 i lm_strength
-b context_revision
-b shortcuts_while_converting
-b strip_chips_at_end
-b phrase_completion
-b large_next_words
+b context_revision on
+b shortcuts_while_converting on
+b strip_chips_at_end off
+b phrase_completion off
+b large_next_words off
 c next_word_model
-b language_detection
-b language_detection_by_app
-b phonetic_auto_english
+b language_detection on
+b language_detection_by_app on
+b phonetic_auto_english off
 t phonetic_english_langs
-b phonetic_english_switch
-b khipro_english
+b phonetic_english_switch on
+b khipro_english off
 t phonetic_fixed_strip_langs
-b bengali_ansi_allowed
-b bengali_vowel_twice
-b bengali_ansi_on
+b bengali_ansi_allowed off
+b bengali_vowel_twice off
+b bengali_ansi_on off
 i bengali_ansi_version
-b legacy_font_on
-b burmese_zawgyi_allowed
-b burmese_zawgyi_on
-b burmese_unicode_key_font
+b legacy_font_on off
+b burmese_zawgyi_allowed off
+b burmese_zawgyi_on off
+b burmese_unicode_key_font off
 t phonetic_strip_sources
 t phonetic_candidate_lists
-c language_detection_strength
-b number_row_corrections
-b number_prediction
-b autocorrect_splits
-b strip_splits
-b register_priors
+c language_detection_strength AGGRESSIVE,GENTLE
+b number_row_corrections on
+b number_prediction off
+b autocorrect_splits on
+b strip_splits on
+b register_priors on
 f timing_signal_strength
-b contact_suggestions
-b contact_email_suggestions
-b contact_email_suggestions_in_email_fields
-b typed_email_suggestions
-b email_domain_suggestions
-b typed_number_suggestions
-b app_name_suggestions
-b clipboard_word_suggestions
-b notes_word_suggestions
+b contact_suggestions off
+b contact_email_suggestions off
+b contact_email_suggestions_in_email_fields off
+b typed_email_suggestions off
+b email_domain_suggestions off
+b typed_number_suggestions off
+b app_name_suggestions off
+b clipboard_word_suggestions off
+b notes_word_suggestions off
 t spelling_map_off_langs
 t phonetic_siblings_off_langs
 t phonetic_context_off_langs
 t raw_keys_chip_off_langs
 t word_pairs_off_langs
-c next_word_suggestions
-c next_word_amount
+c next_word_suggestions OFF,WORDS_AND_PUNCTUATION
+c next_word_amount FEWER,MORE
 t word_menu_items
 c synonym_sources
-c word_rank_control
-b delete_edits_imported_lists
-c learn_from_text_sort
-b learn_from_text_pairs
-b inline_emoji_search
-b inline_autofill
-b password_manager_chip
-b password_manager_chip_wm_pass_tool
-b gesture_typing
-c letter_swipe_action
-b gesture_space_multi_word
-b gesture_shift_capitals
-b gesture_edit_targets
-c gesture_shift_glide_mode
-b gesture_two_thumb
-c gesture_two_thumb_word_end
+c word_rank_control LEARNED_WEIGHT,RANK_OFFSET
+b delete_edits_imported_lists on
+c learn_from_text_sort ALPHABETICAL,TEXT_ORDER
+b learn_from_text_pairs on
+b inline_emoji_search on
+b inline_autofill on
+b password_manager_chip on
+b password_manager_chip_wm_pass_tool off
+b gesture_typing on
+c letter_swipe_action HANDWRITE,SELECT_KEY
+b gesture_space_multi_word on
+b gesture_shift_capitals on
+b gesture_edit_targets on
+c gesture_shift_glide_mode LETTER
+b gesture_two_thumb off
+c gesture_two_thumb_word_end ALL_UP,LIFT
 i gesture_two_thumb_pause_ms
 i gesture_two_thumb_tap_pause_ms
 i gesture_two_thumb_one_letter_pause_ms
 i gesture_two_thumb_retract_window_ms
-b gesture_two_thumb_pause_band
-b gesture_multi_finger_swipes
+b gesture_two_thumb_pause_band on
+b gesture_multi_finger_swipes on
 c gesture_finger_swipes
-b gesture_pinch
+b gesture_pinch on
 c gesture_pinch_bindings
-b gesture_one_finger_swipes
+b gesture_one_finger_swipes off
 c gesture_one_finger_bindings
-b gesture_symbol_chords
+b gesture_symbol_chords on
 c gesture_chords
 c gesture_shake_action
-b gesture_key_swipes_on
+b gesture_key_swipes_on on
 c gesture_key_swipes
-b gesture_swipe_continues_typed
-b gesture_ambiguity_picker
+b gesture_swipe_continues_typed off
+b gesture_ambiguity_picker on
 i gesture_picker_dwell_ms
-c gesture_picker_sensitivity
-b gesture_picker_hold_to_ask
+c gesture_picker_sensitivity ANY_DOUBT,EVERY_PAUSE,NEAR_TIES
+b gesture_picker_hold_to_ask on
 i gesture_picker_choices
-b gesture_pause_letters
-c gesture_pause_letter_source
-c gesture_apostrophe_key
-c gesture_possessive_key
+b gesture_pause_letters off
+c gesture_pause_letter_source ALTERNATES
+c gesture_apostrophe_key COMMA,SPACE,APOSTROPHE,PERIOD
+c gesture_possessive_key COMMA,SPACE,APOSTROPHE,PERIOD
 b gesture_apostrophe_s
-b gesture_auto_space
+b gesture_auto_space on
 f gesture_start_radius
 f gesture_end_radius
 f gesture_near_radius
@@ -305,11 +306,11 @@ f gesture_dwell_full
 f gesture_pause_strength
 f gesture_loop_strength
 f gesture_sentence_weight
-b gesture_loop_double
+b gesture_loop_double on
 f gesture_loop_min_arc
 f gesture_loop_extent
 f gesture_loop_radius
-b gesture_wiggle_double
+b gesture_wiggle_double off
 f gesture_wiggle_extent
 f gesture_wiggle_weight
 f gesture_start_threshold_slop
@@ -318,104 +319,104 @@ i gesture_handwrite_dot_cooldown_ms
 f gesture_trail_width_dp
 i gesture_trail_duration_ms
 f gesture_trail_opacity
-c gesture_trail_color
-b gesture_word_preview
+c gesture_trail_color RAINBOW
+b gesture_word_preview on
 i gesture_word_preview_offset_y
 i gesture_word_preview_offset_x
 i gesture_word_preview_font_sp
 l gesture_word_preview_background
 l gesture_word_preview_text_color
-b gesture_strip_preview_only
-b gesture_next_words_after_glide
-c gesture_vocabulary
-c gesture_sandbox
-c gesture_preview_steadiness
-c gesture_look_ahead
-c gesture_drawn_letters
-c gesture_engine
-c gesture_commit_color
-c gesture_commit_color_scope
-b gesture_learn_swipe_style
+b gesture_strip_preview_only off
+b gesture_next_words_after_glide off
+c gesture_vocabulary ALL,MEDIUM,SMALL
+c gesture_sandbox AUTOMATIC,LEARNED_ONLY,PREFER_LEARNED
+c gesture_preview_steadiness OFF,STEADY,VERY_STEADY
+c gesture_look_ahead CONFIDENT,EAGER
+c gesture_drawn_letters OFF,AFTER_UNDO
+c gesture_engine FUTO_SWIPE,GOOGLE_LIBRARY
+c gesture_commit_color OFF,ALWAYS,GUESS
+c gesture_commit_color_scope STRIP,EVERYWHERE
+b gesture_learn_swipe_style on
 i gesture_shapes_per_word
-b gesture_shape_seeding
-b gesture_search_all_chip
+b gesture_shape_seeding off
+b gesture_search_all_chip off
 i gesture_kept_strokes
 f gesture_frequency_weight
-b gesture_backspace_undoes_glide
-c gesture_two_thumb_backspace
-b gesture_two_thumb_backspace_space_first
-b gesture_two_thumb_backspace_join_first
-c gesture_retype_target
-b spacebar_cursor
-c space_short_swipe
-c space_long_swipe
-b spacebar_language_arrows
-b spacebar_live_wpm
-b symbols_longpress_numpad
-b symbols_numpad_key
-b symbols_text_edit_key
-c symbols_page
-b letters_rows_on_symbols
-b long_press_follows_system
+b gesture_backspace_undoes_glide on
+c gesture_two_thumb_backspace CURRENT,DELETE_CHARACTER,RETYPE_WORD,TRIM_END
+b gesture_two_thumb_backspace_space_first off
+b gesture_two_thumb_backspace_join_first off
+c gesture_retype_target LAST_FINISHED
+b spacebar_cursor on
+c space_short_swipe NONE,NUMPAD,ACTION,KEYBOARDS,CURSOR,SECONDARY_LAYOUT
+c space_long_swipe NONE,LANGUAGE,NUMPAD,ACTION,KEYBOARDS,SECONDARY_LAYOUT
+b spacebar_language_arrows on
+b spacebar_live_wpm off
+b symbols_longpress_numpad on
+b symbols_numpad_key off
+b symbols_text_edit_key off
+c symbols_page NUMBER_PAD
+b letters_rows_on_symbols off
+b long_press_follows_system off
 i multitap_timeout_ms
-b enter_longpress_emoji
-b landscape_fullscreen
-b portrait_fullscreen
-b space_swipe_down_hide
-b edge_swipe_back
+b enter_longpress_emoji off
+b landscape_fullscreen on
+b portrait_fullscreen off
+b space_swipe_down_hide off
+b edge_swipe_back off
 i panel_over_keys_extra_height_dp
 i full_bleed_extra_height_dp
-b panel_height_per_tool
+b panel_height_per_tool off
 s panel_tool_heights
-c key_label_case
-b hide_system_keyboard_bar
-b full_height_ime_window
-b modifier_drag
-b layer_drag
-b extend_edge_keys
-b fill_rows
-b divided_flick_keys
-b globe_in_one_place
+c key_label_case LOWER,UPPER
+b hide_system_keyboard_bar off
+b full_height_ime_window on
+b modifier_drag on
+b layer_drag on
+b extend_edge_keys off
+b fill_rows off
+b divided_flick_keys off
+b globe_in_one_place on
 c globe_tool
-b hint_flick
-b capital_flick
+b hint_flick off
+b capital_flick off
 i globe_typing_guard_ms
-b globe_drag_shortcuts
+b globe_drag_shortcuts off
 i board_corner_top
 i board_corner_bottom
 t board_corners
 i board_inverse_corner
-b space_cursor_2d
+b space_cursor_2d off
 f hint_font_scale
 i hint_offset_dp
 i hint_offset_x_dp
-c hint_corner
-c shift_hints
-c corner_hint_source
+c hint_corner BOTTOM_CENTER,BOTTOM_END,BOTTOM_START,TOP_CENTER,TOP_START
+c shift_hints KEEP,NEXT_OR_HIDE
+c corner_hint_source SHIFT
 i label_offset_x_dp
 i label_offset_y_dp
-b flick_hints
-b flick_popup
+b flick_hints on
+b flick_popup on
 i flick_distance_dp
 i flick_reach_pct
-b flick_onto_letter_glides
-b swipe_only_tap_shows_arms
-c transliteration_hints
-c khipro_semicolon
+b flick_onto_letter_glides off
+b swipe_only_tap_shows_arms off
+c transliteration_hints ADDED,CLUSTER
+c khipro_semicolon LEFT_OF_SPACE,SWAPPED_WITH_DARI
 s fancy_style
 s fancy_tool_style
-b fancy_tool_keeps_language
-b fancy_tool_auto_off
+b fancy_tool_keeps_language off
+b fancy_tool_auto_off on
 s fancy_zalgo_styles
 s fancy_style_order
 t fancy_hidden_styles
-b number_row_shift_symbols
-b number_row_hints
-b number_row_in_symbols
-b number_row_on_keypad
-b arrow_row
-c arrow_row_order
-b arrow_row_on_top
+b number_row_shift_symbols off
+b number_row_hints on
+b number_row_in_symbols on
+b number_row_on_keypad on
+b arrow_row off
+c arrow_row_order RIGHT,UP,DOWN
+b arrow_row_on_top off
 i arrow_row_height
 s custom_number_row
 s custom_arrow_row
@@ -424,1119 +425,1119 @@ f side_pad_left_scale
 f side_pad_right_scale
 f key_gap_column_scale
 f key_gap_row_scale
-b full_width_bars
-b split_only_large_screens
-b split_spacebar
+b full_width_bars off
+b split_only_large_screens off
+b split_spacebar on
 i split_left_width
 i split_right_width
-b split_float_apart
-c floating_dock_press
+b split_float_apart off
+c floating_dock_press HOLD,TAP_TWICE
 i shift_caps_lock_ms
-b show_all_popup_keys
-b no_letter_accents
-c top_row_holds
+b show_all_popup_keys off
+b no_letter_accents off
+c top_row_holds NONE,SYMBOLS,DIGITS
 s hold_symbols
 s hold_symbols_number_row
-b native_letters_first
-b other_languages_letters
-b shifted_popup_keys
+b native_letters_first on
+b other_languages_letters on
+b shifted_popup_keys off
 s currency_keys
 s space_hold_keys
 t picker_hidden_languages
-b symbols_return_to_letters
+b symbols_return_to_letters off
 s symbols_return_chars
-b symbols_return_on_space
-b symbols_return_on_send
-b back_leaves_symbols
-b auto_space_after_suggestion
+b symbols_return_on_space off
+b symbols_return_on_send on
+b back_leaves_symbols off
+b auto_space_after_suggestion on
 t space_after_suggestion_off_langs
-b skip_typed_word
-b typed_word_first
-b suggestion_rank_marks
-b fit_more_words
-b rtl_words_from_right
-b recent_word_bar
-c retype_button
-b expand_user_dict_shortcuts
-b use_system_dictionary
-c snippet_multi_expand
+b skip_typed_word off
+b typed_word_first off
+b suggestion_rank_marks off
+b fit_more_words off
+b rtl_words_from_right on
+b recent_word_bar off
+c retype_button SUGGESTION_BAR,RECENT_WORDS_BAR
+b expand_user_dict_shortcuts on
+b use_system_dictionary on
+c snippet_multi_expand INSERT_FIRST
 i snippet_grid_columns
-b snippet_titles_only
-b snippet_show_triggers
-b snippet_panel_stays
+b snippet_titles_only off
+b snippet_show_triggers off
+b snippet_panel_stays off
 s snippet_escape
-b system_smart_replies
-b smart_hit_detection
+b system_smart_replies on
+b smart_hit_detection on
 i autopilot_strength
-b autopilot_show_effect
-b autopilot_outline
-b autopilot_animate
-b octopus_enabled
-c octopus_placement
+b autopilot_show_effect off
+b autopilot_outline off
+b autopilot_animate off
+b octopus_enabled off
+c octopus_placement STRIP,IN_KEY
 i octopus_density
-c octopus_kinds
-c octopus_during_glide
-b octopus_flick_commits
-b octopus_tap_commits
-c octopus_flick_sensitivity
+c octopus_kinds OFF,NEXT_WORD,COMPLETION,CORRECTION
+c octopus_during_glide ALTERNATES,NEXT_WORD
+b octopus_flick_commits on
+b octopus_tap_commits on
+c octopus_flick_sensitivity STRICT,RELAXED
 f octopus_font_scale
-b octopus_suppress_hints
-b octopus_long_press_keys
+b octopus_suppress_hints off
+b octopus_long_press_keys off
 i octopus_words_per_key
 f autopilot_visual_scale
-c spacebar_display
-c language_picker_style
-b space_hold_picker_for_long_ring
-c switcher_extra_stop
-b switcher_steps_languages
+c spacebar_display NONE,BOTH,LAYOUT
+c language_picker_style CAROUSEL
+b space_hold_picker_for_long_ring on
+c switcher_extra_stop KEYBOARDS,LANGUAGE_SETTINGS
+b switcher_steps_languages off
 i language_echo_ms
-b language_swipe_loops
-c numeral_commit_scope
-b shift_enter_newline
-b enter_hold_newline
-c power_saving_trigger
+b language_swipe_loops on
+c numeral_commit_scope EVERYWHERE,DISPLAY_ONLY
+b shift_enter_newline on
+b enter_hold_newline on
+c power_saving_trigger EITHER,SYSTEM_SAVER,LOW_BATTERY
 i power_saving_battery_percent
-b power_saving_off_while_charging
-b power_saving_drop_haptics
-b power_saving_drop_key_sound
-b power_saving_drop_animations
-b power_saving_drop_glide_trail
-b power_saving_drop_key_popup
-b power_saving_drop_glass_blur
-b power_saving_drop_gesture_typing
-b power_saving_drop_emoji_prediction
-b power_saving_drop_smart_chips
-b power_saving_drop_background_network
-b power_saving_drop_screenshot_watch
-b power_saving_drop_on_device_models
-b power_saving_drop_typing_stats
-b power_saving_drop_media_pin
-b power_saving_drop_floating_button
-b power_saving_drop_moving_themes
-b power_saving_drop_warm_models
-b power_saving_dark_theme
-b power_saving_drop_suggestions
-b power_saving_adapt_to_load
-b power_saving_low_memory
-c data_saver_trigger
-c data_saver_link_previews
-c data_saver_dictionary_lookup
-c data_saver_photo_backgrounds
-c data_saver_weather_chip
-c data_saver_vocab_audio
-c data_saver_currency_rates
-c data_saver_addon_refresh
-c data_saver_media_search
-c data_saver_web_search
-c data_saver_animated_emoji
-c data_saver_downloads
-c data_saver_cloud_ai
-c data_saver_file_send
-c data_saver_cloud_voice
-c data_saver_cloud_grammar
-c data_saver_cloud_music
-c data_saver_speed_test
-c data_saver_browser
-b offline_fallback
-b backspace_swipe_delete
-b hardware_keyboard_input
-b hw_shortcuts_enabled
-b hw_panel_navigation
+b power_saving_off_while_charging on
+b power_saving_drop_haptics on
+b power_saving_drop_key_sound on
+b power_saving_drop_animations on
+b power_saving_drop_glide_trail on
+b power_saving_drop_key_popup off
+b power_saving_drop_glass_blur on
+b power_saving_drop_gesture_typing off
+b power_saving_drop_emoji_prediction off
+b power_saving_drop_smart_chips off
+b power_saving_drop_background_network on
+b power_saving_drop_screenshot_watch on
+b power_saving_drop_on_device_models on
+b power_saving_drop_typing_stats off
+b power_saving_drop_media_pin on
+b power_saving_drop_floating_button off
+b power_saving_drop_moving_themes on
+b power_saving_drop_warm_models off
+b power_saving_dark_theme off
+b power_saving_drop_suggestions off
+b power_saving_adapt_to_load on
+b power_saving_low_memory off
+c data_saver_trigger EITHER,SYSTEM_SAVER,METERED,ROAMING
+c data_saver_link_previews ALLOW,ASK
+c data_saver_dictionary_lookup ALLOW,ASK
+c data_saver_photo_backgrounds ALLOW,ASK
+c data_saver_weather_chip ALLOW,ASK
+c data_saver_vocab_audio ASK,BLOCK
+c data_saver_currency_rates ASK,BLOCK
+c data_saver_addon_refresh ALLOW,ASK
+c data_saver_media_search ASK,BLOCK
+c data_saver_web_search ASK,BLOCK
+c data_saver_animated_emoji ALLOW,BLOCK
+c data_saver_downloads ALLOW,BLOCK
+c data_saver_cloud_ai ASK,BLOCK
+c data_saver_file_send ALLOW,BLOCK
+c data_saver_cloud_voice ASK,BLOCK
+c data_saver_cloud_grammar ASK,BLOCK
+c data_saver_cloud_music ALLOW,BLOCK
+c data_saver_speed_test ALLOW,BLOCK
+c data_saver_browser ALLOW,BLOCK
+b offline_fallback off
+b backspace_swipe_delete on
+b hardware_keyboard_input on
+b hw_shortcuts_enabled on
+b hw_panel_navigation on
 b hw_dpad_key_navigation
-b hw_esc_closes_panel
-c hw_suggestion_hotkeys
-b hw_suggestion_hints_always
-b hw_toolbar_digit_chord
-b hw_mac_shortcuts
-b hw_language_switch_chord
-b hw_language_switch_ctrl_shift
-b hw_language_switch_alt_space
-b hw_language_switch_shift_space
-b hw_follow_on_screen_layout
+b hw_esc_closes_panel on
+c hw_suggestion_hotkeys OFF,LEADER_DIGIT
+b hw_suggestion_hints_always on
+b hw_toolbar_digit_chord on
+b hw_mac_shortcuts off
+b hw_language_switch_chord on
+b hw_language_switch_ctrl_shift off
+b hw_language_switch_alt_space off
+b hw_language_switch_shift_space off
+b hw_follow_on_screen_layout off
 s hw_physical_layout
-b hw_hint_modifier_words
-b hw_auto_show_ui
+b hw_hint_modifier_words on
+b hw_auto_show_ui on
 s hw_leader
 i hw_picker_timeout_ms
-c hw_tool_letters
+c hw_tool_letters OFF
 s hw_pick_mode_key
-c hw_function_key_toolbar
-b volume_cursor
-b volume_cursor_media_aware
-b globe_as_emoji
-b show_globe_key
-b carry_word_on_language_switch
-b os_language_switcher
-b subtype_app_name_first
-c theme_gallery_style
+c hw_function_key_toolbar OFF,ALWAYS
+b volume_cursor off
+b volume_cursor_media_aware on
+b globe_as_emoji on
+b show_globe_key on
+b carry_word_on_language_switch on
+b os_language_switcher off
+b subtype_app_name_first off
+c theme_gallery_style FLAT,GROUPED
 i open_folds_limit
-c default_wordlist_size
-c dictionary_sort
-b settings_row_icons
-b settings_screen_transitions
-b settings_keyboard_preview_button
-c settings_setting_links
-b settings_page_undo_button
-b settings_pick_pictures_with_apps
-b settings_split_tool_panels
-c settings_depth
-b settings_hidden_rows
-b settings_switched_off_rows
-b settings_also_under
+c default_wordlist_size ALL,MEDIUM,SMALL
+c dictionary_sort A_TO_Z,LEAST_USED_FIRST,NEWEST_FIRST,OLDEST_FIRST,Z_TO_A
+b settings_row_icons on
+b settings_screen_transitions on
+b settings_keyboard_preview_button on
+c settings_setting_links BUTTON,HOLD
+b settings_page_undo_button on
+b settings_pick_pictures_with_apps off
+b settings_split_tool_panels off
+c settings_depth STANDARD,SIMPLE,EVERYTHING
+b settings_hidden_rows on
+b settings_switched_off_rows off
+b settings_also_under on
 t settings_top_bar_buttons
-c settings_help_pictures
+c settings_help_pictures OFF,ALL,ONE_BY_ONE
 i symbol_row_height
 i symbol_row_lines
-c symbol_row_scroll
+c symbol_row_scroll SEPARATE
 i weather_refresh_minutes
 i wiki_link_limit
 i qr_max_chars
 s password_symbols
-c manual_mode_duration
-b dictionary_bar_enabled
+c manual_mode_duration FOR_EACH_APP,UNTIL_CHANGED
+b dictionary_bar_enabled off
 s dictionary_bar_filter
-c recent_word_placement
-b recent_word_steady
+c recent_word_placement INLINE,STACKED
+b recent_word_steady off
 s conjunct_backspace_languages
-b conjunct_backspace
-b pinyin_jianpin
-b pinyin_fuzzy
-b pinyin_shortcuts
-b pinyin_prediction
+b conjunct_backspace off
+b pinyin_jianpin on
+b pinyin_fuzzy off
+b pinyin_shortcuts on
+b pinyin_prediction on
 t pinyin_fuzzy_pairs
-c pinyin_double_pinyin
+c pinyin_double_pinyin CUSTOM,MICROSOFT,PINYINPP,SOGOU,XIAOHE,ZIRANMA
 s pinyin_double_pinyin_custom
-b pinyin_double_pinyin_backspace
-b cjk_traditional_output
-b cjk_traditional_button
-b cjk_kyujitai_output
-b cjk_reading_in_field
-c cjk_reading_on_switch
-b jyutping_lazy
-b hanja_suggestions
+b pinyin_double_pinyin_backspace off
+b cjk_traditional_output off
+b cjk_traditional_button off
+b cjk_kyujitai_output off
+b cjk_reading_in_field on
+c cjk_reading_on_switch DISCARD,TYPED
+b jyutping_lazy on
+b hanja_suggestions off
 s braille_table
-b kana_loose_marks
-b kana_backspace
-b kana_flick_only
+b kana_loose_marks on
+b kana_backspace off
+b kana_flick_only off
 t full_width_space_languages
 t space_steps_candidates_languages
-c cjk_han_region
+c cjk_han_region HONG_KONG,TAIWAN,TAIWAN_WORDING
 t rime_languages
-b mozc_japanese
-b mozc_extended
-b mozc_numbers
-b mozc_zenz
-b chewing_zhuyin
-b vi_strict_tones
-b vi_restore_marks
-c vi_bare_w
-b vi_forms_first
-c one_handed_mode
-b one_handed_portrait_only
+b mozc_japanese off
+b mozc_extended off
+b mozc_numbers off
+b mozc_zenz off
+b chewing_zhuyin off
+b vi_strict_tones off
+b vi_restore_marks off
+c vi_bare_w LETTER,LETTER_AT_START
+b vi_forms_first off
+c one_handed_mode LEFT,RIGHT
+b one_handed_portrait_only off
 c one_handed_layout
-b learn_from_typing
-b add_words_to_system_dictionary
-b clipboard_history
+b learn_from_typing on
+b add_words_to_system_dictionary off
+b clipboard_history on
 i clipboard_expiry_hours
 i clipboard_expiry_minutes
 i clipboard_max_items
-b clipboard_trust_app_mark
-b clipboard_link_previews
-b clipboard_track_source
-b clipboard_suggest_recent
-c clipboard_copied_code_chip
-b clipboard_suggest_codes_in_code_fields
-b punctuation_suggestions
+b clipboard_trust_app_mark on
+b clipboard_link_previews off
+b clipboard_track_source off
+b clipboard_suggest_recent on
+c clipboard_copied_code_chip OFF,CODE_FIELDS
+b clipboard_suggest_codes_in_code_fields on
+b punctuation_suggestions off
 b clipboard_bottom_row
-b clipboard_pinned_last
-b clipboard_search
-b clipboard_search_regex
-b clipboard_search_notes
-b clipboard_user_screenshots
-b clipboard_text_only
-b clipboard_detect_entities
-b clipboard_entity_icons
-b clipboard_entity_icons_keep_chips
-b clipboard_entity_to_clipboard
+b clipboard_pinned_last off
+b clipboard_search off
+b clipboard_search_regex off
+b clipboard_search_notes on
+b clipboard_user_screenshots off
+b clipboard_text_only off
+b clipboard_detect_entities on
+b clipboard_entity_icons off
+b clipboard_entity_icons_keep_chips off
+b clipboard_entity_to_clipboard off
 t clipboard_phone_formats
-b clipboard_full_bleed
-b clipboard_key_row
-c clipboard_header_items
-c clipboard_view
-b clipboard_show_numbers
-b clipboard_undo_delete
-b clipboard_confirm_pinned_delete
-b clipboard_swipe_to_delete
+b clipboard_full_bleed on
+b clipboard_key_row off
+c clipboard_header_items UNDO,SNIPPETS,REDO,COMMA,SPACE,ENTER,TABS,LETTERS,BACKSPACE
+c clipboard_view LIST
+b clipboard_show_numbers off
+b clipboard_undo_delete on
+b clipboard_confirm_pinned_delete on
+b clipboard_swipe_to_delete on
 i clipboard_preview_lines
 i clipboard_grid_columns
-b clipboard_grid_rows
-b clipboard_keep_deleted_places
-c clipboard_time_label
+b clipboard_grid_rows off
+b clipboard_keep_deleted_places off
+c clipboard_time_label COPIED,EXPIRES
 i clipboard_max_text_chars
-b clipboard_clear_button
-b clipboard_add_button
-b clipboard_pinned_tabs
-b clipboard_outline_pinned
-b clipboard_card_buttons
-b clipboard_type_out_pastes
-b clipboard_bump_on_paste
-b clipboard_backspace_undoes_paste
-b clipboard_type_tags
-b clipboard_keep_rich_text
-b clipboard_swipe_right_pins
-c clipboard_swipe_pin
-b clipboard_entity_strip_hidden
-b clipboard_fragments_on_strip
+b clipboard_clear_button off
+b clipboard_add_button off
+b clipboard_pinned_tabs off
+b clipboard_outline_pinned off
+b clipboard_card_buttons on
+b clipboard_type_out_pastes off
+b clipboard_bump_on_paste off
+b clipboard_backspace_undoes_paste off
+b clipboard_type_tags on
+b clipboard_keep_rich_text on
+b clipboard_swipe_right_pins off
+c clipboard_swipe_pin LEFT,RIGHT
+b clipboard_entity_strip_hidden off
+b clipboard_fragments_on_strip off
 i clipboard_line_spacing
 c clipboard_detects
-b clipboard_file_ending_links
-b clipboard_regex_whole
-b clipboard_open_links_in_app
-b clipboard_search_all
-b clipboard_clean_copied_links
+b clipboard_file_ending_links off
+b clipboard_regex_whole off
+b clipboard_open_links_in_app on
+b clipboard_search_all on
+b clipboard_clean_copied_links off
 s clipboard_combine_joiner
 s clipboard_combine_append
-b clipboard_combine_delete_originals
-b clipboard_pinned_in_place
-b clipboard_pinned_folders
+b clipboard_combine_delete_originals off
+b clipboard_pinned_in_place off
+b clipboard_pinned_folders off
 s clipboard_collect_joiner
-c clipboard_card_shortcut
-b clipboard_image_view_button
-c clipboard_hold_actions
-b clipboard_hold_paste
-c clipboard_hold_hidden
-b clipboard_plain_letters
+c clipboard_card_shortcut NONE,QR,EDIT,SELECT
+b clipboard_image_view_button off
+c clipboard_hold_actions WEB_SEARCH,WIKIPEDIA,DELETE,PIN,QR,COLLECT,EDIT,SAVE_NOTE,TAGS,NAME,SELECT,ADD_TODO,ASK_AI,COMPOSE_EMAIL,EXPAND,EXTRACT,EXTRACT_TEXT,KEEP_ONLY,MOVE_TOP,MOVE_TO_CLIPBOARD,OPEN_LINK,PASTE_NEXT,REORDER,SEND_STICKER,SEND_TO_BOARD,SEND_TO_PROFILE,SHARE_IMAGE,SHOW_IN_HISTORY,TRANSLATE_IMAGE,VIEW_IMAGE
+b clipboard_hold_paste on
+c clipboard_hold_hidden WEB_SEARCH,WIKIPEDIA,DELETE,PIN,QR,COLLECT,EDIT,SAVE_NOTE,TAGS,NAME,SELECT,ADD_TODO,ASK_AI,COMPOSE_EMAIL,DETAILS,EXPAND,EXTRACT,EXTRACT_TEXT,KEEP_ONLY,MOVE_TOP,MOVE_TO_CLIPBOARD,OPEN_LINK,PASTE_NEXT,REORDER,SEND_STICKER,SEND_TO_BOARD,SEND_TO_PROFILE,SHARE_IMAGE,SHOW_IN_HISTORY,TRANSLATE_IMAGE,VIEW_IMAGE
+b clipboard_plain_letters off
 i clipboard_recent_chips
-b clipboard_compact_paste_chip
-c clipboard_chip_button
-c clipboard_chip_hold_buttons
-b clipboard_chip_hold_labels
-b clipboard_tuck_expired_chip
+b clipboard_compact_paste_chip off
+c clipboard_chip_button NONE,DELETE,PIN,COLLECT
+c clipboard_chip_hold_buttons OFF,DELETE,PIN,COLLECT
+b clipboard_chip_hold_labels on
+b clipboard_tuck_expired_chip off
 i clipboard_tuck_after_seconds
 i clipboard_panel_extra_height_dp
-b otp_chip_enabled
-b otp_number_fields_only
+b otp_chip_enabled off
+b otp_number_fields_only off
 i otp_expiry_minutes
-b otp_dismiss_notification
-b otp_per_digit_entry
+b otp_dismiss_notification off
+b otp_per_digit_entry on
 i long_press_delay
 i key_repeat_interval
 i key_repeat_delete
 i key_repeat_word_delete
 i key_repeat_space
 i key_repeat_custom
-b key_repeat_flicks
+b key_repeat_flicks off
 i key_repeat_start_delay
-b long_press_hints
-b long_press_a_select_all
-b long_press_c_copy
-b long_press_v_paste
-b long_press_x_cut
-b long_press_z_undo
-b long_press_y_redo
+b long_press_hints on
+b long_press_a_select_all on
+b long_press_c_copy on
+b long_press_v_paste on
+b long_press_x_cut on
+b long_press_z_undo on
+b long_press_y_redo on
 s long_press_letters
-b long_press_action_first
+b long_press_action_first off
 i long_press_action_position
-b emoji_toolbar
-b colored_tool_icons
-b built_in_file_manager
-b files_two_panes
-b files_grid
-b files_tap_previews
-b files_thumbnails
-b files_folders_first
-c files_recycle_bin
-b browser_keep_history
-b browser_tall
+b emoji_toolbar on
+b colored_tool_icons on
+b built_in_file_manager on
+b files_two_panes off
+b files_grid on
+b files_tap_previews on
+b files_thumbnails on
+b files_folders_first on
+c files_recycle_bin FOREVER,MONTH,QUARTER,WEEK
+b browser_keep_history on
+b browser_tall on
 i browser_text_zoom
-b browser_open_search_results
-b browser_hide_bars_on_scroll
+b browser_open_search_results off
+b browser_hide_bars_on_scroll off
 s tool_color_overrides
-b tool_icon_gradients
+b tool_icon_gradients off
 s tool_color_end_overrides
 c icon_pack_id
 c toolbar_tools
-b toolbar_greedy
-b toolbar_enabled
-b toolbar_swipe_down_hide
+b toolbar_greedy on
+b toolbar_enabled on
+b toolbar_swipe_down_hide off
 i toolbar_hold_delay
 i toolbar_back_hold_delay
-b toolbar_only_hw_keyboard
-b hw_keys_shown
-b hw_keys_auto_hide
-b reverse_toolbar_rtl
-b toolbar_pinned_colors
-b toolbar_labels_fixed_width
-b toolbar_hold_hint_icons
+b toolbar_only_hw_keyboard off
+b hw_keys_shown off
+b hw_keys_auto_hide on
+b reverse_toolbar_rtl off
+b toolbar_pinned_colors off
+b toolbar_labels_fixed_width off
+b toolbar_hold_hint_icons off
 i toolbar_height
-b toolbar_scrollable
-b toolbar_hide_when_locked
-b tools_keep_across_apps
+b toolbar_scrollable off
+b toolbar_hide_when_locked off
+b tools_keep_across_apps on
 i tools_keep_minutes
 i tools_keep_seconds
-b tools_keep_in_app
-b toolbar_labels
+b tools_keep_in_app off
+b toolbar_labels off
 i toolbar_label_size
 i tool_circle_radius
-c tool_circle_shape
+c tool_circle_shape NONE,CUT,CIRCLE,DIAMOND,HEART,HEXAGON,OVAL,PENTAGON,SQUIRCLE,SHARP,ARCH,ARROW,BOOM,BUN,BURST,CLAMSHELL,CLOVER,CLOVER_8,COOKIE,COOKIE_4,COOKIE_6,COOKIE_7,COOKIE_9,FAN,FLOWER,GEM,GHOST,LEAF,PILL,PIXEL_CIRCLE,PIXEL_TRIANGLE,PUFFY,PUFFY_DIAMOND,SCALLOP,SEMICIRCLE,SLANT,SOFT_BOOM,SOFT_BURST,SUNNY,TICKET,TRIANGLE,VERY_SUNNY
 i toolbar_tool_width
 i toolbar_icon_size
 i toolbar_tool_height
 i field_button_size
-b toolbar_size_over_theme
+b toolbar_size_over_theme off
 i toolbar_padding_top
 i toolbar_padding_bottom
-c toolbar_placement
-b toolbar_show_strip
-b toolbar_strip_only_with_words
-c toolbar_landscape_column
+c toolbar_placement ALWAYS_ROW,ON_DEMAND_ROW,ON_SWIPE
+b toolbar_show_strip on
+b toolbar_strip_only_with_words off
+c toolbar_landscape_column LEFT,RIGHT
 c toolbar_hold_actions
-c toolbar_float_on_tap
-b toolbar_swipe_up_floats
+c toolbar_float_on_tap WEB_SEARCH,BROWSER,CALENDAR,KDE_CONNECT,NOTES,CLIPBOARD,DICTIONARY,TRANSLATE,WIKIPEDIA,CALCULATOR,UNIT_CONVERT,CURRENCY,MEDIA_CONTROL,PLUGINS,CLOCK,TODO,FILES,REMOTE
+b toolbar_swipe_up_floats on
 c toolbar_swipe_up_actions
 c toolbar_swipe_down_actions
 i toolbar_float_motion_ms
-c toolbar_box_outside_flipped
+c toolbar_box_outside_flipped WEB_SEARCH,BROWSER,CALENDAR,KDE_CONNECT,NOTES,CLIPBOARD,DICTIONARY,TRANSLATE,WIKIPEDIA,CALCULATOR,UNIT_CONVERT,CURRENCY,MEDIA_CONTROL,PLUGINS,CLOCK,TODO,FILES,REMOTE
 c toolbar_strip_shortcut
 c toolbar_strip_shortcuts
-b toolbar_strip_own_size
+b toolbar_strip_own_size off
 i toolbar_strip_tool_width
 i toolbar_strip_icon_size
 i toolbar_strip_tool_gap
-b toolbar_strip_at_end
+b toolbar_strip_at_end off
 c toolbar_strip_end_tools
 c toolbar_strip_custom
 c toolbar_strip_end_custom
-b toolbar_strip_toolbox_at_end
-b toolbar_strip_toolbox
-b toolbar_bar_toolbox
-b toolbar_bar_toolbox_gone
-b toolbar_tools_arrow
-b toolbar_drag_rearrange
-b toolbar_second_row
+b toolbar_strip_toolbox_at_end off
+b toolbar_strip_toolbox off
+b toolbar_bar_toolbox on
+b toolbar_bar_toolbox_gone off
+b toolbar_tools_arrow on
+b toolbar_drag_rearrange on
+b toolbar_second_row off
 c toolbar_second_row_tools
 i toolbar_second_row_height
 t themes_panel_builtins
-b comma_as_emoji
-b swap_comma_globe
-c bottom_row_preset
-c hold_actions_key
+b comma_as_emoji off
+b swap_comma_globe on
+c bottom_row_preset MINIMAL,CLASSIC,IPHONE,WITH_EMOJI
+c hold_actions_key COMMA,GLOBE
 c hold_actions
-c emoji_tab_mode
-b emoji_clear_recents_button
-b emoji_long_press_name
-b emoji_prediction
-c emoji_bar_mode
-c emoji_bar_content
-c emoji_insert_mode
-c emoji_default_skin_tone
-c emoji_default_gender
-b emoji_close_after_insert
-b emoji_hide_unrenderable
-b emoji_unicode_search
-b emoji_unicode_suggestions
-b emoji_bar_scrollable
+c emoji_tab_mode OFF,BOTH,MOST_USED
+b emoji_clear_recents_button off
+b emoji_long_press_name on
+b emoji_prediction on
+c emoji_bar_mode ALWAYS,BUTTON
+c emoji_bar_content FAVOURITES,RECENTS,TYPING
+c emoji_insert_mode APPEND
+c emoji_default_skin_tone LIGHT,MEDIUM,DARK,RANDOM,MEDIUM_DARK,MEDIUM_LIGHT
+c emoji_default_gender RANDOM,MAN,WOMAN
+b emoji_close_after_insert off
+b emoji_hide_unrenderable on
+b emoji_unicode_search off
+b emoji_unicode_suggestions off
+b emoji_bar_scrollable on
 i emoji_bar_count
 i emoji_grid_cell_size
 i emoji_tab_min_width
 i emoji_grid_emoji_size
 i emoji_grid_columns
 i emoji_grid_row_height
-b emoji_kaomoji_tabs
-b kaomoji_split_emoticons
-b kaomoji_tag_tabs
-c kaomoji_rail
+b emoji_kaomoji_tabs off
+b kaomoji_split_emoticons off
+b kaomoji_tag_tabs on
+c kaomoji_rail OFF,RIGHT
 t kaomoji_rail_hidden
-c kaomoji_start_view
-b kaomoji_suggest
-b kaomoji_in_search
-b emoji_mix_panel_strip
-b emoji_mix_typing
-c emoji_mix_style
-b emoji_mix_replace
-c emoji_mix_order
-c emoji_mix_send_mode
+c kaomoji_start_view ALL,RECENT,FAVOURITES
+b kaomoji_suggest off
+b kaomoji_in_search on
+b emoji_mix_panel_strip on
+b emoji_mix_typing on
+c emoji_mix_style CHIP,TRAY
+b emoji_mix_replace on
+c emoji_mix_order SOURCE
+c emoji_mix_send_mode IMAGE
 i emoji_mix_cell_size
-b emoji_mix_auto_refresh
+b emoji_mix_auto_refresh off
 t emoji_disabled_keyword_langs
 i emoji_recents_limit
 i media_grid_columns
-b emoji_animated
-b emoji_send_as_sticker
+b emoji_animated on
+b emoji_send_as_sticker on
 s emoji_category_order
 t emoji_hidden_categories
 s emoji_category_emoji_order
-c emoji_media_switcher
-b emoji_remember_media_tab
-b emoji_continuous_scroll
-b emoji_suggested_tab
-b emoji_favourites_tab
+c emoji_media_switcher OFF,TOP
+b emoji_remember_media_tab off
+b emoji_continuous_scroll off
+b emoji_suggested_tab off
+b emoji_favourites_tab off
 i emoji_panel_extra_height_dp
-b emoji_auto_download_keywords
+b emoji_auto_download_keywords on
 c disabled_tools
 c toolbox_order
-b flashlight_auto_off
-b compass_show_degrees
-b compass_show_qibla
-c key_sound_style
+b flashlight_auto_off on
+b compass_show_degrees on
+b compass_show_qibla off
+c key_sound_style CUSTOM,STANDARD,POP,CHIME,PACK,THOCK
 f key_sound_volume
 c key_sound_pack_id
-b key_sound_release
-c key_sound_stream
+b key_sound_release on
+c key_sound_stream MEDIA,NOTIFICATION
 f key_sound_pitch_variation
-b level_show_angles
-b redo_uses_ctrl_y
-b moon_southern_hemisphere
-b moon_arabic_names
-b feedback_shake
-b feedback_screenshot
-b weather_fahrenheit
-b weather_auto_fetch
-b weather_show_moon
-c location_format
-c location_map_link
-c location_precision
-b location_lookup_address
-b location_locate_on_open
-c music_text_format
-c music_card_style
-b music_now_playing_first
+b level_show_angles on
+b redo_uses_ctrl_y off
+b moon_southern_hemisphere off
+b moon_arabic_names off
+b feedback_shake off
+b feedback_screenshot off
+b weather_fahrenheit off
+b weather_auto_fetch on
+b weather_show_moon on
+c location_format link,address,coordinates,dms,plus_code
+c location_map_link card,apple,geo,osm,osmand,waze
+c location_precision area,city,street
+b location_lookup_address on
+b location_locate_on_open on
+c music_text_format link,artist_title,now_playing,title_artist_link,with_album
+c music_card_style banner,cover,story
+b music_now_playing_first on
 i music_clip_seconds
-b music_keep_history
-c music_open_link
-b calendar_show_bengali
-b calendar_show_hijri
-c calendar_alt_one
-c calendar_alt_two
-c calendar_weekend
+b music_keep_history on
+c music_open_link apple_music,deezer,musicbrainz,shazam,song_link,spotify,youtube,youtube_music
+b calendar_show_bengali on
+b calendar_show_hijri on
+c calendar_alt_one OFF,buddhist,chinese,hebrew,hijri,hindu,japanese,persian
+c calendar_alt_two OFF,bengali,buddhist,chinese,hebrew,hindu,japanese,persian
+c calendar_weekend OFF,none,fri_sat,sat,sun,thu_fri
 i calendar_week_start
 i hijri_adjust_days
 i calendar_default_duration
 i calendar_default_reminder
-c calendar_save_mode
-b calendar_event_weather
-b calendar_swipe_view
-b calendar_month_titles
-b calendar_agenda_middle
-b calendar_holidays
-b calendar_other_holidays
-b calendar_month_holidays
-b calendar_on_this_day
+c calendar_save_mode CALENDAR_APP
+b calendar_event_weather off
+b calendar_swipe_view off
+b calendar_month_titles on
+b calendar_agenda_middle off
+b calendar_holidays off
+b calendar_other_holidays on
+b calendar_month_holidays off
+b calendar_on_this_day off
 s calendar_on_this_day_lang
-b handwriting_stylus_only
-b handwriting_onyx_pen
-b handwriting_draw_on_screen
+b handwriting_stylus_only off
+b handwriting_onyx_pen off
+b handwriting_draw_on_screen off
 i handwriting_commit_delay
-b handwriting_auto_space
-c handwriting_full_screen_mode
-b handwriting_zinnia
+b handwriting_auto_space on
+c handwriting_full_screen_mode AUTOMATIC
+b handwriting_zinnia off
 f handwriting_pen_width
 l handwriting_pen_color
-c handwriting_ink_fade
+c handwriting_ink_fade NONE,FADE,RISE,SHRINK
 i handwriting_panel_extra_height
-b voice_strip_mode
+b voice_strip_mode off
 c voice_ui_mode
 c voice_typing_mode
-b voice_enabled
-b voice_bar_vertical
+b voice_enabled on
+b voice_bar_vertical off
 i voice_bar_snap
-b voice_bar_edge_right
+b voice_bar_edge_right on
 i voice_silence_stop_ms
-b voice_keep_screen_on
+b voice_keep_screen_on on
 i voice_model_keep_minutes
 i voice_clip_s
 i voice_end_after_silence_s
 i voice_hold_to_talk_ms
-b voice_hold_picks_mode
-b voice_system_input
-b voice_resume_on_show
-b voice_pause_media
-b voice_send_after
+b voice_hold_picks_mode on
+b voice_system_input off
+b voice_resume_on_show off
+b voice_pause_media off
+b voice_send_after off
 c voice_start_sound
-b voice_strip_language_chip
-b voice_strip_mic_right
-b voice_strip_close_when_done
-b voice_strip_slim
-c voice_listening_look
+b voice_strip_language_chip off
+b voice_strip_mic_right off
+b voice_strip_close_when_done off
+b voice_strip_slim off
+c voice_listening_look wave
 s voice_panel_marks
-c voice_mic_source
+c voice_mic_source communication,unprocessed,mic
 i voice_mic_gain_db
-b voice_mic_switch
-b voice_engine_picker
-b voice_engine_pills
-b voice_system_on_device
-b voice_ai_tidy
-b voice_mask_swearing
-b voice_suppress_symbols
-b voice_suppress_punctuation
+b voice_mic_switch on
+b voice_engine_picker off
+b voice_engine_pills off
+b voice_system_on_device on
+b voice_ai_tidy off
+b voice_mask_swearing off
+b voice_suppress_symbols off
+b voice_suppress_punctuation off
 c voice_hold_engine
 c voice_offline_engine
 c voice_ui_return_mode
-b voice_bar_inline
-b voice_continuous
-b voice_spoken_punctuation
+b voice_bar_inline off
+b voice_continuous on
+b voice_spoken_punctuation on
 c voice_engine
-b whisper_translate
-c whisper_compute
-b voice_denoise
-c voice_denoise_level
-c voice_vad
+b whisper_translate off
+c whisper_compute cpu,gpu,gpu_cpu
+b voice_denoise off
+c voice_denoise_level light,strong
+c voice_vad silero,firered,loudness
 f voice_vad_threshold
-b voice_smart_turn
-b voice_smart_turn_conservative
+b voice_smart_turn off
+b voice_smart_turn_conservative off
 i voice_vad_grace_ms
 c voice_asr4all_tier
-b voice_punctuate
+b voice_punctuate on
 c voice_punctuation_model
-b voice_bias_personal_words
-b camera_prefer_front
+b voice_bias_personal_words on
+b camera_prefer_front off
 i camera_timer_seconds
 i camera_capture_max_px
 i clipboard_paste_chip_seconds
 i launcher_max_recents
-b camera_mirror_front
-b camera_shutter_sound
-b camera_haptics
-b camera_save_to_gallery
-b camera_full_frame
-b camera_search_button
-b camera_mode_rail
-b camera_spot_codes
-c camera_search_with
-c camera_search_engine
-b doc_scan_save_to_gallery
-b doc_scan_built_in
-b doc_scan_in_keyboard
-b qr_save_to_gallery
-c sticker_send_mode
-c gif_send_mode
-c qr_send_mode
-b dictionary_auto_lookup
-b dictionary_translations
+b camera_mirror_front on
+b camera_shutter_sound on
+b camera_haptics on
+b camera_save_to_gallery off
+b camera_full_frame off
+b camera_search_button off
+b camera_mode_rail on
+b camera_spot_codes off
+c camera_search_with SHARE,WEB
+c camera_search_engine CUSTOM,BING,TINEYE,YANDEX
+b doc_scan_save_to_gallery off
+b doc_scan_built_in off
+b doc_scan_in_keyboard on
+b qr_save_to_gallery off
+c sticker_send_mode IMAGE
+c gif_send_mode STICKER
+c qr_send_mode STICKER
+b dictionary_auto_lookup on
+b dictionary_translations on
 s dictionary_translation_langs
 i text_edit_repeat_ms
-b cursor_tools_repeat_on_hold
-c toolbox_repeat_tools
-b selection_mode_hold
-b selection_mode_multi_tap
+b cursor_tools_repeat_on_hold on
+c toolbox_repeat_tools CURSOR_LEFT,CURSOR_RIGHT,CURSOR_UP,CURSOR_DOWN,PAGE_UP,PAGE_DOWN,CURSOR_WORD_LEFT,CURSOR_WORD_RIGHT
+b selection_mode_hold on
+b selection_mode_multi_tap on
 i trackpad_step_x_dp
 i trackpad_step_y_dp
-b trackpad_hold_to_open
-b trackpad_multi_tap
-b trackpad_haptics
-b trackpad_trail
-b trackpad_magnifier
+b trackpad_hold_to_open on
+b trackpad_multi_tap on
+b trackpad_haptics on
+b trackpad_trail on
+b trackpad_magnifier on
 i trackpad_pointer_speed
-b trackpad_pointer_accel
+b trackpad_pointer_accel on
 i trackpad_scroll_speed
-b trackpad_natural_scroll
-b vocab_nudges
-b vocab_nudge_self
-c vocab_nudge_scope
-c vocab_nudge_level
-c vocab_cooldown
-c vocab_chip_tap
-c vocab_related_tap
-c vocab_scheduler
+b trackpad_natural_scroll on
+b vocab_nudges on
+b vocab_nudge_self on
+c vocab_nudge_scope ALL,LEARNT_ONLY
+c vocab_nudge_level HIGH,LOW
+c vocab_cooldown EVERY_TIME,ONCE_PER_DAY
+c vocab_chip_tap REPLACE
+c vocab_related_tap INSERT,DICTIONARY_LOOKUP
+c vocab_scheduler SM2
 i vocab_daily_goal
-b vocab_wotd_card
-b vocab_wotd_chip
-c vocab_word_interval
+b vocab_wotd_card on
+b vocab_wotd_chip on
+c vocab_word_interval HOURLY,EVERY_12_HOURS,EVERY_3_HOURS,EVERY_6_HOURS
 i vocab_chip_times
-c vocab_audio_source
-c vocab_accent
+c vocab_audio_source TTS,WIKTIONARY
+c vocab_accent UK
 f vocab_tts_rate
 f vocab_tts_pitch
 s vocab_card_fields
 s vocab_translation_langs
-c notes_sort
+c notes_sort CREATED,TITLE
 i notes_preview_lines
-b notes_render_markdown
-c notes_panel_start
-c notes_panel_layout
-b notes_save_selection_appends
+b notes_render_markdown on
+c notes_panel_start LAST_NOTE
+c notes_panel_layout TIMELINE
+b notes_save_selection_appends off
 i notes_trash_days
-b notes_keep_toolbar
-b notes_tap_inserts
-c notes_editor
-b notes_open_in_editor
-b notes_fold_headings
-c notes_sticky_headings
-c notes_bar_order
-b notes_assist
-b notes_assist_headings
-b notes_assist_summaries
+b notes_keep_toolbar off
+b notes_tap_inserts off
+c notes_editor MARKDOWN
+b notes_open_in_editor off
+b notes_fold_headings on
+c notes_sticky_headings ALL,LISTS
+c notes_bar_order PASTE,REDO,TODO,ADD,FORMAT,BOLD,BULLET,COLOR,HIGHLIGHT,ITALIC,NUMBERED,STRIKE,TAG,UNDERLINE
+b notes_assist off
+b notes_assist_headings on
+b notes_assist_summaries on
 i notes_assist_summary_words
-b notes_assist_highlights
-b notes_assist_reminders
-b notes_assist_related
-b notes_assist_decks
-b notes_assist_organise
-b notes_assist_tags
+b notes_assist_highlights on
+b notes_assist_reminders on
+b notes_assist_related on
+b notes_assist_decks on
+b notes_assist_organise on
+b notes_assist_tags on
 i double_space_window_ms
-b hide_composing_underline
+b hide_composing_underline off
 i space_cursor_step_dp
 i space_swipe_distance_dp
 i space_hold_delay_ms
-b space_cursor_magnifier
-b magnifier_follows_text
-b space_cursor_accelerate
-b space_cursor_direct
-b space_cursor_shift_selects
-b space_cursor_edge_repeat
-b space_cursor_whole_keyboard
-b space_swipe_up_touchpad
-b space_swipe_up_numpad
-c space_swipe_up
+b space_cursor_magnifier on
+b magnifier_follows_text on
+b space_cursor_accelerate off
+b space_cursor_direct off
+b space_cursor_shift_selects on
+b space_cursor_edge_repeat off
+b space_cursor_whole_keyboard off
+b space_swipe_up_touchpad off
+b space_swipe_up_numpad off
+c space_swipe_up NUMPAD,ACTION,TOUCHPAD
 c space_swipe_actions
 i space_cursor_top_speed
 i backspace_word_step_dp
-c backspace_swipe_unit
-b backspace_swipe_preview
-b backspace_swipe_selects
+c backspace_swipe_unit CHARACTER
+b backspace_swipe_preview on
+b backspace_swipe_selects off
 i backspace_char_step_dp
-b delete_hold_deletes_words
-b forward_delete_swipe
-b shift_backspace_forward_delete
-b backspace_swipe_up_clears
-b backspace_swipe_lines
-b backspace_swipe_lines_up
-b backspace_swipe_lines_down
-b web_backspace_key_events
-b delete_word_stops_at_punctuation
-b delete_word_stops_at_capitals
-b shift_recases_word_at_caret
-b shift_recases_word_around_caret
-b recase_title_first
-b shift_recases_word_before_space
-b delete_word_stops_at_digits
-b delete_word_whole_addresses
-b cursor_word_stops_at_digits
-c cursor_word_steps
-b cursor_word_stops_at_capitals
+b delete_hold_deletes_words off
+b forward_delete_swipe on
+b shift_backspace_forward_delete off
+b backspace_swipe_up_clears off
+b backspace_swipe_lines off
+b backspace_swipe_lines_up on
+b backspace_swipe_lines_down on
+b web_backspace_key_events on
+b delete_word_stops_at_punctuation on
+b delete_word_stops_at_capitals off
+b shift_recases_word_at_caret off
+b shift_recases_word_around_caret off
+b recase_title_first off
+b shift_recases_word_before_space off
+b delete_word_stops_at_digits off
+b delete_word_whole_addresses on
+b cursor_word_stops_at_digits off
+c cursor_word_steps PUNCTUATION,SPACES
+b cursor_word_stops_at_capitals off
 s punctuation_chips
 i suggestion_slot_count
-b suggestion_scrollable
-b suggestion_more_arrow
-b suggestion_emoji_takes_slot
-b suggestion_fixed_slots
+b suggestion_scrollable off
+b suggestion_more_arrow off
+b suggestion_emoji_takes_slot off
+b suggestion_fixed_slots off
 i suggestion_emoji_count
-b suggestion_tinted_slots
+b suggestion_tinted_slots off
 l suggestion_primary_color
 l suggestion_new_word_color
 i suggestion_chip_padding
-b numpad_calculator_layout
-c numpad_digit_shuffle
-b numpad_phone_layout
-b ocr_auto_select_words
-c ocr_engine
-b qr_scan_haptics
-b qr_scan_auto_insert
-b qr_scan_keep
-b qr_scan_zxing
-b qr_scan_link_previews
+b numpad_calculator_layout off
+c numpad_digit_shuffle EACH_DIGIT,EACH_OPEN
+b numpad_phone_layout on
+b ocr_auto_select_words on
+c ocr_engine ONLINE
+b qr_scan_haptics on
+b qr_scan_auto_insert off
+b qr_scan_keep off
+b qr_scan_zxing off
+b qr_scan_link_previews off
 i currency_decimals
-c currency_label
+c currency_label SYMBOL,CODE
 i currency_cache_hours
 c fiat_rate_providers
-b crypto_enabled
+b crypto_enabled on
 c crypto_rate_providers
 i crypto_cache_minutes
-b currency_auto_fetch
+b currency_auto_fetch on
 i crypto_decimals
 i grammar_debounce_ms
-b compound_units
+b compound_units on
 i toolbox_columns
-c toolbox_layout
+c toolbox_layout PILLS
 i toolbox_pill_columns
-b toolbox_pill_filled
-b toolbox_paginate
+b toolbox_pill_filled off
+b toolbox_paginate off
 i toolbox_page_size
 i toolbox_label_size
 i toolbox_cell_spacing
 c toolbox_hidden_tools
-b toolbox_search_button
-b toolbox_search_at_end
-b toolbox_converter_tabs
-b calc_paper
-b toolbox_add_cell
-b toolbox_strip_row
-c toolbox_sort
-c toolbox_search_sort
-b toolbox_back_lowers_keys
+b toolbox_search_button on
+b toolbox_search_at_end on
+b toolbox_converter_tabs off
+b calc_paper off
+b toolbox_add_cell on
+b toolbox_strip_row off
+c toolbox_sort RECENT,MOST_USED,ALPHABETICAL
+c toolbox_search_sort RECENT,MOST_USED,ALPHABETICAL
+b toolbox_back_lowers_keys off
 c toolbox_button_hold
 f suggestion_text_scale
-c suggestion_long_words
+c suggestion_long_words CUT_OFF,NARROW_ONLY,SHRINK_ONLY,SHRINK_THEN_NARROW
 f suggestion_narrowest_letters
 f suggestion_smallest_text
-b ask_before_learning
-b offer_near_miss_corrections
-b undo_correction_chip
+b ask_before_learning off
+b offer_near_miss_corrections on
+b undo_correction_chip on
 f undo_chip_obviousness
-b undo_delete_chip
-b learn_from_corrections
-b adapt_to_taps
+b undo_delete_chip off
+b learn_from_corrections on
+b adapt_to_taps on
 i mistype_tolerance
-c slip_fixes
-b suggestions_swipe_for_more
-b suggestion_pages_emoji
-b suggestion_pages_fancy
-b suggestions_swipe_up_for_more
-b suggestions_expanded_grid
-b emoji_row_above_toolbar
+c slip_fixes OFF,EAGER
+b suggestions_swipe_for_more off
+b suggestion_pages_emoji on
+b suggestion_pages_fancy off
+b suggestions_swipe_up_for_more off
+b suggestions_expanded_grid off
+b emoji_row_above_toolbar on
 s translate_target_lang
-c translate_engine
-b translate_downloaded_first
-b translate_only_downloaded
-b translate_clear_on_insert
-b translate_manual
-b translate_word_at_caret
-b translate_type_into_field
-b translate_small_panel
-b translate_two_rows_sideways
+c translate_engine AUTO,ON_DEVICE
+b translate_downloaded_first on
+b translate_only_downloaded on
+b translate_clear_on_insert off
+b translate_manual off
+b translate_word_at_caret off
+b translate_type_into_field off
+b translate_small_panel off
+b translate_two_rows_sideways off
 i translate_live_delay_ms
-b translate_hint_replaces
-b deepl_translate
-b deepl_write
-c deepl_write_style
-c grammar_dialect
+b translate_hint_replaces off
+b deepl_translate on
+b deepl_write off
+c deepl_write_style CONFIDENT,SIMPLE,ACADEMIC,BUSINESS,CASUAL,DIPLOMATIC,ENTHUSIASTIC,FRIENDLY
+c grammar_dialect AUSTRALIAN,BRITISH,CANADIAN
 t grammar_hidden_kinds
-b spell_checker_no_suggestions
-b spell_checker_all_languages
-b spell_checker_engines_first
+b spell_checker_no_suggestions off
+b spell_checker_all_languages off
+b spell_checker_engines_first off
 i spell_checker_min_word_length
-c gif_source_mode
-c gif_content_filter
+c gif_source_mode MIX
+c gif_content_filter OFF,MEDIUM,LOW
 i gif_result_limit
-b sticker_suggest
-c sticker_suggest_style
-c sticker_suggest_trigger
-b sticker_suggest_magnify
+b sticker_suggest on
+c sticker_suggest_style STRIP,CHIP
+c sticker_suggest_trigger KEEP
+b sticker_suggest_magnify on
 i sticker_suggest_delay_ms
-b sticker_suggest_steady
-b dynsticker_enabled
-b dynsticker_in_tray
-b dynsticker_match_phrase
-b dynsticker_match_inside
-b dynsticker_match_feelings
-c dynsticker_generic
+b sticker_suggest_steady off
+b dynsticker_enabled off
+b dynsticker_in_tray on
+b dynsticker_match_phrase on
+b dynsticker_match_inside on
+b dynsticker_match_feelings on
+c dynsticker_generic OFF,ALWAYS
 i dynsticker_max_words
 i dynsticker_max_in_tray
-b dynsticker_memes_in_tray
-b dynsticker_animate_in_tray
-c dynsticker_style
-c dynsticker_order
-b dynsticker_send_animated
+b dynsticker_memes_in_tray off
+b dynsticker_animate_in_tray off
+c dynsticker_style STRIP,CHIP
+c dynsticker_order FIRST,ONLY_WHEN_NOTHING_ELSE
+b dynsticker_send_animated on
 c dynsticker_font
-c dynsticker_exact
-b dynsticker_panel_typed
-b dynsticker_auto_refresh
+c dynsticker_exact ALWAYS,NEVER
+b dynsticker_panel_typed on
+b dynsticker_auto_refresh on
 i gif_per_row
 i sticker_per_row
 i media_grid_spacing
-b media_hide_header_on_scroll
-b media_remember_search
-b sticker_own_recent_first
-b gif_klipy_memes
-b gif_cities
-b search_safe
+b media_hide_header_on_scroll off
+b media_remember_search on
+b sticker_own_recent_first off
+b gif_klipy_memes on
+b gif_cities off
+b search_safe on
 i search_result_count
-b search_show_answer
-b search_open_in_browser
-c search_result_tap
-b search_tavily_advanced
-c search_tavily_depth
+b search_show_answer on
+b search_open_in_browser off
+c search_result_tap OPEN,INSERT
+b search_tavily_advanced off
+c search_tavily_depth ADVANCED,FAST,ULTRA_FAST
 s search_searx_categories
 s wiki_language
-b wiki_links_markdown
-c wiki_source
+b wiki_links_markdown off
+c wiki_source FILES,ONLINE,FILES_THEN_ONLINE
 s symbol_overrides
-b symbol_row_enabled
+b symbol_row_enabled off
 c symbol_row_sets
 c symbol_row_active_set
 s custom_symbol_sets
 c bar_order
-b emoji_full_bleed
-b media_full_bleed
-b mode_tool_order_edits
-b mode_tool_order_hint
-b modes_enabled
-c launcher_sort
-b launcher_show_labels
-b launcher_recents_enabled
-b launcher_drilldown
+b emoji_full_bleed on
+b media_full_bleed on
+b mode_tool_order_edits on
+b mode_tool_order_hint off
+b modes_enabled off
+c launcher_sort RECENT_FIRST
+b launcher_show_labels on
+b launcher_recents_enabled on
+b launcher_drilldown on
 i launcher_grid_columns
 i launcher_icon_size
-c launcher_icon_shape
-c launcher_open_mode
-b launcher_work_apps
-b launcher_open_sole_match
-c launcher_float_fallback
-b share_sheet_enabled
-b share_sheet_recents_enabled
-b media_pin_while_playing
-b smart_suggestions
-b smart_calc
-b smart_currency
-b smart_units
-b smart_tool_keywords
-b smart_chip_dates
+c launcher_icon_shape SYSTEM,ROUNDED
+c launcher_open_mode SPLIT,FLOATING
+b launcher_work_apps on
+b launcher_open_sole_match off
+c launcher_float_fallback EMULATED
+b share_sheet_enabled on
+b share_sheet_recents_enabled on
+b media_pin_while_playing on
+b smart_suggestions on
+b smart_calc on
+b smart_currency on
+b smart_units on
+b smart_tool_keywords on
+b smart_chip_dates on
 s smart_chip_date_formats
-b smart_chip_weather
-b smart_chip_lookups
-b smart_chip_intents
-b smart_chip_gifs
-b smart_chip_numbers
-b smart_chip_colours
-c smart_chip_number_grouping
-b smart_chip_contacts
-b smart_chip_apps
-b smart_chip_keep_text
-b smart_chip_repeats
-b smart_chip_note_lines
+b smart_chip_weather on
+b smart_chip_lookups on
+b smart_chip_intents on
+b smart_chip_gifs on
+b smart_chip_numbers on
+b smart_chip_colours on
+c smart_chip_number_grouping SOUTH_ASIAN,WESTERN
+b smart_chip_contacts off
+b smart_chip_apps off
+b smart_chip_keep_text off
+b smart_chip_repeats on
+b smart_chip_note_lines off
 s smart_chip_note_line_marks
-c smart_chip_note_line_join
-b smart_chip_search_triggers
+c smart_chip_note_line_join AS_IN_NOTE,SAME_LINE
+b smart_chip_search_triggers on
 i smart_chip_repeat_after
-b selection_macros_enabled
-c selection_macros_placement
-b selection_macros_detect
-b selection_macros_every_selection
-b selection_macros_show_count
+b selection_macros_enabled off
+c selection_macros_placement STRIP
+b selection_macros_detect on
+b selection_macros_every_selection off
+b selection_macros_show_count off
 s selection_macros_script_latin
-b selection_macros_without_selection
-b selection_macros_system_menu
+b selection_macros_without_selection off
+b selection_macros_system_menu on
 t selection_macros_system_menu_off
-b selection_macros_system_menu_translate
+b selection_macros_system_menu_translate off
 t selection_macros_icon_only
 t selection_macros_on
 c selection_macros_order
-b selection_macros_sort_zones
+b selection_macros_sort_zones off
 f selection_macros_icon_size
 f selection_macros_text_size
-b selection_macros_ai_icon_only
+b selection_macros_ai_icon_only off
 s tool_keywords
 s tool_keyword_case
-b calc_degrees
-b calc_phone_layout
+b calc_degrees on
+b calc_phone_layout off
 i calc_precision
 s currency_from
 s currency_to
 i pw_length
-b pw_uppercase
-b pw_digits
-b pw_symbols
-b pw_exclude_ambiguous
-b pw_passphrase_mode
+b pw_uppercase on
+b pw_digits on
+b pw_symbols on
+b pw_exclude_ambiguous off
+b pw_passphrase_mode off
 i pp_word_count
 s pp_separator
-b pp_capitalize
-b pp_include_digit
-b pin_mode
+b pp_capitalize off
+b pp_include_digit off
+b pin_mode off
 i pin_length
-b pin_avoid_weak
+b pin_avoid_weak on
 i text_repeat_count
-c text_repeat_mode
-c text_repeat_separator
+c text_repeat_mode STRETCH
+c text_repeat_separator NONE,CUSTOM,COMMA,NEWLINE
 s text_repeat_custom_separator
-b text_repeat_numbered
-b text_repeat_alternate_case
-c text_repeat_chip_insert
+b text_repeat_numbered off
+b text_repeat_alternate_case off
+c text_repeat_chip_insert APPEND
 i text_repeat_max_chars
-c tt_mode
+c tt_mode WORDS,QUOTE
 i tt_duration
 i tt_word_count
-b tt_punctuation
-b tt_numbers
-b tt_glide
-b tt_suggestions
+b tt_punctuation off
+b tt_numbers off
+b tt_glide off
+b tt_suggestions off
 i spd_duration
 i spd_connections
-b spd_upload
-c spd_unit
-c spd_card_style
-c spd_card_size
-c spd_card_layout
-c spd_send_mode
-b spd_save_to_gallery
-b spd_show_ip
+b spd_upload on
+c spd_unit MBYTES
+c spd_card_style LIGHT,DARK,GRADIENT,MONO
+c spd_card_size STICKER,PORTRAIT,STORY,WIDE
+c spd_card_layout MINIMAL,COMPACT,GAUGE
+c spd_send_mode STICKER
+b spd_save_to_gallery off
+b spd_show_ip off
 i qr_size_px
 c qr_ecc
-b ai_brave_research
-b ai_fallback_next
+b ai_brave_research off
+b ai_fallback_next off
 i ai_max_tokens
 i ai_local_context_tokens
-b ai_history_enabled
+b ai_history_enabled off
 i ai_history_max
-b ai_keep_chats
-b ai_chat_enter_sends
-b ai_panel_chat
-b ai_chat_reasoning
-b ai_chat_auto_rename
-b ai_chat_follow_ups
-c ai_chat_speak
-c ai_research_depth
-b ai_research_review_plan
-b ai_download_unmetered_only
+b ai_keep_chats on
+b ai_chat_enter_sends off
+b ai_panel_chat off
+b ai_chat_reasoning on
+b ai_chat_auto_rename on
+b ai_chat_follow_ups on
+c ai_chat_speak always,off
+c ai_research_depth deep,quick
+b ai_research_review_plan off
+b ai_download_unmetered_only off
 i ai_before_cursor_chars
-b ai_strip_suggest
+b ai_strip_suggest off
 i ai_strip_suggest_chars
-b ai_strip_suggest_word_only
-b ai_strip_suggest_composing
-b ai_strip_suggest_after_word
-b ai_strip_suggest_after_words
-c ai_strip_suggest_display
-b ai_strip_suggest_chat
+b ai_strip_suggest_word_only off
+b ai_strip_suggest_composing off
+b ai_strip_suggest_after_word on
+b ai_strip_suggest_after_words off
+c ai_strip_suggest_display STRIP,BOTH
+b ai_strip_suggest_chat off
 l ai_strip_suggest_idle
 l ai_strip_suggest_composing_delay
 l ai_strip_suggest_timeout
 l ai_strip_suggest_composing_timeout
-b ai_strip_suggest_only_unsure
+b ai_strip_suggest_only_unsure off
 f ai_strip_suggest_temperature
 t ai_strip_suggest_off_languages
-b ai_diff_view
-b ai_diff_opens_first
-b ai_hold_picks_action
-b ai_strip_markdown
-b ai_selection_menu
-b ai_assistant
-b ai_assistant_voice
+b ai_diff_view on
+b ai_diff_opens_first off
+b ai_hold_picks_action on
+b ai_strip_markdown on
+b ai_selection_menu on
+b ai_assistant off
+b ai_assistant_voice off
 c ai_action_order
 c ai_actions_off
 s ai_translate_to
 i ai_reply_count
-c ai_reply_length
-c ai_reply_emoji
+c ai_reply_length LONG,SHORT
+c ai_reply_emoji ALLOW,AVOID
 i ai_reply_context_chars
 s ai_reply_language
-c ai_reply_image_mode
-b ai_reply_tidy_up
-b ai_reply_keep_history
-b ai_reply_strip_chip
-b ai_memory_enabled
-b ai_show_thinking
-b ai_panel_model_picker
-b address_bar_space_waits
-b space_waits_for_next_key
-b address_bar_dot_joins_words
+c ai_reply_image_mode OCR,IMAGE,DESCRIBE
+b ai_reply_tidy_up on
+b ai_reply_keep_history off
+b ai_reply_strip_chip off
+b ai_memory_enabled on
+b ai_show_thinking off
+b ai_panel_model_picker on
+b address_bar_space_waits off
+b space_waits_for_next_key off
+b address_bar_dot_joins_words off
 i key_popup_alternates_gap_dp
-c animation_suggestions
-c animation_opening
-c animation_key_press
+c animation_suggestions BOUNCE,SHRINK_POP,SLIDE_WAVE,WAVE,WOBBLE,ZOOM_POP
+c animation_opening FADE,SLIDE,ZOOM,SPRING
+c animation_key_press FADE,GROW,POP,RISE,SHRINK
 f animation_key_press_strength
-c animation_key_popup
-c animation_layers
-c animation_panels
+c animation_key_popup FADE,SLIDE,ZOOM,BOUNCE
+c animation_layers FADE,SLIDE,ZOOM,FLIP,SWEEP,WAVE
+c animation_panels FADE,SLIDE,ZOOM,FLIP
 f animation_speed
 f animation_suggestions_speed
 f animation_opening_speed
 f animation_key_popup_speed
 f animation_layers_speed
 f animation_panels_speed
-b next_words_by_app
+b next_words_by_app off
 i rows_app_room_percent
-b rows_app_room_when_needed
-b inline_autofill_beside_words
-b back_hides_keyboard_first
-b bengali_vowel_no_glide
-c space_cursor_motion
-b space_cursor_five_zone
-b one_language_per_swipe
-b side_pad_letters_only
-b calc_group_digits
-c calc_open_on
+b rows_app_room_when_needed off
+b inline_autofill_beside_words off
+b back_hides_keyboard_first off
+b bengali_vowel_no_glide off
+c space_cursor_motion FINGER
+b space_cursor_five_zone off
+b one_language_per_swipe off
+b side_pad_letters_only off
+b calc_group_digits off
+c calc_open_on CHART,CONSTANTS,ELEMENTS,EQUATIONS,FORMULAS,GRAPH,SCIENTIFIC
 c calc_order
-b toolbox_return
-b caps_lock_after_send
+b toolbox_return off
+b caps_lock_after_send off
 c clipboard_filter_order
-b clip_write_own_row
-b suggestion_compound_parts
-b suggestion_in_addresses
-b copy_cut_whole_field
-c clipboard_copy_tidy
-b smart_chip_date_words
-b emoji_bar_panel_button
-c gallery_tap_action
+b clip_write_own_row off
+b suggestion_compound_parts off
+b suggestion_in_addresses off
+b copy_cut_whole_field on
+c clipboard_copy_tidy OLD_ITALIC,TRIM_ENDS
+b smart_chip_date_words off
+b emoji_bar_panel_button on
+c gallery_tap_action SELECT
 i gallery_columns
-b gallery_camera_tile
-c gallery_quality
-b gallery_random_file_names
+b gallery_camera_tile on
+c gallery_quality STANDARD,SMALL,ORIGINAL
+b gallery_random_file_names on
 i gallery_max_selection
-c gallery_fallback
-c gallery_caption
-b gallery_close_after_send
-b gallery_start_expanded
-b gallery_remember_album
-b gallery_show_videos
-b gallery_date_scrubber
-b gallery_haptics
-b gallery_save_edited
-b gallery_keep_history
-c gallery_album_sort
-b gesture_hold_first_letter
-b gesture_auto_space_before
-b gesture_picker_carry_on
-b key_sound_headphone_volume_on
+c gallery_fallback ASK,CLIPBOARD
+c gallery_caption OFF
+b gallery_close_after_send on
+b gallery_start_expanded off
+b gallery_remember_album on
+b gallery_show_videos on
+b gallery_date_scrubber on
+b gallery_haptics on
+b gallery_save_edited off
+b gallery_keep_history on
+c gallery_album_sort NAME
+b gesture_hold_first_letter off
+b gesture_auto_space_before on
+b gesture_picker_carry_on off
+b key_sound_headphone_volume_on off
 f key_sound_headphone_volume
-b key_borders
+b key_borders on
 i key_repeat_letters_first
 i key_repeat_delete_speed_up
-b snippets_in_number_fields
+b snippets_in_number_fields on
 c lookup_card_style
-b lookup_selection_menu
+b lookup_selection_menu on
 c lookup_anki_mode
-b lookup_recordings
-b lookup_keep_recordings
-c media_open_on
-b space_mixed_scripts
-c smart_chip_note_line_extras
-b gif_favourites_to_offline_gifs
+b lookup_recordings on
+b lookup_keep_recordings on
+c media_open_on NOTHING,RECENT_GIFS
+b space_mixed_scripts off
+c smart_chip_note_line_extras CLIPS,ONE_WORD,PICK_LINE,SHORT_START
+b gif_favourites_to_offline_gifs off
 i gesture_one_finger_distance_dp
-c gesture_one_finger_delete
-b gesture_one_finger_on_symbols
-c password_letter_shuffle
-b clipboard_space_before_paste
+c gesture_one_finger_delete WORDS,LETTERS
+b gesture_one_finger_on_symbols off
+c password_letter_shuffle EACH_DIGIT,EACH_OPEN
+b clipboard_space_before_paste off
 i key_popup_pop_text_copies
 s smart_punctuation_question_words
-b recent_stack_plain_first
-b layout_rtl_brackets_as_written
-c semantic_mode
-b semantic_tag_stickers
+b recent_stack_plain_first off
+b layout_rtl_brackets_as_written off
+c semantic_mode TEXT,TEXT_AND_PICTURES
+b semantic_tag_stickers on
 l send_expire_seconds
 i send_downloads
-c send_after_upload
-b send_detect_links
-b send_keep_direct_link
-b send_open_after_download
-b send_keep_history
-b backspace_undoes_snippet
-b autocorrect_space_takes_top_known
-b autocorrect_spacebar_preview
-b split_gap_see_through
+c send_after_upload ASK,COPY
+b send_detect_links on
+b send_keep_direct_link off
+b send_open_after_download off
+b send_keep_history on
+b backspace_undoes_snippet on
+b autocorrect_space_takes_top_known off
+b autocorrect_spacebar_preview off
+b split_gap_see_through off
 b split_gap_over_app
-c split_cut
-c split_half_unit
+c split_cut HANDS
+c split_half_unit DP
 i split_left_dp
 i split_right_dp
-b status_icon_alarm
+b status_icon_alarm on
 i status_icon_alarm_minutes
-b status_icon_special_days
-b status_icon_clock
-b status_icon_todo
-b status_icon_chips
-b smart_chip_two_for_sums
+b status_icon_special_days on
+b status_icon_clock on
+b status_icon_todo on
+b status_icon_chips on
+b smart_chip_two_for_sums off
 t other_digits_on_symbols
-b symbols_return_on_newline
-b auto_close_before_text
-b backspace_deletes_empty_pair
-b todo_hide_done
-b todo_due_chip
-b toolbar_tools_at_end
-b gesture_two_thumb_pause_pinyin
-b gesture_two_thumb_words_only
+b symbols_return_on_newline off
+b auto_close_before_text off
+b backspace_deletes_empty_pair on
+b todo_hide_done off
+b todo_due_chip on
+b toolbar_tools_at_end off
+b gesture_two_thumb_pause_pinyin off
+b gesture_two_thumb_words_only off
 b video_gif_share_entry
-b vi_old_tone_style
-c web_comma_key
+b vi_old_tone_style off
+c web_comma_key DOT_COM,SLASH
 s auto_capitalize_part_marks
 i key_height_landscape
 i key_height_unfolded
@@ -1571,9 +1572,9 @@ f side_pad_left_scale_landscape_unfolded
 f side_pad_right_scale_landscape
 f side_pad_right_scale_unfolded
 f side_pad_right_scale_landscape_unfolded
-c keyboard_alignment_landscape
-c keyboard_alignment_unfolded
-c keyboard_alignment_landscape_unfolded
+c keyboard_alignment_landscape LEFT,RIGHT,CENTER
+c keyboard_alignment_unfolded LEFT,RIGHT,CENTER
+c keyboard_alignment_landscape_unfolded LEFT,RIGHT,CENTER
 b full_width_bars_landscape
 b full_width_bars_unfolded
 b full_width_bars_landscape_unfolded
@@ -1590,8 +1591,8 @@ i one_handed_width_portrait
 i one_handed_width_landscape
 i one_handed_height_scale_portrait
 i one_handed_height_scale_landscape
-c one_handed_side_portrait
-c one_handed_side_landscape
+c one_handed_side_portrait LEFT
+c one_handed_side_landscape LEFT
 w OFF
 w STICKER
 w ALLOW

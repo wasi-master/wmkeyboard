@@ -1,0 +1,1203 @@
+Prose	pack.snippets.[].label
+Prose	pack.snippets.[].text
+Prose	pack.snippets.[].alternates.[]
+Prose	pack.snippets.[].tags.[]
+Prose	pack.folders.[].name
+Fields	pack	snippets	folders
+Fields	pack.snippets.[]	label	text	createdAt	trigger	aliases	propagateCase	uppercaseStyle	triggerPattern	triggerWords	confirm	immediate	insideWords	folderId	alternates	children	tags	multiExpand	image	offerFrom	languages
+Fields	pack.folders.[]	name	enabled	createdAt	icon
+Choices	pack.snippets.[].uppercaseStyle	capitalize	capitalize_words	uppercase
+Choices	pack.snippets.[].multiExpand	default	chips_only	insert_first
+Word	themselves
+Word	ordinary
+Word	accepts
+Word	path
+Word	immich
+Word	kit
+Word	live
+Word	controls
+Word	been
+Word	undone
+Word	pressing
+Word	runtime
+Word	whats
+Word	tall
+Word	secondary
+Word	wiktionary
+Word	exact
+Word	snooze
+Word	call
+Word	conversion
+Word	droid
+Word	answered
+Word	providers
+Word	permissions
+Word	further
+Word	reached
+Word	styles
+Word	local
+Word	mouse
+Word	record
+Word	sources
+Word	theme's
+Word	presses
+Word	suggested
+Word	known
+Word	listening
+Word	area
+Word	llama
+Word	points
+Word	slider
+Word	cards
+Word	level
+Word	high
+Word	alt
+Word	glided
+Word	engines
+Word	least
+Word	heading
+Word	forms
+Word	rings
+Word	big
+Word	remember
+Word	gone
+Word	reaches
+Word	higher
+Word	certificate
+Word	running
+Word	signed
+Word	wrote
+Word	transcription
+Word	sizes
+Word	allows
+Word	almost
+Word	landscape
+Word	mean
+Word	meaning
+Word	candidates
+Word	reduce
+Word	switched
+Word	outline
+Word	load
+Word	readings
+Word	included
+Word	espanso
+Word	limit
+Word	brave
+Word	marked
+Word	instance
+Word	random
+Word	dot
+Word	slow
+Word	calculator
+Word	launcher
+Word	store
+Word	rather
+Word	better
+Word	remote
+Word	sure
+Word	command
+Word	caps
+Word	tells
+Word	user
+Word	thing
+Word	question
+Word	failed
+Word	compact
+Word	cancel
+Word	trash
+Word	happens
+Word	fits
+Word	me
+Word	tasks
+Word	hugging
+Word	columns
+Word	translations
+Word	break
+Word	carry
+Word	older
+Word	messages
+Word	along
+Word	telegram
+Word	today
+Word	fills
+Word	log
+Word	hints
+Word	checking
+Word	convert
+Word	redo
+Word	black
+Word	wallpaper
+Word	kana
+Word	moved
+Word	drawing
+Word	shizuku
+Word	pill
+Word	bold
+Word	feedback
+Word	forget
+Word	key's
+Word	taken
+Word	costs
+Word	internet
+Word	bot
+Word	tell
+Word	since
+Word	looking
+Word	candidate
+Word	circle
+Word	spacing
+Word	latin
+Word	decides
+Word	arabic
+Word	json
+Word	screenshots
+Word	control
+Word	tick
+Word	slot
+Word	fetched
+Word	near
+Word	listed
+Word	block
+Word	phonetic
+Word	current
+Word	drop
+Word	sits
+Word	gestures
+Word	public
+Word	single
+Word	converts
+Word	fancy
+Word	checks
+Word	blur
+Word	radioactive
+Word	sherpa
+Word	google's
+Word	constant
+Word	repeats
+Word	options
+Word	taps
+Word	checked
+Word	faces
+Word	newest
+Word	handed
+Word	fingerprint
+Word	radius
+Word	very
+Word	working
+Word	who
+Word	site
+Word	fewer
+Word	four
+Word	direction
+Word	turning
+Word	unlock
+Word	choice
+Word	bring
+Word	available
+Word	apart
+Word	alternates
+Word	mozc
+Word	join
+Word	soon
+Word	soft
+Word	contacts
+Word	vibrate
+Word	correct
+Word	reader
+Word	folders
+Word	upload
+Word	manager
+Word	currency
+Word	videos
+Word	requests
+Word	kaomoji
+Word	panels
+Word	gap
+Word	root
+Word	common
+Word	error
+Word	anywhere
+Word	entry
+Word	onto
+Word	rename
+Word	notifications
+Word	spell
+Word	items
+Word	templates
+Word	square
+Word	paired
+Word	low
+Word	alarms
+Word	labels
+Word	waiting
+Word	bengali
+Word	boxes
+Word	corrections
+Word	others
+Word	timer
+Word	gemini
+Word	wrong
+Word	mixes
+Word	opening
+Word	point
+Word	view
+Word	writing
+Word	filter
+Word	private
+Word	real
+Word	twice
+Word	drive
+Word	named
+Word	came
+Word	things
+Word	native
+Word	cpp
+Word	accessibility
+Word	glass
+Word	appears
+Word	minute
+Word	accent
+Word	outside
+Word	past
+Word	extra
+Word	steps
+Word	passwords
+Word	shade
+Word	values
+Word	double
+Word	finished
+Word	gboard
+Word	normal
+Word	ring
+Word	https
+Word	blank
+Word	kind
+Word	yours
+Word	libraries
+Word	video
+Word	saves
+Word	item
+Word	document
+Word	exactly
+Word	mobile
+Word	vibration
+Word	pairs
+Word	newer
+Word	category
+Word	removes
+Word	fixed
+Word	connected
+Word	template
+Word	pressed
+Word	music
+Word	enough
+Word	raise
+Word	animated
+Word	appear
+Word	sideways
+Word	sheet
+Word	addresses
+Word	tone
+Word	recognizer
+Word	switches
+Word	position
+Word	wait
+Word	whose
+Word	replaces
+Word	apply
+Word	distance
+Word	unicode
+Word	entries
+Word	missing
+Word	gesture
+Word	round
+Word	good
+Word	finish
+Word	audio
+Word	whether
+Word	zip
+Word	hour
+Word	keywords
+Word	trail
+Word	offered
+Word	separate
+Word	just
+Word	moving
+Word	screens
+Word	normally
+Word	pin
+Word	stopped
+Word	alternate
+Word	know
+Word	fill
+Word	report
+Word	modes
+Word	grammar
+Word	plays
+Word	saver
+Word	usually
+Word	searches
+Word	holding
+Word	dictionaries
+Word	locked
+Word	table
+Word	servers
+Word	picker
+Word	people
+Word	ctrl
+Word	would
+Word	picks
+Word	tabs
+Word	had
+Word	digit
+Word	scroll
+Word	sounds
+Word	pad
+Word	screenshot
+Word	services
+Word	faster
+Word	speak
+Word	keyboards
+Word	weather
+Word	battery
+Word	wide
+Word	pinyin
+Word	hand
+Word	licence
+Word	against
+Word	reply
+Word	rates
+Word	form
+Word	asked
+Word	media
+Word	covers
+Word	click
+Word	corners
+Word	assistant
+Word	well
+Word	trigger
+Word	knows
+Word	active
+Word	clock
+Word	scanner
+Word	taller
+Word	passphrase
+Word	dp
+Word	window
+Word	prompt
+Word	month
+Word	whatever
+Word	correction
+Word	motion
+Word	phones
+Word	waits
+Word	little
+Word	old
+Word	vocabulary
+Word	release
+Word	face
+Word	moment
+Word	personal
+Word	wikipedia
+Word	stroke
+Word	best
+Word	cloud
+Word	several
+Word	matches
+Word	rule
+Word	middle
+Word	across
+Word	held
+Word	repeat
+Word	storage
+Word	tag
+Word	ready
+Word	usual
+Word	shortcuts
+Word	gallery
+Word	were
+Word	slide
+Word	length
+Word	smart
+Word	app's
+Word	around
+Word	connect
+Word	can't
+Word	places
+Word	format
+Word	opened
+Word	front
+Word	minutes
+Word	spaces
+Word	event
+Word	parts
+Word	case
+Word	tags
+Word	result
+Word	privacy
+Word	thumb
+Word	even
+Word	will
+Word	colors
+Word	accept
+Word	volume
+Word	shorter
+Word	either
+Word	notification
+Word	hides
+Word	input
+Word	suggest
+Word	spelling
+Word	shared
+Word	events
+Word	fonts
+Word	fast
+Word	say
+Word	whisper
+Word	step
+Word	task
+Word	tool's
+Word	anything
+Word	must
+Word	says
+Word	dictation
+Word	auto
+Word	sentence
+Word	days
+Word	title
+Word	pass
+Word	finds
+Word	removed
+Word	rest
+Word	applies
+Word	yourself
+Word	custom
+Word	scan
+Word	fit
+Word	half
+Word	results
+Word	chips
+Word	drawn
+Word	restore
+Word	recognition
+Word	chinese
+Word	smaller
+Word	larger
+Word	closes
+Word	often
+Word	room
+Word	shape
+Word	want
+Word	lift
+Word	favourites
+Word	offer
+Word	script
+Word	alone
+Word	dark
+Word	hint
+Word	group
+Word	label
+Word	lines
+Word	update
+Word	shown
+Word	images
+Word	reset
+Word	less
+Word	fix
+Word	feature
+Word	seconds
+Word	lower
+Word	hub
+Word	export
+Word	links
+Word	edge
+Word	cut
+Word	comma
+Word	standard
+Word	count
+Word	answers
+Word	translation
+Word	something
+Word	account
+Word	written
+Word	bubble
+Word	metal
+Word	capital
+Word	token
+Word	deep
+Word	unless
+Word	replace
+Word	speech
+Word	done
+Word	handwriting
+Word	follow
+Word	com
+Word	git
+Word	alarm
+Word	backups
+Word	hidden
+Word	camera
+Word	together
+Word	icons
+Word	much
+Word	downloading
+Word	repository
+Word	sync
+Word	symbol
+Word	editor
+Word	lets
+Word	capitals
+Word	found
+Word	marks
+Word	test
+Word	email
+Word	sets
+Word	times
+Word	power
+Word	copies
+Word	online
+Word	devices
+Word	codes
+Word	looks
+Word	follows
+Word	everything
+Word	different
+Word	preview
+Word	speed
+Word	lock
+Word	ends
+Word	phrase
+Word	numbers
+Word	straight
+Word	colours
+Word	rows
+Word	source
+Word	provider
+Word	becomes
+Word	wi
+Word	japanese
+Word	shortcut
+Word	learned
+Word	punctuation
+Word	per
+Word	turned
+Word	browser
+Word	three
+Word	fi
+Word	saving
+Word	pair
+Word	draw
+Word	card
+Word	arrow
+Word	large
+Word	my
+Word	behind
+Word	style
+Word	permission
+Word	reach
+Word	plugins
+Word	few
+Word	picked
+Word	counts
+Word	date
+Word	else
+Word	let
+Word	fields
+Word	touch
+Word	photos
+Word	request
+Word	pattern
+Word	may
+Word	find
+Word	swipes
+Word	allow
+Word	rules
+Word	far
+Word	quick
+Word	later
+Word	longer
+Word	split
+Word	none
+Word	width
+Word	optional
+Word	need
+Word	inside
+Word	fs
+Word	corner
+Word	play
+Word	match
+Word	android's
+Word	bottom
+Word	autocorrect
+Word	microphone
+Word	symbols
+Word	imported
+Word	deleted
+Word	pages
+Word	side
+Word	incognito
+Word	light
+Word	changed
+Word	writes
+Word	free
+Word	digits
+Word	flick
+Word	stops
+Word	beside
+Word	mark
+Word	message
+Word	reading
+Word	keyboard's
+Word	recent
+Word	ones
+Word	those
+Word	draws
+Word	insert
+Word	phone's
+Word	clear
+Word	give
+Word	deletes
+Word	plain
+Word	location
+Word	installed
+Word	board
+Word	menu
+Word	computer
+Word	second
+Word	away
+Word	holds
+Word	layer
+Word	access
+Word	pinned
+Word	sign
+Word	selection
+Word	both
+Word	network
+Word	built
+Word	memory
+Word	names
+Word	comes
+Word	themes
+Word	actions
+Word	turns
+Word	kept
+Word	pause
+Word	hide
+Word	gives
+Word	calendar
+Word	buttons
+Word	chat
+Word	value
+Word	answer
+Word	edit
+Word	library
+Word	close
+Word	home
+Word	backspace
+Word	snippet
+Word	toolbox
+Word	selected
+Word	color
+Word	sound
+Word	grid
+Word	automatic
+Word	enter
+Word	because
+Word	install
+Word	undo
+Word	sends
+Word	leaves
+Word	tab
+Word	height
+Word	google
+Word	colour
+Word	snippets
+Word	connection
+Word	choose
+Word	layouts
+Word	makes
+Word	now
+Word	day
+Word	gets
+Word	moves
+Word	image
+Word	leave
+Word	web
+Word	build
+Word	example
+Word	floating
+Word	empty
+Word	look
+Word	translate
+Word	spacebar
+Word	drag
+Word	but
+Word	short
+Word	background
+Word	packs
+Word	come
+Word	version
+Word	clips
+Word	ask
+Word	copied
+Word	already
+Word	sent
+Word	asks
+Word	offers
+Word	history
+Word	part
+Word	action
+Word	lists
+Word	take
+Word	adds
+Word	characters
+Word	added
+Word	service
+Word	english
+Word	top
+Word	shift
+Word	save
+Word	puts
+Word	starts
+Word	order
+Word	engine
+Word	made
+Word	work
+Word	most
+Word	system
+Word	note
+Word	popup
+Word	used
+Word	many
+Word	small
+Word	check
+Word	font
+Word	notes
+Word	like
+Word	through
+Word	some
+Word	downloads
+Word	see
+Word	stickers
+Word	pictures
+Word	works
+Word	always
+Word	itself
+Word	remove
+Word	paste
+Word	did
+Word	downloaded
+Word	photo
+Word	below
+Word	glide
+Word	was
+Word	share
+Word	yet
+Word	put
+Word	models
+Word	place
+Word	backup
+Word	could
+Word	whole
+Word	down
+Word	character
+Word	make
+Word	full
+Word	run
+Word	plugin
+Word	these
+Word	write
+Word	get
+Word	folder
+Word	clip
+Word	box
+Word	between
+Word	runs
+Word	end
+Word	android
+Word	offline
+Word	stop
+Word	switch
+Word	finger
+Word	try
+Word	icon
+Word	saved
+Word	password
+Word	stay
+Word	last
+Word	start
+Word	data
+Word	takes
+Word	import
+Word	about
+Word	reads
+Word	way
+Word	bar
+Word	cursor
+Word	suggestion
+Word	without
+Word	select
+Word	voice
+Word	types
+Word	right
+Word	sticker
+Word	instead
+Word	chip
+Word	size
+Word	dictionary
+Word	picture
+Word	mode
+Word	any
+Word	link
+Word	than
+Word	suggestions
+Word	do
+Word	toolbar
+Word	changes
+Word	once
+Word	clipboard
+Word	address
+Word	pack
+Word	into
+Word	another
+Word	apps
+Word	languages
+Word	over
+Word	number
+Word	such
+Word	until
+Word	too
+Word	above
+Word	code
+Word	also
+Word	line
+Word	typed
+Word	tools
+Word	left
+Word	long
+Word	go
+Word	their
+Word	never
+Word	stays
+Word	move
+Word	uses
+Word	files
+Word	page
+Word	new
+Word	letter
+Word	two
+Word	there
+Word	send
+Word	field
+Word	copy
+Word	server
+Word	goes
+Word	theme
+Word	where
+Word	pick
+Word	have
+Word	cannot
+Word	next
+Word	needs
+Word	be
+Word	still
+Word	out
+Word	letters
+Word	if
+Word	keep
+Word	keeps
+Word	name
+Word	under
+Word	strip
+Word	delete
+Word	they
+Word	opens
+Word	which
+Word	download
+Word	then
+Word	here
+Word	before
+Word	panel
+Word	space
+Word	all
+Word	button
+Word	set
+Word	layout
+Word	typing
+Word	change
+Word	device
+Word	read
+Word	same
+Word	swipe
+Word	how
+Word	show
+Word	search
+Word	more
+Word	hold
+Word	tap
+Word	time
+Word	emoji
+Word	screen
+Word	other
+Word	list
+Word	turn
+Word	nothing
+Word	up
+Word	settings
+Word	again
+Word	shows
+Word	what
+Word	does
+Word	every
+Word	row
+Word	first
+Word	add
+Word	language
+Word	after
+Word	back
+Word	setting
+Word	file
+Word	use
+Word	has
+Word	while
+Word	tool
+Word	phone
+Word	model
+Word	default
+Word	open
+Word	them
+Word	press
+Word	at
+Word	an
+Word	own
+Word	type
+Word	each
+Word	keys
+Word	can
+Word	by
+Word	words
+Word	are
+Word	only
+Word	when
+Word	so
+Word	no
+Word	text
+Word	off
+Word	from
+Word	its
+Word	word
+Word	key
+Word	app
+Word	not
+Word	as
+Word	one
+Word	your
+Word	with
+Word	keyboard
+Word	or
+Word	for
+Word	that
+Word	of
+Word	this
+Word	you
+Word	in
+Word	is
+Word	to
+Word	on
+Word	it
+Word	and
+Word	the
+Word	Hello! How are you?
+Word	Hi, how are you doing today?
+Word	Good morning! Hope you have a great day.
+Word	Good night, sleep well.
+Word	Good afternoon, everyone.
+Word	Thank you so much for your help!
+Word	Thanks for your message. I will get back to you as soon as possible.
+Word	Thank you for contacting us. We have received your request and will reply within 24 hours.
+Word	You're welcome! Let me know if you need anything else.
+Word	I'm on my way. I'll be there in 10 minutes.
+Word	I'm running late, sorry! See you soon.
+Word	Can I call you later? I'm in a meeting right now.
+Word	I can't talk right now. What's up?
+Word	Sorry, I missed your call. Is everything okay?
+Word	Please find the attached file. Let me know if you have any questions.
+Word	Best regards,
+Word	Kind regards,
+Word	Yours sincerely,
+Word	Sincerely,
+Word	Dear Sir or Madam,
+Word	Dear customer,
+Word	To whom it may concern,
+Word	Looking forward to hearing from you.
+Word	Just following up on my last email. Have you had a chance to look at it?
+Word	I hope this email finds you well.
+Word	Would you be available for a quick call tomorrow afternoon?
+Word	Let's schedule a meeting for next week. What time works for you?
+Word	Happy birthday! Wishing you all the best on your special day.
+Word	Congratulations! I'm so happy for you.
+Word	Merry Christmas and a happy new year!
+Word	Happy new year!
+Word	Get well soon.
+Word	My address is
+Word	My phone number is
+Word	My email address is
+Word	Please call me at
+Word	Street, City, State, ZIP code, Country
+Word	name@example.com
+Word	https://www.example.com/
+Word	https://github.com/
+Word	https://www.youtube.com/watch?v=
+Word	Bank account number:
+Word	Your order has been shipped. You can track it here:
+Word	The price is final and includes delivery. Do you want to order?
+Word	Payment received, thank you!
+Word	Is this still available?
+Word	Yes, it is still available.
+Word	No problem at all.
+Word	No worries!
+Word	I don't know. Let me check and I'll tell you.
+Word	I think so, but I'm not sure.
+Word	What do you think about this?
+Word	Where are you? I'm waiting outside.
+Word	I'll let you know when I get home.
+Word	See you tomorrow at the office.
+Word	Have a nice weekend!
+Word	Take care and stay safe.
+Word	I love you so much ❤️
+Word	I miss you 😘
+Word	lol
+Word	lmao
+Word	be right back
+Word	as far as I know
+Word	by the way
+Word	in my opinion
+Word	for your information
+Word	as soon as possible
+Word	laughing out loud
+Word	talk to you later
+Word	let me know
+Word	on the other hand
+Word	to be honest
+Word	never mind
+Word	of course
+Word	I don't care
+Word	¯\_(ツ)_/¯
+Word	(╯°□°)╯︵ ┻━┻
+Word	( ͡° ͜ʖ ͡°)
+Word	→ ← ↑ ↓ • – — … © ® ™ ° ± × ÷ ≈ ≠ ≤ ≥ ∞ √ π
+Word	{date} {time} {clipboard} {cursor} {day} {weekday} {month} {year}
+Word	Today is {date} and the time is {time}.
+Word	${1:upper} ${1:lower} ${1:title} $1 $2
+Word	^hello (?<name>.+)$
+Word	^(\d+) (\w+)$
+Word	(\S+) (.+)$
+Word	- [ ] Task
+Word	- Item one
+Word	- Item two
+Word	1. First
+Word	2. Second
+Word	3. Third
+Word	**bold** _italic_ `code`
+Word	```
+Word	[link](https://)
+Word	# Heading
+Word	<div class=""></div>
+Word	for (int i = 0; i < n; i++) {
+Word	function () { return true; }
+Word	if (x == null) return;
+Word	console.log()
+Word	import java.util.*;
+Word	SELECT * FROM table WHERE id = 1;
+Word	git commit -m ""
+Word	git push origin main
+Word	You are a helpful assistant. Answer the question in a short and simple way.
+Word	Fix the grammar and spelling mistakes in the following text without changing its meaning:
+Word	Translate the following text to English:
+Word	Summarize this in a few sentences:
+Word	Rewrite this to sound more professional and polite:
+Word	The quick brown fox jumps over the lazy dog.
+Word	Out of office
+Word	Meeting notes
+Word	Phone number
+Word	Home address
+Word	Work email
+Word	Shipping address
+Word	Signature
+Word	Greeting
+Word	Thank you
+Word	Introduction
+Word	Apology
+Word	Follow up
+Word	Reminder
+Word	Reply
+Word	Address
+Word	Email
+Word	Website
+Word	Password hint
+Word	Order status
+Word	Delivery time
+Word	Working hours: Monday to Friday, 9 am to 5 pm.
+Word	We are closed today. Please come back tomorrow.
+Word	Please send me the details and I will take care of it.
+Word	Could you please send me your location?
+Word	I agree with you.
+Word	That sounds great! Let's do it.
+Word	How much does it cost?
+Word	When will it be ready?
+Word	What time does it start?
+Word	Do you need any help with that?
+Word	Everything is fine, thank you for asking.
+Word	I am writing to let you know that I will not be able to come to work today because I am not feeling well.
+Word	It was nice to meet you. I would like to stay in touch.
+Word	We would like to invite you to our wedding on Saturday.
+Word	Assalamu alaikum
+Word	Walaikum assalam
+Word	Alhamdulillah
+Word	Inshallah
+Word	In the name of Allah, the Most Gracious, the Most Merciful.
+Word	السلام عليكم ورحمة الله وبركاته
+Word	وعليكم السلام
+Word	صلى الله عليه وسلم
+Word	إن شاء الله
+Word	الحمد لله
+Word	শুভ সকাল
+Word	আসসালামু আলাইকুম
+Word	ধন্যবাদ
+Word	আপনি কেমন আছেন?
+Word	নমস্কার
+Word	नमस्ते, आप कैसे हैं?
+Word	धन्यवाद
+Word	शुभ प्रभात
+Word	Hola, ¿cómo estás?
+Word	Muchas gracias por su mensaje. Le responderé lo antes posible.
+Word	Buenos días
+Word	Feliz cumpleaños
+Word	Olá, tudo bem?
+Word	Bom dia! Como posso ajudar?
+Word	Muito obrigado pela mensagem. Vou responder assim que possível.
+Word	Feliz aniversário
+Word	Bonjour, comment allez-vous ?
+Word	Merci beaucoup pour votre message.
+Word	Bonne journée
+Word	Joyeux anniversaire
+Word	Cordialement,
+Word	Guten Morgen! Wie geht es dir?
+Word	Vielen Dank für Ihre Nachricht. Ich melde mich so schnell wie möglich.
+Word	Mit freundlichen Grüßen
+Word	Alles Gute zum Geburtstag
+Word	Ciao, come stai?
+Word	Grazie mille per il messaggio. Cordiali saluti,
+Word	Привет, как дела?
+Word	Спасибо большое! Доброе утро. До свидания.
+Word	С уважением,
+Word	Merhaba, nasılsın?
+Word	Teşekkür ederim, iyi günler.
+Word	Halo, apa kabar?
+Word	Terima kasih banyak. Selamat pagi.
+Word	Xin chào, cảm ơn bạn rất nhiều.
+Word	Dzień dobry, dziękuję bardzo. Pozdrawiam,
+Example	pack	{"snippets":[{"label":"Greet someone by name","text":"Hello, $1! Nice to meet you.","triggerPattern":"^hello (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Casual hello","text":"Hi $1, hope you're doing well!","triggerPattern":"^hi (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Thank-you letter","text":"Dear $1,\n\nThank you for your message. I appreciate your time and will get back to you shortly.\n\nBest regards,","triggerPattern":"^thanks (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Birthday wish","text":"Happy birthday, ${1:title}! Have a wonderful one.","triggerPattern":"^bday (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Running late","text":"Sorry, running a bit late. I'll be there in about $1.","triggerPattern":"^eta (.+)$","triggerWords":3,"confirm":true},{"label":"Ask to call","text":"Are you free for a quick call at $1?","triggerPattern":"^call (.+)$","triggerWords":3,"confirm":true},{"label":"Propose a meeting","text":"Would $1 at $2 work for you?","triggerPattern":"^meet (.+) (.+)$","triggerWords":4,"confirm":true},{"label":"Introduce yourself","text":"Hi $1, my name is {cursor} and I'm getting in touch about","triggerPattern":"^intro (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Reply to a no-show","text":"No problem at all, $1. Let me know when suits you better.","triggerPattern":"^np (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Congratulate","text":"Congratulations, ${1:title}! Really well deserved.","triggerPattern":"^congrats (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Follow up","text":"Hi $1, just following up on my last message. Let me know if you need anything else from me.","triggerPattern":"^followup (?<name>.+)$","triggerWords":3,"confirm":true},{"label":"Out of office","text":"Thanks for your message. I'm away until $1 and will reply when I'm back.","triggerPattern":"^ooo (.+)$","triggerWords":4,"confirm":true}]}
+Example	pack	{"snippets":[{"label":"Shout it","text":"${1:upper}","triggerPattern":"^/up (.+)$","triggerWords":4},{"label":"Quieten it","text":"${1:lower}","triggerPattern":"^/low (.+)$","triggerWords":4},{"label":"Title Case","text":"${1:title}","triggerPattern":"^/title (.+)$","triggerWords":4},{"label":"Quote it","text":"\"$1\"","triggerPattern":"^/quote (.+)$","triggerWords":4},{"label":"Bold (Markdown)","text":"**$1**","triggerPattern":"^/bold (.+)$","triggerWords":4},{"label":"Italic (Markdown)","text":"_$1_","triggerPattern":"^/ital (.+)$","triggerWords":4},{"label":"Inline code (Markdown)","text":"`$1`","triggerPattern":"^/code (.+)$","triggerWords":4},{"label":"Strikethrough (Markdown)","text":"~~$1~~","triggerPattern":"^/strike (.+)$","triggerWords":4},{"label":"Link (Markdown)","text":"[$1]($2)","triggerPattern":"^/link (.+) (\\S+)$","triggerWords":5},{"label":"Heading (Markdown)","text":"# ${1:title}","triggerPattern":"^/h1 (.+)$","triggerWords":5},{"label":"Task item (Markdown)","text":"- [ ] $1","triggerPattern":"^/todo (.+)$","triggerWords":5},{"label":"Key and value","text":"$1: $2","triggerPattern":"^/kv (\\S+) (.+)$","triggerWords":5},{"label":"GitHub repository link","text":"https://github.com/$1","triggerPattern":"^/gh (\\S+)$","triggerWords":2},{"label":"YouTube video link","text":"https://www.youtube.com/watch?v=$1","triggerPattern":"^/yt (\\S+)$","triggerWords":2},{"label":"Search the web","text":"https://duckduckgo.com/?q=$1","triggerPattern":"^/ddg (\\S+)$","triggerWords":2},{"label":"Dated note","text":"{isodate} — $1","triggerPattern":"^/note (.+)$","triggerWords":5}]}
+Example	pack	{"snippets":[{"label":"On my way!","text":"On my way!","trigger":"omw"},{"label":"On the way!","text":"On the way!","trigger":"otw"},{"label":"Be right back!","text":"Be right back!","trigger":"brb"},{"label":"No problem!","text":"No problem!","trigger":"np"},{"label":"Let me know!","text":"Let me know!","trigger":"lmk"},{"label":"By the way,","text":"By the way,","trigger":"btw"},{"label":"To be honest,","text":"To be honest,","trigger":"tbh"},{"label":"Talk to you later!","text":"Talk to you later!","trigger":"ttyl"},{"label":"In my opinion,","text":"In my opinion,","trigger":"imo"},{"label":"In my humble opinion,","text":"In my humble opinion,","trigger":"imho"},{"label":"For what it's worth,","text":"For what it's worth,","trigger":"fwiw"},{"label":"If I recall correctly,","text":"If I recall correctly,","trigger":"iirc"},{"label":"As far as I know,","text":"As far as I know,","trigger":"afaik"},{"label":"I don't know","text":"I don't know","trigger":"idk"},{"label":"I don't care","text":"I don't care","trigger":"idc"},{"label":"Never mind","text":"Never mind","trigger":"nvm"},{"label":"Shaking my head","text":"shaking my head","trigger":"smh"},{"label":"What do you mean?","text":"What do you mean?","trigger":"wdym"},{"label":"Working from home","text":"working from home","trigger":"wfh"},{"label":"To be determined","text":"to be determined","trigger":"tbd"},{"label":"Thanks in advance!","text":"Thanks in advance!","trigger":"tia"},{"label":"Thank you very much!","text":"Thank you very much!","trigger":"tyvm"},{"label":"You're welcome!","text":"You're welcome!","trigger":"yw"},{"label":"Good luck, have fun!","text":"Good luck, have fun!","trigger":"glhf"},{"label":"Good game, well played!","text":"Good game, well played!","trigger":"ggwp"},{"label":"Got to go!","text":"Got to go!","trigger":"gtg"},{"label":"How are you?","text":"How are you?","trigger":"hru"},{"label":"What about you?","text":"What about you?","trigger":"wbu"},{"label":"Don't worry!","text":"Don't worry!","trigger":"dw"},{"label":"Right now","text":"right now","trigger":"rn"},{"label":"Happy birthday!","text":"Happy birthday!","trigger":"hbd"},{"label":"Just kidding!","text":"Just kidding!","trigger":"jk"},{"label":"Too much information","text":"too much information","trigger":"tmi"},{"label":"Too long; didn't read","text":"too long; didn't read","trigger":"tldr"},{"label":"As soon as possible","text":"as soon as possible","trigger":"asap"},{"label":"Estimated time of arrival","text":"estimated time of arrival","trigger":"eta"},{"label":"For your information,","text":"For your information,","trigger":"fyi"},{"label":"Please","text":"please","trigger":"pls"},{"label":"Seriously","text":"seriously","trigger":"srsly"},{"label":"In real life","text":"in real life","trigger":"irl"}]}

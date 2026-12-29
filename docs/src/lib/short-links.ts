@@ -31,7 +31,8 @@
  *   k theme, k layout, k snippets, k settings
  *                      none: the thing itself follows the #, which a browser
  *                      never sends. ShareLink.kt has its format; this site only
- *                      hands it on.
+ *                      hands it on. The app writes these with a small letter in
+ *                      place of a code, /t /l /n /s, which is shorter still.
  *   k link             any wmkeyboard:// address without its scheme, query
  *                      included: the form every other link falls back to
  *
@@ -43,7 +44,7 @@
  * The app's half is ShortLinks.kt (app/src/main/java/.../app/). Change one,
  * change the other: ShortLinksTest checks the app against the examples here.
  */
-import { explain, SCHEME, shareLink } from './deep-links';
+import { explain, SCHEME, shareLink, type ShareKind } from './deep-links';
 
 /** The host short links are made on: the shortest one the site has. */
 export const SHORT_SITE = 'https://wmkeyboard.app';
@@ -58,6 +59,9 @@ const FIRST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const REST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 /** Five characters is over 400 million codes; anything longer is not one. */
 const MAX_LENGTH = 5;
+
+/** The paths of links that hold the thing itself: `ShareLink.Kind.path` in the app. */
+export const SHARE_PATHS: Record<string, ShareKind> = { t: 'theme', l: 'layout', n: 'snippets', s: 'settings' };
 
 /** The code for list position [n], from 0. */
 export function codeFor(n: number): string {
@@ -134,6 +138,7 @@ export function shortSegments(pathname: string): string[] | null {
 	if (/^\/o\//.test(pathname)) rest = pathname.slice(3);
 	else if (/^\/open\//i.test(pathname)) rest = pathname.slice(6);
 	else if (/^\/[A-Z]/.test(pathname)) rest = pathname.slice(1);
+	else if (/^\/[a-z]\/?$/.test(pathname) && pathname[1]! in SHARE_PATHS) return [pathname[1]!];
 	else return null;
 	const segments = rest.split('/');
 	while (segments.length && segments[segments.length - 1] === '') segments.pop();
@@ -162,6 +167,8 @@ function repoAddress(segments: string[]): string | null {
  * what follows its `#`.
  */
 export function decodeShort(segments: string[], query: string, table: CodeTable, fragment = ''): Decoded | null {
+	const shared = segments.length === 1 ? SHARE_PATHS[segments[0]!] : undefined;
+	if (shared) return { link: shareLink(shared, fragment) };
 	const position = positionOf(segments[0] ?? '');
 	if (position === null) return null;
 	if (position >= table.keys.length) return { newer: true };
@@ -275,8 +282,8 @@ export function encodeShort(link: string, table: CodeTable): string | null {
 			break;
 		}
 		case 'share': {
-			const c = code(`k ${x.what}`);
-			made = c && x.data ? `${c}#${x.data}` : null;
+			const path = Object.keys(SHARE_PATHS).find((p) => SHARE_PATHS[p] === x.what);
+			made = path && x.data ? `${path}#${x.data}` : null;
 			break;
 		}
 		case 'invalid':

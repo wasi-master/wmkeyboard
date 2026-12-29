@@ -486,8 +486,9 @@ An addon's page in the app has a **Copy link** row that copies this address.
 The official and the [community](/addons/community/) repository each have a code
 of their own, and an addon from anywhere else carries its repository's address.
 
-A code always starts with a capital letter, and capitals and small letters are
-different characters in it: `II` and `Ii` are two different links. The same
+A code always starts with a capital letter (the small `/t`, `/l`, `/n` and `/s`
+are [something else](#links-that-hold-the-thing-itself)), and capitals and small
+letters are different characters in it: `II` and `Ii` are two different links. The same
 code also works after `/o/` and after `/open/`, so `https://wmkeyboard.app/o/II`
 and `https://wmkeyboard.app/open/II` open the same setting. A screen whose
 address takes a value, such as one language or one tool, carries it after the
@@ -511,8 +512,8 @@ setting's name.
 ## Links that hold the thing itself
 
 New in 0.6.10, a theme, a layout, a set of snippets or the settings you changed
-can be a link too. There is no file and no upload: the link is a short code,
-then `#`, then the thing itself packed into letters. A browser keeps everything
+can be a link too. There is no file and no upload: the link is one letter, then
+`#`, then the thing itself packed into characters. A browser keeps everything
 after a `#` to itself, so this site never receives it, and the link works for as
 long as somebody has it.
 
@@ -528,9 +529,26 @@ a layout or snippets open the same dialog a file does. Settings open a list with
 your value and the link's side by side; see
 [Settings as a link](/privacy/backup/#settings-as-a-link).
 
-The app makes no link longer than 4,000 characters, since chat apps cut longer
-messages. A theme without pictures or a layout is well under that. A theme with
-a photo is not, and the app offers the file instead.
+A link leaves out everything the other phone can put back. Both have the app, so
+a theme only says where it differs from an untouched one, a setting is a number,
+and the names, colors and rows that themes and layouts mostly have cost next to
+nothing. That is why they are short:
+
+| What you share | Typical length after the `#` |
+|---|---|
+| A theme you changed a few things in | 25 to 80 characters |
+| A theme with most things changed | 120, more when it has many looks |
+| A layout | 80 to 240 |
+| Three short snippets | 100 |
+| Thirty changed switches | 35 to 45 |
+
+Text you wrote yourself is the part no phone can guess, so long snippets make
+long links. The app makes none longer than 4,000 characters, since chat apps cut
+longer messages. A theme with a photo doesn't fit, and the app offers the file
+instead.
+
+The letter says what the link holds: `/t` a theme, `/l` a layout, `/n` snippets
+and `/s` settings.
 
 You can also hand the app a message with such a link in it: share the message to
 **Import from a link**, or paste it on the [Add-ons screen](/addons/from-a-link/).
@@ -545,13 +563,16 @@ These links are written to be read by whatever version the other person has.
   number, so an old link never turns into something else.
 - **A newer link on an older app** opens what that version knows. Settings it
   doesn't have yet are left out, and the list says how many.
-- **An older link on a newer app** opens as it did. Themes, layouts and snippets
-  are read by the same code that reads files from old versions.
+- **An older link on a newer app** opens as it did. A theme, a layout or snippets
+  are turned back into the file you would have exported, and read by the same
+  code that reads files from old versions. What a theme leaves out is filled in
+  from the app as it was when these links began, so a default that changes later
+  doesn't change your theme.
 - **A link the app can't read at all**, because a later version packs it in a new
   way, opens the "needs a newer version" prompt. Versions before 0.6.10 open this
   site in the browser instead, and the page names the version to get.
-- **A link that lost its end** on the way says that it isn't complete. A check
-  number inside catches it, so half a theme is never imported.
+- **A link that lost its end** on the way says that it isn't complete. The first
+  two characters check the rest, so a missing or changed character is noticed.
 
 Like settings links, these are reachable from the web: the manifest declares
 a browsable `VIEW` filter for the `addons`, `repo`, and `addon` hosts, so

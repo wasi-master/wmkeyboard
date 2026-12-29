@@ -5,8 +5,11 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsBackup
 import com.wasimaster.wmkeyboard.core.settings.SettingsBackup.Entry
 import com.wasimaster.wmkeyboard.core.settings.SettingsHistory
 import com.wasimaster.wmkeyboard.core.settings.SettingsLink
+import com.wasimaster.wmkeyboard.core.share.LinkCoder
+import com.wasimaster.wmkeyboard.core.share.LinkSeal
 import java.io.File
 import java.util.zip.CRC32
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -32,10 +35,10 @@ class SettingsLinkTest {
         Entry("photo_pool_target", "int", -3),
     )
 
-    private fun read(bytes: ByteArray?, table: SettingCodes = codes) = SettingsLink.read(bytes!!, table)
+    private fun read(data: String?, table: SettingCodes = codes) = SettingsLink.read(data!!, table)
 
     private fun sample(line: String): Entry {
-        val key = line.substringAfter(' ')
+        val key = line.split(' ')[1]
         return when (line[0]) {
             'b' -> Entry(key, "boolean", key.length % 2 == 0)
             'i' -> Entry(key, "int", key.hashCode() % 5000)
@@ -57,8 +60,8 @@ class SettingsLinkTest {
 
     @Test
     fun `the extremes of a number survive`() {
-        val key = keys.first { it.startsWith("i ") }.substring(2)
-        val decimal = keys.first { it.startsWith("f ") }.substring(2)
+        val key = keys.first { it.startsWith("i ") }.split(' ')[1]
+        val decimal = keys.first { it.startsWith("f ") }.split(' ')[1]
         for (value in listOf(0, 1, -1, Int.MAX_VALUE, Int.MIN_VALUE)) {
             val entries = listOf(Entry(key, "int", value))
             assertEquals(SettingsLink.Read.Settings(entries, 0), read(SettingsLink.write(entries, codes)))
@@ -71,10 +74,22 @@ class SettingsLinkTest {
 
     @Test
     fun `thirty switches are a short link`() {
-        val thirty = keys.filter { it.startsWith("b ") }.filterIndexed { i, _ -> i % 20 == 0 }.take(30)
-            .map { Entry(it.substring(2), "boolean", true) }
-        val length = ShareLink.packSettings(thirty, codes)!!.length
-        assertTrue("$length characters", length <= 100)
+        // Turned from what they were, which is what a changed switch is.
+        val thirty = keys.filter { it.startsWith("b ") && it.split(' ').size == 3 }
+            .filterIndexed { i, _ -> i % 20 == 0 }.take(30)
+            .map { line -> line.split(' ').let { Entry(it[1], "boolean", it[2] == "off") } }
+        val length = SettingsLink.write(thirty, codes)!!.length
+        assertTrue("$length characters", length <= 45)
+    }
+
+    @Test
+    fun `a choice of the setting's own costs next to nothing, and any other still travels`() {
+        for (word in listOf("DARK", "SYSTEM", "NOT_YET_THOUGHT_OF", "DARK,LIGHT", "")) {
+            val entries = listOf(Entry("theme_mode", "string", word))
+            val data = SettingsLink.write(entries, codes)
+            assertEquals(SettingsLink.Read.Settings(entries, 0), read(data))
+            if (word == "DARK") assertTrue(data, data!!.length <= 7)
+        }
     }
 
     @Test
@@ -98,7 +113,7 @@ class SettingsLinkTest {
 
     @Test
     fun `a retired setting is stepped over`() {
-        val later = SettingCodes.parse(lines.joinToString("\n") { if (it == "b dynamic_color") "b- dynamic_color" else it })
+        val later = SettingCodes.parse(lines.joinToString("\n") { if (it.startsWith("b dynamic_color")) it.replaceFirst("b ", "b- ") else it })
         val back = read(SettingsLink.write(some, codes), later) as SettingsLink.Read.Settings
         assertEquals(1, back.skipped)
         assertEquals(some.filter { it.name != "dynamic_color" }.toSet(), back.entries.toSet())
@@ -106,16 +121,24 @@ class SettingsLinkTest {
     }
 
     @Test
-    fun `a later layout says so and a broken link is only broken`() {
+    fun `a later format says so and a broken link is only broken`() {
         val sent = SettingsLink.write(some, codes)!!
-        val body = byteArrayOf(9, 1, 2, 3)
-        val sum = CRC32().apply { update(body) }.value.toByte()
-        assertEquals(SettingsLink.Read.Newer, read(body + sum))
-        assertEquals(SettingsLink.Read.Damaged, read(sent.copyOf(sent.size - 2)))
-        assertEquals(SettingsLink.Read.Damaged, read(ByteArray(0)))
+        assertEquals(SettingsLink.Read.Newer, read("g" + sent.drop(1)))
+        for (n in 0 until sent.length) assertEquals(SettingsLink.Read.Damaged, read(sent.take(n)))
         for (i in sent.indices) {
-            val changed = sent.copyOf().also { it[i] = (it[i] + 1).toByte() }
-            assertEquals(SettingsLink.Read.Damaged, read(changed))
+            val other = if (sent[i] == 'A') 'B' else 'A'
+            assertEquals(SettingsLink.Read.Damaged, read(sent.replaceRange(i, i + 1, "$other")))
+        }
+    }
+
+    @Test
+    fun `a link that says nonsense in the right way is only damaged or odd`() {
+        val random = Random(7)
+        repeat(3_000) {
+            val body = String(CharArray(1 + random.nextInt(40)) { LinkCoder.ALPHABET[random.nextInt(64)] })
+            // Reads as something or as nothing, and never throws or runs on.
+            val back = read(LinkSeal.seal(body)) as? SettingsLink.Read.Settings ?: return@repeat
+            for (entry in back.entries) assertEquals(entry, codes.shareable(entry))
         }
     }
 
@@ -123,21 +146,21 @@ class SettingsLinkTest {
     fun `the numbers that already went out in links stay put`() {
         fun crc(list: List<String>) = CRC32().apply { update(list.joinToString("\n").toByteArray()) }.value.toString(16)
         val firstKeys = keys.take(1588).map { it.replaceFirst("- ", " ") }
-        assertEquals("a setting moved: put the lines back and add new ones at the end", "b97d40af", crc(firstKeys))
+        assertEquals("a setting moved: put the lines back and add new ones at the end", "d1a02ece", crc(firstKeys))
         val firstWords = words.take(1003).map { "w $it" }
         assertEquals("a choice moved: put the lines back and add new ones at the end", "3dc1cd2a", crc(firstWords))
     }
 
     @Test
     fun `a settings link that already went out still says the same`() {
-        assertEquals("AQQEAAAUpAM5AmE", ShareLink.packSettings(some, codes))
-        val back = ShareLink.unpackSettings("AQQEAAAUpAM5AmE", codes) as SettingsLink.Read.Settings
+        assertEquals("VNHHVNTITvUKH", SettingsLink.write(some, codes))
+        val back = read("VNHHVNTITvUKH") as SettingsLink.Read.Settings
         assertEquals(some.toSet(), back.entries.toSet())
     }
 
     @Test
     fun `nothing private has a number`() {
-        val named = keys.map { it.substringAfter(' ') }
+        val named = keys.map { it.split(' ')[1] }
         assertEquals("listed twice", named.size, named.toSet().size)
         assertEquals("listed twice", words.size, words.toSet().size)
         assertEquals(emptySet<String>(), named.toSet() intersect SettingsBackup.SECRET_KEYS)

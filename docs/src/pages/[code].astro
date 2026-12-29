@@ -9,7 +9,8 @@
  *
  * Only codes that stand alone get a page: a screen or a row whose route takes
  * no argument, the add-ons list, and the kinds that carry a theme, a layout,
- * snippets or settings after the #. A code with arguments after it
+ * snippets or settings after the #, which also have a small letter each (/t).
+ * A code with arguments after it
  * (/o/Ch/en_US) is served the /open/ page by public/_redirects, which reads it
  * from the code list in the browser. So are /o/II and /open/II, which redirect
  * here.
@@ -23,7 +24,7 @@
  */
 import OpenDoorway from '../components/OpenDoorway.astro';
 import { LINK_CODES } from '../lib/link-codes';
-import { codeFor, decodeShort } from '../lib/short-links';
+import { codeFor, decodeShort, SHARE_PATHS } from '../lib/short-links';
 import { explain } from '../lib/deep-links';
 import rows from '../data/settings-links.json';
 
@@ -70,6 +71,10 @@ export function getStaticPaths() {
 			continue;
 		}
 		pages.push({ params: { code }, props: { title, description, link: decoded.link, code } });
+	}
+	for (const [code, kind] of Object.entries(SHARE_PATHS)) {
+		const decoded = decodeShort([code], '', LINK_CODES);
+		if (decoded && 'link' in decoded) pages.push({ params: { code }, props: { ...SHARED[kind]!, link: decoded.link, code } });
 	}
 	return pages;
 }

@@ -1316,6 +1316,9 @@ private val themeJson = Json {
     encodeDefaults = true
 }
 
+/** [themeJson] without the fields left at their defaults. */
+private val changedJson by lazy { Json(themeJson) { encodeDefaults = false } }
+
 object ThemeCodec {
 
     /** Matches the settings backup's `wmsettings.json` shape. */
@@ -1373,6 +1376,9 @@ object ThemeCodec {
     }
 
     fun encode(theme: ThemeSpec): String = themeJson.encodeToString(theme)
+
+    /** [theme] with only the fields that are not at this version's defaults. */
+    fun changedTree(theme: ThemeSpec): JsonElement = changedJson.encodeToJsonElement(ThemeSpec.serializer(), theme)
 
     fun decode(json: String): ThemeSpec? {
         if (json.isBlank()) return null

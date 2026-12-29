@@ -1,35 +1,28 @@
 package com.wasimaster.wmkeyboard.core.settings
 
-import java.io.ByteArrayOutputStream
-import java.util.zip.CRC32
-import java.util.zip.Deflater
-import java.util.zip.Inflater
+import com.wasimaster.wmkeyboard.core.share.LinkCoder
+import com.wasimaster.wmkeyboard.core.share.LinkSeal
 
 /**
- * Settings small enough to be a link: only the ones that were changed, with a
- * number for each setting and for each choice in place of its name.
+ * Settings small enough to be a link: only the ones that were changed, each
+ * told by its number, and most of them by nothing else.
  *
- * Both phones have the names already, in the bundled [SettingCodes] table, so
- * a switch costs one or two bytes. Thirty changed settings come to about eighty
- * characters.
+ * Both phones have the bundled [SettingCodes] table: the names, what a switch
+ * is when nobody touched it, and the choices a list offers. So the link says
+ * which settings were changed, which a switch needs no more than, and for the
+ * rest which choice or which number. The answers go through a [LinkCoder], so
+ * neighbours cost less than strangers and a likely answer costs next to
+ * nothing. Thirty changed switches come to about forty characters.
  *
- * ```
- * version         1, or 2 when the rest up to the check byte is deflated
- * count           how many settings follow
- * count times     (steps since the last setting's number) * 4 + form, value
- * check           low byte of the CRC-32 of everything before it
- * ```
+ * In the order they are asked:
  *
- * Every number is a varint. The settings come in the order of their numbers.
- * What the form and the value are depends on the setting's type:
- *
- * | Type | Form 0 | Form 1 | Form 2 | Form 3 |
- * |---|---|---|---|---|
- * | switch | off | on | | |
- * | whole number | value | -value | | |
- * | decimal | hundredths | -hundredths | the four bytes | |
- * | text | one choice | choices between commas | as it is | choices and text in turns |
- * | set of texts | choices | | as they are | |
+ * 1. How many settings there are.
+ * 2. For each setting in the table, from the first: is this one changed? Until
+ *    all of them have been told.
+ * 3. After each yes, the value. A switch is asked whether it is the other way
+ *    round from how it comes. A choice is one of the setting's own, any choice
+ *    in the table, a list of those, or runs of choices and letters. A decimal
+ *    is hundredths, or its four bytes.
  *
  * ## Versions
  *
@@ -40,10 +33,11 @@ import java.util.zip.Inflater
  *   Those come last, so everything before them is read and the rest is
  *   counted in [Read.Settings.skipped].
  * - A choice newer than the reader drops only the setting it is in.
- * - A setting that is gone keeps its number and its type, marked retired, so
- *   it is stepped over.
- * - A change to this layout takes a new version number, and the old ones stay
- *   readable. A version this build does not know is [Read.Newer].
+ * - A setting that is gone keeps its number, its type and its choices, marked
+ *   retired, so it is stepped over.
+ * - The questions, their order and what they are guessed from never change. A
+ *   better way is another format, which [LinkSeal] has a bit for; this one
+ *   stays readable.
  */
 object SettingsLink {
 
@@ -59,195 +53,283 @@ object SettingsLink {
         data object Damaged : Read
     }
 
-    private const val PLAIN = 1
-    private const val DEFLATED = 2
-
-    /** More than every setting there is, and far less than a phone would mind. */
-    private const val MAX_BYTES = 256 * 1024
-
-    private const val FORMS = 4
-    private const val ONE = 0
-    private const val COMMAS = 1
-    private const val RAW = 2
-    private const val MIXED = 3
-
-    private const val HUNDREDTHS = 100f
-
     /**
-     * [entries] as bytes. The ones [codes] will not let travel
-     * ([SettingCodes.shareable]) are left out; null when that leaves nothing.
+     * [entries] as a link's characters. The ones [codes] will not let travel
+     * ([SettingCodes.shareable]) are left out; null when that leaves nothing,
+     * or more than [most] characters.
      */
-    fun write(entries: List<SettingsBackup.Entry>, codes: SettingCodes): ByteArray? {
+    fun write(entries: List<SettingsBackup.Entry>, codes: SettingCodes, most: Int = MOST): String? {
         val numbered = entries
             .mapNotNull { entry -> codes.shareable(entry)?.let { codes.numberOf(it.name)!! to it } }
             .distinctBy { it.first }
             .sortedBy { it.first }
         if (numbered.isEmpty()) return null
-        val body = Writer()
-        body.number(numbered.size.toLong())
-        var last = -1
-        for ((number, entry) in numbered) {
-            val value = Writer()
-            val form = value.value(entry.value, codes)
-            body.number((number - last - 1).toLong() * FORMS + form)
-            body.bytes(value.toByteArray())
-            last = number
-        }
-        val plain = body.toByteArray()
-        val small = deflate(plain)
-        val out = ByteArrayOutputStream()
-        out.write(if (small.size < plain.size) DEFLATED else PLAIN)
-        out.write(if (small.size < plain.size) small else plain)
-        out.write(check(out.toByteArray()))
-        return out.toByteArray()
-    }
-
-    fun read(bytes: ByteArray, codes: SettingCodes): Read {
-        if (bytes.size < 3) return Read.Damaged
-        val version = bytes[0].toInt() and 0xFF
-        // The check byte is part of every version, so a mistyped link is not
-        // taken for one from the future.
-        val body = bytes.copyOf(bytes.size - 1)
-        if (check(body) != (bytes.last().toInt() and 0xFF)) return Read.Damaged
-        val plain = when (version) {
-            PLAIN -> body.copyOfRange(1, body.size)
-            DEFLATED -> inflate(body.copyOfRange(1, body.size)) ?: return Read.Damaged
-            0 -> return Read.Damaged
-            else -> return Read.Newer
-        }
-        return runCatching { entries(Reader(plain), codes) }.getOrDefault(Read.Damaged)
-    }
-
-    private fun entries(input: Reader, codes: SettingCodes): Read {
-        val count = input.number().toInt()
-        if (count <= 0) return Read.Damaged
-        val out = ArrayList<SettingsBackup.Entry>()
-        var number = -1L
-        for (i in 0 until count) {
-            val head = input.number()
-            number += head / FORMS + 1
-            // Past the end of this build's table: a later version's setting,
-            // of a type unknown here, and so is everything after it.
-            val code = codes.at(number) ?: break
-            val value = input.value(code.type, (head % FORMS).toInt(), codes) ?: continue
-            if (code.retired) continue
-            // The same rule on the way in as on the way out: a link somebody
-            // wrote by hand gets no further than one the app made.
-            codes.shareable(SettingsBackup.Entry(code.key, code.type.stored, value))?.let { out += it }
-        }
-        return Read.Settings(out, count - out.size)
-    }
-
-    private fun check(bytes: ByteArray): Int = (CRC32().apply { update(bytes) }.value and 0xFF).toInt()
-
-    private fun deflate(bytes: ByteArray): ByteArray {
-        val deflater = Deflater(Deflater.BEST_COMPRESSION, true)
-        try {
-            deflater.setInput(bytes)
-            deflater.finish()
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(BUFFER)
-            while (!deflater.finished()) out.write(buffer, 0, deflater.deflate(buffer))
-            return out.toByteArray()
-        } finally {
-            deflater.end()
+        val walk = Walk(codes)
+        walk.coder.write(most)
+        return try {
+            walk.settings(numbered)
+            LinkSeal.seal(walk.coder.finish())
+        } catch (_: IllegalStateException) {
+            null
         }
     }
 
-    private fun inflate(bytes: ByteArray): ByteArray? {
-        val inflater = Inflater(true)
-        try {
-            inflater.setInput(bytes)
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(BUFFER)
-            while (!inflater.finished()) {
-                val n = runCatching { inflater.inflate(buffer) }.getOrDefault(0)
-                if (n == 0 && !inflater.finished()) return null
-                out.write(buffer, 0, n)
-                if (out.size() > MAX_BYTES) return null
-            }
-            return out.toByteArray()
-        } finally {
-            inflater.end()
+    fun read(text: String, codes: SettingCodes): Read {
+        val body = when (val opened = LinkSeal.open(text)) {
+            is LinkSeal.Opened.Whole -> opened.body
+            LinkSeal.Opened.Newer -> return Read.Newer
+            LinkSeal.Opened.Damaged -> return Read.Damaged
+        }
+        val walk = Walk(codes)
+        walk.coder.read(body)
+        return try {
+            walk.settings(null)
+        } catch (_: IllegalStateException) {
+            Read.Damaged
+        } catch (_: IllegalArgumentException) {
+            Read.Damaged
+        } catch (_: ArithmeticException) {
+            // A number past what its type holds, which only a link written by hand has.
+            Read.Damaged
         }
     }
 
-    private const val BUFFER = 4096
+    /** More than any chat takes. */
+    private const val MOST = 16 * 1024
 
-    /** The runs a [MIXED] text is cut into: what could be a choice, and what is between them. */
+    /** Slots enough for one link, which is all it ever learns from. */
+    private const val SLOT_BITS = 15
+
+    /** The settings there were when this format began. Only a guess hangs on it: it stays when the table grows. */
+    private const val SPAN = 1588
+
+    private const val HUNDRED = 100
+    private const val MOST_SETTINGS = 20_000
+    private const val MOST_PARTS = 10_000
+
+    // The kinds of question.
+    private const val SET_CHANGED = 0
+    private const val SET_SWITCH = 1
+    private const val SET_FORM = 2
+    private const val SET_LENGTH = 3
+    private const val SET_DIGITS = 4
+    private const val SET_WORD = 5
+    private const val SET_LETTER = 6
+    private const val SET_CHOICE = 7
+
+    /** What a text is told as. */
+    private const val OWN_CHOICE = 0
+    private const val ANY_CHOICE = 1
+    private const val LIST = 2
+    private const val RUNS = 3
+
+    // Numbers are kept apart by what they count.
+    private const val COUNT = 1
+    private const val ITEMS = 2
+    private const val VALUE = 3
+    private const val WORD = 4
+    private const val BITS = 5
+
+    /** The runs a text is cut into: what could be a choice, and what is between them. */
     private val RUN = Regex("[A-Za-z0-9_-]+|[^A-Za-z0-9_-]+")
 
-    private class Writer {
-        private val out = ByteArrayOutputStream()
+    /**
+     * The questions, asked once for both directions: an argument is the answer
+     * when writing and ignored when reading, and the result is the answer.
+     */
+    private class Walk(private val codes: SettingCodes) {
+        val coder = LinkCoder(SLOT_BITS)
+        private val cx = coder.contexts
 
-        fun toByteArray(): ByteArray = out.toByteArray()
+        init {
+            // What any link is like, so that the first settings do not pay for
+            // it: few settings are changed, near each other, and a switch that
+            // is in a link at all was turned.
+            for (apart in LESSON) {
+                var near = 0
+                for (i in 0 until ROUNDS * apart) {
+                    val changed = i % apart == apart - 1 || (near > 0 && i % 3 == 0)
+                    changed(changed, bucket(1, apart), near, near > 0 && i % 2 == 0)
+                    near = ((near shl 1) or (if (changed) 1 else 0)) and NEAR
+                }
+            }
+            repeat(SWITCHES) { turned(true, known = true) }
+        }
 
-        fun bytes(bytes: ByteArray) = out.write(bytes, 0, bytes.size)
+        fun settings(numbered: List<Pair<Int, SettingsBackup.Entry>>?): Read {
+            val count = number(numbered?.size?.toLong() ?: 0, COUNT)
+            require(count in 1..MOST_SETTINGS) { "no settings" }
+            val out = ArrayList<SettingsBackup.Entry>()
+            var told = 0
+            var at = 0
+            var near = 0
+            var family = ""
+            while (told < count) {
+                // Past the end of this build's table: a later version's
+                // settings, of types unknown here, and so is all after them.
+                val code = codes.at(at.toLong()) ?: break
+                val start = code.key.substringBefore('_')
+                val entry = numbered?.getOrNull(told)?.takeIf { it.first == at }?.second
+                val left = (count - told).toInt()
+                val changed = changed(entry != null, bucket(left, maxOf(SPAN - at, left)), near, start == family)
+                near = ((near shl 1) or (if (changed) 1 else 0)) and NEAR
+                at++
+                if (!changed) continue
+                family = start
+                told++
+                val value = value(entry?.value, code) ?: continue
+                if (code.retired) continue
+                // The same rule on the way in as on the way out: a link somebody
+                // wrote by hand gets no further than one the app made.
+                codes.shareable(SettingsBackup.Entry(code.key, code.type.stored, value))?.let { out += it }
+            }
+            return Read.Settings(out, count.toInt() - out.size)
+        }
 
-        fun number(value: Long) {
-            require(value >= 0)
+        private fun changed(value: Boolean, rare: Int, near: Int, sameFamily: Boolean): Boolean {
+            val family = if (sameFamily) 1 else 0
+            cx[0] = hash(1, rare)
+            cx[1] = hash(2, hash(rare, near), family)
+            cx[2] = hash(3, near, family)
+            cx[3] = hash(4, hash(rare, family), Integer.bitCount(near))
+            return coder.flag(value, SET_CHANGED, 4)
+        }
+
+        /** How far apart the settings still to come are, in steps of half a doubling. */
+        private fun bucket(left: Int, places: Int): Int {
+            val apart = places * 2L / left
+            val top = Long.SIZE_BITS - 1 - java.lang.Long.numberOfLeadingZeros(apart)
+            return top * 2 + (if (top > 0) (apart shr (top - 1) and 1).toInt() else 0)
+        }
+
+        private fun turned(value: Boolean, known: Boolean): Boolean {
+            cx[0] = hash(11, if (known) 1 else 0)
+            return coder.flag(value, SET_SWITCH, 1)
+        }
+
+        /** The value, asked to its end either way; null when it names a choice [codes] does not have. */
+        private fun value(value: Any?, code: SettingCodes.Code): Any? = when (code.type) {
+            SettingCodes.Type.SWITCH -> {
+                val usual = code.usual
+                // Told as "not as it comes" where that is known.
+                if (usual == null) turned(value == true, known = false) else turned(value != usual, known = true) != usual
+            }
+            SettingCodes.Type.INT -> Math.toIntExact(signed((value as Int?)?.toLong() ?: 0))
+            SettingCodes.Type.LONG -> signed(value as Long? ?: 0)
+            SettingCodes.Type.DECIMAL -> decimal(value as Float?)
+            SettingCodes.Type.CHOICE, SettingCodes.Type.TEXT -> string(value as String?, code)
+            SettingCodes.Type.SET -> set((value as Set<*>?)?.map { it as String }?.sorted())
+        }
+
+        private fun form(value: Int, bits: Int, about: Int): Int {
+            cx[0] = hash(21, about)
+            return coder.number(value, bits, SET_FORM, 1)
+        }
+
+        private fun signed(value: Long): Long {
+            val below = form(if (value < 0) 1 else 0, 1, 1) == 1
+            // The one number with no positive twin goes as its own negative.
+            val n = number(if (value < 0) -(value + 1) else value, VALUE)
+            return if (below) -n - 1 else n
+        }
+
+        /** [value], 0 or more: how many noughts it ends in, how long the rest is, then the rest. */
+        private fun number(value: Long, about: Int): Long {
             var rest = value
-            while (rest >= 0x80) {
-                out.write((rest and 0x7F).toInt() or 0x80)
-                rest = rest ushr 7
+            var noughts = 0
+            if (about == VALUE) {
+                while (noughts < 3 && rest != 0L && rest % 10 == 0L) {
+                    rest /= 10
+                    noughts++
+                }
+                noughts = form(noughts, 2, 2)
             }
-            out.write(rest.toInt())
-        }
-
-        fun text(text: String) {
-            val bytes = text.toByteArray(Charsets.UTF_8)
-            number(bytes.size.toLong())
-            bytes(bytes)
-        }
-
-        /** Writes [value] and answers which form it took. */
-        fun value(value: Any, codes: SettingCodes): Int = when (value) {
-            is Boolean -> if (value) 1 else 0
-            is Int -> signed(value.toLong())
-            is Long -> signed(value)
-            is Float -> decimal(value)
-            is String -> string(value, codes)
-            is Set<*> -> set(value.map { it as String }.sorted(), codes)
-            else -> error("no form for ${value::class}")
-        }
-
-        private fun signed(value: Long): Int {
-            // The one number with no positive twin goes out as its own negative.
-            number(if (value < 0) -(value + 1) else value)
-            return if (value < 0) 1 else 0
-        }
-
-        private fun decimal(value: Float): Int {
-            val hundredths = Math.round(value * HUNDREDTHS)
-            if (hundredths / HUNDREDTHS == value) {
-                number(Math.abs(hundredths.toLong()))
-                return if (hundredths < 0) 1 else 0
+            val size = Long.SIZE_BITS - java.lang.Long.numberOfLeadingZeros(rest)
+            var bits = 0
+            while (true) {
+                cx[0] = hash(31, about, bits)
+                cx[1] = hash(32, bits)
+                if (!coder.flag(bits < size, SET_LENGTH, 2)) break
+                bits++
+                require(bits < Long.SIZE_BITS) { "too long a number" }
             }
-            val bits = value.toRawBits()
-            for (shift in intArrayOf(24, 16, 8, 0)) out.write(bits ushr shift)
-            return RAW
+            var out = if (bits == 0) 0L else 1L
+            for (i in bits - 2 downTo 0) {
+                cx[0] = hash(33, hash(about, bits), hash(i, if (bits - i <= 4) out.toInt() else -1))
+                out = (out shl 1) or coder.bit((rest ushr i and 1).toInt(), 1, SET_DIGITS, 1).toLong()
+            }
+            repeat(noughts) { out = Math.multiplyExact(out, 10L) }
+            return out
         }
 
-        private fun string(value: String, codes: SettingCodes): Int {
-            codes.wordNumber(value)?.let {
-                number(it.toLong())
-                return ONE
+        private fun decimal(value: Float?): Float {
+            val hundredths = value?.let { Math.round(it * HUNDRED) } ?: 0
+            val whole = value == null || hundredths / HUNDRED.toFloat() == value
+            if (form(if (whole) 0 else 1, 1, 3) == 0) return signed(hundredths.toLong()) / HUNDRED.toFloat()
+            var bits = value?.toRawBits() ?: 0
+            var out = 0
+            repeat(Int.SIZE_BYTES) {
+                cx[0] = hash(BITS, it)
+                out = (out shl 8) or coder.number(bits ushr 24, 8, SET_DIGITS, 1)
+                bits = bits shl 8
             }
-            val parts = value.split(',').map(codes::wordNumber)
-            if (parts.size > 1 && parts.all { it != null }) {
-                number(parts.size.toLong())
-                parts.forEach { number(it!!.toLong()) }
-                return COMMAS
-            }
-            val raw = Writer().apply { text(value) }.toByteArray()
-            val mixed = Writer().apply { mixed(value, codes) }.toByteArray()
-            bytes(if (mixed.size < raw.size) mixed else raw)
-            return if (mixed.size < raw.size) MIXED else RAW
+            return Float.fromBits(out).also { require(it.isFinite()) { "no such number" } }
         }
 
-        private fun mixed(value: String, codes: SettingCodes) {
+        private fun string(value: String?, code: SettingCodes.Code): String? {
+            val one = value?.let(codes::wordNumber)
+            val own = one?.let(code.choices::indexOf) ?: -1
+            val list = value?.split(',')?.map(codes::wordNumber)
+            val form = form(
+                when {
+                    own >= 0 -> OWN_CHOICE
+                    one != null -> ANY_CHOICE
+                    list != null && list.size > 1 && list.all { it != null } -> LIST
+                    else -> RUNS
+                },
+                2,
+                if (code.choices.isEmpty()) 4 else 5,
+            )
+            return when (form) {
+                OWN_CHOICE -> {
+                    val size = code.choices.size
+                    val bits = Int.SIZE_BITS - Integer.numberOfLeadingZeros(maxOf(size - 1, 0))
+                    cx[0] = hash(41, size)
+                    val i = coder.number(maxOf(own, 0), bits, SET_CHOICE, 1)
+                    require(i < size) { "no such choice" }
+                    codes.word(code.choices[i].toLong())
+                }
+                ANY_CHOICE -> codes.word(word(one ?: 0, -1).toLong())
+                LIST -> words(list?.map { it!! })?.joinToString(",")
+                else -> runs(value)
+            }
+        }
+
+        /** The number of a choice, which is often the one after the [last]: a toolbar mostly keeps its order. */
+        private fun word(value: Int, last: Int): Int {
+            if (last >= 0) {
+                cx[0] = hash(51, 0)
+                if (coder.flag(value == last + 1, SET_WORD, 1)) return last + 1
+            }
+            return Math.toIntExact(number(value.toLong(), WORD))
+        }
+
+        private fun size(value: Int?): Int =
+            number(value?.toLong() ?: 0, ITEMS).also { require(it <= MOST_PARTS) { "too many" } }.toInt()
+
+        private fun words(numbers: List<Int>?): List<String>? {
+            var last = -1
+            return all(
+                List(size(numbers?.size)) { i ->
+                    last = word(numbers?.get(i) ?: 0, last)
+                    codes.word(last.toLong())
+                },
+            )
+        }
+
+        private fun runs(value: String?): String? {
             val runs = ArrayList<Any>()
-            for (match in RUN.findAll(value)) {
+            for (match in RUN.findAll(value.orEmpty())) {
                 val word = codes.wordNumber(match.value)
                 val last = runs.lastOrNull()
                 when {
@@ -256,97 +338,49 @@ object SettingsLink {
                     else -> runs += match.value
                 }
             }
-            number(runs.size.toLong())
-            for (run in runs) {
-                if (run is Int) {
-                    number(run * 2L)
-                } else {
-                    val bytes = (run as String).toByteArray(Charsets.UTF_8)
-                    number(bytes.size * 2L + 1)
-                    bytes(bytes)
-                }
+            return all(List(size(runs.size)) { run(runs.getOrNull(it)) })?.joinToString("")
+        }
+
+        /** One choice by its number, or letters. */
+        private fun run(value: Any?): String? =
+            if (form(if (value is Int) 1 else 0, 1, 6) == 1) {
+                codes.word(word(value as Int? ?: 0, -1).toLong())
+            } else {
+                letters(value as String?)
             }
-        }
 
-        private fun set(items: List<String>, codes: SettingCodes): Int {
-            number(items.size.toLong())
-            val words = items.map(codes::wordNumber)
-            if (words.all { it != null }) {
-                words.forEach { number(it!!.toLong()) }
-                return ONE
+        private fun letters(value: String?): String {
+            val bytes = value?.encodeToByteArray() ?: ByteArray(0)
+            val out = java.io.ByteArrayOutputStream()
+            var one = 0
+            var two = 0
+            repeat(size(bytes.size)) { i ->
+                cx[0] = hash(61, one)
+                cx[1] = hash(62, one, two)
+                cx[2] = 63
+                val c = coder.number(bytes.getOrElse(i) { 0 }.toInt() and 0xFF, 8, SET_LETTER, 3)
+                out.write(c)
+                two = one
+                one = c
             }
-            items.forEach(::text)
-            return RAW
-        }
-    }
-
-    /** Throws on anything that does not add up, which [read] turns into [Read.Damaged]. */
-    private class Reader(private val bytes: ByteArray) {
-        private var at = 0
-
-        fun number(): Long {
-            var value = 0L
-            var shift = 0
-            while (true) {
-                val b = bytes[at++].toInt()
-                value = value or ((b and 0x7F).toLong() shl shift)
-                if (b and 0x80 == 0) break
-                shift += 7
-                require(shift < 63)
-            }
-            return value
+            return out.toByteArray().decodeToString()
         }
 
-        private fun size(): Int {
-            val n = number()
-            require(n <= bytes.size - at)
-            return n.toInt()
-        }
-
-        private fun text(size: Int = size()): String {
-            require(size <= bytes.size - at)
-            return String(bytes, at, size, Charsets.UTF_8).also { at += size }
-        }
-
-        /** The value, read to its end either way; null when it names a choice [codes] does not have. */
-        fun value(type: SettingCodes.Type, form: Int, codes: SettingCodes): Any? = when (type) {
-            SettingCodes.Type.SWITCH -> form == 1
-            SettingCodes.Type.INT -> Math.toIntExact(signed(form))
-            SettingCodes.Type.LONG -> signed(form)
-            SettingCodes.Type.DECIMAL -> decimal(form)
-            SettingCodes.Type.CHOICE, SettingCodes.Type.TEXT -> string(form, codes)
-            SettingCodes.Type.SET -> set(form, codes)
-        }
-
-        private fun signed(form: Int): Long {
-            val n = number()
-            return if (form == 1) -n - 1 else n
-        }
-
-        private fun decimal(form: Int): Float {
-            if (form != RAW) return (number() / HUNDREDTHS).let { if (form == 1) -it else it }
-            var bits = 0
-            repeat(4) { bits = (bits shl 8) or (bytes[at++].toInt() and 0xFF) }
-            return Float.fromBits(bits).also { require(it.isFinite()) }
-        }
-
-        private fun string(form: Int, codes: SettingCodes): String? = when (form) {
-            ONE -> codes.word(number())
-            COMMAS -> all(List(size()) { codes.word(number()) })?.joinToString(",")
-            RAW -> text()
-            else -> all(
-                List(size()) {
-                    val head = number()
-                    if (head % 2 == 0L) codes.word(head / 2) else text(Math.toIntExact(head / 2))
-                },
-            )?.joinToString("")
-        }
-
-        private fun set(form: Int, codes: SettingCodes): Set<String>? =
-            if (form == RAW) List(size()) { text() }.toSet() else all(List(size()) { codes.word(number()) })?.toSet()
+        private fun set(items: List<String>?): Set<String>? =
+            all(List(size(items?.size)) { i -> run(items?.get(i)?.let { codes.wordNumber(it) ?: it }) })?.toSet()
 
         private fun all(parts: List<String?>): List<String>? = parts.filterNotNull().takeIf { it.size == parts.size }
+
+        private fun hash(a: Int, b: Int): Int = LinkCoder.hash(a, b)
+        private fun hash(a: Int, b: Int, c: Int): Int = LinkCoder.hash(a, b, c)
     }
+
+    private val LESSON = intArrayOf(4, 8, 16, 32, 64, 128)
+    private const val ROUNDS = 12
+    private const val SWITCHES = 60
+
+    /** The last six places. */
+    private const val NEAR = 63
 }
 
 /**
@@ -374,7 +408,15 @@ class SettingCodes private constructor(private val codes: List<Code>, private va
         SET('t', "stringSet"),
     }
 
-    class Code(val key: String, val type: Type, val retired: Boolean)
+    class Code(
+        val key: String,
+        val type: Type,
+        val retired: Boolean,
+        /** What a switch is until somebody touches it, where the table knows. */
+        val usual: Boolean? = null,
+        /** The numbers of the choices this setting offers, where the table knows. */
+        val choices: List<Int> = emptyList(),
+    )
 
     private val numbers = HashMap<String, Int>(codes.size * 2).also { map ->
         codes.forEachIndexed { i, code -> if (!code.retired) map[code.key] = i }
@@ -442,15 +484,22 @@ class SettingCodes private constructor(private val codes: List<Code>, private va
         /** The table in [text]. A line this build does not understand is an error: numbers are places. */
         fun parse(text: String): SettingCodes {
             val codes = ArrayList<Code>()
-            val words = ArrayList<String>()
-            for (line in text.lineSequence()) {
-                if (line.isEmpty() || line.startsWith("#")) continue
-                val space = line.indexOf(' ')
-                val name = line.substring(space + 1)
-                if (line.startsWith("w ")) {
-                    words += name
-                } else {
-                    codes += Code(name, Type.entries.first { it.letter == line[0] }, retired = line[1] == '-')
+            val lines = text.lineSequence().filter { it.isNotEmpty() && !it.startsWith("#") }.toList()
+            val words = lines.filter { it.startsWith("w ") }.map { it.substring(2) }
+            val numbers = words.withIndex().associate { it.value to it.index }
+            for (line in lines) {
+                val parts = line.split(' ')
+                val name = parts[1]
+                if (parts[0] != "w") {
+                    val type = Type.entries.first { it.letter == line[0] }
+                    val hint = parts.getOrNull(2)
+                    codes += Code(
+                        name,
+                        type,
+                        retired = line[1] == '-',
+                        usual = hint?.takeIf { type == Type.SWITCH }?.let { it == "on" },
+                        choices = hint?.takeIf { type != Type.SWITCH }?.split(',')?.map(numbers::getValue).orEmpty(),
+                    )
                 }
             }
             return SettingCodes(codes, words)
