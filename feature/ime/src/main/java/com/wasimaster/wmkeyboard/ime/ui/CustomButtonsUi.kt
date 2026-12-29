@@ -118,6 +118,7 @@ fun customButtonSlot(button: CustomButton): String = when (button.kind) {
     CustomButtonKind.TEXT -> CUSTOM_TEXT_SLOT
     CustomButtonKind.AI -> CUSTOM_AI_SLOT
     CustomButtonKind.GENERATE -> CUSTOM_GENERATE_SLOT
+    CustomButtonKind.KEYBOARD -> CUSTOM_KEYBOARD_SLOT
 }
 
 /** A button that runs one AI action and puts its answer in place (#1890). */
@@ -125,6 +126,9 @@ const val CUSTOM_AI_SLOT = "custom.ai"
 
 /** A button that types a new password, PIN or passphrase (#1882). */
 const val CUSTOM_GENERATE_SLOT = "custom.generate"
+
+/** A button that switches to another keyboard app (#993). */
+const val CUSTOM_KEYBOARD_SLOT = "custom.keyboard"
 
 /** A plugin's tile. */
 const val CUSTOM_PLUGIN_SLOT = "custom.plugin"
@@ -180,6 +184,7 @@ internal fun customButtonSlotIcons(): Map<String, ImageVector> = buildMap {
     put(CUSTOM_TEXT_SLOT, Icons.AutoMirrored.Outlined.ShortText)
     put(CUSTOM_AI_SLOT, Icons.Outlined.AutoFixHigh)
     put(CUSTOM_GENERATE_SLOT, Icons.Outlined.Password)
+    put(CUSTOM_KEYBOARD_SLOT, Icons.Outlined.Keyboard)
     for (toggle in CustomToggle.entries) put(customToggleSlot(toggle), customToggleIcon(toggle))
     for (page in CustomPage.entries) put(customPageSlot(page), customPageIcon(page))
 }
@@ -327,6 +332,8 @@ object CustomButtonFaces {
                 ?.let { com.wasimaster.wmkeyboard.core.tools.BuiltInAiActions.labelRes(it) }
                 ?.let { context.getString(it) }
             CustomButtonKind.GENERATE -> button.generator?.let { generatorName(context, it) }
+            // Named after the keyboard when it was made; with that cleared, after its app.
+            CustomButtonKind.KEYBOARD -> FloatingAppIcons.label(context, button.target.substringBefore('/'))
         } ?: context.getString(R.string.ime_custom_button_label)
 
     /** A generator button's name (#1882): what it makes and how long, "Password (5)". */

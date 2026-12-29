@@ -2970,6 +2970,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_full_height_window_title) { Icons.Outlined.Height }
         put(R.string.custombuttons_title) { Icons.Outlined.SmartButton }
         put(R.string.custombuttons_add_screen_title) { Icons.Outlined.Window }
+        put(R.string.custombuttons_add_keyboard_title) { Icons.Outlined.Keyboard }
         put(R.string.layout_editor_plugin_row_title) { Icons.Outlined.Extension }
         put(R.string.typing_modifier_drag_title) { Icons.Outlined.OpenWith }
         put(R.string.typing_layer_drag_title) { Icons.Outlined.OpenWith }

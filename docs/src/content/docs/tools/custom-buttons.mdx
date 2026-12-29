@@ -1,6 +1,6 @@
 ---
 title: "Custom buttons"
-description: "Your own one-tap buttons for the toolbar, the toolbox and the floating button: another app's shortcut, a switch over a keyboard setting, a jump to a settings page, a text to type, an AI action, a generated password."
+description: "Your own one-tap buttons for the toolbar, the toolbox and the floating button: another app's shortcut, a switch over a keyboard setting, a jump to a settings page, a text to type, an AI action, a generated password, another keyboard."
 sidebar:
   order: 19
 ---
@@ -16,7 +16,7 @@ The same page is linked from <SettingsPath path="Appearance / Toolbar" />. You c
 
 <Shot id="tools/custom-buttons-list" alt="The Custom buttons page with four buttons made: a switch, a sign-off, a settings page and a short password." />
 
-## Eight kinds
+## Nine kinds
 
 **App shortcut** opens a shortcut another app offers. These are the actions a launcher shows when you hold an app's icon: a new incognito tab, a new note, a contact to call. The picker lists them by app, with each shortcut's own icon, and the button wears that icon on the toolbar.
 
@@ -65,6 +65,8 @@ A tap writes the same setting its row in Settings writes, so the two always agre
 **Generated password** types a new password, PIN or passphrase with options of its own, apart from the [Password generator](/tools/utilities/#generating-a-password) tool's. A password has a length (4 to 128 characters) and switches for capital letters, digits and symbols, so a site that takes five characters and no symbols can have its own button. A PIN has 4 to 12 digits, and a passphrase 2 to 12 words, a separator, capitals and a digit on the end. Symbols come from the tool's own set, and its **Exclude look-alikes** and **No easy PINs** settings apply too. Tap the button on this page and press **Change** under **What it makes** to change the options later. Nothing it makes is stored anywhere.
 
 <Shot id="tools/custom-buttons-password" alt="The options of a button that types a new password: its kind, its length and its characters." />
+
+**Another keyboard** (new after 0.6.9) switches to another keyboard app, such as a voice keyboard. The list shows the keyboards turned on in Android's settings, so turn the one you want on there first. The button takes that keyboard's name, and you can change it. What you were typing is kept before the switch. If that keyboard has since been turned off or uninstalled, the button opens Android's own list of keyboards instead. To put it on a hold, pick it under **Your buttons** in a tool's [Press and hold on the toolbar](/tools/overview/#hold-a-tool-for-a-second-action): the mic can then dictate here on a tap and open a voice keyboard on a hold.
 
 **Plugin** pins one of your [plugins](/plugins/overview/) to the toolbar. It does not make a button: a plugin is a tool of its own, with its own icon, that drags, files into folders and shows up in the toolbox search like any other. See [Plugins as tools](/tools/overview/#plugins-as-tools). Plugin buttons made before this became tools in the same place, on the toolbar or in the toolbox.
 

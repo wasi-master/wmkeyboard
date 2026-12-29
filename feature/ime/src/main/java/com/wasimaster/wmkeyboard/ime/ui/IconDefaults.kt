@@ -452,6 +452,7 @@ object IconDefaults {
         CUSTOM_TEXT_SLOT -> Icons.AutoMirrored.Outlined.ShortText
         CUSTOM_AI_SLOT -> Icons.Outlined.AutoFixHigh
         CUSTOM_GENERATE_SLOT -> Icons.Outlined.Password
+        CUSTOM_KEYBOARD_SLOT -> Icons.Outlined.Keyboard
         else -> CustomToggle.entries.firstOrNull { customToggleSlot(it) == slot }?.let(::customToggleIcon)
             ?: CustomPage.entries.firstOrNull { customPageSlot(it) == slot }?.let(::customPageIcon)
     }

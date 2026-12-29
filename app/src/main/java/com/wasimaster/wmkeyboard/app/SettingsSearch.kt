@@ -3805,6 +3805,10 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
             R.string.custombuttons_add_generate_title, R.string.custombuttons_add_generate_subtitle,
             R.string.custombuttons_title, "custom_buttons", screenParent = R.string.home_tools_title,
         ),
+        entry(
+            R.string.custombuttons_add_keyboard_title, R.string.custombuttons_add_keyboard_subtitle,
+            R.string.custombuttons_title, "custom_buttons", screenParent = R.string.home_tools_title,
+        ),
         // The ways a tool opens without a field (#970): the row on Tools, and its page.
         entry(
             R.string.app_shortcuts_title, R.string.app_shortcuts_subtitle, R.string.home_tools_title, "tools",

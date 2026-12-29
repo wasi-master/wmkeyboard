@@ -30,6 +30,10 @@
     <string name="custombuttons_add_generate_title">Generated password</string>
     <string name="custombuttons_add_generate_subtitle">Types a new password, PIN or passphrase, with a length and characters of its own</string>
     <string name="custombuttons_kind_generate">Generated password</string>
+    <!-- #993: a button that switches to another keyboard app. -->
+    <string name="custombuttons_add_keyboard_title">Another keyboard</string>
+    <string name="custombuttons_add_keyboard_subtitle">Switches to another keyboard app that is turned on, such as a voice keyboard</string>
+    <string name="custombuttons_kind_keyboard">Another keyboard</string>
     <string name="custombuttons_generate_options">What it makes</string>
     <string name="custombuttons_generate_change">Change</string>
     <string name="custombuttons_generate_password">Password</string>

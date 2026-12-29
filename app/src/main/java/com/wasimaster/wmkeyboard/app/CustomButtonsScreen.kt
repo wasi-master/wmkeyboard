@@ -88,6 +88,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixHigh
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
 import com.wasimaster.wmkeyboard.core.settings.GeneratorPreset
@@ -102,12 +103,12 @@ object CustomButtons {
     const val ROUTE = "custom_buttons"
 }
 
-private enum class CustomPick { SHORTCUT, SCREEN, SETTING, PAGE, TEXT, AI, GENERATE, PLUGIN }
+private enum class CustomPick { SHORTCUT, SCREEN, SETTING, PAGE, TEXT, AI, GENERATE, KEYBOARD, PLUGIN }
 
 /**
  * The user's own buttons (#1213, #1236): another app's shortcut, a switch
  * over one of the keyboard's settings, a jump to a settings page, a text
- * typed in one tap (#1739), or a plugin's panel. Each is a tool (#1345): on the toolbar or in the toolbox,
+ * typed in one tap (#1739), another keyboard app (#993), or a plugin's panel. Each is a tool (#1345): on the toolbar or in the toolbox,
  * dragged between the two and around them like any other, and the floating
  * button can run any of them. A press on a button renames it and pins it to
  * the toolbar or puts it in the toolbox.
@@ -269,6 +270,17 @@ internal fun CustomButtonsScreen(
                 icon = Icons.Outlined.Password,
             ) { if (!full) picking = CustomPick.GENERATE }
         }
+        // Another keyboard app, for a tap or a tool's hold (#993).
+        item {
+            NavRow(
+                title = R.string.custombuttons_add_keyboard_title,
+                subtitle = stringResource(
+                    if (full) R.string.custombuttons_full else R.string.custombuttons_add_keyboard_subtitle,
+                    MAX_CUSTOM_BUTTONS,
+                ),
+                icon = Icons.Outlined.Keyboard,
+            ) { if (!full) picking = CustomPick.KEYBOARD }
+        }
         // A plugin is a tool of its own now, not a button: picked here, it is
         // pinned to the toolbar, and counts against nothing.
         item {
@@ -352,6 +364,10 @@ internal fun CustomButtonsScreen(
             picking = null
             add(CustomButtonKind.GENERATE, preset.encode())
         }
+        CustomPick.KEYBOARD -> InputMethodPickerDialog(current = null, onDismiss = { picking = null }) { id, name ->
+            picking = null
+            add(CustomButtonKind.KEYBOARD, id, name)
+        }
         CustomPick.PLUGIN -> PluginTilePicker(
             taken = toolPlugins,
             onDismiss = { picking = null },
@@ -414,6 +430,7 @@ private fun CustomButtonRow(
             CustomButtonKind.TEXT -> R.string.custombuttons_kind_text
             CustomButtonKind.AI -> R.string.custombuttons_kind_ai
             CustomButtonKind.GENERATE -> R.string.custombuttons_kind_generate
+            CustomButtonKind.KEYBOARD -> R.string.custombuttons_kind_keyboard
         },
     )
     val place = stringResource(
@@ -461,6 +478,7 @@ private fun CustomButtonGlyph(button: CustomButton) {
             CustomButtonKind.TEXT -> Icons.AutoMirrored.Outlined.ShortText
             CustomButtonKind.AI -> Icons.Outlined.AutoFixHigh
             CustomButtonKind.GENERATE -> Icons.Outlined.Password
+            CustomButtonKind.KEYBOARD -> Icons.Outlined.Keyboard
         },
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,

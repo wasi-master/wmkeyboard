@@ -73,6 +73,14 @@ class CustomButtonsTest {
     }
 
     @Test
+    fun `a button for another keyboard keeps its id and is a live tool`() {
+        val voice = CustomButton("c9", CustomButtonKind.KEYBOARD, "com.example.voice/.VoiceService", label = "Voice keyboard")
+        assertEquals(listOf(voice), decodeCustomButtons(encodeCustomButtons(listOf(voice))))
+        assertEquals(setOf("c9"), listOf(voice).liveCustomToolIds())
+        assertEquals(emptyList<CustomButton>(), listOf(voice.copy(target = " ")).normalizedCustomButtons())
+    }
+
+    @Test
     fun `next id fills the first gap`() {
         assertEquals("c4", listOf(shortcut, numberRow, favourites).nextCustomButtonId())
         assertEquals("c1", listOf(numberRow).nextCustomButtonId())

@@ -14,8 +14,8 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * A button the user made for the toolbar, the toolbox and the floating button:
  * another app's shortcut (#1213), a switch over one of the keyboard's own
- * settings, a jump to a settings page (#1236), or a fixed text it types
- * in one tap (#1739).
+ * settings, a jump to a settings page (#1236), a fixed text it types
+ * in one tap (#1739), or a switch to another keyboard app (#993).
  *
  * Fixed tools are [ToolbarTool] values; these cannot be, since there is one
  * per shortcut the user picks, so what a button is lives in a list of its
@@ -39,7 +39,9 @@ data class CustomButton(
      * for [CustomButtonKind.TEXT], the text it types, as it was written;
      * for [CustomButtonKind.AI], an AI action's id (#1890); for
      * [CustomButtonKind.GENERATE], a [GeneratorPreset] as
-     * [GeneratorPreset.encode] writes it (#1882).
+     * [GeneratorPreset.encode] writes it (#1882); for
+     * [CustomButtonKind.KEYBOARD], another keyboard's input-method id, the
+     * `package/.ServiceClass` a switch-keyboard key carries too (#993).
      */
     val target: String,
     /** The name it shows. Blank: the catalogue's own name for a switch or a page. */
@@ -83,6 +85,9 @@ data class CustomButton(
             CustomButtonKind.TEXT -> target.isNotEmpty()
             CustomButtonKind.AI -> target.isNotBlank()
             CustomButtonKind.GENERATE -> GeneratorPreset.decode(target) != null
+            // Still there when that keyboard is turned off: a tap then opens
+            // Android's list of keyboards, as the key does.
+            CustomButtonKind.KEYBOARD -> target.isNotBlank()
         }
 
     /** What a generator button makes, or null for another kind. */
@@ -97,9 +102,11 @@ data class CustomButton(
  * the field, like a snippet without a trigger (#1739). [AI] runs one AI
  * action on the selection, else the field, and puts the answer in place the
  * way the AI panel's Replace does (#1890). [GENERATE] types a new password,
- * PIN or passphrase made to options of its own (#1882).
+ * PIN or passphrase made to options of its own (#1882). [KEYBOARD] hands the
+ * field to another keyboard app (#993), so a tool's hold can open a voice
+ * keyboard.
  */
-enum class CustomButtonKind { SHORTCUT, SETTING, PAGE, PLUGIN, TEXT, AI, GENERATE }
+enum class CustomButtonKind { SHORTCUT, SETTING, PAGE, PLUGIN, TEXT, AI, GENERATE, KEYBOARD }
 
 /**
  * What a [CustomButtonKind.GENERATE] button types (#1882): a password, a PIN

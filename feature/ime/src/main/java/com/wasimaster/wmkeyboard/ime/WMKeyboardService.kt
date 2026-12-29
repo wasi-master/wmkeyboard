@@ -37059,6 +37059,11 @@ open class WMKeyboardService : InputMethodService() {
                 vibrate()
                 serviceScope.launch { typeCustomButtonText(generateFromPreset(preset)) }
             }
+            // Another keyboard app (#993), the way a switch-keyboard key goes there.
+            com.wasimaster.wmkeyboard.core.settings.CustomButtonKind.KEYBOARD -> {
+                vibrate()
+                switchToInputMethod(button.target)
+            }
         }
     }
 
