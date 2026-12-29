@@ -560,6 +560,9 @@ internal fun ToolsSettings(
         return
     }
 
+    // Many tools on or off at once (#2031), above everything else: it is
+    // what somebody with a hundred switches in front of them came for.
+    ToolSetRow(repository, settings)
     // The user's own buttons (#1213, #1236): shortcuts, switches and pages,
     // which sit on the toolbar and in the toolbox beside the tools below.
     val customCount = settings.watch { it.toolbox.customButtons.size }

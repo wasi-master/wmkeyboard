@@ -9,6 +9,19 @@
     <!-- %1$s is the words the user typed in the search field. -->
     <string name="tools_search_empty">No tool matches \"<xliff:g id="query" example="emoji">%1$s</xliff:g>\".</string>
 
+    <!-- Row at the top of the Tools screen: switches every tool at once to one of the sets in its dialog (#2031). -->
+    <string name="tools_set_title">Choose a set of tools</string>
+    <string name="tools_set_subtitle">Switch many tools on or off at once, for example to keep only the ones for typing</string>
+    <string name="tools_set_action">Choose</string>
+    <string name="tools_set_typing_title">Typing only</string>
+    <string name="tools_set_everything_title">Every tool</string>
+    <!-- Said in the undo bar once a set is picked. -->
+    <string name="tools_set_done">Tools changed</string>
+    <plurals name="tools_set_count">
+        <item quantity="one">%d tool</item>
+        <item quantity="other">%d tools</item>
+    </plurals>
+
     <string name="tools_colored_icons_title">Colorful tool icons</string>
     <string name="tools_colored_icons_subtitle">Each tool gets its own accent color here and in the toolbox. Open a tool to change the color of that one icon.</string>
     <string name="tools_colored_icons_info">Each tool gets an accent colour of its own, here and in the toolbox, which makes a tool easier to find. Open a tool to change the colour of that one icon. With this off, every tool uses the theme\'s one colour. This setting is on by default.</string>

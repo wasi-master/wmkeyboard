@@ -20771,6 +20771,24 @@ class SettingsRepository(private val context: Context) {
                 (ToolbarTool.entries - enabled.toSet()).joinToString(",") { it.name }
         }
 
+    /**
+     * Every tool and every feature bundle at once (#2031), in one write so no
+     * reader sees the tools of one set with the bundles of another. A bundle
+     * that changes takes its master switch with it, as [setExtensionEnabled]
+     * does.
+     */
+    suspend fun setToolSet(enabled: Collection<ToolbarTool>, bundles: Set<Extension>) =
+        editPrefs { prefs ->
+            val before = prefs[EXTENSIONS_ENABLED]?.let(Extension::decode) ?: Extension.All
+            prefs[DISABLED_TOOLS] =
+                (ToolbarTool.entries - enabled.toSet()).joinToString(",") { it.name }
+            prefs[EXTENSIONS_ENABLED] = bundles.mapTo(LinkedHashSet()) { ext -> ext.name }
+            for (extension in Extension.entries) {
+                val on = extension in bundles
+                if (on != extension in before) extensionMasterSwitch(extension)?.let { prefs[it] = on }
+            }
+        }
+
     suspend fun setToolboxOrder(order: List<ToolKey>) =
         editPrefs {
             it[TOOLBOX_ORDER] = encodeToolKeys(order)
