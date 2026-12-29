@@ -4,7 +4,7 @@
          snippets, emoji, stickers) also find what a query means, in any
          language, with a model that runs on the phone. On the AI screen. -->
     <string name="semantic_group_title">Search by meaning</string>
-    <string name="semantic_group_info">With this on, the search boxes in the clipboard, notes, snippets, emoji and sticker panels also show what matches the meaning of your words, after the usual matches. "groceries" finds the note "Buy milk, eggs and bread", and "বিড়াল" finds 🐈. It works in more than 100 languages.\n\nThe model is EmbeddingGemma 2 by Google. It is downloaded once and runs on this phone. What you search and what it searches never leave the phone. While the model is in use it takes about 350 MB of memory, in a process apart from the keyboard, and it lets that memory go after a few minutes.</string>
+    <string name="semantic_group_info">With this on, the search boxes in the clipboard, notes, snippets, emoji and sticker panels also show what matches the meaning of your words, after the usual matches. \"groceries\" finds the note \"Buy milk, eggs and bread\", and \"বিড়াল\" finds 🐈. It works in more than 100 languages.\n\nThe model is EmbeddingGemma 2 by Google. It is downloaded once and runs on this phone. What you search and what it searches never leave the phone. While the model is in use it takes about 350 MB of memory, in a process apart from the keyboard, and it lets that memory go after a few minutes.</string>
     <string name="semantic_mode_title">Search by meaning</string>
     <string name="semantic_mode_subtitle">Also find things by what they mean, not only by the letters typed</string>
     <string name="semantic_mode_off">Off</string>

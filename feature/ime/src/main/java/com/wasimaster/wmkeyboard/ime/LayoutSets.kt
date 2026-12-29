@@ -7,6 +7,8 @@ import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyboardLayout
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
+import com.wasimaster.wmkeyboard.core.layout.areDigits
+import com.wasimaster.wmkeyboard.core.layout.carriesDigits
 import com.wasimaster.wmkeyboard.core.layout.forScreen
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
@@ -29,7 +31,10 @@ import com.wasimaster.wmkeyboard.core.layout.tabletGridWidth
 import com.wasimaster.wmkeyboard.core.layout.televisionGridColumns
 import com.wasimaster.wmkeyboard.core.layout.withBottomRowOf
 import com.wasimaster.wmkeyboard.core.layout.withQwertyHolds
+import com.wasimaster.wmkeyboard.core.script.LanguageDef
+import com.wasimaster.wmkeyboard.core.script.resolveNumeralDigits
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 
 /**
  * The grids the keyboard draws for [spec], repaired and compiled for a field of
@@ -56,6 +61,8 @@ fun compileLayoutSet(
     symbolsPage: SymbolsPage = SymbolsPage.STANDARD,
     /** The symbols pages show the letters' bottom row and number row; see [withLettersRowsOnSymbols]. */
     lettersRowsOnSymbols: Boolean = false,
+    /** When a digit row on the letters page stands in for the number row; see [ownDigitsRule]. */
+    ownDigits: OwnDigitsRule = OwnDigitsRule(),
 ): LayoutSet {
     val safe = spec.repair().spec
     val compiled = safe.compile(LayoutLayer.LETTERS).forScreen(landscape)
@@ -74,15 +81,19 @@ fun compileLayoutSet(
     val reflow = television && safe.tabletExpand && televisionGridColumns(letters) != null
     val expand = !reflow && form.isTablet && safe.tabletExpand
     val gridWidth = if (expand) tabletGridWidth(letters, form) else null
+    val board = if (reflow) letters.gridForTelevision() else letters
+    // Before the tablet widening, which moves backspace up to the number row
+    // when there is one: a board that goes without it keeps its backspace.
+    val digitsHere = safe.keepsNumberRowAway(board, ownDigits)
     // The vowel-sign page an Indic layout shows after a consonant, when the
     // page it names is one of the pages compiled below.
     val consonantLayer = safe.layer(LayoutLayer.LETTERS)?.afterConsonant
         ?.takeIf { it.isAnExtraGrid() && it in safe.layers }
     val set = LayoutSet(
-        letters = when {
-            reflow -> letters.gridForTelevision()
-            gridWidth != null -> letters.expandForTablet(form, numberRowShown)
-            else -> letters
+        letters = if (gridWidth != null) {
+            board.expandForTablet(form, numberRowShown && !digitsHere)
+        } else {
+            board
         },
         symbols = safe.compile(LayoutLayer.SYMBOLS, symbolsPage).forScreen(landscape),
         symbolsShifted = safe.compile(LayoutLayer.SYMBOLS_SHIFTED).forScreen(landscape),
@@ -91,10 +102,10 @@ fun compileLayoutSet(
         // layout an Fn layer that is really a second copy of the letters.
         fn = safe.layer(LayoutLayer.FN)?.let { safe.compile(LayoutLayer.FN) },
         numeric = fieldKind.numericLayer?.let(safe::compile),
-        numericAuthored = fieldKind.numericLayer?.let(safe::layer) != null,
+        numericAuthored = fieldKind.numericLayer?.let(safe::authorsLayer) == true,
         // Same "only when authored" rule as Fn: the Numpad panel draws its
         // own hardcoded pad otherwise, with the calculator-order setting.
-        number = safe.layer(LayoutLayer.NUMBER)?.let { safe.compile(LayoutLayer.NUMBER) },
+        number = if (safe.authorsLayer(LayoutLayer.NUMBER)) safe.compile(LayoutLayer.NUMBER) else null,
         // The layout's own panel grids, already through the panel repair
         // as part of `safe`. Not through the panel-layout cache: they are
         // this layout's, so they live and die with its set.
@@ -140,9 +151,69 @@ fun compileLayoutSet(
         authoredHolds = authored,
         sequenceRules = safe.compiledSequenceRules(),
         addressHolds = safe.addressHolds,
+        ownDigits = digitsHere,
     )
     return if (lettersRowsOnSymbols) set.withLettersRowsOnSymbols() else set
 }
+
+/**
+ * What the settings have to say about a layout with a digit row of its own.
+ *
+ * A value on its own, so that every cache of compiled sets can key on it: a set
+ * decided under one numeral system is another set under the next.
+ */
+data class OwnDigitsRule(
+    /** The digits the number row draws, as [resolveNumeralDigits] gives them; null for 0 to 9. */
+    val glyphs: String? = null,
+    /** The keyboard-wide number row, where the user made one, has nothing but those digits in it. */
+    val customRowIsDigits: Boolean = true,
+)
+
+/** The [OwnDigitsRule] of these settings for a layout in [language]. */
+fun KeyboardSettings.ownDigitsRule(language: LanguageDef): OwnDigitsRule {
+    val glyphs = resolveNumeralDigits(layoutBehavior.numeralSystemFor(language.id), language)
+    return OwnDigitsRule(glyphs, layoutBehavior.customNumberRow?.areDigits(glyphs) ?: true)
+}
+
+/**
+ * Whether the number row stays away from this layout, on every layer, because
+ * its [letters] open with the same ten digits: Jyutping's tones, the converted
+ * desktop keyboards. Only the same ones: a page led by Khmer numerals still
+ * wants 0 to 9 over it where the language is set to those.
+ *
+ * Not with a row somebody wrote for the slot, in the layout or for the whole
+ * keyboard, on any layer that draws one, unless that is the digits as well.
+ */
+internal fun LayoutSpec.keepsNumberRowAway(letters: KeyboardLayout, rule: OwnDigitsRule): Boolean {
+    if (!letters.carriesDigits(rule.glyphs)) return false
+    return NUMBER_ROW_LAYERS.all { layer ->
+        // Only a layout that wrote an Fn layer has one to draw a row over.
+        (layer == LayoutLayer.FN && this.layer(layer) == null) ||
+            (numberRowFor(layer)?.areDigits(rule.glyphs) ?: rule.customRowIsDigits)
+    } && (numberRowFor(LayoutLayer.SYMBOLS_SHIFTED)?.areDigits(rule.glyphs) ?: true)
+}
+
+/**
+ * The layers whose number row is the digits. The second symbols page has arrows
+ * and signs in that slot, and never the keyboard-wide row, so only a row the
+ * layout wrote for it counts.
+ */
+private val NUMBER_ROW_LAYERS = listOf(LayoutLayer.LETTERS, LayoutLayer.SYMBOLS, LayoutLayer.FN)
+
+/**
+ * QWERTY as [compileLayoutSet] sees it: it carries the symbols pages and the
+ * keypads every layout without its own falls back to.
+ */
+private val sharedGrids: LayoutSpec by lazy { BuiltInLayouts.QWERTY.repair().spec }
+
+/**
+ * Whether this repaired layout wrote [layer] itself. QWERTY defines all of the
+ * shared layers, and so does every edit or copy of it, so a grid that is still
+ * the shipped one key for key is inherited, not authored: read as authored it
+ * kept the Numpad tool's calculator order off the default layout.
+ */
+internal fun LayoutSpec.authorsLayer(layer: LayoutLayer): Boolean =
+    this.layer(layer).let { it != null && it != sharedGrids.layer(layer) }
 
 /**
  * This set with the letters' bottom row under both symbols pages, and the

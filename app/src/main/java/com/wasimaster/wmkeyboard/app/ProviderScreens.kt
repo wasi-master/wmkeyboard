@@ -72,7 +72,9 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DocumentScanner
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mic
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MusicNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CurrencyBitcoin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CurrencyExchange
@@ -92,6 +94,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.ui.text.style.TextOverflow
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Speed
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Spellcheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Translate
 import com.wasimaster.wmkeyboard.app.homeassistant.HomeProviderExtras
@@ -936,7 +939,32 @@ internal fun providerIcon(type: ProviderType?): ImageVector = when {
     ProviderTool.AI in type.serves -> Icons.Outlined.AutoAwesome
     ProviderTool.GRAMMAR in type.serves -> Icons.Outlined.Spellcheck
     ProviderTool.IMAGE_GEN in type.serves -> Icons.Outlined.AutoAwesome
+    ProviderTool.MUSIC in type.serves -> Icons.Outlined.MusicNote
+    ProviderTool.SPEED_TEST in type.serves -> Icons.Outlined.Speed
+    ProviderTool.OCR in type.serves -> Icons.Outlined.DocumentScanner
     else -> Icons.Outlined.Image
+}
+
+/** What the address field says under it: an address of the kind this provider really has. */
+@StringRes
+internal fun addressHint(type: ProviderType): Int = when {
+    type === ProviderTypes.LANGUAGETOOL -> R.string.providers_field_url_languagetool_hint
+    type.credential.url != Need.REQUIRED -> R.string.providers_field_url_optional_hint
+    type === ProviderTypes.TRANSLATE_SERVER || type === ProviderTypes.VISION_OCR -> R.string.providers_field_url_openai_hint
+    type === ProviderTypes.OLLAMA -> R.string.toolai_ai_ollama_url_hint
+    type === ProviderTypes.LM_STUDIO -> R.string.toolai_ai_lm_studio_url_hint
+    type === ProviderTypes.OPENAI_COMPATIBLE -> R.string.toolai_ai_compatible_url_hint
+    type === ProviderTypes.TRANSCRIPTION_SERVER -> R.string.voice_server_url_hint
+    type === ProviderTypes.OPENAI_COMPATIBLE_IMAGE -> R.string.providers_field_url_openai_image_hint
+    type === ProviderTypes.AUTOMATIC1111 -> R.string.providers_field_url_automatic1111_hint
+    type === ProviderTypes.COMFYUI -> R.string.providers_field_url_comfyui_hint
+    type === ProviderTypes.SEARXNG -> R.string.providers_field_url_searxng_hint
+    type === ProviderTypes.HOME_ASSISTANT -> R.string.providers_field_url_home_assistant_hint
+    type === ProviderTypes.HUE -> R.string.providers_field_url_hue_hint
+    type === ProviderTypes.OPENHAB -> R.string.providers_field_url_openhab_hint
+    type === ProviderTypes.ACRCLOUD -> R.string.providers_field_url_acrcloud_hint
+    ProviderTool.TRANSLATE in type.serves -> R.string.providers_field_url_hint
+    else -> R.string.providers_field_url_own_server_hint
 }
 
 /** A kind's tile colour: the brand's where there is one, muted where there is none. */
@@ -1230,9 +1258,7 @@ internal fun ProviderEditorSheet(
                     supporting = stringResource(
                         when {
                             spaced -> R.string.providers_field_url_has_space
-                            type === ProviderTypes.LANGUAGETOOL -> R.string.providers_field_url_languagetool_hint
-                            spec.url == Need.REQUIRED -> R.string.providers_field_url_hint
-                            else -> R.string.providers_field_url_optional_hint
+                            else -> addressHint(type)
                         },
                     ),
                     keyboardType = KeyboardType.Uri,

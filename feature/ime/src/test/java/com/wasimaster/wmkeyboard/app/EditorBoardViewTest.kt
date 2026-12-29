@@ -4,8 +4,11 @@ import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.layout.LayerSpec
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
+import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.compile
+import com.wasimaster.wmkeyboard.core.layout.withLettersSwappedFor
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.ime.EnterAction
 import org.junit.Assert.assertEquals
@@ -77,6 +80,32 @@ class EditorBoardViewTest {
                 assertEquals("$field $enter", plain, board(EditorPreviewAs(field, enter)).otherKeys())
             }
         }
+    }
+
+    @Test
+    fun `a layout with a digit row of its own shows no number row on any tab`() {
+        val letters = spec.layers.getValue(LayoutLayer.LETTERS.key)
+        val digits = "1234567890".map { Key(it.toString()) }
+        val led = LayerSpec(listOf(digits) + letters.rows)
+        val own = spec.copy(id = "own", layers = spec.layers + (LayoutLayer.LETTERS.key to led))
+        fun tab(of: LayoutLayer, layout: LayoutSpec, page: String? = null) =
+            editorBoardView(KeyboardSettings(), layout, of, layout.compile(of), EditorPreviewAs(), page)
+
+        assertTrue(tab(LayoutLayer.LETTERS, spec).numberRowShown)
+        assertTrue(tab(LayoutLayer.SYMBOLS, spec).fillRowShown)
+
+        assertFalse(tab(LayoutLayer.LETTERS, own).numberRowShown)
+        // Held back, not switched off: the editor still offers to write one.
+        assertTrue(tab(LayoutLayer.LETTERS, own).numberRowHeldBack)
+        assertFalse(tab(LayoutLayer.LETTERS, spec).numberRowHeldBack)
+        val symbols = tab(LayoutLayer.SYMBOLS, own)
+        assertFalse(symbols.numberRowShown)
+        assertFalse(symbols.fillRowShown)
+        assertEquals("1", symbols.rows.first().first().label)
+
+        // A further page is edited in the letters' place, and goes by the letters.
+        val paged = own.copy(layers = own.layers + ("page2" to letters))
+        assertFalse(tab(LayoutLayer.LETTERS, paged.withLettersSwappedFor("page2"), page = "page2").numberRowShown)
     }
 
     @Test

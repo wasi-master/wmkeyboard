@@ -16,9 +16,12 @@ import com.wasimaster.wmkeyboard.core.settings.AppLockSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.AppLockMethod
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -51,7 +54,7 @@ internal sealed interface SecretAnswer {
  * @param activity a [FragmentActivity] because that is what the library needs
  *   to host the retained fragment. `androidx.fragment` is already on this
  *   app's classpath by way of appcompat; see the note in the version catalog.
- * @param repository the source of [config]. Collected for the lifetime of the
+ * @param settings the source of [config]. Collected for the lifetime of the
  *   activity rather than read once, because the configurator writes to it and
  *   every gate has to see the change on the same frame.
  * @param endsSession whether leaving [activity] ends the settings app's session.
@@ -60,9 +63,12 @@ internal sealed interface SecretAnswer {
  */
 internal class BiometricAppLock(
     private val activity: FragmentActivity,
-    repository: SettingsRepository,
+    settings: Flow<AppLockSettings>,
     endsSession: Boolean = true,
 ) : AppLock {
+
+    constructor(activity: FragmentActivity, repository: SettingsRepository, endsSession: Boolean = true) :
+        this(activity, repository.appLock, endsSession)
 
     private val _status = MutableStateFlow(AppLockStatus.NO_HARDWARE)
     override val status: StateFlow<AppLockStatus> = _status.asStateFlow()
@@ -85,6 +91,9 @@ internal class BiometricAppLock(
      * caller is free to start another check from inside its own result.
      */
     private var pending: ((AppLockResult) -> Unit)? = null
+
+    /** A check asked for before the settings were read, waiting for them. See [showWhenRead]. */
+    private var unread: Job? = null
 
     /**
      * Set between cancelling a lost prompt and raising its replacement; see
@@ -170,7 +179,7 @@ internal class BiometricAppLock(
     init {
         refresh()
         activity.lifecycleScope.launch {
-            repository.appLock.collect {
+            settings.collect {
                 _config.value = it
                 // "Allow the screen lock instead" changes which authenticators
                 // are asked for, and so can change the answer to whether this
@@ -314,10 +323,44 @@ internal class BiometricAppLock(
         return !AppLockSession.isOpen(cfg.relock, SystemClock.elapsedRealtime())
     }
 
-    override fun unlock(target: LockTarget, onResult: (AppLockResult) -> Unit) =
-        show(target.id, onResult)
+    override fun unlock(target: LockTarget, onResult: (AppLockResult) -> Unit) {
+        if (_config.value != null) {
+            show(target.id, onResult)
+        } else {
+            // [isLocked] answers "locked" while the settings are unread, so the
+            // target may turn out to be open. Then there is nothing to ask.
+            showWhenRead {
+                if (isLocked(target)) show(target.id, onResult) else onResult(AppLockResult.SUCCESS)
+            }
+        }
+    }
 
-    override fun authenticate(onResult: (AppLockResult) -> Unit) = show(BARE, onResult)
+    override fun authenticate(onResult: (AppLockResult) -> Unit) {
+        if (_config.value != null) show(BARE, onResult) else showWhenRead { show(BARE, onResult) }
+    }
+
+    /**
+     * Runs [ask] once the settings are read off the disk.
+     *
+     * Which sheet a check raises is in those settings. Asked before them, the
+     * lock took the default method: the phone's own fingerprint or screen lock
+     * then opened a screen the user had put behind the app's own PIN, and a
+     * phone with neither was let through without a question. A gate can draw
+     * that early, since [isLocked] shuts everything until the settings are in.
+     *
+     * A second request in the meantime is dropped, like one made under an open
+     * sheet.
+     */
+    private fun showWhenRead(ask: () -> Unit) {
+        if (unread?.isActive == true) return
+        unread = activity.lifecycleScope.launch {
+            _config.first { it != null }
+            // The collector sets [_config] first and [_status] after it.
+            refresh()
+            unread = null
+            ask()
+        }
+    }
 
     private fun show(id: String, onResult: (AppLockResult) -> Unit) {
         // A sheet is already up: drop the second request rather than stacking

@@ -248,7 +248,7 @@
       before it answers.
     -->
     <string name="toolai_ai_tools_group_title">What the model can do</string>
-    <string name="toolai_ai_tools_info">The model can ask the keyboard to look something up before it answers. It only ever does so when it needs to, and you see each request in the network activity log under "AI tool use".</string>
+    <string name="toolai_ai_tools_info">The model can ask the keyboard to look something up before it answers. It only ever does so when it needs to, and you see each request in the network activity log under \"AI tool use\".</string>
     <string name="toolai_ai_tools_info_fallback">This provider has no built-in support for tools, so the keyboard explains them to the model in words instead. It works, but a small model often ignores them or gets the format wrong. A provider with real tool support is far more reliable.</string>
     <string name="toolai_ai_tool_search_title">Let the model search the web</string>
     <string name="toolai_ai_tool_search_subtitle">It writes its own search and reads the results. Searches go to whichever service the search tool uses, and count against that service\'s quota.</string>
@@ -386,7 +386,7 @@
     <string name="toolai_ai_mcp_import_subtitle">Add servers from the MCP settings of another app, for example Claude Desktop, Cursor or VS Code</string>
     <string name="toolai_ai_mcp_import_label">JSON config</string>
     <!-- "mcpServers" and "servers" are names in the file. Do not translate them. -->
-    <string name="toolai_ai_mcp_import_hint">Paste the whole text, with the "mcpServers" or "servers" part</string>
+    <string name="toolai_ai_mcp_import_hint">Paste the whole text, with the \"mcpServers\" or \"servers\" part</string>
     <!-- Button that reads the pasted text. -->
     <string name="toolai_ai_mcp_import_read_action">Read</string>
     <string name="toolai_ai_mcp_import_error">This is not a JSON config. Copy all of the text, from the first brace to the last.</string>
@@ -494,7 +494,7 @@
     <string name="toolai_ai_chat_nav_subtitle">Have a conversation with a model that you downloaded or set up</string>
     <string name="toolai_ai_chat_delete_title">Delete this chat?</string>
     <!-- %1$s is the name of the conversation. -->
-    <string name="toolai_ai_chat_delete_body">This deletes "%1$s". You cannot undo this.</string>
+    <string name="toolai_ai_chat_delete_body">This deletes \"%1$s\". You cannot undo this.</string>
     <!-- The chat list's bulk delete (#882), after picking chats with a long press. -->
     <plurals name="toolai_ai_chat_delete_many_title">
         <item quantity="one">Delete %1$d chat?</item>
@@ -602,7 +602,7 @@
     <string name="toolai_keyword_case_title">Match capitals</string>
     <string name="toolai_keyword_case_on_subtitle">The word must be typed with the same capitals</string>
     <string name="toolai_keyword_case_off_subtitle">Capitals are ignored</string>
-    <string name="toolai_keyword_case_info">Off, a trigger word matches however you type it, so "wiki", "Wiki" and "WIKI" all offer the tool. On, only the spelling above matches. Use this for a short word that is also ordinary text, such as "AI", so the chip appears for the capitals and not for the letters inside a sentence.</string>
+    <string name="toolai_keyword_case_info">Off, a trigger word matches however you type it, so \"wiki\", \"Wiki\" and \"WIKI\" all offer the tool. On, only the spelling above matches. Use this for a short word that is also ordinary text, such as \"AI\", so the chip appears for the capitals and not for the letters inside a sentence.</string>
 
     <!-- ================================================================== -->
     <!-- Shared text field rows: prompts and API keys.                      -->

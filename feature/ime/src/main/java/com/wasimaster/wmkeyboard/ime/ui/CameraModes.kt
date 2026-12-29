@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -84,7 +86,7 @@ internal fun cameraModeRailShown(state: KeyboardUiState, modes: List<CameraMode>
  */
 @Stable
 internal class CameraRailNeeds {
-    /** Screens with no camera on them, such as a photo just taken. */
+    /** Screens with no camera on them, such as a photo just taken or a download to start. */
     var hidden by mutableIntStateOf(0)
 
     /** The line over the shutter row that says what the location stamp will. */
@@ -95,7 +97,8 @@ private val LocalCameraRail = staticCompositionLocalOf<CameraRailNeeds?> { null 
 
 /**
  * Takes the rail away while this is on screen. A photo just taken and what a
- * scanner read have their own buttons down the right edge, under the rail.
+ * scanner read have their own buttons down the right edge, under the rail,
+ * and a scanner still waiting for its download has its words there.
  */
 @Composable
 internal fun HideCameraRail() {
@@ -122,6 +125,9 @@ internal fun KeepCameraRailAboveStamp() {
  * across its bottom where it's too short ([cameraRailPlace]). A tap on a panel
  * mode opens that panel in place of this one; a tap on Document starts the
  * document scanner through [onTool], the same way its own tool does.
+ *
+ * Without the camera permission every mode shows the same request for it in
+ * words across the panel, which the rail stood over, so it waits for the grant.
  */
 @Composable
 internal fun CameraModeHost(
@@ -166,9 +172,12 @@ internal fun CameraModeHost(
         .background(Color.Black.copy(alpha = 0.35f))
         .padding(RailGap)
     val needs = remember { CameraRailNeeds() }
+    val context = LocalContext.current
+    var permitted by remember { mutableStateOf(hasCameraPermission(context)) }
+    PermissionRecheck { permitted = hasCameraPermission(context) }
     Box {
         CompositionLocalProvider(LocalCameraRail provides needs) { content() }
-        if (needs.hidden == 0) {
+        if (permitted && needs.hidden == 0) {
             // As big as the panel and no bigger. The constraints of the box
             // around both are all the room there is, not the panel's height:
             // by them the rail always fitted standing up, and with the space

@@ -39,7 +39,7 @@ internal class FeatureLibraryInfo(@StringRes val description: Int, val route: St
             "kiwi" to FeatureLibraryInfo(R.string.storage_lib_kiwi, LANGUAGES),
             "webrtc" to FeatureLibraryInfo(R.string.storage_lib_webrtc, "tool/SEND_FILES"),
             "grammar" to FeatureLibraryInfo(R.string.storage_lib_grammar, GRAMMAR),
-            "divvungrammar" to FeatureLibraryInfo(R.string.storage_lib_grammar, GRAMMAR),
+            "divvungrammar" to FeatureLibraryInfo(R.string.storage_lib_divvun_grammar, GRAMMAR),
             "spell" to FeatureLibraryInfo(R.string.storage_lib_spell, GRAMMAR),
             "plugins" to FeatureLibraryInfo(R.string.storage_lib_plugins, "plugins"),
             "ocr" to FeatureLibraryInfo(R.string.storage_lib_ocr, SCANNER),

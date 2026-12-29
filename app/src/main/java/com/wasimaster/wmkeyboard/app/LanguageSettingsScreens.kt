@@ -1483,15 +1483,25 @@ internal fun LanguageDetailScreen(
     // rather than ত্ম্র. Off is for the person who wants the letter-for-letter
     // reading and cannot otherwise get it, since the map outranks every other
     // suggestion source.
+    //
+    // The examples in these texts are Bengali, so the other languages get the
+    // texts without them, and a word from their own list.
+    val bengali = langId == PhoneticSchemes.BENGALI_LANGUAGE
     if (langId in SpellingMap.LANGUAGES) {
         SettingsGroup(stringResource(R.string.languages_spelling_map_title)) {
             item(level = SettingLevel.STANDARD) {
                 ToggleSetting(
                     R.string.languages_spelling_map_row_title,
-                    stringResource(R.string.languages_spelling_map_row_subtitle),
+                    if (bengali) {
+                        stringResource(R.string.languages_spelling_map_row_subtitle)
+                    } else {
+                        phoneSpelling(langId)?.let {
+                            stringResource(R.string.languages_spelling_map_example_subtitle, SPELLING_EXAMPLE_WORD, it)
+                        }
+                    },
                     settings.watch { it.suggestionStrip.spellingMapEnabledFor(langId) },
                     info = stringResource(
-                        R.string.languages_spelling_map_info,
+                        if (bengali) R.string.languages_spelling_map_info else R.string.languages_spelling_map_other_info,
                         lang.englishName,
                     ),
                     default = SettingsDefaults.suggestionStrip.spellingMapEnabledFor(langId),
@@ -1502,10 +1512,16 @@ internal fun LanguageDetailScreen(
             item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.languages_phonetic_siblings_row_title,
-                    stringResource(R.string.languages_phonetic_siblings_row_subtitle),
+                    stringResource(
+                        if (bengali) {
+                            R.string.languages_phonetic_siblings_row_subtitle
+                        } else {
+                            R.string.languages_phonetic_siblings_other_subtitle
+                        },
+                    ),
                     settings.watch { it.suggestionStrip.phoneticSiblingsEnabledFor(langId) },
                     info = stringResource(
-                        R.string.languages_phonetic_siblings_info,
+                        if (bengali) R.string.languages_phonetic_siblings_info else R.string.languages_phonetic_siblings_other_info,
                         lang.englishName,
                     ),
                     default = SettingsDefaults.suggestionStrip.phoneticSiblingsEnabledFor(langId),
@@ -1580,7 +1596,7 @@ internal fun LanguageDetailScreen(
                     ),
                     selected = settings.watch { it.layoutBehavior.transliterationHints },
                     info = stringResource(
-                        R.string.languages_translit_hints_info,
+                        if (bengali) R.string.languages_translit_hints_info else R.string.languages_translit_hints_other_info,
                         lang.englishName,
                     ),
                     default = SettingsDefaults.layoutBehavior.transliterationHints,

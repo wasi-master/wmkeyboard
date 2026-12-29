@@ -1644,6 +1644,14 @@ internal fun WmRow(
  */
 internal val RowTrailingTextMaxWidth = 132.dp
 
+/**
+ * The least room between a row's title and a value drawn on the title's own
+ * line ([WmRow]'s `trailingOnTitleLine`). A title that fills its lines ends
+ * right where the value starts, and without this the two read as one word.
+ * Controls need none: a button carries padding of its own.
+ */
+internal val RowValueStartGap = 12.dp
+
 // ---- haptics ----
 
 /**
@@ -2216,6 +2224,7 @@ internal fun ColorSetting(
                     if (color == null) {
                         Text(
                             stringResource(CommonR.string.common_auto),
+                            modifier = Modifier.padding(start = RowValueStartGap),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

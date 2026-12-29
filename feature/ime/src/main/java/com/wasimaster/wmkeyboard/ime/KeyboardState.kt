@@ -473,6 +473,13 @@ data class LayoutSet(
      * (`LayoutSpec.addressHolds`, #1430); null for the keyboard's own.
      */
     val addressHolds: AddressHolds? = null,
+    /**
+     * Whether the letters page has a row of digits that stands in for the
+     * number row, on every layer of this set; see [keepsNumberRowAway]. Decided
+     * once, as the grids are compiled, because a tablet's letters keep their
+     * backspace by the same answer.
+     */
+    val ownDigits: Boolean = false,
 ) {
     /**
      * Rows the key grid reserves.

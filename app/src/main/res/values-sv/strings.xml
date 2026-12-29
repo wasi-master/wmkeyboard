@@ -1866,7 +1866,6 @@
     <string name="backup_sync_paired_subtitle">En dator med WM Keyboard som du parar ihop via KDE Connect synkroniseras med den här telefonen</string>
     <string name="backup_sync_paired_title">Synkronisera med parade enheter</string>
     <string name="backup_sync_screen_subtitle">Håll dina enheter synkroniserade</string>
-    <string name="backup_sync_secrets_info">Synkroniserar även dina API-nycklar och lösenord för tjänster, så att du slipper skriva dem igen på varje enhet. De krypteras med en lösenfras innan de lämnar telefonen. Den här inställningen är av som standard.</string>
     <string name="backup_sync_secrets_subtitle">En lösenfras skyddar dem</string>
     <string name="backup_sync_secrets_title">Synkronisera API-nycklar och lösenord</string>
     <string name="backup_sync_secrets_unprotected">Vi rekommenderar starkt att du först aktiverar Skydda med lösenfras i Automatisk säkerhetskopiering</string>
@@ -17053,7 +17052,7 @@
     <string name="typing_number_prediction_info">När sifferraden är avstängd visar den översta raden med bokstäver en liten siffra i varje hörn. När varje bokstav i ordet du skriver sitter på en av dessa tangenter, erbjuder remsan siffran som dessa siffror stavar i sin sista plats, bredvid orden, och ett tryck skriver det. Själva ordet ersätts aldrig utan ett tryck. Två eller fler bokstäver krävs, så ett enstaka I eller ett enstaka A förblir ett ord. Ett nummer på fem siffror eller mer grupperas med separatorer när Gruppera långa nummer är på, med dess grupperingsstil. Inget erbjuds medan sifferraden visas, eftersom siffrorna då finns på sina egna tangenter. Denna inställning är avstängd som standard.</string>
     <string name="typing_number_prediction_subtitle">Skriv qwe med sifferraden avstängd så föreslår remsan även 123</string>
     <string name="typing_number_prediction_title">Siffror från bokstavstangenterna</string>
-    <string name="typing_number_row_corrections_info">Med sifferraden påslagen kan ett tryck avsett för den översta bokstavsraden hamna på en siffra, och as3 visas istället för ase. Med denna inställning påslagen kan en siffra inuti ett ord korrigeras till bokstaven under den när du trycker på mellanslag. Korrigeringen byter endast ut siffran mot en bokstav. Ett ord som börjar med en siffra, och ett ord med två eller fler siffror, ändras aldrig. Denna inställning har endast effekt när sifferraden visas.</string>
+    <string name="typing_number_row_corrections_info">Med sifferraden påslagen kan ett tryck avsett för den översta bokstavsraden hamna på en siffra, och h3llo visas istället för hello. Med denna inställning påslagen kan en siffra inuti ett ord korrigeras till bokstaven under den när du trycker på mellanslag. Korrigeringen byter endast ut siffran mot en bokstav. Ett ord som börjar med en siffra, och ett ord med två eller fler siffror, ändras aldrig. Denna inställning har endast effekt när sifferraden visas.</string>
     <string name="typing_number_row_corrections_subtitle">Korrigera en felaktig siffra till bokstaven under den</string>
     <string name="typing_number_row_corrections_title">Korrigera fel i sifferraden</string>
     <string name="typing_octopus_density_info">Vid 3 eller 4 visas endast de ord som tangentbordet är säkert på, vilket är hur BlackBerry gjorde det, och tangentbordet förblir ofta tomt. Högre värden fyller fler tangenter, och efter 9 letar tangentbordet upp ett ord för varje tangent det kan, vilket är hur Octopus-tangentbordet gjorde det. Tangentbordet visar aldrig ett ord som inte får plats; en tangent som är för smal för ordet lämnas tom.</string>
@@ -17216,8 +17215,6 @@
     <string name="typing_retype_target_info">Detta spelar bara roll medan ett senare ord fortfarande skrivs. Utan något öppet ord tar Skriv om det ord som finns precis före markören oavsett. Det senast färdigställda ordet behöver exakt ett mellanslag mellan de två orden och markören där tangentbordet lämnade den; när appen inte visar det, meddelar tryckningen detta och ändrar ingenting, i stället för att ta det ord du skriver.</string>
     <string name="typing_retype_target_subtitle">Vilket ord Retype ersätter medan du skriver nästa</string>
     <string name="typing_retype_target_title">Ord att skriva om</string>
-    <string name="typing_rtl_words_from_right_info">För ett språk från höger till vänster som arabiska eller hebreiska börjar förslagsraden till höger: det bästa ordet och knapparna byter sida. Om detta är avstängt är raden likadan på alla språk. Denna inställning är på som standard.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Av behåller listen, dess bästa ord och dess knappar där de är på alla andra språk</string>
     <string name="typing_rtl_words_from_right_title">Höger-till-vänster-ord börjar till höger</string>
     <string name="typing_shake_action_subtitle">Kör en åtgärd medan tangentbordet visas på skärmen</string>
     <string name="typing_shake_action_title">Skaka telefonen</string>

@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -100,13 +101,17 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -151,13 +156,15 @@ import kotlin.math.roundToInt
  *
  * Both offsets are null for a whole-frame capture (the full-frame setting):
  * that photo has no viewfinder slice to line up with, so the confirm step
- * fits it into the panel box instead.
+ * fits it into the panel box instead. [stamped] is whether the place is
+ * printed along its bottom, which the buttons over it then keep clear of.
  */
 private class PendingCapture(
     val file: File,
     val bitmap: Bitmap,
     val visibleOffsetY: Int?,
     val visibleHeight: Int?,
+    val stamped: Boolean = false,
 )
 
 /**
@@ -586,7 +593,7 @@ private fun CameraContent(
                     file.outputStream().use { out ->
                         bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
                     }
-                    PendingCapture(file, bitmap, slice?.second, slice?.third)
+                    PendingCapture(file, bitmap, slice?.second, slice?.third, stamped = stampLines != null)
                 }.getOrNull()
             }
             if (capture != null) pending = capture
@@ -770,7 +777,9 @@ private fun CameraContent(
                             if (pending === captured) {
                                 launch(Dispatchers.IO) { captured.file.delete() }
                                 // A new picture, not a slice of the viewfinder: shown whole.
-                                pending = PendingCapture(file, bitmap, visibleOffsetY = null, visibleHeight = null)
+                                pending = PendingCapture(
+                                    file, bitmap, visibleOffsetY = null, visibleHeight = null, stamped = captured.stamped,
+                                )
                             } else {
                                 launch(Dispatchers.IO) { file.delete() }
                             }
@@ -826,12 +835,13 @@ private fun CameraContent(
                 columns = 1,
             ) { index -> focusable.getOrNull(index)?.let(act) }
             val focusedAction = state.focusedIndex(FocusRegion.ACTIONS)
+            val clear = stampClearance(captured, geometry, actions, keepActions)
             if (locationOffered && !state.cameraSearchOnly) {
                 LocationCaptionToggle(
                     on = caption,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(10.dp)
+                        .padding(clear.caption)
                         .then(stillLayer),
                 ) {
                     feedback()
@@ -845,7 +855,7 @@ private fun CameraContent(
             CaptureActionStack(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(start = 10.dp, end = 10.dp, bottom = 10.dp, top = 60.dp)
+                    .padding(clear.actions)
                     .then(stillLayer),
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -1212,6 +1222,78 @@ private fun LocationCaptionToggle(on: Boolean, modifier: Modifier = Modifier, on
         )
     }
 }
+
+/** The room around the confirm step's caption chip and around its buttons. */
+private class StampClearance(val caption: PaddingValues, val actions: PaddingValues)
+
+/**
+ * Where the caption chip and the [actions] go on [capture]: in the bottom
+ * corners, and over a photo with the place printed on it above that band,
+ * whose text both of them used to hide. The buttons keep under the chips at
+ * the top right, where [keepActions] and the translation have theirs.
+ */
+@Composable
+private fun stampClearance(
+    capture: PendingCapture,
+    geometry: PanelGeometry?,
+    actions: List<CaptureAction>,
+    keepActions: List<CaptureAction>,
+): StampClearance {
+    if (!capture.stamped || geometry == null) return clearance(ConfirmInset, ConfirmInset, ConfirmTopChips)
+    val buttons = actions.size
+    return with(LocalDensity.current) {
+        val panel = geometry.height.toDp()
+        val reach = stampReach(
+            geometry.width, geometry.height, capture.bitmap.width, capture.bitmap.height,
+            capture.visibleOffsetY, capture.visibleHeight,
+        ).toDp()
+        val line = 24.sp.toDp()
+        val topChips = keepActions.isNotEmpty() || CaptureAction.TRANSLATE in actions
+        val top = if (topChips) ConfirmTopChips else ConfirmInset
+        clearance(
+            // Under the back chip, which is in the same corner.
+            caption = clearOfStamp(panel, reach, above = ConfirmTopChips, own = line + 12.dp),
+            // One column of them, never two: the second would meet the chip. A
+            // dp over for each, since every padding is rounded to whole pixels.
+            actions = clearOfStamp(panel, reach, above = top, own = (line + 21.dp) * buttons + 9.dp * (buttons - 1)),
+            actionsTop = top,
+        )
+    }
+}
+
+/** [caption] and [actions] are how far the chip and the buttons stay from the photo's bottom. */
+private fun clearance(caption: Dp, actions: Dp, actionsTop: Dp) = StampClearance(
+    caption = PaddingValues(start = ConfirmInset, top = ConfirmInset, end = ConfirmInset, bottom = caption),
+    actions = PaddingValues(start = ConfirmInset, top = actionsTop, end = ConfirmInset, bottom = actions),
+)
+
+/**
+ * How far the band with the place on it reaches up from the panel's bottom,
+ * in pixels. A photo is either the [sliceHeight] the viewfinder showed, drawn
+ * [sliceTop] from the panel's top at the panel's width, or, with neither, all
+ * of it fitted in the panel's middle.
+ */
+internal fun stampReach(panelW: Int, panelH: Int, photoW: Int, photoH: Int, sliceTop: Int?, sliceHeight: Int?): Float {
+    val reach = if (sliceHeight != null) {
+        panelH - (sliceTop ?: 0) - sliceHeight + LocationStamp.BAND_SHARE * minOf(panelW, sliceHeight)
+    } else {
+        val scale = minOf(panelW.toFloat() / photoW, panelH.toFloat() / photoH)
+        (panelH - photoH * scale) / 2f + LocationStamp.BAND_SHARE * minOf(photoW, photoH) * scale
+    }
+    return reach.coerceAtLeast(0f)
+}
+
+/**
+ * The bottom padding that puts something [own] tall just over a stamp that
+ * reaches [reach] up a [panel] tall box, less where that would push it into
+ * what is [above] it, and never under the corner's usual inset.
+ */
+internal fun clearOfStamp(panel: Dp, reach: Dp, above: Dp, own: Dp): Dp =
+    (reach + 4.dp).coerceAtMost(panel - above - own).coerceAtLeast(ConfirmInset)
+
+/** From the photo's edges to the confirm step's buttons, and the row of round chips along its top. */
+private val ConfirmInset = 10.dp
+private val ConfirmTopChips = 60.dp
 
 /** What the confirm step can do with a photo. */
 private enum class CaptureAction { RETAKE, SEND, SEARCH, TRANSLATE, COPY, SAVE }

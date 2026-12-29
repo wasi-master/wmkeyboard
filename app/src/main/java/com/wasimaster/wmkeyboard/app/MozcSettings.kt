@@ -127,7 +127,7 @@ internal fun MozcEngineGroup(
             }
         }
 
-        item(visible = mozcOn && MozcData.extendedPack.available) {
+        item(visible = mozcOn && MozcData.extendedPack.available, waitsOnSetting = MozcData.extendedPack.available) {
             ChoiceSetting(
                 R.string.languages_mozc_dictionary_title,
                 subtitle = stringResource(R.string.languages_mozc_dictionary_subtitle),
@@ -158,7 +158,7 @@ internal fun MozcEngineGroup(
             ) { on -> scope.launch { repository.setMozcNumbers(on) } }
         }
 
-        item(visible = mozcOn && MozcData.zenzPack.available) {
+        item(visible = mozcOn && MozcData.zenzPack.available, waitsOnSetting = MozcData.zenzPack.available) {
             ToggleSetting(
                 R.string.languages_mozc_zenz_title,
                 stringResource(R.string.languages_mozc_zenz_subtitle),
@@ -171,7 +171,10 @@ internal fun MozcEngineGroup(
             }
         }
 
-        item(visible = mozcOn && zenzOn && llama != ModuleState.Installed) {
+        item(
+            visible = mozcOn && zenzOn && llama != ModuleState.Installed,
+            waitsOnSetting = llama != ModuleState.Installed,
+        ) {
             LlamaLibraryRow(llama) { download { FeatureModules.llama.requestInstall() } }
         }
 
@@ -201,13 +204,15 @@ internal fun MozcEngineGroup(
 
         // The dictionary not picked, while a copy is still here: Mozc converts
         // with it until the picked one lands, and this is where it is deleted.
-        item(visible = mozcOn && statusOf(otherPack) == CjkDictDownloadManager.DownloadStatus.Downloaded, key = otherPack.id) {
+        val otherHere = statusOf(otherPack) == CjkDictDownloadManager.DownloadStatus.Downloaded
+        item(visible = mozcOn && otherHere, key = otherPack.id, waitsOnSetting = otherHere) {
             EnginePackRow(otherPack, statusOf(otherPack), onDeleted = { MozcRuntime.recheck(context) }) { downloadPack(otherPack) }
         }
 
         // For a phone that cannot download (#1006): the same file, fetched
         // elsewhere and imported here. The library has its own row in its banner.
-        item(visible = mozcOn && dataStatus != CjkDictDownloadManager.DownloadStatus.Downloaded) {
+        val dataMissing = dataStatus != CjkDictDownloadManager.DownloadStatus.Downloaded
+        item(visible = mozcOn && dataMissing, waitsOnSetting = dataMissing) {
             OfflineImportRow(
                 subtitle = stringResource(R.string.offline_import_mozc_subtitle),
                 links = remember(chosenPack) { listOf(OfflineLink(chosenPack.fileName, chosenPack.url)) },

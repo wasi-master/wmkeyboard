@@ -802,11 +802,13 @@ private fun LookupEntries(found: WordLookup.Outcome.Found, settings: LiveSetting
             )
         }
     }
-    val origins = found.entries.map { it.origin }.filter { it.isNotEmpty() }.distinct()
+    // An imported dictionary and a dict.cc list name themselves; the rest name
+    // the source, which keeps its credit beside them.
+    val label = stringResource(found.source.labelRes)
     Text(
         stringResource(
             R.string.lookup_from,
-            if (origins.isEmpty()) stringResource(found.source.labelRes) else origins.joinToString(", "),
+            found.entries.map { it.origin.ifEmpty { label } }.distinct().joinToString(", "),
         ),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -938,16 +940,11 @@ private fun ankiNote(context: Context, request: LookupRequest, scan: LookupScann
     )
 }
 
-/** Into the vocabulary tool's My words list, in the dictionary's language. */
+/** Into the vocabulary tool's My words list, in the language the first entry says its word is of. */
 private fun addToMyWords(context: Context, word: String, found: WordLookup.Outcome.Found) {
     val lemma = VocabPackFile.normalizeLemma(found.entries.first().word.ifEmpty { word }) ?: return
     val record = VocabAutofill.fromDictionary(found.entries, lemma) ?: return
-    val origin = found.entries.first().origin
-    val language = if (origin.isEmpty()) {
-        "en"
-    } else {
-        YomichanDictionaries.installed().firstOrNull { it.info.title == origin }?.info?.sourceLanguage?.ifEmpty { null } ?: "en"
-    }
+    val language = found.entries.first().language.ifEmpty { "en" }
     val name = context.getString(ToolsR.string.core_tools_vocab_my_words)
     val added = VocabPacks.addToMyWords(context.filesDir, language, record, name, 0, "")
     Toast.makeText(context, if (added) R.string.lookup_my_words_added else R.string.lookup_my_words_already, Toast.LENGTH_SHORT).show()

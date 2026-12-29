@@ -210,9 +210,11 @@ object DictionaryLookup {
         /**
          * The word as [source] has it in the user's other languages, after an
          * English answer from somewhere else (#1949); empty where that would
-         * be another request for nothing.
+         * be another request for nothing. They follow another source's entries,
+         * so each says in its origin where it is from.
          */
-        fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> = emptyList()
+        fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> =
+            if (source.online) emptyList() else entries(source, word)
     }
 
     suspend fun resolve(word: String, sources: List<DictionarySource>, fetch: Fetch): Result =
@@ -285,7 +287,7 @@ object DictionaryLookup {
             if (source.online && answered != DictionarySource.WIKTIONARY && answered != DictionarySource.DICTIONARY_API) continue
             val extra = try {
                 withContext(Dispatchers.IO) {
-                    if (source.online) fetch.otherLanguages(source, word) else fetch.entries(source, word)
+                    fetch.otherLanguages(source, word)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -318,6 +320,9 @@ object DictionaryLookup {
         rows: List<DictionaryRow> = emptyList(),
     ): Fetch = SourceFetch(index, translationCodes, languages, siteAsked = rows.any { it.source == DictionarySource.WIKTIONARY_REST })
 
+    /** What an entry of Wiktionary's own site is credited to beside another source's. */
+    private const val WIKTIONARY_NAME = "Wiktionary"
+
     private class SourceFetch(
         private val index: () -> VocabIndex?,
         private val translationCodes: List<String>,
@@ -325,8 +330,11 @@ object DictionaryLookup {
         private val siteAsked: Boolean,
     ) : Fetch {
 
-        override fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> =
-            if (languages.isEmpty() || source != DictionarySource.WIKTIONARY_REST) emptyList() else site(word, quick = true)
+        override fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> = when {
+            source == DictionarySource.OFFLINE_LANGUAGES -> OfflineDictionaries.lookupLanguages(word, credit = true)
+            languages.isEmpty() || source != DictionarySource.WIKTIONARY_REST -> emptyList()
+            else -> site(word, quick = true).map { if (it.origin.isEmpty()) it.copy(origin = WIKTIONARY_NAME) else it }
+        }
 
         override fun entries(source: DictionarySource, word: String): List<DictEntry> = when (source) {
             DictionarySource.VOCAB_PACKS ->

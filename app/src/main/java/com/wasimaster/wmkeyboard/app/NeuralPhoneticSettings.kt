@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.storage.ConfirmDeleteDialog
+import com.wasimaster.wmkeyboard.core.prediction.PhoneticSchemes
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
@@ -54,7 +55,14 @@ internal fun NeuralPhoneticToggle(
         R.string.languages_neural_phonetic_title,
         stringResource(R.string.languages_neural_phonetic_subtitle, formatBytes(size)),
         on,
-        info = stringResource(R.string.languages_neural_phonetic_info, languageName),
+        info = stringResource(
+            if (langId == PhoneticSchemes.BENGALI_LANGUAGE) {
+                R.string.languages_neural_phonetic_info
+            } else {
+                R.string.languages_neural_phonetic_other_info
+            },
+            languageName,
+        ),
         default = SettingsDefaults.suggestionStrip.neuralPhoneticFor(langId),
     ) { checked ->
         if (checked && !IndicXlitModels.NATIVE.isDownloaded(context.noBackupFilesDir)) download()

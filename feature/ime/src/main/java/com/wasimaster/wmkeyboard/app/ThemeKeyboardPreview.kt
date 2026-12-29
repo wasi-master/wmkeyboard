@@ -93,8 +93,12 @@ import com.wasimaster.wmkeyboard.ime.EmojiLibraryUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutMode
 import com.wasimaster.wmkeyboard.ime.LayoutSet
+import com.wasimaster.wmkeyboard.ime.OwnDigitsRule
 import com.wasimaster.wmkeyboard.ime.authoredHolds
+import com.wasimaster.wmkeyboard.ime.authorsLayer
 import com.wasimaster.wmkeyboard.ime.PanelMode
+import com.wasimaster.wmkeyboard.ime.keepsNumberRowAway
+import com.wasimaster.wmkeyboard.ime.ownDigitsRule
 import com.wasimaster.wmkeyboard.ime.withLettersRowsOnSymbols
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces
@@ -199,8 +203,9 @@ fun ThemeKeyboardPreview(
     val spec = remember(customs, layoutId, semicolon) { previewSettings.shownLayout(layoutId) }
     val symbolsPage = previewSettings.layoutBehavior.symbolsPage
     val lettersRows = previewSettings.layoutBehavior.lettersRowsOnSymbols
-    val layouts = remember(spec, form, previewSettings.numberRow, symbolsPage, lettersRows, customs) {
-        previewLayoutSet(spec, form, previewSettings.numberRow, symbolsPage, customs)
+    val ownDigits = previewSettings.ownDigitsRule(spec.language())
+    val layouts = remember(spec, form, previewSettings.numberRow, symbolsPage, lettersRows, customs, ownDigits) {
+        previewLayoutSet(spec, form, previewSettings.numberRow, symbolsPage, customs, ownDigits)
             .let { if (lettersRows) it.withLettersRowsOnSymbols() else it }
     }
     val script = remember(spec) { spec.script() }
@@ -562,24 +567,26 @@ fun humanisedOverrideId(id: String): String =
  * in that theme rather than the one being edited, and the editor is the one
  * place the draft must win.
  */
-private fun previewLayoutSet(
+internal fun previewLayoutSet(
     spec: LayoutSpec,
     form: DeviceForm,
     numberRowShown: Boolean,
     symbolsPage: SymbolsPage,
     customs: List<LayoutSpec>,
+    ownDigits: OwnDigitsRule = OwnDigitsRule(),
 ): LayoutSet {
     val safe = spec.repair().spec
     val letters = safe.compile(LayoutLayer.LETTERS)
     val expand = form.isTablet && safe.tabletExpand
     val gridWidth = if (expand) tabletGridWidth(letters, form) else null
+    val digitsHere = safe.keepsNumberRowAway(letters, ownDigits)
     return LayoutSet(
-        letters = (if (gridWidth != null) letters.expandForTablet(form, numberRowShown) else letters)
+        letters = (if (gridWidth != null) letters.expandForTablet(form, numberRowShown && !digitsHere) else letters)
             .unthemed(),
         symbols = safe.compile(LayoutLayer.SYMBOLS, symbolsPage).unthemed(),
         symbolsShifted = safe.compile(LayoutLayer.SYMBOLS_SHIFTED).unthemed(),
         fn = safe.layer(LayoutLayer.FN)?.let { safe.compile(LayoutLayer.FN).unthemed() },
-        number = safe.layer(LayoutLayer.NUMBER)?.let { safe.compile(LayoutLayer.NUMBER).unthemed() },
+        number = if (safe.authorsLayer(LayoutLayer.NUMBER)) safe.compile(LayoutLayer.NUMBER).unthemed() else null,
         // A panel's own theme off too (#779): a Numpad tab naming a theme
         // painted the open pad in it, not the draft.
         panels = safe.panelLayers.mapValues { (kind, grid) ->
@@ -609,6 +616,7 @@ private fun previewLayoutSet(
             secondary.id to secondary.repair().spec.compile(LayoutLayer.LETTERS).unthemed()
         },
         authoredHolds = authoredHolds(spec, letters),
+        ownDigits = digitsHere,
     )
 }
 

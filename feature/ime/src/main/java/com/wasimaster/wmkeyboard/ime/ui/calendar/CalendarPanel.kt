@@ -1,9 +1,11 @@
 package com.wasimaster.wmkeyboard.ime.ui.calendar
 
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -61,24 +65,35 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.DrawStyle
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.icons.IconSlots
@@ -88,6 +103,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Keyboa
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Today
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowDropDown
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CalendarMonth
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EditNote
@@ -99,6 +115,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Notes
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Notifications
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInNew
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Public
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewAgenda
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewDay
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.tools.AltCalendar
@@ -132,6 +150,7 @@ import com.wasimaster.wmkeyboard.ime.calendar.HolidayMark
 import com.wasimaster.wmkeyboard.ime.calendar.weatherKey
 import com.wasimaster.wmkeyboard.ime.calendar.ScopePrompt
 import com.wasimaster.wmkeyboard.ime.ui.FullBleedTool
+import com.wasimaster.wmkeyboard.ime.ui.IconHint
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.MotionCrossfade
@@ -154,6 +173,7 @@ import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
@@ -169,6 +189,9 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
 import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
 import com.wasimaster.wmkeyboard.ime.ui.swipeTabs
 import java.text.DateFormatSymbols
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.launch
 
@@ -363,18 +386,14 @@ internal fun errorText(error: CalendarError): String = stringResource(
 
 /**
  * The month and year as the title, which drops a month picker; Today as a
- * chip; Month | Agenda on one pill; a new event and the settings as round
- * buttons. The ring's three ACTIONS slots are previous month, Today and next
- * month, as they were: the first and last light the title, since the arrows
- * are now a swipe across the grid.
+ * chip; the views on one switch ([monthHeaderFit] says how it is drawn); a
+ * new event and the settings as round buttons. The ring's three ACTIONS slots
+ * are previous month, Today and next month, as they were: the first and last
+ * light the title, since the arrows are now a swipe across the grid.
  */
 @Composable
 private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: CalendarPanelLocal, act: (CalendarAction) -> Unit) {
-    val kb = LocalKbTheme.current
-    val feedback = LocalKeyPressFeedback.current
-    val label = remember(ui.shownYear, ui.shownMonth) { CalendarText.monthShort(ui.shownYear, ui.shownMonth) }
     val focusedAction = state.focusedIndex(FocusRegion.ACTIONS)
-    val shape = kb.chipShape()
     val tool = state.settings.calendarTool
     val order = pickedFaces(tool.agendaInMiddle)
     // The date a step moves: a day on the day's timeline, a month elsewhere (#1445).
@@ -382,27 +401,82 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
         if (local.face == Face.DAY) act(CalendarAction.SelectDay(ui.selected.plusDays(by.toLong())))
         else act(CalendarAction.Month(by))
     }
+    // What the back button, the pop-out button and the two at the end leave.
+    BoxWithConstraints(Modifier.weight(1f)) {
+        val gap = LocalPanelHeader.current.crowdedGap
+        val title = monthTitle(ui, room = maxWidth - TITLE_CHROME - PanelMetrics.HeaderControlSmall - gap, gap = gap, swipes = tool.swipeChangesView)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            MonthTitle(title.text, tool.swipeChangesView, focusedAction == 0 || focusedAction == 2, local, stepDate)
+            val onToday = ui.selected == ui.today && ui.shownYear == ui.today.year && ui.shownMonth == ui.today.month
+            // A glyph, not a word: the header has five things in it and the month's
+            // name was the one being cut short.
+            PanelHeaderButton(
+                Icons.Outlined.Today,
+                stringResource(R.string.ime_calendar_today_label),
+                primary = onToday,
+                crowded = true,
+                focused = focusedAction == 1,
+            ) { act(CalendarAction.Today) }
+            PanelHeaderGap(crowded = true)
+            if (tool.swipeChangesView) {
+                // The view is a swipe away (#1445), so the pill's room goes to arrows
+                // that step the date: a month, or a day on the day's timeline.
+                val day = local.face == Face.DAY
+                PanelHeaderButton(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                    stringResource(if (day) R.string.ime_calendar_previous_day_desc else R.string.ime_calendar_previous_month_desc),
+                    crowded = true,
+                ) { stepDate(-1) }
+                PanelHeaderGap(crowded = true)
+                PanelHeaderButton(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    stringResource(if (day) R.string.ime_calendar_next_day_desc else R.string.ime_calendar_next_month_desc),
+                    crowded = true,
+                ) { stepDate(1) }
+            } else {
+                ViewSwitch(title.switch, order, local)
+            }
+        }
+    }
+    PanelHeaderGap(crowded = true)
+    PanelHeaderButton(Icons.Outlined.Add, stringResource(R.string.ime_calendar_new_event), primary = true, crowded = true) {
+        act(CalendarAction.NewEvent())
+    }
+    PanelHeaderGap(crowded = true)
+    ToolCircle(
+        slot = IconSlots.forTool(ToolbarTool.SETTINGS),
+        description = stringResource(R.string.ime_calendar_settings_desc),
+        active = false,
+    ) { act(CalendarAction.OpenSettings) }
+}
+
+/** The month at the header's start, with the arrow that says it opens the month picker. */
+@Composable
+private fun RowScope.MonthTitle(label: String, swipes: Boolean, focused: Boolean, local: CalendarPanelLocal, stepDate: (Int) -> Unit) {
+    val kb = LocalKbTheme.current
+    val feedback = LocalKeyPressFeedback.current
+    val shape = kb.chipShape()
     Row(
         Modifier
             .weight(1f)
             .padding(start = 2.dp)
             .clip(shape)
-            .focusRing(focusedAction == 0 || focusedAction == 2, shape)
+            .focusRing(focused, shape)
             // With swipes changing the view, a swipe along the date still steps it (#1445).
-            .swipeTabs(index = 1, count = 3, enabled = tool.swipeChangesView) { stepDate(if (it == 0) -1 else 1) }
+            .swipeTabs(index = 1, count = 3, enabled = swipes) { stepDate(if (it == 0) -1 else 1) }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 feedback()
                 local.monthPicker = !local.monthPicker
             }
-            // Nothing at the end, where the arrow has room of its own: at 360 dp
-            // the widest month, "May 2026", needs all but two dp of what is left.
+            // Nothing at the end, where the arrow has room of its own. All of
+            // this beside the name itself is TITLE_CHROME.
             .padding(start = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label,
             color = kb.modifierKeyText,
-            fontSize = 14.sp,
+            fontSize = TITLE_SIZE,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -417,59 +491,156 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
                 .rotate(if (local.monthPicker) 180f else 0f),
         )
     }
-    val onToday = ui.selected == ui.today && ui.shownYear == ui.today.year && ui.shownMonth == ui.today.month
-    // A glyph, not a word: the header has five things in it and the month's
-    // name was the one being cut short.
-    PanelHeaderButton(
-        Icons.Outlined.Today,
-        stringResource(R.string.ime_calendar_today_label),
-        primary = onToday,
-        crowded = true,
-        focused = focusedAction == 1,
-    ) { act(CalendarAction.Today) }
-    PanelHeaderGap(crowded = true)
-    if (tool.swipeChangesView) {
-        // The view is a swipe away (#1445), so the pill's room goes to arrows
-        // that step the date: a month, or a day on the day's timeline.
-        val day = local.face == Face.DAY
-        PanelHeaderButton(
-            Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
-            stringResource(if (day) R.string.ime_calendar_previous_day_desc else R.string.ime_calendar_previous_month_desc),
-            crowded = true,
-        ) { stepDate(-1) }
-        PanelHeaderGap(crowded = true)
-        PanelHeaderButton(
-            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            stringResource(if (day) R.string.ime_calendar_next_day_desc else R.string.ime_calendar_next_month_desc),
-            crowded = true,
-        ) { stepDate(1) }
-    } else {
-        SegmentedPill(
-            labels = order.map { face ->
-                stringResource(
-                    when (face) {
-                        Face.DAY -> R.string.ime_calendar_view_day
-                        Face.AGENDA -> R.string.ime_calendar_view_agenda
-                        else -> R.string.ime_calendar_view_month
-                    },
-                )
-            },
-            selected = order.indexOf(local.face).coerceAtLeast(0),
+}
+
+/** How the header draws the switch between the views: words, a glyph for each, or one button for the next view. */
+internal enum class ViewSwitchForm { WORDS, ICONS, NEXT }
+
+/** What the header's month and view switch come to: [year] is whether the month keeps its year. */
+internal data class MonthHeaderFit(val switch: ViewSwitchForm, val year: Boolean)
+
+/**
+ * Divides [room] between the month and the view switch beside it. The switch
+ * gives way first, from words to glyphs, then the year, and last the glyphs
+ * for one button, so the month is the one thing never cut: in words the
+ * switch left a phone 393 dp wide room for "…" alone.
+ *
+ * [full] and [short] are the month with and without its year; [words],
+ * [icons] and [next] are the switch in each [ViewSwitchForm].
+ */
+internal fun monthHeaderFit(room: Dp, full: Dp, short: Dp, words: Dp, icons: Dp, next: Dp): MonthHeaderFit = when {
+    room - words >= full -> MonthHeaderFit(ViewSwitchForm.WORDS, year = true)
+    room - icons >= full -> MonthHeaderFit(ViewSwitchForm.ICONS, year = true)
+    room - icons >= short -> MonthHeaderFit(ViewSwitchForm.ICONS, year = false)
+    else -> MonthHeaderFit(ViewSwitchForm.NEXT, year = room - next >= full)
+}
+
+/** The header's month as it is written, and the view switch that fits beside it. */
+private class MonthTitleText(val text: String, val switch: ViewSwitchForm)
+
+/** Measures the shown month for [room], the width it shares with what steps or switches the view. */
+@Composable
+private fun monthTitle(ui: CalendarUi, room: Dp, gap: Dp, swipes: Boolean): MonthTitleText {
+    val full = remember(ui.shownYear, ui.shownMonth) { CalendarText.monthShort(ui.shownYear, ui.shownMonth) }
+    val short = remember(ui.shownMonth) { monthAlone(ui.shownMonth) }
+    val measurer = rememberTextMeasurer(cacheSize = 2)
+    val style = LocalTextStyle.current.merge(TextStyle(fontSize = TITLE_SIZE, fontWeight = FontWeight.SemiBold))
+    val density = LocalDensity.current
+    return remember(full, short, room, gap, swipes, style, density, measurer) {
+        // A dp over, so rounding never costs the last letter.
+        fun widthOf(text: String): Dp = with(density) { measurer.measure(text, style, maxLines = 1).size.width.toDp() } + 1.dp
+        val button = PanelMetrics.HeaderControlSmall
+        val arrows = button * 2 + gap
+        val fit = monthHeaderFit(
+            room = room,
+            full = widthOf(full),
+            short = widthOf(short),
+            words = if (swipes) arrows else VIEW_SEGMENT * PICKED_FACES,
+            icons = if (swipes) arrows else VIEW_ICON * PICKED_FACES,
+            next = if (swipes) arrows else button,
+        )
+        MonthTitleText(if (fit.year) full else short, fit.switch)
+    }
+}
+
+/** "Oct": the month with no year, for a header too narrow for both. */
+private fun monthAlone(month: Int): String {
+    val locale = Locale.getDefault()
+    return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "LLL"), locale)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        .format(Date(EventTimes.millis(EventDate(2000, month, 1), 0, TimeZone.getTimeZone("UTC"))))
+}
+
+/** Picks between [order]'s views, drawn as [form] says. */
+@Composable
+private fun ViewSwitch(form: ViewSwitchForm, order: List<Face>, local: CalendarPanelLocal) {
+    val at = order.indexOf(local.face).coerceAtLeast(0)
+    when (form) {
+        ViewSwitchForm.WORDS -> SegmentedPill(
+            labels = order.map { viewName(it) },
+            selected = at,
             onSelect = { local.face = order[it] },
             segmentWidth = VIEW_SEGMENT,
             height = panelTabHeight(),
         )
+        ViewSwitchForm.ICONS -> ViewIcons(order, at) { local.face = order[it] }
+        ViewSwitchForm.NEXT -> {
+            val next = order[(at + 1) % order.size]
+            PanelHeaderButton(viewIcon(next), viewName(next), crowded = true) { local.face = next }
+        }
     }
-    PanelHeaderGap(crowded = true)
-    PanelHeaderButton(Icons.Outlined.Add, stringResource(R.string.ime_calendar_new_event), primary = true, crowded = true) {
-        act(CalendarAction.NewEvent())
+}
+
+/** [SegmentedPill] with a glyph for each view in place of its name, which TalkBack and a hold still say. */
+@Composable
+private fun ViewIcons(order: List<Face>, at: Int, onSelect: (Int) -> Unit) {
+    val kb = LocalKbTheme.current
+    val feedback = LocalKeyPressFeedback.current
+    val shape = kb.chipShape()
+    val offset by animateDpAsState(
+        targetValue = VIEW_ICON * at,
+        animationSpec = if (kb.reduceMotion) tween(0) else tween(VIEW_SLIDE_MS),
+        label = "calendar-view",
+    )
+    Box(
+        Modifier
+            .height(panelTabHeight())
+            .width(VIEW_ICON * order.size)
+            .clip(shape)
+            .frostGlass(kb, shape, FrostSurface.CHIPS)
+            .background(kb.chip)
+            .chipBorder(kb, shape),
+    ) {
+        Box(
+            Modifier
+                .offset(x = offset)
+                .width(VIEW_ICON)
+                .fillMaxHeight()
+                .padding(2.dp)
+                .clip(shape)
+                .background(kb.chipActive),
+        )
+        Row(Modifier.fillMaxSize()) {
+            order.forEachIndexed { i, face ->
+                val name = viewName(face)
+                IconHint(name) {
+                    Box(
+                        Modifier
+                            .width(VIEW_ICON)
+                            .fillMaxHeight()
+                            .semantics { selected = i == at }
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) {
+                                feedback()
+                                onSelect(i)
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            viewIcon(face),
+                            contentDescription = name,
+                            tint = if (i == at) kb.chipActiveText else kb.chipText,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
-    PanelHeaderGap(crowded = true)
-    ToolCircle(
-        slot = IconSlots.forTool(ToolbarTool.SETTINGS),
-        description = stringResource(R.string.ime_calendar_settings_desc),
-        active = false,
-    ) { act(CalendarAction.OpenSettings) }
+}
+
+@Composable
+private fun viewName(face: Face): String = stringResource(
+    when (face) {
+        Face.DAY -> R.string.ime_calendar_view_day
+        Face.AGENDA -> R.string.ime_calendar_view_agenda
+        else -> R.string.ime_calendar_view_month
+    },
+)
+
+private fun viewIcon(face: Face): ImageVector = when (face) {
+    Face.DAY -> Icons.Outlined.ViewDay
+    Face.AGENDA -> Icons.Outlined.ViewAgenda
+    else -> Icons.Outlined.CalendarMonth
 }
 
 /** Back to the month, and the calendar the open event is in. */
@@ -830,7 +1001,7 @@ private fun MonthCells(
         val lines = if (titles) ((cellH - NUMBER_HEIGHT - TITLE_GAP) / lineHeight).toInt().coerceIn(0, MAX_TITLES) else 0
         val numberH = if (lines > 0) NUMBER_HEIGHT else cellH
         val index = if (selectedHere) firstDow + selected.day - 1 else -1
-        SelectedDisc(cellW, cellH, numberH, col = index % 7, row = index / 7, visible = index >= 0, animate = animate)
+        SelectedDisc(cellW, cellH, numberH, col = index % 7, row = index / 7, visible = index >= 0, wide = cellCalendar != null, animate = animate)
         Column(Modifier.fillMaxSize()) {
             for (week in 0 until weeks) {
                 Row(
@@ -850,6 +1021,7 @@ private fun MonthCells(
                                 isToday = today.year == year && today.month == month && today.day == day,
                                 isSelected = isSelected,
                                 dots = if (!busy || lines > 0) emptyList() else if (isSelected) selectedDots else listOf(kb.accent),
+                                dotInset = dotInset(cellH),
                                 numberHeight = numberH.takeIf { lines > 0 },
                                 titles = if (current && lines > 0) ui.dayLines[day].orEmpty() else emptyList(),
                                 maxTitles = lines,
@@ -873,10 +1045,11 @@ private fun MonthCells(
  * to the one tapped, grows in when the selection enters the shown month and
  * shrinks away when it leaves; with motion off it is simply where it should
  * be. Its position and size are read in the draw alone, so a frame of the
- * spring redraws the disc and not the grid.
+ * spring redraws the disc and not the grid. [wide] is for a day with a second
+ * calendar's number beside its own; see [drawDayMark].
  */
 @Composable
-private fun SelectedDisc(cellW: Dp, cellH: Dp, numberH: Dp, col: Int, row: Int, visible: Boolean, animate: Boolean) {
+private fun SelectedDisc(cellW: Dp, cellH: Dp, numberH: Dp, col: Int, row: Int, visible: Boolean, wide: Boolean, animate: Boolean) {
     val kb = LocalKbTheme.current
     val density = LocalDensity.current
     val target = with(density) {
@@ -900,12 +1073,43 @@ private fun SelectedDisc(cellW: Dp, cellH: Dp, numberH: Dp, col: Int, row: Int, 
         pos.animateTo(target, kitSpringGentle())
     }
     val radius = ((minOf(cellW, numberH) - DISC_INSET) / 2).coerceAtLeast(8.dp)
+    val halfWidth = with(density) { dayMarkHalfWidth(radius.toPx(), cellW.toPx(), wide) }
     val accent = kb.accent
     Canvas(Modifier.fillMaxSize()) {
         val a = appear.value.coerceIn(0f, 1f)
         if (a <= 0f) return@Canvas
-        drawCircle(accent.copy(alpha = accent.alpha * a), radius.toPx() * (0.85f + 0.15f * a), pos.value)
+        val grown = 0.85f + 0.15f * a
+        // The cells are laid out from the right in a right to left language, and a canvas is not.
+        val at = pos.value
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - at.x else at.x
+        drawDayMark(accent.copy(alpha = accent.alpha * a), radius.toPx() * grown, halfWidth * grown, Offset(x, at.y))
     }
+}
+
+/**
+ * Half the width of the mark behind a day, in pixels: a circle of [radius],
+ * or [wide], room for a second calendar's number too, as far as the
+ * [cellWidth] allows. That number ran out through the circle's side.
+ */
+private fun Density.dayMarkHalfWidth(radius: Float, cellWidth: Float, wide: Boolean): Float =
+    if (wide) minOf(MARK_WIDTH.toPx(), cellWidth - DISC_INSET.toPx()).div(2f).coerceAtLeast(radius) else radius
+
+/**
+ * How far a day's dots stay from the bottom of its cell, [height] tall. Less
+ * in a short one, a month with a row of holidays under it, where they
+ * touched the number.
+ */
+private fun dotInset(height: Dp): Dp = ((height - 17.dp) / 2).coerceIn(1.dp, 3.dp)
+
+/** The selected day's disc or today's ring round [at]: a circle, drawn out to [halfWidth] each side where that is more. */
+private fun DrawScope.drawDayMark(color: Color, radius: Float, halfWidth: Float, at: Offset, style: DrawStyle = Fill) {
+    drawRoundRect(
+        color,
+        topLeft = Offset(at.x - halfWidth, at.y - radius),
+        size = Size(halfWidth * 2f, radius * 2f),
+        cornerRadius = CornerRadius(radius),
+        style = style,
+    )
 }
 
 /**
@@ -924,6 +1128,7 @@ private fun RowScope.DayCell(
     isToday: Boolean,
     isSelected: Boolean,
     dots: List<Color>,
+    dotInset: Dp,
     numberHeight: Dp?,
     titles: List<DayLine>,
     maxTitles: Int,
@@ -967,11 +1172,11 @@ private fun RowScope.DayCell(
                 .fillMaxWidth()
                 .then(if (numberHeight == null) Modifier.fillMaxHeight() else Modifier.height(numberHeight))
                 .drawBehind {
-                    if (isToday && !isSelected) {
-                        val r = (size.minDimension - inset.toPx()) / 2f
-                        drawCircle(accent, r, center, style = Stroke(1.5.dp.toPx()))
-                    }
-                    if (holidays.isNotEmpty()) drawHolidayMark(publicHoliday, accent, (size.minDimension - inset.toPx()) / 2f)
+                    val r = (size.minDimension - inset.toPx()) / 2f
+                    val halfWidth = dayMarkHalfWidth(r, size.width, wide = altDay != null)
+                    if (isToday && !isSelected) drawDayMark(accent, r, halfWidth, center, Stroke(1.5.dp.toPx()))
+                    // Off the mark's corner, which a second number moves out.
+                    if (holidays.isNotEmpty()) translate(left = halfWidth - r) { drawHolidayMark(publicHoliday, accent, r) }
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -996,7 +1201,7 @@ private fun RowScope.DayCell(
                 Row(
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 3.dp),
+                        .padding(bottom = dotInset),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     for (c in dots) {
@@ -1285,20 +1490,26 @@ internal fun EventCard(
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (event.allDay) {
-                AllDayBadge(colour)
-            } else {
-                Text(
-                    eventTimeText(event, hour24),
-                    color = kb.secondaryText,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+            // The whole of the row the badges leave: beside a spacer of the same
+            // weight the time got half of it, and "9:00 – 10:30 AM" was cut.
+            Box(
+                Modifier
+                    .weight(1f)
+                    .padding(end = 4.dp),
+            ) {
+                if (event.allDay) {
+                    AllDayBadge(colour)
+                } else {
+                    Text(
+                        eventTimeText(event, hour24),
+                        color = kb.secondaryText,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            Spacer(Modifier.weight(1f))
             if (weather != null) EventWeatherBadge(weather, onWeather)
             if (event.recurring) {
                 Icon(Icons.Outlined.EventRepeat, contentDescription = null, tint = kb.secondaryText, modifier = Modifier.size(12.dp))
@@ -2009,6 +2220,15 @@ internal const val MAX_STAGGER = 6
 
 private val VIEW_SEGMENT = 52.dp
 
+/** A segment of the switch drawn as glyphs, and how many views it picks between. */
+private val VIEW_ICON = 34.dp
+private const val PICKED_FACES = 3
+private const val VIEW_SLIDE_MS = 180
+
+/** The header's month: its size, and what [MonthTitle] draws beside it (its paddings and the arrow). */
+private val TITLE_SIZE = 14.sp
+private val TITLE_CHROME = 26.dp
+
 /** Room the panel grows the keyboard by: a month of 30 dp cells plus the day's cards. */
 private val CalendarExtraHeight = 48.dp
 private val CARD_WIDTH = 190.dp
@@ -2020,6 +2240,9 @@ private val RAIL_JOIN = 6.dp
 
 /** Space between the selected day's disc (and today's ring) and the cell's edge. */
 private val DISC_INSET = 6.dp
+
+/** How wide the disc and the ring are round two numbers; in sp, as the numbers are. */
+private val MARK_WIDTH = 42.sp
 private const val MAX_DOTS = 3
 
 /** From this height the month leaves room for a list of the day's events; the panel over the keys is under half of it. */

@@ -107,6 +107,11 @@
     <string name="plugins_detail_subsystem_off_subtitle">No plugin runs while “Allow plugins” is off, under Tools then Plugins</string>
     <!-- Subtitle of the same row when the app turned the plugin off by itself. -->
     <string name="plugins_detail_stopped_subtitle">The app turned this plugin off because it stopped responding two times</string>
+    <!-- Subtitle of the same row when the plugin stopped responding and the app did not turn it off, because "Switch off a plugin that hangs" is off. %1$d is how many times it stopped responding. -->
+    <plurals name="plugins_detail_strikes_subtitle">
+        <item quantity="one">This plugin stopped responding %1$d time</item>
+        <item quantity="other">This plugin stopped responding %1$d times</item>
+    </plurals>
 
     <string name="plugins_permissions_title">What it can do</string>
     <string name="plugins_permissions_none">Nothing outside its own panel</string>

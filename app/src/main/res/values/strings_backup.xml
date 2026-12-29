@@ -803,7 +803,7 @@
     <string name="backup_sync_interval_info">The time between two syncs when sync runs on a schedule. A shorter interval keeps your devices closer together and uses more data and battery.</string>
     <string name="backup_sync_secrets_title">Sync API keys and passwords</string>
     <string name="backup_sync_secrets_subtitle">A passphrase protects them</string>
-    <string name="backup_sync_secrets_info">Also syncs your API keys and passwords for services, so you do not type them again on each device. They are encrypted with a passphrase before they leave the phone. This setting is off by default.</string>
+    <string name="backup_sync_secrets_plain_info">Also syncs your API keys and passwords for services, so you do not type them again on each device. If you set a passphrase, the app encrypts them with it before they leave the device. Without a passphrase, anyone who can open the place you sync to can read them. This setting is off by default.</string>
     <string name="backup_sync_contents_title">What syncs</string>
     <string name="backup_sync_local_note">Some settings stay on each device, because they only fit that device: the keyboard size and position, one-handed mode, the hardware keyboard, paired computers and the app lock. To keep more on this device, use Keep on this device below.</string>
     <string name="backup_sync_keep_local_title">Keep on this device</string>

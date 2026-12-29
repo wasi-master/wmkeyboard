@@ -1868,7 +1868,6 @@
     <string name="backup_sync_paired_subtitle">Tölva með WM lyklaborði sem þú parar í gegnum KDE Connect samstillir við þennan síma</string>
     <string name="backup_sync_paired_title">Samstilla við pöruð tæki</string>
     <string name="backup_sync_screen_subtitle">Haltu tækjunum þínum samstilltum</string>
-    <string name="backup_sync_secrets_info">Samstillir einnig API lykla þína og lykilorð fyrir þjónustur, svo þú þurfir ekki að slá þau inn aftur á hverju tæki. Þau eru dulkóðuð með lykilorði áður en þau fara af símanum. Þessi stilling er óvirk sjálfkrafa.</string>
     <string name="backup_sync_secrets_subtitle">Lykilorð verndar þau</string>
     <string name="backup_sync_secrets_title">Samstilla API-lykla og lykilorð</string>
     <string name="backup_sync_secrets_unprotected">Við mælum eindregið með því að þú kveikir fyrst á Vernda með lykilorði í Sjálfvirkri afritun</string>
@@ -17046,7 +17045,7 @@
     <string name="typing_number_prediction_info">Þegar tölustafaröðin er slökkt sýnir efsta röð bókstafa lítinn tölustaf í hverju horni. Þegar hver bókstafur orðsins sem þú ert að skrifa er á einum af þessum tökkum, býður stikan upp á töluna sem þessir stafir mynda í síðasta reitnum, við hliðina á orðunum, og einn þrýstingur skrifar hana. Orðið sjálft er aldrei skipt út án þrýstings. Tveir eða fleiri stafir eru nauðsynlegir, svo stakt „I“ eða stakt „A“ helst sem orð. Tölur með fimm tölustöfum eða fleiri eru flokkaðar með aðskilnaðarmerkjum þegar „Flokka langar tölur“ er virkt, með því að nota flokkunarstíl þess. Ekkert er boðið á meðan tölustafaröðin er sýnd, þar sem tölustafirnir eru þá á sínum eigin tökkum. Þessi stilling er óvirk sjálfgefið.</string>
     <string name="typing_number_prediction_subtitle">Skrifaðu qwe með tölustafaraðina slökta og stikan býður einnig upp á 123</string>
     <string name="typing_number_prediction_title">Tölur úr bókstafalyklunum</string>
-    <string name="typing_number_row_corrections_info">Þegar töluröðin er virk getur snerting sem átti að vera á efstu bókstafaröðinni lent á tölustaf, og as3 birtist í stað ase. Með þessari stillingu virkjaðri er hægt að leiðrétta einn tölustaf inni í orði yfir í bókstafinn fyrir neðan hann þegar þú ýtir á bilslána. Leiðréttingin skiptir aðeins tölustaf út fyrir bókstaf. Orð sem byrjar á tölustaf, og orð með tveimur eða fleiri tölustöfum, breytast aldrei. Þessi stilling hefur aðeins áhrif á meðan töluröðin er sýnd.</string>
+    <string name="typing_number_row_corrections_info">Þegar töluröðin er virk getur snerting sem átti að vera á efstu bókstafaröðinni lent á tölustaf, og h3llo birtist í stað hello. Með þessari stillingu virkjaðri er hægt að leiðrétta einn tölustaf inni í orði yfir í bókstafinn fyrir neðan hann þegar þú ýtir á bilslána. Leiðréttingin skiptir aðeins tölustaf út fyrir bókstaf. Orð sem byrjar á tölustaf, og orð með tveimur eða fleiri tölustöfum, breytast aldrei. Þessi stilling hefur aðeins áhrif á meðan töluröðin er sýnd.</string>
     <string name="typing_number_row_corrections_subtitle">Leiðrétta villtan tölustaf yfir í stafinn fyrir neðan hann</string>
     <string name="typing_number_row_corrections_title">Leiðrétta skekkjur á talnaröð</string>
     <string name="typing_octopus_density_info">Við 3 eða 4 birtast aðeins orð sem lyklaborðið er öruggt með, sem er hvernig BlackBerry gerði það, og borðið er oft tómt. Hærri gildi fylla fleiri lykla, og eftir 9 leitar lyklaborðið að orði fyrir hvern lykil sem það getur, sem er hvernig Octopus lyklaborðið gerði það. Borðið sýnir aldrei orð sem það getur ekki passað; lykill sem er of mjór fyrir orðið er skilinn eftir auður.</string>
@@ -17207,8 +17206,6 @@
     <string name="typing_retype_target_info">Þetta skiptir aðeins máli á meðan verið er að skrifa seinna orð. Þegar ekkert orð er opið tekur Endurskrifa orðið rétt á undan bendlinum hvort sem er. Síðasta lokið orð þarf nákvæmlega eitt bil á milli orðanna tveggja og bendilinn þar sem lyklaborðið skildi hann eftir; þegar appið sýnir það ekki, segir ýtan til um það og breytir engu, í stað þess að taka orðið sem þú ert að skrifa.</string>
     <string name="typing_retype_target_subtitle">Hvaða orð endursláttur tekur á meðan þú ert að slá það næsta inn</string>
     <string name="typing_retype_target_title">Orð til að skrifa aftur</string>
-    <string name="typing_rtl_words_from_right_info">Fyrir tungumál frá hægri til vinstri eins og arabísku eða hebresku byrjar uppástunguröndin til hægri: besta orðið og hnapparnir skipta um hlið. Þegar slökkt er á þessu er röndin sett upp eins á öllum tungumálum. Þessi stilling er virk sjálfkrafa.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Slökkt heldur röndinni, besta orðinu hennar og tökkum hennar þar sem þau eru á öðrum tungumálum</string>
     <string name="typing_rtl_words_from_right_title">Hægri-til-vinstri orð byrja til hægri</string>
     <string name="typing_shake_action_subtitle">Keyrir aðgerð á meðan lyklaborðið er á skjánum</string>
     <string name="typing_shake_action_title">Hrista símann</string>

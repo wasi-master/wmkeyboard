@@ -21,6 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
  * readable rather than decorative — several panels already draw a bare accent
  * border to mean *selected* (the current theme, the active mode), so an outline
  * on its own would say two different things in the same grid.
+ *
+ * With a black or white line inside it ([focusRingBacking]), for an item that is
+ * filled with the accent itself.
  */
 @Composable
 fun Modifier.focusRing(
@@ -32,6 +35,9 @@ fun Modifier.focusRing(
     return this
         .background(theme.accent.copy(alpha = 0.16f), shape)
         .border(2.dp, theme.accent, shape)
+        // Drawn first, a later border being under the one before it: 1.5 dp of
+        // it shows inside the ring.
+        .border(3.5.dp, focusRingBacking(theme.accent), shape)
 }
 
 /**

@@ -138,7 +138,7 @@
     <string name="ime_password_copied_toast">Copied to the clipboard</string>
     <!-- Easter egg: a rare extra caption under the entropy line. The quoted words are the
          famous xkcd 936 example passphrase, left untranslated on purpose — it is a citation. -->
-    <string name="ime_password_egg_info">"correct horse battery staple" (xkcd 936 says length beats symbols)</string>
+    <string name="ime_password_egg_info">\"correct horse battery staple\" (xkcd 936 says length beats symbols)</string>
 
     <!-- Text repeat tool panel. -->
     <string name="ime_repeat_tab_repeat">Repeat</string>

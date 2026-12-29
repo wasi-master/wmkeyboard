@@ -35,6 +35,23 @@ class SettingsHistoryTest {
     }
 
     @Test
+    fun `what the app notes for itself is not a change`() {
+        val state = listOf(
+            "clipboard_sensitive_default_settled", "auto_pair_romanized_done", "mode_seed_version",
+            "clipboard_active", "translate_recent_langs", "invite_last_service",
+        )
+        assertEquals(emptyList<String>(), state.filter(SettingsHistory::tracked))
+        // The setting the flag is about is still a choice.
+        assertTrue(SettingsHistory.tracked("clipboard_sensitive_handling"))
+    }
+
+    @Test
+    fun `a switch about recents is a setting`() {
+        val switches = listOf("gif_recent", "globe_recent_order", "emoji_tone_override_last_used")
+        assertEquals(switches, switches.filter(SettingsHistory::tracked))
+    }
+
+    @Test
     fun `a key that appears or goes has a null side`() {
         val changes = SettingsHistory.diff(map(height to 52), map(sound to false))
         val byKey = changes.associateBy { it.key }
@@ -49,6 +66,18 @@ class SettingsHistoryTest {
         assertEquals(listOf("key_height"), plan.set.map { it.name })
         // The signal is not a setting: a restore leaves it alone.
         assertEquals(setOf("key_sound"), plan.remove)
+    }
+
+    @Test
+    fun `a point from before a setting was tracked leaves it alone`() {
+        val now = map(booleanPreferencesKey("gif_recent") to false, sound to false)
+        assertEquals(setOf("key_sound"), SettingsHistory.plan(emptyList(), now, format = 1).remove)
+        assertEquals(setOf("gif_recent", "key_sound"), SettingsHistory.plan(emptyList(), now).remove)
+        // A list written before points had a format reads as the first one.
+        val old = SettingsHistory.decodePoints("{\"points\":[{\"id\":\"a\",\"at\":1}]}").single()
+        assertEquals(1, old.format)
+        val saved = old.copy(format = SettingsHistory.POINT_FORMAT)
+        assertEquals(saved, SettingsHistory.decodePoints(SettingsHistory.encodePoints(listOf(saved))).single())
     }
 
     @Test

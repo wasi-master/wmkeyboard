@@ -424,6 +424,10 @@ class MainActivity : FragmentActivity() {
             // not read: nothing up here recomposes on a settings write, only
             // the rows that show what the write changed (see LiveSettings).
             val settings = rememberLiveSettings(stored, deviceForm) ?: return@setContent
+            // The lock's own settings too: until they are read every screen
+            // counts as locked, and its gate would flash up with the lock off.
+            val lockSettings by appLock.config.collectAsStateWithLifecycle()
+            if (lockSettings == null) return@setContent
             val pending by pendingNav.collectAsStateWithLifecycle()
             // Play In-App Updates, bound to this activity's lifecycle and its
             // result launcher. In a non-Play build this is a stub that reports
@@ -5184,11 +5188,13 @@ internal fun NavRow(
 ) {
     // A value only sits beside the title while it fits there; a longer one
     // goes under the title, where it has the width to be read. The chevron and
-    // the gap before it are what the row's end costs whatever the value is.
+    // the gaps either side of the value are what the row's end costs whatever
+    // the value is.
     val beside = value != null && fitsBesideTitle(
         value,
         MaterialTheme.typography.labelLarge,
-        furniture = TRAILING_ICON_WIDTH + 4.dp + (if (rowLinkButtonShown()) SettingLinkTargetSize else 0.dp),
+        furniture = TRAILING_ICON_WIDTH + 4.dp + RowValueStartGap +
+            (if (rowLinkButtonShown()) SettingLinkTargetSize else 0.dp),
         hasIcon = rowHasTile(icon),
     )
     val below = value.takeIf { it != null && !beside }
@@ -5208,6 +5214,8 @@ internal fun NavRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RowExtras { SettingLinkButton(title) }
                     if (beside && value != null) {
+                        // A title that fills its lines ends right where the value starts.
+                        Spacer(Modifier.width(RowValueStartGap))
                         RowValueText(value, textAlign = TextAlign.End, maxLines = 1)
                         Spacer(Modifier.width(4.dp))
                     }
@@ -5826,7 +5834,7 @@ internal fun SliderSetting(
                     ) { typing = true }
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             } else {
-                Modifier
+                Modifier.padding(start = RowValueStartGap)
             },
         )
     }
@@ -6718,7 +6726,8 @@ internal fun <T> MultiChoiceSetting(
 @Composable
 private fun SwitchedOffRow(content: @Composable () -> Unit) {
     androidx.compose.foundation.layout.Box(Modifier.semantics(mergeDescendants = false) { disabled() }) {
-        androidx.compose.foundation.layout.Box(Modifier.alpha(0.38f)) { content() }
+        // A column, as the group's own card is: one item can be several rows.
+        Column(Modifier.alpha(0.38f)) { content() }
         RowShield()
     }
 }

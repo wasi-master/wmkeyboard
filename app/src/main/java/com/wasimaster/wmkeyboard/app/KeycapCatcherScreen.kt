@@ -31,11 +31,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -129,7 +131,11 @@ import kotlinx.coroutines.isActive
 @Composable
 internal fun KeycapCatcherScreen(settings: LiveSettings, onBack: () -> Unit) {
     ImmersiveWhileShown()
-    KeycapCatcherGame(settings, onClose = onBack, modifier = Modifier.fillMaxSize())
+    // The scaffold's Surface is also what sets the colour of text and icons.
+    // Without one they fall back to black, whatever the theme.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        KeycapCatcherGame(settings, onClose = onBack, modifier = Modifier.fillMaxSize())
+    }
 }
 
 /** Hides the system bars and keeps the screen on for as long as the game is composed. */

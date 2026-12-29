@@ -25144,8 +25144,10 @@ class SettingsRepository(private val context: Context) {
 
     /** What restoring point [id] would change now, or null when its file is gone. */
     suspend fun restorePointPlan(id: String): SettingsHistory.Plan? {
+        history.load()
+        val point = history.points.value.firstOrNull { it.id == id } ?: return null
         val entries = history.pointEntries(id) ?: return null
-        return SettingsHistory.plan(entries, context.dataStore.data.first().asMap())
+        return SettingsHistory.plan(entries, context.dataStore.data.first().asMap(), point.format)
     }
 
     /**

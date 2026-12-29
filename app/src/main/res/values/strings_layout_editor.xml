@@ -194,6 +194,11 @@
     <string name="layout_editor_add_row_subtitle">Adds an empty row at the end of this layer</string>
     <string name="layout_editor_number_row_title">Number row</string>
     <string name="layout_editor_number_row_caption">The keyboard shows this row above this layer. Tap a key to change it. Hold a key and drag it to move it.</string>
+    <!-- Shown in place of layout_editor_number_row_caption for a layout whose letters open with all ten digits. -->
+    <string name="layout_editor_number_row_own_digits_caption">This layout has digits of its own, so the keyboard shows this row only once it has something other than digits in it. Tap a key to change it. Hold a key and drag it to move it.</string>
+    <!-- Adds a number row to a layout whose letters open with all ten digits. -->
+    <string name="layout_editor_add_number_row_title">Add a number row</string>
+    <string name="layout_editor_add_number_row_subtitle">This layout has digits of its own, so it gets no number row until you put other keys in one</string>
     <string name="layout_editor_fill_row_title">Row in place of the digits</string>
     <string name="layout_editor_fill_row_caption">The number row already shows the digits, so the keyboard shows this row in place of the first row of this layer.</string>
     <string name="layout_editor_extra_row_add_key_desc">Add a key to this row</string>
@@ -392,7 +397,7 @@
     <string name="layout_editor_key_section_space_cycle">Taps after a space</string>
     <string name="layout_editor_space_cycle_caption">Each further tap of the space bar, with nothing typed between, turns the space into the next entry: a comma, then a full stop, and so on. A tap after the last one types a plain space again. Leave it empty for the usual space bar.</string>
     <string name="layout_editor_space_cycle_label">Entries, split by |</string>
-    <string name="layout_editor_space_cycle_hint">For example ", |. |? |! " (the space after each mark counts)</string>
+    <string name="layout_editor_space_cycle_hint">For example \", |. |? |! \" (the space after each mark counts)</string>
     <string name="layout_editor_flick_field_hint">Blank: no flick in this direction</string>
     <string name="layout_editor_flick_set_hint">A flick this way types %1$s</string>
     <string name="layout_editor_flick_add_subtitle_action">A short swipe from the key in any of eight directions types something or does an action, such as moving the cursor</string>

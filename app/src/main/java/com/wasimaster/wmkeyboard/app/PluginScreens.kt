@@ -736,6 +736,15 @@ private fun PluginFileTypesGroup(plugin: InstalledPlugin) {
 
 private const val MAX_LISTED_TYPES = 12
 
+/**
+ * Whether the app turned [plugin] off, as far as the store can tell: it does so
+ * at [PluginStore.MAX_ABANDONS] strikes, and never while [autoDisable] ("Switch
+ * off a plugin that hangs") is off. More strikes than that were counted with
+ * the switch off, so a plugin that is off after them was not stopped at two.
+ */
+internal fun pluginTurnedOffByApp(plugin: InstalledPlugin, autoDisable: Boolean): Boolean =
+    !plugin.enabled && autoDisable && plugin.abandonedCount == PluginStore.MAX_ABANDONS
+
 /** One plugin: what it may do, what it has stored, its log, and how to remove it. */
 @Composable
 internal fun PluginDetailScreen(
@@ -795,14 +804,20 @@ internal fun PluginDetailScreen(
             // the page's only state control, and a page with no switch at all
             // would say less than a switch that says why it cannot be moved.
             val subsystemOn = remember(revision) { store.subsystemEnabled() }
+            val autoDisable = remember(revision) { store.autoDisableOnAbandon() }
             // No `default`: an installed plugin is not a shipped setting, so
             // there is no value to reset the switch to.
             ToggleSetting(
                 R.string.plugins_detail_enabled_title,
                 subtitle = when {
                     !subsystemOn -> stringResource(R.string.plugins_detail_subsystem_off_subtitle)
-                    plugin.abandonedCount >= PluginStore.MAX_ABANDONS ->
+                    pluginTurnedOffByApp(plugin, autoDisable) ->
                         stringResource(R.string.plugins_detail_stopped_subtitle)
+                    plugin.abandonedCount >= PluginStore.MAX_ABANDONS -> pluralStringResource(
+                        R.plurals.plugins_detail_strikes_subtitle,
+                        plugin.abandonedCount,
+                        plugin.abandonedCount,
+                    )
                     else -> stringResource(R.string.plugins_detail_enabled_subtitle)
                 },
                 checked = plugin.enabled,

@@ -70,6 +70,15 @@ const WEIGHT_SPLIT: f64 = 0.8;
 const EAGER_DIGIT_SLIPS: usize = 2;
 const EAGER_DIGIT_CONFIDENCE: f64 = 0.5;
 const MAX_DIGIT_READINGS: usize = 64;
+/// The shortest word a digit in it can be a plain slip in; see
+/// [`Predictor::digit_slip_clear`].
+const MIN_CLEAR_DIGIT_SLIP: usize = 4;
+
+/// Words people spell with a digit, which their endings follow: `sk8ing`, `co2s`.
+const DIGIT_STEMS: [&str; 12] = ["sk8", "gr8", "str8", "h8", "l8", "m8", "w8", "co2", "h2o", "mp3", "mp4", "k9"];
+
+/// The endings `DIGIT_STEMS` are written with.
+const DIGIT_STEM_ENDINGS: [&str; 7] = ["s", "d", "r", "ed", "er", "ers", "ing"];
 /// What follows a number: `5pm`, `4th` and `3kg` are what they say.
 const NUMBER_SUFFIXES: &[&str] = &[
     "st", "nd", "rd", "th", "am", "pm", "s", "k", "m", "g", "h", "d", "p", "x", "km", "kg", "cm", "mm", "ml",
@@ -3859,9 +3868,11 @@ impl Predictor {
         let probation = top_penalty == Penalty::Probation;
         // The learned gate, when there is one: one probability over
         // everything the margin gate and its shapes used to weigh one by one.
+        // Not over a plain slip onto the number row: it was fitted on words
+        // without a digit in them, so the margin gate judges that one.
         *self.last_case.borrow_mut() = None;
         let probability = match (&self.confidence, top) {
-            (model, Some(t)) => {
+            (model, Some(t)) if !self.digit_slip_clear(lower, digits, &t.word) => {
                 let lm_scores: Vec<Option<f32>> = if self.lm.is_some() {
                     candidates.iter().map(|c| self.lm_logprob(&c.word)).collect()
                 } else {
@@ -3989,6 +4000,37 @@ impl Predictor {
             Some(rest) => !rest.starts_with(|c: char| c.is_ascii_digit()) && !NUMBER_SUFFIXES.contains(&rest),
             None => true,
         }
+    }
+
+    /// Whether the one digit of `lower` is so plainly a slip onto the number
+    /// row that `candidate`, with the letter under it in its place, may be
+    /// judged without the learned gate: a digit between letters (`h3llo`), one
+    /// ending a word that is none without it (`hous3`, never `plan3`), or, at
+    /// full speed, one starting a word the same way (`5yped`). Under four
+    /// letters, or five with the digit last, a digit is as often meant (`h2o`,
+    /// `mp3`), and so is one in a word made from such a spelling (`sk8ing`).
+    /// The phone's `digitSlipClear`.
+    fn digit_slip_clear(&self, lower: &str, digits: usize, candidate: &str) -> bool {
+        let length = lower.chars().count();
+        if digits != 1 || length < MIN_CLEAR_DIGIT_SLIP || !digit_sub_shape(lower, candidate, &self.proximity) {
+            return false;
+        }
+        let rest = if let Some(rest) = lower.strip_suffix(|c: char| c.is_ascii_digit()) {
+            if length == MIN_CLEAR_DIGIT_SLIP {
+                return false;
+            }
+            rest
+        } else if let Some(rest) = lower.strip_prefix(|c: char| c.is_ascii_digit()) {
+            if !self.fast_typing {
+                return false;
+            }
+            rest
+        } else {
+            let Some(digit) = lower.find(|c: char| c.is_ascii_digit()) else { return true };
+            let (stem, ending) = lower.split_at(digit + 1);
+            return !(DIGIT_STEMS.contains(&stem) && DIGIT_STEM_ENDINGS.contains(&ending));
+        };
+        !self.in_dictionaries(rest) && !self.lexicon.is_established(rest, self.learned_word_min_count)
     }
 
     /// The word `lower` spells with each digit read as a letter next to it on
@@ -5664,6 +5706,37 @@ mod tests {
         assert_eq!(None, e.should_autocorrect("h3lp4"));
         e.digit_slips = false;
         assert_eq!(None, e.should_autocorrect("h3lp"));
+    }
+
+    /// SuggestionEngineTest's `learnedDigitEngine`: the learned gate on, and
+    /// the words a code or a unit is one key away from in the list.
+    fn learned_digits(fast: bool) -> Predictor {
+        let words = ["hello", "help", "voice", "house", "typed", "plane", "plan", "wall", "all", "cow", "her", "ewe", "pst", "cows", "skiing", "this"];
+        let mut e = with(&words.map(|w| (w, 5_000)));
+        e.confidence = Some(Confidence::shipped());
+        e.digit_slips = true;
+        e.fast_typing = fast;
+        e.proximity = KeyProximity::qwerty(true);
+        e
+    }
+
+    #[test]
+    fn the_learned_gate_leaves_a_digit_inside_a_word_to_the_number_row() {
+        let mut e = learned_digits(false);
+        for (typed, meant) in [("h3llo", "hello"), ("h3lp", "help"), ("vo8ce", "voice"), ("hous3", "house"), ("th8s", "this")] {
+            assert_eq!(Some(meant.into()), e.should_autocorrect(typed), "{typed}");
+        }
+        assert_eq!(Some("typed".into()), learned_digits(true).should_autocorrect("5yped"));
+        e.digit_slips = false;
+        assert_eq!(None, e.should_autocorrect("h3llo"));
+    }
+
+    #[test]
+    fn the_learned_gate_leaves_codes_and_numbered_words_as_typed() {
+        for typed in ["mp3", "h2o", "co2", "ps5", "e2e", "b2b", "h3r", "2nd", "plan3", "covid19", "hello1", "co2s", "sk8ing"] {
+            assert_eq!(None, learned_digits(false).should_autocorrect(typed), "{typed}");
+        }
+        assert_eq!(None, learned_digits(true).should_autocorrect("2all"));
     }
 
     #[test]

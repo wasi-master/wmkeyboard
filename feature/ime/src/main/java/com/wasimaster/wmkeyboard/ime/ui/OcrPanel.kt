@@ -574,6 +574,7 @@ private fun OcrContent(
 
         if (!packReady && (pack != null || needsLibrary || !readable)) {
             if (!readable) {
+                HideCameraRail()
                 PanelCenteredMessage(stringResource(R.string.ime_scanner_ocr_no_reader_body, ocrLanguageName(ocrLanguage)))
             } else if (pack != null) {
                 OcrPackPrompt(state, ocrLanguage, pack, packStatus, filesDir)
@@ -753,6 +754,7 @@ private fun OcrPackPrompt(
     status: OcrPacks.Status?,
     filesDir: File,
 ) {
+    HideCameraRail()
     val kb = LocalKbTheme.current
     val context = LocalContext.current
     val feedback = LocalKeyPressFeedback.current

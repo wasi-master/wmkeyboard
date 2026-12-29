@@ -242,6 +242,30 @@ class NoteStoreTest {
     }
 
     @Test
+    fun `a preview has the words of the Markdown, and a list its boxes`() {
+        assertEquals("Buy milk today", Note(1, "head\nBuy **milk** _today_").preview(lines = 1))
+        assertEquals("☑ tent\n☐ stove", Note(1, "# Trip\n- [x] tent\n- [ ] ~~stove~~").preview(lines = 2))
+        // The cut lands inside the bold run: its opening stars do not show alone.
+        val cut = Note(1, "head\n**" + "x".repeat(Note.PREVIEW_CHARS_PER_LINE + 20) + "**").preview(lines = 1)
+        assertEquals("x".repeat(Note.PREVIEW_CHARS_PER_LINE), cut)
+    }
+
+    @Test
+    fun `a preview with the Markdown off is the text as typed, without the editor's tags`() {
+        val note = Note(1, "head\n- [ ] **milk** <u>soon</u>\n---\n# `Trip`")
+        assertEquals("- [ ] **milk** soon\n---\n# `Trip`", note.preview(lines = 2, markdown = false))
+        assertEquals("☐ milk soon\nTrip", note.preview(lines = 2))
+    }
+
+    @Test
+    fun `a title line that heads a table or opens a code block still does in the preview`() {
+        assertEquals("Tea · 3", Note(1, "| Item | Price |\n|---|---|\n| Tea | 3 |").preview(lines = 2))
+        assertEquals("a * b * c\nBuy milk", Note(1, "```\na * b * c\n```\nBuy **milk**").preview(lines = 2))
+        // A title of its own leaves the first line in the preview.
+        assertEquals("Item · Price\nTea · 3", Note(1, "| Item | Price |\n|---|---|\n| Tea | 3 |", title = "Shop").preview(lines = 2))
+    }
+
+    @Test
     fun `lists are pinned first then by the chosen sort, the trash newest-deleted first`() {
         val store = NoteStore(null)
         val old = store.add("old", title = "Zed", now = t0)

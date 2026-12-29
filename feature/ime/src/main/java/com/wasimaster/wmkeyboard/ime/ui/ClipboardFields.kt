@@ -3393,8 +3393,15 @@ private fun ClipboardHistory(
     if ((state.clipboardItems.isEmpty() || session.shelfEmpty) && shownItems.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                // A named clipboard says how clips get into it (#1542).
-                stringResource(if (session.shelfEmpty) R.string.ime_clip_shelf_empty else R.string.ime_clipboard_empty),
+                stringResource(
+                    when {
+                        // A named clipboard says how clips get into it (#1542).
+                        session.shelfEmpty -> R.string.ime_clip_shelf_empty
+                        // With the history off a copy does not come here.
+                        !state.settings.clipboard.history -> R.string.ime_clipboard_history_off
+                        else -> R.string.ime_clipboard_empty
+                    },
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -3409,6 +3416,7 @@ private fun ClipboardHistory(
                     session.query.isNotEmpty() -> stringResource(R.string.ime_clipboard_no_match, session.query)
                     session.active.listsNotes -> stringResource(R.string.ime_clip_filter_notes_empty)
                     session.tab.value == ClipTab.PINNED -> stringResource(R.string.ime_clipboard_tab_pinned_empty)
+                    !state.settings.clipboard.history -> stringResource(R.string.ime_clipboard_history_off)
                     else -> stringResource(R.string.ime_clipboard_tab_unpinned_empty)
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

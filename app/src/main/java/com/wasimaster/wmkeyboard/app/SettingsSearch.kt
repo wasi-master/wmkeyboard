@@ -630,7 +630,7 @@ private fun SearchStrings.typingSuggestionsRows(): List<SettingsSearchEntry> {
         row(R.string.typing_suggestions_title, R.string.typing_suggestions_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.typing_suggestion_slots_title, R.string.typing_suggestion_slots_subtitle),
         row(R.string.typing_fit_more_words_title, R.string.typing_fit_more_words_subtitle),
-        row(R.string.typing_rtl_words_from_right_title, R.string.typing_rtl_words_from_right_subtitle),
+        row(R.string.typing_rtl_words_from_right_title, R.string.typing_rtl_words_side_subtitle),
         row(R.string.typing_rest_words_title, R.string.typing_rest_words_hint),
         // The learning group sits on this page since #134.
         row(R.string.privacy_learn_typing_title, R.string.privacy_learn_typing_subtitle),
@@ -3369,7 +3369,8 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         backupSync(R.string.phone_sync_title, R.string.phone_sync_subtitle),
         backupSync(R.string.phone_sync_background_title, R.string.phone_sync_background_subtitle),
         backupAuto(R.string.backup_auto_targets_title, R.string.backup_auto_targets_info),
-        backupSync(R.string.backup_sync_secrets_title, R.string.backup_sync_secrets_subtitle),
+        // Not the row's subtitle: that is true only once a passphrase is set.
+        backupSync(R.string.backup_sync_secrets_title, R.string.backup_sync_secrets_plain_info),
         backupSync(R.string.backup_sync_contents_title, R.string.backup_sync_local_note),
         backupSync(R.string.backup_sync_keep_local_title, R.string.backup_sync_keep_local_info),
         backupSync(R.string.backup_sync_keep_toolbar_title, R.string.backup_sync_keep_toolbar_subtitle),

@@ -1,19 +1,27 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.BuiltInPanelLayouts
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyboardLayout
 import com.wasimaster.wmkeyboard.core.layout.LayerSpec
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
+import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.Layouts
 import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.resolvePanelLayouts
+import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.ime.FieldKind
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutSet
+import com.wasimaster.wmkeyboard.ime.compileLayoutSet
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -57,6 +65,43 @@ class NumpadPanelResolutionTest {
             panelLayouts = resolvePanelLayouts(emptyList()),
         )
         assertEquals("9", firstLabel(state.panelLayout(PanelKind.NUMPAD)))
+    }
+
+    private fun gridsOf(spec: LayoutSpec, fieldKind: FieldKind = FieldKind.TEXT) = compileLayoutSet(
+        spec, fieldKind, DeviceForm.PHONE, numberRowShown = false, secondaries = emptyMap(), television = false,
+    )
+
+    @Test
+    fun `the number layer QWERTY carries for every layout is not one it authored`() {
+        // The default layout, and a copy the user made to edit its letters:
+        // read as authored, the shared pad hid the calculator order.
+        for (spec in listOf(BuiltInLayouts.QWERTY, BuiltInLayouts.QWERTY.copy(id = "custom_1", name = "Mine"))) {
+            val grids = gridsOf(spec)
+            assertNull(grids.number)
+            val state = KeyboardUiState(
+                layouts = grids,
+                settings = KeyboardSettings(numpadCalculatorLayout = true),
+                panelLayouts = resolvePanelLayouts(emptyList()),
+            )
+            assertEquals("7", firstDigit(state.panelLayout(PanelKind.NUMPAD)))
+            // The same for the pad a number field opens (issue #508).
+            assertFalse(gridsOf(spec, FieldKind.NUMBER).numericAuthored)
+        }
+    }
+
+    @Test
+    fun `a number layer the user changed is still drawn on the pad`() {
+        val key = LayoutLayer.NUMBER.key
+        val rows = BuiltInLayouts.QWERTY.layers.getValue(key).rows
+        val changed = LayerSpec(listOf(listOf(Key("9")) + rows.first().drop(1)) + rows.drop(1))
+        val spec = BuiltInLayouts.QWERTY.copy(layers = BuiltInLayouts.QWERTY.layers + (key to changed))
+        val state = KeyboardUiState(
+            layouts = gridsOf(spec),
+            settings = KeyboardSettings(numpadCalculatorLayout = true),
+            panelLayouts = resolvePanelLayouts(emptyList()),
+        )
+        assertEquals("9", firstLabel(state.panelLayout(PanelKind.NUMPAD)))
+        assertTrue(gridsOf(spec, FieldKind.NUMBER).numericAuthored)
     }
 
     @Test

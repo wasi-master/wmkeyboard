@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.layout.leadsWithDigitRow
 import com.wasimaster.wmkeyboard.core.layout.numberRowFor
 import com.wasimaster.wmkeyboard.core.layout.script
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.layout.withLettersSwappedFor
 import com.wasimaster.wmkeyboard.core.layout.withQwertyHolds
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.ime.EnterAction
@@ -26,6 +27,8 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutMode
 import com.wasimaster.wmkeyboard.ime.LayoutSet
 import com.wasimaster.wmkeyboard.ime.authoredHolds
+import com.wasimaster.wmkeyboard.ime.keepsNumberRowAway
+import com.wasimaster.wmkeyboard.ime.ownDigitsRule
 import com.wasimaster.wmkeyboard.ime.ui.ArrowGlyphs
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
 import com.wasimaster.wmkeyboard.ime.ui.KeyIcons
@@ -34,6 +37,7 @@ import com.wasimaster.wmkeyboard.ime.ui.arrowRowShown
 import com.wasimaster.wmkeyboard.ime.ui.currentLayout
 import com.wasimaster.wmkeyboard.ime.ui.enterHintSlot
 import com.wasimaster.wmkeyboard.ime.ui.numberRowHolds
+import com.wasimaster.wmkeyboard.ime.ui.numberRowInUse
 import com.wasimaster.wmkeyboard.ime.ui.numberRowShown
 import com.wasimaster.wmkeyboard.ime.ui.spacebarText
 import com.wasimaster.wmkeyboard.ime.ui.symbolBodyRows
@@ -100,6 +104,12 @@ class EditorBoardView(
     val rows: List<List<Key>>,
     /** The number row is drawn above this layer. */
     val numberRowShown: Boolean,
+    /**
+     * The setting would draw a number row above this layer, but the letters
+     * have digits of their own, so it stays away until one is written that is
+     * something else.
+     */
+    val numberRowHeldBack: Boolean = false,
     /** The symbols layer's first row gives way to its fill row. */
     val fillRowShown: Boolean,
     /** The arrow keys row is drawn under this layer. */
@@ -126,8 +136,9 @@ fun EditorBoardView?.previewsPopupOf(key: Key): Boolean =
  * [grid], the editor's compiled copy of [layer] of [spec], as the keyboard
  * would draw it in the field of [preview] with [settings] in force. The
  * numeric pads come back as they are: a number field draws them as laid out.
- * [page] says [spec] has a further page in the letters' place, as the editor
- * edits one; only the real letters borrow QWERTY's holds.
+ * [page] names the further page [spec] has in the letters' place, as the editor
+ * edits one ([withLettersSwappedFor]); only the real letters borrow QWERTY's
+ * holds, and it is they that say whether the number row is drawn.
  */
 fun editorBoardView(
     settings: KeyboardSettings,
@@ -135,7 +146,7 @@ fun editorBoardView(
     layer: LayoutLayer,
     grid: KeyboardLayout,
     preview: EditorPreviewAs,
-    page: Boolean = false,
+    page: String? = null,
 ): EditorBoardView {
     val mode = when {
         spec.secondary -> LayoutMode.SECONDARY
@@ -148,7 +159,10 @@ fun editorBoardView(
     val script = spec.script()
     val laidOutLetters = if (layer == LayoutLayer.LETTERS) grid else spec.compile(LayoutLayer.LETTERS)
     val authored = authoredHolds(spec, laidOutLetters)
-    val letters = if (page || spec.secondary) laidOutLetters else laidOutLetters.withQwertyHolds(keep = authored)
+    val borrows = page == null && !spec.secondary
+    val letters = if (borrows) laidOutLetters.withQwertyHolds(keep = authored) else laidOutLetters
+    val home = spec.withLettersSwappedFor(page)
+    val homeLetters = if (page == null) laidOutLetters else home.compile(LayoutLayer.LETTERS)
     val layouts = LayoutSet(
         letters = letters,
         symbols = if (layer == LayoutLayer.SYMBOLS) {
@@ -161,6 +175,8 @@ fun editorBoardView(
         secondaries = if (spec.secondary) mapOf(spec.id to grid) else emptyMap(),
         authoredHolds = authored,
         addressHolds = spec.addressHolds,
+        numberRows = spec.numberRowFor(LayoutLayer.LETTERS)?.let { mapOf(LayoutMode.LETTERS to it) }.orEmpty(),
+        ownDigits = home.keepsNumberRowAway(homeLetters, settings.ownDigitsRule(spec.language())),
     )
     val state = KeyboardUiState(
         settings = settings,
@@ -187,13 +203,15 @@ fun editorBoardView(
         hint = enterHintSlot(state),
     )
     val spaceText = spacebarText(state)
-    if (mode == null) return EditorBoardView(grid.rows, false, false, false, enter, spaceText)
+    if (mode == null) return EditorBoardView(
+        grid.rows, numberRowShown = false, fillRowShown = false, arrowRowShown = false, enter = enter, spaceText = spaceText,
+    )
     val numberRow = numberRowShown(state)
     val laidOut = currentLayout(state).rows
     // The editor draws the fill row over the digits itself, as a row to edit;
     // without it the digits hold its characters, and the second page its
     // number row's (#1560).
-    val fillRow = settings.numberRow && mode == LayoutMode.SYMBOLS && leadsWithDigitRow(laidOut)
+    val fillRow = numberRowInUse(state) && mode == LayoutMode.SYMBOLS && leadsWithDigitRow(laidOut)
     val drawn = if (fillRow) {
         laidOut
     } else {
@@ -210,6 +228,7 @@ fun editorBoardView(
     return EditorBoardView(
         rows = drawn,
         numberRowShown = numberRow,
+        numberRowHeldBack = layouts.ownDigits && !numberRow && numberRowWithoutOwnDigits(state),
         fillRowShown = fillRow,
         arrowRowShown = arrowRowShown(state),
         enter = enter,
@@ -218,6 +237,10 @@ fun editorBoardView(
         enterAdds = state.enterAction != EnterAction.DEFAULT,
     )
 }
+
+/** Whether the number row would be drawn if the letters had no digits of their own. */
+private fun numberRowWithoutOwnDigits(state: KeyboardUiState): Boolean =
+    numberRowShown(state.copy(layouts = state.layouts.copy(ownDigits = false)))
 
 /**
  * The icon slot [key] draws its face from on the keyboard, or null for a key

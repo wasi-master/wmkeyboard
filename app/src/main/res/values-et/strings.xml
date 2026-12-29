@@ -1869,7 +1869,6 @@
     <string name="backup_sync_paired_subtitle">Arvuti, millel on WM Keyboard ja mille olete KDE Connecti kaudu sidunud, sünkroonib selle telefoniga</string>
     <string name="backup_sync_paired_title">Sünkrooni seotud seadmetega</string>
     <string name="backup_sync_screen_subtitle">Hoidke oma seadmed sünkroonis</string>
-    <string name="backup_sync_secrets_info">Sünkroonib ka teie teenuste API-võtmed ja paroolid, nii et te ei pea neid igas seadmes uuesti sisestama. Need krüpteeritakse parooliga enne telefonist lahkumist. See säte on vaikimisi väljas.</string>
     <string name="backup_sync_secrets_subtitle">Paroolikood kaitseb neid</string>
     <string name="backup_sync_secrets_title">Sünkrooni API-võtmed ja paroolid</string>
     <string name="backup_sync_secrets_unprotected">Soovitame tungivalt esmalt sisse lülitada automaatse varundamise kaitse parooliga</string>
@@ -17069,7 +17068,7 @@
     <string name="typing_number_prediction_info">Kui numbriklahvistik on välja lülitatud, kuvab tähtede ülemine rida igas nurgas väikese numbri. Kui iga kirjutatava sõna täht asub ühel neist klahvidest, pakub riba viimases pesas sõnade kõrval nende numbritega moodustatud arvu ja üks vajutus sisestab selle. Sõna ennast ei asendata kunagi ilma vajutuseta. Vaja on kahte või enamat tähte, seega üksik I või üksik A jääb sõnaks. Viie- või enamakohaline arv rühmitatakse eraldajatega, kui valik \"Rühmita pikad numbrid\" on sisse lülitatud, kasutades selle rühmitamisstiili. Numbriklahvistiku kuvamise ajal midagi ei pakuta, kuna numbrid on siis oma klahvidel. See säte on vaikimisi välja lülitatud.</string>
     <string name="typing_number_prediction_subtitle">Sisestage qwe, kui numbriklahvid on väljas, ja riba pakub ka 123</string>
     <string name="typing_number_prediction_title">Numbrid täheklahvidelt</string>
-    <string name="typing_number_row_corrections_info">Kui numbriklahvistik on sisse lülitatud, võib ülemise täherea jaoks mõeldud vajutus sattuda numbrile ja nii ilmub \"as3\" asemel \"ase\". Kui see säte on sisse lülitatud, saab sõnas oleva numbri tühiku vajutamisel parandada selle all oleva tähega. Parandus asendab numbri alati tähega. Sõna, mis algab numbriga, ja sõna, milles on kaks või enam numbrit, ei muutu kunagi. See säte kehtib ainult siis, kui numbriklahvistik on kuvatud.</string>
+    <string name="typing_number_row_corrections_info">Kui numbriklahvistik on sisse lülitatud, võib ülemise täherea jaoks mõeldud vajutus sattuda numbrile ja nii ilmub \"h3llo\" asemel \"hello\". Kui see säte on sisse lülitatud, saab sõnas oleva numbri tühiku vajutamisel parandada selle all oleva tähega. Parandus asendab numbri alati tähega. Sõna, mis algab numbriga, ja sõna, milles on kaks või enam numbrit, ei muutu kunagi. See säte kehtib ainult siis, kui numbriklahvistik on kuvatud.</string>
     <string name="typing_number_row_corrections_subtitle">Paranda ekslik number selle all oleva tähega</string>
     <string name="typing_number_row_corrections_title">Paranda numbrirea väärvajutused</string>
     <string name="typing_octopus_density_info">Väärtusel 3 või 4 ilmuvad ainult sõnad, milles klaviatuur on kindel (nii tegi seda BlackBerry) ja klaviatuur jääb sageli tühjaks. Suuremad väärtused täidavad rohkem klahve ja väärtusest 9 alates otsib klaviatuur sõna iga võimaliku klahvi jaoks (nii tegi seda Octopus-klaviatuur). Klaviatuur ei näita kunagi sõna, mis ei mahu ära; kui klahv on sõna jaoks liiga kitsas, jääb see tühjaks.</string>
@@ -17232,8 +17231,6 @@
     <string name="typing_retype_target_info">See on oluline ainult siis, kui hilisemat sõna alles sisestatakse. Kui ühtegi sõna pole avatud, võtab uuesti tippimine kursori ees olevas sõnas kummalisel juhul ikka õige sõna. Viimati lõpetatud sõna vajab kahe sõna ja klaviatuuri jäetud kursori vahele täpselt ühte tühikut; kui rakendus seda ei näita, ütleb vajutus seda ja ei muuda midagi, selle asemel et võtta sõna, mida te tipite.</string>
     <string name="typing_retype_target_subtitle">Millise sõna Uuesti-kirjutus võtab järgmise sõna kirjutamise ajal</string>
     <string name="typing_retype_target_title">Ümberkirjutatav sõna</string>
-    <string name="typing_rtl_words_from_right_info">Parempoolselt vasakule kirjutatavate keelte, näiteks araabia või heebrea keele puhul algab soovituste riba paremalt: parim sõna ja nupud vahetavad külgi. Kui see on välja lülitatud, on riba igas keeles ühesuguse paigutusega. See säte on vaikimisi sisse lülitatud.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Väljalülitatud säilitab riba, selle parima sõna ja nupud seal, kus nad on igas teises keeles</string>
     <string name="typing_rtl_words_from_right_title">Paremalt vasakule kirjutatavad sõnad algavad paremalt</string>
     <string name="typing_shake_action_subtitle">Käivitab toimingu, kui klaviatuur on ekraanil</string>
     <string name="typing_shake_action_title">Raputa telefoni</string>

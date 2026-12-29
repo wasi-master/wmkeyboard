@@ -2670,7 +2670,7 @@ internal fun KeyLayoutEditorScreen(
     // email field's @ are the board's own rather than the editor's guess.
     val fullSettings = settings.watch { it }
     val board = remember(fullSettings, specNow, layer, compiled, previewAs, panelKind, pageKey) {
-        if (panelKind != null) null else editorBoardView(fullSettings, specNow, layer, compiled, previewAs, page = pageKey != null)
+        if (panelKind != null) null else editorBoardView(fullSettings, specNow, layer, compiled, previewAs, page = pageKey)
     }
 
     // Issue #273, then #769: the rows the keyboard draws around this grid
@@ -2703,8 +2703,15 @@ internal fun KeyLayoutEditorScreen(
         ExtraBand.FILL -> storedFillRow
         ExtraBand.ARROW -> storedArrowRow
     }
+    // Letters with a digit row of their own keep the number row away until one
+    // is written with something else in it. This is where it is written: asked
+    // for under the layer's own settings, and shown from then on while it is
+    // stored, even if it is only the digits so far.
+    var numberRowAsked by remember(layoutId, layer, pageKey) { mutableStateOf(false) }
+    val numberRowHeldBack = extraRows && board?.numberRowHeldBack == true
     val shownBands = buildSet {
         if (extraRows && board?.numberRowShown == true) add(ExtraBand.NUMBER)
+        if (numberRowHeldBack && (numberRowAsked || storedNumberRow != null)) add(ExtraBand.NUMBER)
         if (extraRows && board?.fillRowShown == true && drawnRows.isNotEmpty()) add(ExtraBand.FILL)
         if (extraRows && board?.arrowRowShown == true) add(ExtraBand.ARROW)
     }
@@ -3429,7 +3436,12 @@ internal fun KeyLayoutEditorScreen(
                 keyboardModes = keyboardModeList,
             )
         }
-        if (!popups) SettingsGroup(stringResource(band.titleRes()), info = stringResource(band.captionRes())) {
+        val caption = if (band == ExtraBand.NUMBER && numberRowHeldBack) {
+            R.string.layout_editor_number_row_own_digits_caption
+        } else {
+            band.captionRes()
+        }
+        if (!popups) SettingsGroup(stringResource(band.titleRes()), info = stringResource(caption)) {
             item {
                 WmRow(
                     title = stringResource(R.string.layout_editor_extra_row_add_key_desc),
@@ -3447,6 +3459,7 @@ internal fun KeyLayoutEditorScreen(
                     onClick = {
                         resetExtraRow(band)
                         extraSel = null
+                        if (band == ExtraBand.NUMBER) numberRowAsked = false
                     },
                 )
             }
@@ -3785,6 +3798,18 @@ internal fun KeyLayoutEditorScreen(
                             rowHeights = ls.rowHeights?.plus(1f),
                         )
                     }
+                },
+            )
+        }
+        item(visible = numberRowHeldBack && ExtraBand.NUMBER !in shownBands, waitsOnSetting = false) {
+            WmRow(
+                title = stringResource(R.string.layout_editor_add_number_row_title),
+                subtitle = stringResource(R.string.layout_editor_add_number_row_subtitle),
+                leading = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                onClick = {
+                    numberRowAsked = true
+                    selection = null
+                    extraSel = ExtraRef(ExtraBand.NUMBER, 0)
                 },
             )
         }

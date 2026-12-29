@@ -29,6 +29,7 @@ import com.wasimaster.wmkeyboard.app.routeAccent
 import com.wasimaster.wmkeyboard.core.settings.AppLockMethod
 import com.wasimaster.wmkeyboard.core.settings.AppLockRelock
 import com.wasimaster.wmkeyboard.core.ui.stringResource
+import kotlinx.coroutines.flow.first
 
 /**
  * Draws [content], or the lock in front of it.
@@ -81,7 +82,9 @@ private fun rememberShutTarget(route: String): LockTarget? {
     val whole = AppLockTargets.WHOLE_APP
     // The configurator keeps its own check, which the whole app's does not open.
     val wholeTicked = own !== AppLockTargets.SELF && config?.lockedTargets?.contains(whole.id) == true
-    val shut = own?.takeIf { lock.isLocked(it) } ?: whole.takeIf { wholeTicked && lock.isLocked(it) }
+    // Until the settings are read nobody knows, so the whole app counts as locked.
+    val wholeMayBeShut = own !== AppLockTargets.SELF && (config == null || wholeTicked)
+    val shut = own?.takeIf { lock.isLocked(it) } ?: whole.takeIf { wholeMayBeShut && lock.isLocked(it) }
     if (own === AppLockTargets.SELF) {
         // The configurator's grant lasts exactly one visit, whatever the
         // relock setting says: this is the screen with the off switch on it.
@@ -128,6 +131,10 @@ private fun LockGate(target: LockTarget, onCancel: () -> Unit) {
     }
 
     LaunchedEffect(target.id) {
+        // Drawn before the settings are read, a gate stands in front of
+        // everything, and some of it turns out not to be locked at all.
+        lock.config.first { it != null }
+        if (!lock.isLocked(target)) return@LaunchedEffect
         // A rotation rebuilds this composable while the system sheet is still
         // up. Without the guard it would stack a second sheet on the first.
         if (AppLockSession.prompting == null) ask()

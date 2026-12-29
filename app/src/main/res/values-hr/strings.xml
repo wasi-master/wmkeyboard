@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Računalo s WM tipkovnicom koje uparite putem KDE Connecta sinkronizira se s ovim telefonom</string>
     <string name="backup_sync_paired_title">Sinkroniziraj s uparenim uređajima</string>
     <string name="backup_sync_screen_subtitle">Neka vaši uređaji budu usklađeni</string>
-    <string name="backup_sync_secrets_info">Također sinkronizira vaše API ključeve i lozinke za usluge, tako da ih ne morate ponovno unositi na svakom uređaju. Enkriptirani su zaporkom prije nego što napuste telefon. Ova je postavka zadano isključena.</string>
     <string name="backup_sync_secrets_subtitle">Lozinka ih štiti</string>
     <string name="backup_sync_secrets_title">Sinkroniziraj API ključeve i lozinke</string>
     <string name="backup_sync_secrets_unprotected">Snažno predlažemo da prvo uključite Zaštitu lozinkom u Automatskoj sigurnosnoj kopiji</string>
@@ -17072,7 +17071,7 @@
     <string name="typing_number_prediction_info">Kada je red brojeva isključen, gornji red slova prikazuje malu znamenku u svakom kutu. Kada se svako slovo riječi koju tipkate nalazi na jednoj od tih tipki, traka nudi broj koji te znamenke tvore u svom posljednjem utoru, pored riječi, a jedan pritisak ga upisuje. Sama riječ se nikada ne zamjenjuje bez pritiska. Potrebna su dva ili više slova, tako da pojedinačno I ili pojedinačno A ostaje riječ. Broj od pet ili više znamenki grupiran je s razdjelnicima kada je uključeno Grupiranje dugih brojeva, koristeći njegov stil grupiranja. Ništa se ne nudi dok je prikazan red brojeva, jer su znamenke tada na svojim tipkama. Ova postavka je prema zadanim postavkama isključena.</string>
     <string name="typing_number_prediction_subtitle">Upišite qwe s isključenim redom brojeva, a traka također nudi 123</string>
     <string name="typing_number_prediction_title">Brojevi s tipki sa slovima</string>
-    <string name="typing_number_row_corrections_info">Kada je uključen red s brojevima, dodir namijenjen gornjem redu slova može završiti na znamenki, pa se umjesto \'ase\' pojavljuje \'as3\'. S uključenom ovom postavkom, jedna znamenka unutar riječi može se ispraviti u slovo ispod nje kada pritisnete razmak. Ispravak uvijek samo zamjenjuje znamenku slovom. Riječ koja počinje znamenkom i riječ s dvije ili više znamenki nikada se ne mijenjaju. Ova postavka ima učinak samo dok je prikazan red s brojevima.</string>
+    <string name="typing_number_row_corrections_info">Kada je uključen red s brojevima, dodir namijenjen gornjem redu slova može završiti na znamenki, pa se umjesto \'hello\' pojavljuje \'h3llo\'. S uključenom ovom postavkom, jedna znamenka unutar riječi može se ispraviti u slovo ispod nje kada pritisnete razmak. Ispravak uvijek samo zamjenjuje znamenku slovom. Riječ koja počinje znamenkom i riječ s dvije ili više znamenki nikada se ne mijenjaju. Ova postavka ima učinak samo dok je prikazan red s brojevima.</string>
     <string name="typing_number_row_corrections_subtitle">Ispravi zalutalu znamenku u slovo ispod nje</string>
     <string name="typing_number_row_corrections_title">Ispravi pogreške u retku s brojevima</string>
     <string name="typing_octopus_density_info">Na 3 ili 4 pojavljuju se samo riječi u koje je tipkovnica sigurna, što je način na koji je to radio BlackBerry, a ploča često ostaje prazna. Veće vrijednosti popunjavaju više tipki, a nakon 9 tipkovnica traži riječ za svaku tipku koju može, što je način na koji je to radila Octopus tipkovnica. Ploča nikada ne prikazuje riječ koju ne može uklopiti; tipka koja je preuska za riječ ostaje prazna.</string>
@@ -17235,8 +17234,6 @@
     <string name="typing_retype_target_info">Ovo je važno samo dok se kasnija riječ još uvijek tipka. Bez otvorene riječi, Ponovno tipkanje uzima riječ neposredno prije kursor u svakom slučaju. Posljednja završena riječ treba točno jedan razmak između dviju riječi i kursor tamo gdje ga je tipkovnica ostavila; kada aplikacija to ne prikazuje, pritisak to govori i ne mijenja ništa, umjesto da uzme riječ koju tipkate.</string>
     <string name="typing_retype_target_subtitle">Koju riječ funkcija Ponovno tipkanje preuzima dok tipkate sljedeću</string>
     <string name="typing_retype_target_title">Riječ za ponovno tipkanje</string>
-    <string name="typing_rtl_words_from_right_info">Za jezik koji se piše s desna na lijevo, poput arapskog ili hebrejskog, traka s prijedlozima počinje s desne strane: najbolja riječ i gumbi mijenjaju strane. Kada je ovo isključeno, traka je raspoređena isto na svakom jeziku. Ova je postavka prema zadanim postavkama uključena.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Isključeno zadržava traku, njenu najbolju riječ i njene gumbove tamo gdje jesu u svakom drugom jeziku</string>
     <string name="typing_rtl_words_from_right_title">Riječi s lijeva na desno počinju s desne strane</string>
     <string name="typing_shake_action_subtitle">Izvršava radnju dok je tipkovnica na ekranu</string>
     <string name="typing_shake_action_title">Protresite telefon</string>

@@ -55,24 +55,16 @@
     <string name="accessibility_reduce_motion_subtitle">Turn off the animation that is not necessary</string>
     <string name="accessibility_panel_motion_title">Animate panels</string>
     <string name="accessibility_panel_motion_subtitle">Panels grow out of the button or tool name that opened them</string>
-    <string name="accessibility_panel_motion_info">When you open a panel such as the clipboard, emoji or a tool, it grows out of the toolbar button or the tool name you tapped, and it folds back into it when you close it. The animation is short, so it does not slow you down.
-
-Turn this off and panels appear and disappear at once. Reduce motion also turns this off.</string>
+    <string name="accessibility_panel_motion_info">When you open a panel such as the clipboard, emoji or a tool, it grows out of the toolbar button or the tool name you tapped, and it folds back into it when you close it. The animation is short, so it does not slow you down.\n\nTurn this off and panels appear and disappear at once. Reduce motion also turns this off.</string>
     <string name="accessibility_selection_motion_title">Animate text selection</string>
     <string name="accessibility_selection_motion_subtitle">The selection highlight and its buttons move smoothly</string>
-    <string name="accessibility_selection_motion_info">While you select text with the keyboard, the highlight slides to the new selection and the buttons of the selection bar come in one after the other.
-
-Turn this off and the selection and its buttons change at once. Reduce motion also turns this off.</string>
+    <string name="accessibility_selection_motion_info">While you select text with the keyboard, the highlight slides to the new selection and the buttons of the selection bar come in one after the other.\n\nTurn this off and the selection and its buttons change at once. Reduce motion also turns this off.</string>
     <string name="accessibility_language_switch_motion_title">Animate language switch</string>
     <string name="accessibility_language_switch_motion_subtitle">Keys flip to the new language when you switch</string>
-    <string name="accessibility_language_switch_motion_info">When you switch language, each key that shows a different letter in the new language flips over to it. Keys that stay the same hold still, so you can see what changed.
-
-Off by default, because the plain switch is the fastest. Only a language switch animates. Changing to symbols or numbers never does. Reduce motion also turns this off.</string>
+    <string name="accessibility_language_switch_motion_info">When you switch language, each key that shows a different letter in the new language flips over to it. Keys that stay the same hold still, so you can see what changed.\n\nOff by default, because the plain switch is the fastest. Only a language switch animates. Changing to symbols or numbers never does. Reduce motion also turns this off.</string>
     <string name="accessibility_tool_result_motion_title">Animate grammar and translate results</string>
     <string name="accessibility_tool_result_motion_subtitle">Fixes and translations move into place</string>
-    <string name="accessibility_tool_result_motion_info">In the grammar tool, a fix you apply crosses out the old words and slides the new ones in, and the list of problems closes up around it. In the translate tool, the part of the translation that changed fades in while the words that stayed hold still, and the language swap button turns.
-
-Off by default, because these tools are for getting text out fast. Reduce motion also turns this off.</string>
+    <string name="accessibility_tool_result_motion_info">In the grammar tool, a fix you apply crosses out the old words and slides the new ones in, and the list of problems closes up around it. In the translate tool, the part of the translation that changed fades in while the words that stayed hold still, and the language swap button turns.\n\nOff by default, because these tools are for getting text out fast. Reduce motion also turns this off.</string>
     <string name="accessibility_theme_effects_title">Theme effects with Reduce motion</string>
     <string name="accessibility_theme_effects_subtitle">Let the theme\'s moving background, key lighting and touch bloom play while Reduce motion is on</string>
     <string name="accessibility_theme_effects_info">Reduce motion holds the theme\'s own effects still: the moving background stops, and key lighting, touch bloom and Reacts to typing turn off. Turn this on to keep those playing while Reduce motion still turns off the keyboard\'s transitions, the blinking cursors and the other animations.\n\nThe same goes when your phone is set to remove animations. Power saving can still stop the theme\'s effects on its own, with Moving themes in its list.</string>

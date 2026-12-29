@@ -2,7 +2,13 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import kotlin.random.Random
+
+/** Whether either shuffle is on: the digits of the Numpad and the PIN keypads, or a password field's keys. */
+internal fun KeyboardSettings.shufflesKeys(): Boolean =
+    numpadDigitShuffle != DigitShuffle.OFF || layoutBehavior.passwordShuffle != DigitShuffle.OFF
 
 /**
  * [rows] with the keys that type one digit trading places in an order drawn

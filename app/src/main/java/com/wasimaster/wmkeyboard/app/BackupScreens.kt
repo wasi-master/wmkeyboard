@@ -2304,7 +2304,7 @@ internal fun BackupSyncSettings(repository: SettingsRepository, settings: LiveSe
                 ),
                 settings.watch { it.autoBackup.sync.includeSecrets },
                 default = SettingsDefaults.autoBackup.sync.includeSecrets,
-                info = stringResource(R.string.backup_sync_secrets_info),
+                info = stringResource(R.string.backup_sync_secrets_plain_info),
             ) { on -> setKeys(on) }
         }
     }

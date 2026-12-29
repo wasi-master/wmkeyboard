@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Egy WM billentyűzettel rendelkező számítógép, amelyet KDE Connecten keresztül párosít, szinkronizál ezzel a telefonnal</string>
     <string name="backup_sync_paired_title">Szinkronizálás párosított eszközökkel</string>
     <string name="backup_sync_screen_subtitle">Tartsa eszközeit szinkronban</string>
-    <string name="backup_sync_secrets_info">A szolgáltatásokhoz tartozó API-kulcsokat és jelszavakat is szinkronizálja, így azokat nem kell minden eszközön újra beírni. Mielőtt elhagynák a thelefont, egy jelmondattal titkosításra kerülnek. Ez a beállítás alapértelmezés szerint ki van kapcsolva.</string>
     <string name="backup_sync_secrets_subtitle">Jelszó védi őket</string>
     <string name="backup_sync_secrets_title">API-kulcsok és jelszavak szinkronizálása</string>
     <string name="backup_sync_secrets_unprotected">Nyomatékosan javasoljuk, hogy először kapcsolja be az „Automatikus biztonsági mentés” „Védelem jelmondattal” opcióját.</string>
@@ -17074,7 +17073,7 @@
     <string name="typing_number_prediction_info">Ha a számsor ki van kapcsolva, a betűk felső sora minden sarokban egy kis számjegyet mutat. Amikor a beírt szó minden betűje az egyik ilyen billentyűn ül, a sáv a szavak mellett, az utolsó helyen felajánlja a számjegyek által alkotott számot, és egyetlen gombnyomással beírható. Maga a szó soha nem cserélődik ki gombnyomás nélkül. Két vagy több betűre van szükség, így egyetlen I vagy egyetlen A betű szó marad. Az öt vagy több számjegyből álló számokat a rendszer elválasztókkal csoportosítja, ha a Hosszú számok csoportosítása be van kapcsolva, a csoportosítási stílusának megfelelően. Amikor a számsor látható, a rendszer nem ajánl fel semmit, mivel a számjegyek ekkor a saját billentyűiken vannak. Ez a beállítás alapértelmezés szerint ki van kapcsolva.</string>
     <string name="typing_number_prediction_subtitle">Írja be a qwe-t kikapcsolt számsorral, és a sáv felajánlja a 123-at is</string>
     <string name="typing_number_prediction_title">Számok a betűbillentyűkről</string>
-    <string name="typing_number_row_corrections_info">Bekapcsolt számsor esetén a felső betűsorra szánt koppintás számjegyre eshet, így az „ase” helyett „as3” jelenik meg. Ezzel a beállítással a szón belüli egyetlen számjegy kijavítható az alatta lévő betűre a szóköz megnyomásakor. A javítás csak számjegyet cserél betűre. A számjeggyel kezdődő vagy két vagy több számjegyet tartalmazó szavak sosem változnak. Ez a beállítás csak akkor érvényesül, ha a számsor látható.</string>
+    <string name="typing_number_row_corrections_info">Bekapcsolt számsor esetén a felső betűsorra szánt koppintás számjegyre eshet, így az „hello” helyett „h3llo” jelenik meg. Ezzel a beállítással a szón belüli egyetlen számjegy kijavítható az alatta lévő betűre a szóköz megnyomásakor. A javítás csak számjegyet cserél betűre. A számjeggyel kezdődő vagy két vagy több számjegyet tartalmazó szavak sosem változnak. Ez a beállítás csak akkor érvényesül, ha a számsor látható.</string>
     <string name="typing_number_row_corrections_subtitle">Eltévedt számjegy javítása az alatta lévő betűre</string>
     <string name="typing_number_row_corrections_title">Számok sorának javítása</string>
     <string name="typing_octopus_density_info">3-as vagy 4-es értéknél csak azok a szavak jelennek meg, amelyekben a billentyűzet biztos – ahogy a BlackBerry csinálta –, és a tábla gyakran üres marad. A magasabb értékek több billentyűt töltenek ki, 9 felett pedig a billentyűzet minden lehetséges billentyűhöz keres egy szót, ahogy az Octopus billentyűzet tette. A tábla sosem jelenít meg olyan szót, amely nem fér el; a szóhoz túl keskeny billentyű üres marad.</string>
@@ -17237,8 +17236,6 @@
     <string name="typing_retype_target_info">Ez csak akkor számít, ha egy későbbi szó gépelése még folyamatban van. Nyitott szó nélkül az Újragépelés mindkét esetben a kurzor előtti szót veszi fel. Az utolsó befejezett szónál pontosan egy szóköz szükséges a két szó és a billentyűzet által hagyott kurzor között; ha az alkalmazás ezt nem mutatja, a gomb ezt jelzi, és nem változtat semmit, ahelyett, hogy a beírt szót venné fel.</string>
     <string name="typing_retype_target_subtitle">Hogy melyik szót veszi át a Retype a következő gépelése közben</string>
     <string name="typing_retype_target_title">Újra begépelendő szó</string>
-    <string name="typing_rtl_words_from_right_info">Jobbról balra írt nyelvek, például az arab vagy a héber esetén a javaslatcsík jobbról kezdődik: a legjobb szó és a gombok oldalt váltanak. Kikapcsolt állapotban a csík minden nyelven ugyanúgy van elrendezve. Ez a beállítás alapértelmezés szerint be van kapcsolva.</string>
-    <string name="typing_rtl_words_from_right_subtitle">A kikapcsolt állapot a sávot, a legjobb szót és a gombokat ott hagyja, ahol minden más nyelven vannak</string>
     <string name="typing_rtl_words_from_right_title">A jobbról balra tartó szavak jobbról kezdődnek</string>
     <string name="typing_shake_action_subtitle">Műveletet hajt végre, amíg a billentyűzet a képernyőn van</string>
     <string name="typing_shake_action_title">Rázza meg a telefont</string>

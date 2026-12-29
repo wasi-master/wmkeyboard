@@ -127,6 +127,7 @@ object NoteMarkup {
     private val IMAGE by releasable { Regex("""!\[([^\]\n]*)]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)""") }
     private val TAG by releasable { Regex("""<(/?)([A-Za-z][A-Za-z0-9]*)((?:\s[^<>]*)?)>""") }
     private val ATTRIBUTE by releasable { Regex("""([A-Za-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""") }
+    private val CELL_EDGE by releasable { Regex("""(?<!\\)\|""") }
     private val BLOCK_START by releasable { Regex("""^ {0,3}(?:#{1,6}(?: |$)|[-*+] |\d{1,9}[.)](?: |$)|>|\|)""") }
 
     /** The subset's tags, for the readers that want the text without them ([strip], [blank]). */
@@ -535,6 +536,9 @@ object NoteMarkup {
         return out.distinct()
     }
 
+    /** A nested item's step in [words]. */
+    private const val INDENT = "  "
+
     private val UNDERLINE_STYLES = setOf("solid", "wavy", "dotted", "dashed", "double")
 
     // ---- the visible text of a line ----
@@ -770,6 +774,45 @@ object NoteMarkup {
         if ('<' !in text && "](attachments/" !in text) return text
         return text.replace(ATTACHMENT_IMAGE) { it.groupValues[1] }.replace(STYLE_TAGS, "")
     }
+
+    /**
+     * [text] as a list row prints it: only what the editor shows of each
+     * line, with a sign where the editor draws one. A bullet is "•", a task's
+     * box "☐" or "☑", a numbered item keeps its number, and a table row is its
+     * cells between dots. Pictures give their descriptions; rules, code fences
+     * and the blank lines they leave behind go.
+     *
+     * [above] is the line before [text], if one was left out: it is read, so
+     * a table it heads or a code block it opens is still one, and not printed.
+     */
+    fun words(text: String, above: String = ""): String {
+        val body = withoutTags(text.replace("\r\n", "\n").replace('\r', '\n'))
+        val plain = if (above.isEmpty()) body else withoutTags(above) + "\n" + body
+        val read = read(plain)
+        val out = StringBuilder(body.length)
+        for (line in if (above.isEmpty()) read.lines else read.lines.drop(1)) {
+            val source = plain.substring(line.start, line.end)
+            val shown = when (line.kind) {
+                LineKind.DIVIDER -> continue
+                LineKind.CODE -> if (FENCE.containsMatchIn(source)) continue else source
+                LineKind.TABLE -> if (TABLE_DELIMITER.matches(source)) continue else tableCells(source)
+                LineKind.BULLET -> INDENT.repeat(line.indent) + "• " + visible(read, line).text
+                LineKind.TODO -> INDENT.repeat(line.indent) + (if (line.checked) "☑ " else "☐ ") + visible(read, line).text
+                LineKind.NUMBERED -> plain.substring(line.start, line.contentStart) + visible(read, line).text
+                else -> visible(read, line).text
+            }
+            if (shown.isBlank() && (out.isEmpty() || out.endsWith("\n\n"))) continue
+            out.append(if (shown.isBlank()) "" else shown).append('\n')
+        }
+        return out.trimEnd().toString()
+    }
+
+    /** [text] without the tag subset, and every picture as its description. */
+    private fun withoutTags(text: String): String = strip(text).replace(IMAGE) { it.groupValues[1] }
+
+    /** A table [row]'s cells on one line, the empty ones left out. */
+    private fun tableCells(row: String): String =
+        row.split(CELL_EDGE).map { readInline(it.trim()).text }.filter { it.isNotEmpty() }.joinToString(" · ")
 
     /**
      * [text] with the tag subset and the note's own pictures turned into

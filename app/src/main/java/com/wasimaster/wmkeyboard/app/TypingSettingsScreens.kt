@@ -733,19 +733,24 @@ internal fun TypingCorrectionsSettings(
         }
         // Experimental, and left out of a build without on-device AI
         // (NextWordModel.offered).
-        item(visible = NextWordModel.offered, level = SettingLevel.ADVANCED) {
+        item(visible = NextWordModel.offered, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             LargeNextWordsToggle(repository, settings)
         }
-        item(visible = NextWordModel.offered && largeNextWordsOn && llamaModule != ModuleState.Installed, level = SettingLevel.ADVANCED) {
+        // Says the library is missing, so it is not greyed in once it is here.
+        item(
+            visible = NextWordModel.offered && largeNextWordsOn && llamaModule != ModuleState.Installed,
+            level = SettingLevel.ADVANCED,
+            waitsOnSetting = NextWordModel.offered && llamaModule != ModuleState.Installed,
+        ) {
             LargeNextWordsLibraryRow(llamaModule, settings)
         }
-        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
+        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED, waitsOnSetting = NextWordModel.offered) {
             LargeNextWordsChoice(repository, settings)
         }
-        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
+        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED, waitsOnSetting = NextWordModel.offered) {
             LargeNextWordsModelRow(settings)
         }
-        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
+        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED, waitsOnSetting = NextWordModel.offered) {
             LargeNextWordsImport()
         }
         item(level = SettingLevel.STANDARD) {
@@ -1457,10 +1462,10 @@ internal fun TypingSuggestionsSettings(
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.typing_rtl_words_from_right_title,
-                stringResource(R.string.typing_rtl_words_from_right_subtitle),
+                stringResource(R.string.typing_rtl_words_side_subtitle),
                 settings.watch { it.suggestionStrip.rtlWordsFromRight },
                 default = SettingsDefaults.suggestionStrip.rtlWordsFromRight,
-                info = stringResource(R.string.typing_rtl_words_from_right_info),
+                info = stringResource(R.string.typing_rtl_words_side_info),
             ) { scope.launch { repository.setRtlWordsFromRight(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
@@ -3566,8 +3571,12 @@ internal fun TypingGlideSettings(
     val savedAway = powerSavingDrops(settings) { it.dropGlideTrail }
     SettingsGroup(stringResource(R.string.typing_group_glide_trail_title)) {
         // Everything below goes on reading as if there were a trail, so the
-        // reason there is none comes first, with the way to it.
-        item(visible = savedAway && glideOn && swipeAction != LetterSwipeAction.SELECT_KEY) {
+        // reason there is none comes first, with the way to it. It says that
+        // power saving is on, so it is never greyed in while that is off.
+        item(
+            visible = savedAway && glideOn && swipeAction != LetterSwipeAction.SELECT_KEY,
+            waitsOnSetting = savedAway,
+        ) {
             NavRow(
                 R.string.typing_trail_power_saving_title,
                 stringResource(R.string.typing_trail_power_saving_subtitle),

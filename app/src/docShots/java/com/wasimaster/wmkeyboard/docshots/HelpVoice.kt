@@ -251,8 +251,7 @@ private val voiceClipboardShots = listOf(
         // The menu opens upwards, over the app.
         aboveDp = 190,
     ),
-    // With the search bar on: without it the header drops its name for a count when the button comes.
-    toggle("clipboard_add_button_title", voicePanel().seededWith { repo.setClipboardSearch(true) }) { setClipboardAddButton(it) },
+    toggle("clipboard_add_button_title", voicePanel()) { setClipboardAddButton(it) },
     toggle(
         "clipboard_backspace_undoes_paste_title",
         voicePanel {

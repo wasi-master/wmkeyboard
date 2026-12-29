@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.RowValueStartGap
 import com.wasimaster.wmkeyboard.app.SettingsGroup
 import com.wasimaster.wmkeyboard.app.WmRow
 import com.wasimaster.wmkeyboard.app.formatBytes
@@ -225,13 +226,21 @@ private fun MemoryCard(memory: ResourceProbe.Memory) {
                         else -> null
                     },
                     accent = color,
-                    trailing = { Text(formatBytes(size * kb), style = MaterialTheme.typography.labelLarge) },
+                    trailing = { ValueText(formatBytes(size * kb)) },
                     trailingOnTitleLine = true,
                 )
             }
         }
     }
 }
+
+/** A row's figure at the end of its title's line, clear of a title that fills it. */
+@Composable
+private fun ValueText(text: String) = Text(
+    text,
+    modifier = Modifier.padding(start = RowValueStartGap),
+    style = MaterialTheme.typography.labelLarge,
+)
 
 @Composable
 private fun ModelsCard(
@@ -392,12 +401,7 @@ private fun CpuCard(sample: ResourceSample) {
                         group.topThreads.joinToString(", ").ifEmpty { null },
                     ).joinToString(" · "),
                     icon = iconOf(group.group),
-                    trailing = {
-                        Text(
-                            DateUtils.formatElapsedTime(group.totalMs / 1000),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    },
+                    trailing = { ValueText(DateUtils.formatElapsedTime(group.totalMs / 1000)) },
                     trailingOnTitleLine = true,
                 )
             }
@@ -435,7 +439,7 @@ private fun CachesCard(caches: List<ResourceProbe.Cache>, onNavigate: (String) -
                         },
                     ),
                     icon = Icons.Outlined.Cached,
-                    trailing = { Text(formatBytes(cache.bytes), style = MaterialTheme.typography.labelLarge) },
+                    trailing = { ValueText(formatBytes(cache.bytes)) },
                     trailingOnTitleLine = true,
                 )
             }

@@ -474,7 +474,6 @@ private val PAGE_TYPING_KB_TYPING: List<KbShot> = listOf(
         repo.setHwDpadKeyNavigation(true)
     }, steps = {
         hardwareKey(KeyEvent.KEYCODE_DPAD_DOWN)
-        // Up to a letter: on Enter the mark has the key's own color.
         repeat(2) { hardwareKey(KeyEvent.KEYCODE_DPAD_UP) }
         settle()
     }),
@@ -1353,8 +1352,6 @@ private val PAGE_TYPING_APP_LANGUAGES_1: List<Shot> = listOf(
     Shot("languages/urdu-options", "language/ur", setting = "languages_translit_hints_row_title", seed = {
         repo.setSettingsDepth(SettingsDepth.EVERYTHING)
         pageTypingLayouts("builtin_urdu_phonetic")
-        // Off, the model's two rows are greyed out and drawn on top of each other.
-        repo.setNeuralPhonetic("ur", true)
     }),
     Shot("languages/vietnamese-screen", "language/vi", setting = "languages_layouts_title", seed = {
         repo.setSettingsDepth(SettingsDepth.EVERYTHING)

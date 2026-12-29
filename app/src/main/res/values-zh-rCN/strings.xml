@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">一台通过 KDE Connect 配对的运行 WM Keyboard 的电脑将与此手机同步</string>
     <string name="backup_sync_paired_title">与配对设备同步</string>
     <string name="backup_sync_screen_subtitle">保持您的设备内容同步</string>
-    <string name="backup_sync_secrets_info">同时同步您服务的 API 密钥和密码，这样您就不必在每台设备上重新输入。它们在离开手机之前会用密码短语进行加密。此设置默认关闭。</string>
     <string name="backup_sync_secrets_subtitle">通过通行短语保护它们</string>
     <string name="backup_sync_secrets_title">同步 API 密钥和密码</string>
     <string name="backup_sync_secrets_unprotected">我们强烈建议您先在自动备份中开启“使用密码保护”</string>
@@ -17073,7 +17072,7 @@
     <string name="typing_number_prediction_info">关闭数字行后，顶行字母的每个角落都会显示一个小数字。当您正在输入的单词的每个字母都位于这些按键上时，建议栏会在单词旁边的最后一个插槽中提供这些数字拼出的数字，按一下即可输入。除非按下，否则单词本身永远不会被替换。需要两个或更多字母，因此单个“I”或单个“A”仍会被视为单词。当“分组长数字”开启时，五个或更多数字的数字会使用其分组样式进行分组。显示数字行时不会提供任何建议，因为此时数字位于其自己的按键上。此设置默认关闭。</string>
     <string name="typing_number_prediction_subtitle">在关闭数字行的情况下输入 qwe，工具栏也会提供 123</string>
     <string name="typing_number_prediction_title">字母键上的数字</string>
-    <string name="typing_number_row_corrections_info">开启数字行后，原本针对上方字母行的点击可能会落在数字上，导致出现“as3”而不是“ase”。开启此设置后，当您按下空格键时，单词内的一个数字可以被更正为下方的字母。更正操作仅会将数字替换为字母。以数字开头的单词以及包含两个或更多数字的单词永远不会更改。此设置仅在显示数字行时生效。</string>
+    <string name="typing_number_row_corrections_info">开启数字行后，原本针对上方字母行的点击可能会落在数字上，导致出现“h3llo”而不是“hello”。开启此设置后，当您按下空格键时，单词内的一个数字可以被更正为下方的字母。更正操作仅会将数字替换为字母。以数字开头的单词以及包含两个或更多数字的单词永远不会更改。此设置仅在显示数字行时生效。</string>
     <string name="typing_number_row_corrections_subtitle">将错误的数字更正为下方的字母</string>
     <string name="typing_number_row_corrections_title">修正数字行输入错误</string>
     <string name="typing_octopus_density_info">在 3 或 4 时，仅显示键盘确信的单词，这是黑莓手机的做法，键盘区域通常保持空白。更高的值会填充更多的按键，超过 9 时，键盘会为每个可能的按键查找单词，这是 Octopus 键盘的做法。键盘区域永远不会显示无法容纳的单词；对于单词来说太窄的按键将保持空白。</string>
@@ -17236,8 +17235,6 @@
     <string name="typing_retype_target_info">这仅在仍键入后续单词时才重要。在没有打开任何单词的情况下，“重新键入”无论如何都会获取光标前方的单词。最后完成的单词需要在两个单词之间有且仅有一个空格，并且光标位于键盘离开的位置；当应用程序未显示该信息时，按键会提示并保持不变，而不是获取您正在键入的单词。</string>
     <string name="typing_retype_target_subtitle">在您输入下一个单词时，重新输入（Retype）所获取的单词</string>
     <string name="typing_retype_target_title">要重新键入的词</string>
-    <string name="typing_rtl_words_from_right_info">对于从右到左的语言（如阿拉伯语或希伯来语），建议条从右侧开始，最佳词和按钮会交换位置。关闭此功能后，所有语言中的建议条布局都将一致。此设置默认启用。</string>
-    <string name="typing_rtl_words_from_right_subtitle">关闭此项可使候选条、最佳词及其按钮在所有其他语言中保持原有位置</string>
     <string name="typing_rtl_words_from_right_title">从右到左的文字从右侧开始</string>
     <string name="typing_shake_action_subtitle">在屏幕显示键盘时运行操作</string>
     <string name="typing_shake_action_title">摇晃手机</string>

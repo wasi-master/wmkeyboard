@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Kompyuta iliyo na Kibodi ya WM unayooanisha kupitia KDE Connect inasawazisha na simu hii</string>
     <string name="backup_sync_paired_title">Sawazisha na vifaa vilivyooanishwa</string>
     <string name="backup_sync_screen_subtitle">Weka vifaa vyako vikiwa sawa</string>
-    <string name="backup_sync_secrets_info">Pia inasawazisha funguo zako za API na nywila za huduma, ili usiziandike tena kwenye kila kifaa. Zimesimbwa kwa nenosiri kabla hazijaondoka kwenye simu. Mpangilio huu umezimwa kwa chaguomsingi.</string>
     <string name="backup_sync_secrets_subtitle">Nenosiri huilinda</string>
     <string name="backup_sync_secrets_title">Sawazisha funguo za API na nywila</string>
     <string name="backup_sync_secrets_unprotected">Tunapendekeza sana uwashe Linda kwa nenosiri katika Nakala rudufu otomatiki kwanza</string>
@@ -17076,7 +17075,7 @@
     <string name="typing_number_prediction_info">Wakati safu ya namba imezimwa, safu ya juu ya herufi huonyesha tarakimu ndogo katika kila kona. Wakati kila herufi ya neno unaloandika inakaa kwenye moja ya vitufe hivyo, utepe huonyesha namba inayoundwa na tarakimu hizo katika nafasi yake ya mwisho, kando ya maneno, na mguso mmoja huichapa. Neno lenyewe halibadilishwi bila mguso. Herufi mbili au zaidi zinahitajika, kwa hivyo I moja au A moja hubaki kama neno. Namba yenye tarakimu tano au zaidi huwekwa katika makundi yenye vitenganishi wakati \'Panga namba ndefu\' imewashwa, kwa kutumia mtindo wake wa kupanga. Hakuna kinachopendekezwa wakati safu ya namba inaonyeshwa, kwa sababu tarakimu hizo huwa kwenye vitufe vyake. Mpangilio huu umezimwa kwa chaguo-msingi.</string>
     <string name="typing_number_prediction_subtitle">Andika qwe huku safu ya namba ikiwa imezimwa na utepe pia utatoa 123</string>
     <string name="typing_number_prediction_title">Nambari kutoka kwa funguo za herufi</string>
-    <string name="typing_number_row_corrections_info">Huku safu ya nambari ikiwa imewashwa, kugusa kwa ajili ya safu ya juu ya herufi kunaweza kutua kwenye tarakimu, na as3 inaonekana badala ya ase. Huku mpangilio huu ukiwa umewashwa, tarakimu moja ndani ya neno inaweza kusahihishwa kuwa herufi iliyo chini yake unapobonyeza nafasi. Marekebisho hubadilisha tarakimu kwa herufi pekee. Neno linaloanza na tarakimu, na neno lenye tarakimu mbili au zaidi, halibadiliki kamwe. Mpangilio huu una athari tu wakati safu ya nambari imeonyeshwa.</string>
+    <string name="typing_number_row_corrections_info">Huku safu ya nambari ikiwa imewashwa, kugusa kwa ajili ya safu ya juu ya herufi kunaweza kutua kwenye tarakimu, na h3llo inaonekana badala ya hello. Huku mpangilio huu ukiwa umewashwa, tarakimu moja ndani ya neno inaweza kusahihishwa kuwa herufi iliyo chini yake unapobonyeza nafasi. Marekebisho hubadilisha tarakimu kwa herufi pekee. Neno linaloanza na tarakimu, na neno lenye tarakimu mbili au zaidi, halibadiliki kamwe. Mpangilio huu una athari tu wakati safu ya nambari imeonyeshwa.</string>
     <string name="typing_number_row_corrections_subtitle">Sahihisha tarakimu iliyopotea kwa herufi iliyo chini yake</string>
     <string name="typing_number_row_corrections_title">Rekebisha makosa ya safu ya nambari</string>
     <string name="typing_octopus_density_info">Katika 3 au 4 ni maneno tu ambayo kibodi ina uhakika nayo ndiyo yanayoonekana, ambayo ndivyo BlackBerry ilivyofanya, na ubao mara nyingi hubaki tupu. Thamani za juu hujaza funguo zaidi, na zaidi ya 9 kibodi hutafuta neno kwa kila ufunguo inaoweza, ambayo ndivyo kibodi ya Octopus ilivyofanya. Ubao hauonyeshi kamwe neno ambalo haliwezi kutoshea; ufunguo ambao ni mwembamba sana kwa neno huachwa wazi.</string>
@@ -17239,8 +17238,6 @@
     <string name="typing_retype_target_info">Hii inaleta maana tu wakati neno linalofuata bado linaandikwa. Bila neno kuwa wazi, Kuandika Upya huchukua neno lililo kabla tu ya kielekezi kwa namna yoyote ile. Neno la mwisho lililokamilika linahitaji nafasi moja haswa kati ya maneno mawili na kielekezi kilipoachwa na kibodi; wakati programu haionyeshi hivyo, kitufe kinasema hivyo na hakibadilishi chochote, badala ya kuchukua neno unaloandika.</string>
     <string name="typing_retype_target_subtitle">Ni neno gani Retype huchukua unapoandika linalofuata</string>
     <string name="typing_retype_target_title">Neno la kuandika tena</string>
-    <string name="typing_rtl_words_from_right_info">Kwa lugha ya kuandikwa kutoka kulia kwenda kushoto kama vile Kiarabu au Kiebrania, utepe wa mapendekezo unaanzia kulia: neno bora zaidi na vifungo vinabadilisha pande. Ikiwa hii imezimwa, utepe hupangwa kwa njia ile ile katika kila lugha. Mpangilio huu umewashwa kwa chaguo-msingi.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Kuzima huweka utepe, neno lake bora na vitufe vyake mahali vilipo katika kila lugha nyingine</string>
     <string name="typing_rtl_words_from_right_title">Maneno yanayoandikwa kutoka kulia kwenda kushoto huanzia kulia</string>
     <string name="typing_shake_action_subtitle">Inaendesha kitendo wakati kibodi iko kwenye skrini</string>
     <string name="typing_shake_action_title">Tikisa simu</string>

@@ -143,6 +143,8 @@ class SettingsHistory internal constructor(
         val appVersionName: String,
         /** For [PointKind.BEFORE_RESTORE], the name of the point that was restored. */
         val label: String? = null,
+        /** Which settings a point could hold when it was saved; see [ADDED_LATER]. */
+        val format: Int = POINT_FORMAT,
     )
 
     /** What restoring a point would do, worked out before it is done. */
@@ -495,7 +497,7 @@ class SettingsHistory internal constructor(
         private val STATE_KEYS = setOf(
             ENABLED_KEY, PRIVACY_SHADE_ON_KEY,
             "active_layout_id", "input_mode", "incognito", "data_saver_manual", "power_saving_manual",
-            "recent_layout_ids", "globe_recent_order", "symbol_recents", "unit_convert_last",
+            "recent_layout_ids", "symbol_recents", "unit_convert_last",
             "photo_rotation_state", "auto_theme_shuffled_at", "auto_theme_shuffled_at_elapsed",
             "auto_theme_shuffle_light_id", "auto_theme_shuffle_dark_id", "advanced_open",
             "weather_lat", "weather_lon", "weather_place",
@@ -505,7 +507,8 @@ class SettingsHistory internal constructor(
             "gesture_checkup_version", "kaomoji_version", "notes_version", "todo_version",
             "onboarding_done", "onboarding_persona_depth", "onboarding_persona_languages",
             "onboarding_persona_privacy", "auto_pair_romanized_done", "toolbox_hint_dismissed",
-            "launcher_recents", "share_sheet_recents", "gif_recent", "emoji_tone_override_last_used",
+            "clipboard_sensitive_default_settled", "clipboard_active", "translate_recent_langs", "invite_last_service",
+            "launcher_recents", "share_sheet_recents",
             "gallery_last_album", "gallery_search_names", "ha_cache_states", "ha_last_tab", "kde_last_tab", "send_last_mode",
             "spd_last_result", "tt_history", "calc_sheet",
         )
@@ -516,6 +519,12 @@ class SettingsHistory internal constructor(
          * saved before it was set should be able to switch off.
          */
         private val STATE_PREFIXES = listOf("sync_", "auto_backup_", "frequent_backup_", "app_lock_")
+
+        /** The [RestorePoint.format] of points saved now. */
+        internal const val POINT_FORMAT = 2
+
+        /** Settings that restore points did not hold at first, and the format they came in with. */
+        private val ADDED_LATER = mapOf("gif_recent" to 2, "globe_recent_order" to 2, "emoji_tone_override_last_used" to 2)
 
         /** Whether the setting named [key] is kept in the history and in restore points. */
         fun tracked(key: String): Boolean =
@@ -564,13 +573,22 @@ class SettingsHistory internal constructor(
             return out
         }
 
-        /** What restoring [point] over [current] would write and remove. */
-        fun plan(point: List<SettingsBackup.Entry>, current: Map<Preferences.Key<*>, Any>): Plan {
+        /**
+         * What restoring [point] over [current] would write and remove. A
+         * setting that points of its [format] did not hold yet is left as it
+         * is: missing there does not mean it was on its default.
+         */
+        fun plan(
+            point: List<SettingsBackup.Entry>,
+            current: Map<Preferences.Key<*>, Any>,
+            format: Int = POINT_FORMAT,
+        ): Plan {
+            val unknown = ADDED_LATER.filterValues { it > format }.keys
             val now = current.entries.associate { it.key.name to it.value }
             val wanted = point.filter { tracked(it.name) }
             val set = wanted.filter { now[it.name] != it.value }
             val names = wanted.mapTo(HashSet()) { it.name }
-            val remove = now.keys.filterTo(LinkedHashSet()) { tracked(it) && it !in names }
+            val remove = now.keys.filterTo(LinkedHashSet()) { tracked(it) && it !in names && it !in unknown }
             return Plan(set, remove)
         }
 
@@ -717,6 +735,7 @@ class SettingsHistory internal constructor(
                                 put("count", p.count)
                                 put("appVersionName", p.appVersionName)
                                 p.label?.let { put("label", it) }
+                                put("format", p.format)
                             },
                         )
                     }
@@ -737,6 +756,7 @@ class SettingsHistory internal constructor(
                         count = (o["count"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0,
                         appVersionName = (o["appVersionName"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
                         label = (o["label"] as? JsonPrimitive)?.contentOrNull,
+                        format = (o["format"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 1,
                     )
                 }.getOrNull()
             }

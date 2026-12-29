@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">KDE Connect üzerinden eşleştirdiğiniz WM Keyboard yüklü bir bilgisayar bu telefonla senkronize olur</string>
     <string name="backup_sync_paired_title">Eşleştirilmiş cihazlarla senkronize et</string>
     <string name="backup_sync_screen_subtitle">Cihazlarınızı aynı tutun</string>
-    <string name="backup_sync_secrets_info">API anahtarlarınızı ve servis şifrelerinizi de senkronize eder, böylece her cihazda bunları tekrar yazmak zorunda kalmazsınız. Telefonunuzdan ayrılmadan önce bir şifre ile şifrelenirler. Bu ayar varsayılan olarak kapalıdır.</string>
     <string name="backup_sync_secrets_subtitle">Bir parola onları korur</string>
     <string name="backup_sync_secrets_title">API anahtarlarını ve parolaları senkronize et</string>
     <string name="backup_sync_secrets_unprotected">Öncelikle Otomatik yedekleme içinde Parola ile koru seçeneğini açmanızı şiddetle öneririz</string>
@@ -17074,7 +17073,7 @@
     <string name="typing_number_prediction_info">Sayı satırı kapalıyken, harflerin en üst satırı her köşede küçük bir rakam gösterir. Yazdığınız kelimenin her harfi bu tuşlardan birinin üzerindeyken, şerit son yuvasında, kelimelerin yanında bu rakamların oluşturduğu sayıyı sunar ve tek bir basışla onu yazar. Kelimenin kendisi, basılmadığı sürece asla değiştirilmez. İki veya daha fazla harf gereklidir, bu nedenle tek bir I veya tek bir A kelime olarak kalır. Beş veya daha fazla basamaklı bir sayı, Uzun sayıları grupla özelliği açıkken gruplandırma stili kullanılarak ayırıcılarla gruplandırılır. Sayı satırı gösterilirken hiçbir şey sunulmaz, çünkü rakamlar o zaman kendi tuşlarındadır. Bu ayar varsayılan olarak kapalıdır.</string>
     <string name="typing_number_prediction_subtitle">Sayı satırı kapalıyken qwe yazın, şerit ayrıca 123 önerir</string>
     <string name="typing_number_prediction_title">Harf tuşlarından sayılar</string>
-    <string name="typing_number_row_corrections_info">Sayı satırı açıkken, üst harf satırına yönelik bir dokunuş bir rakama denk gelebilir ve ase yerine as3 görünebilir. Bu ayar açıkken, bir kelime içindeki tek bir rakam, boşluk tuşuna bastığınızda altındaki harfle düzeltilebilir. Düzeltme her zaman sadece rakamı harfle değiştirir. Rakamla başlayan bir kelime veya iki ya da daha fazla rakam içeren bir kelime asla değişmez. Bu ayar yalnızca sayı satırı gösterildiğinde etkilidir.</string>
+    <string name="typing_number_row_corrections_info">Sayı satırı açıkken, üst harf satırına yönelik bir dokunuş bir rakama denk gelebilir ve hello yerine h3llo görünebilir. Bu ayar açıkken, bir kelime içindeki tek bir rakam, boşluk tuşuna bastığınızda altındaki harfle düzeltilebilir. Düzeltme her zaman sadece rakamı harfle değiştirir. Rakamla başlayan bir kelime veya iki ya da daha fazla rakam içeren bir kelime asla değişmez. Bu ayar yalnızca sayı satırı gösterildiğinde etkilidir.</string>
     <string name="typing_number_row_corrections_subtitle">Hatalı basılan rakamı altındaki harfle düzelt</string>
     <string name="typing_number_row_corrections_title">Sayı satırı kaymalarını düzelt</string>
     <string name="typing_octopus_density_info">3 veya 4 değerinde sadece klavyenin emin olduğu kelimeler görünür; BlackBerry\'nin yaptığı budur ve klavye genellikle boş kalır. Daha yüksek değerler daha fazla tuşu doldurur ve 9\'un üzerinde klavye her tuş için bir kelime arar; Octopus klavyenin yaptığı budur. Klavye sığdıramadığı bir kelimeyi asla göstermez; kelime için çok dar olan bir tuş boş bırakılır.</string>
@@ -17237,8 +17236,6 @@
     <string name="typing_retype_target_info">Bu yalnızca daha sonraki bir kelime yazılmaya devam ederken önemlidir. Açık bir kelime yokken, Yeniden Yazma, her iki durumda da imlecin hemen önündeki kelimeyi alır. Son biten kelimenin, iki kelime arasında tam olarak bir boşluğa ve klavyenin bıraktığı yerde imlece ihtiyacı vardır; uygulama bunu göstermediğinde, tuş bunu söyler ve yazdığınız kelimeyi almak yerine hiçbir şeyi değiştirmez.</string>
     <string name="typing_retype_target_subtitle">Siz sonrakini yazarken Yeniden Yaz\'ın hangi kelimeyi ele aldığı</string>
     <string name="typing_retype_target_title">Yeniden yazılacak kelime</string>
-    <string name="typing_rtl_words_from_right_info">Arapça veya İbranice gibi sağdan sola yazılan bir dil için öneri şeridi sağdan başlar: en iyi kelime ve düğmeler yer değiştirir. Bu kapalıyken şerit her dilde aynı şekilde yerleştirilir. Bu ayar varsayılan olarak açıktır.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Kapalı ayarı, şeridi, en iyi kelimesini ve düğmelerini diğer tüm dillerdeki konumunda tutar</string>
     <string name="typing_rtl_words_from_right_title">Sağdan sola kelimeler sağdan başlar</string>
     <string name="typing_shake_action_subtitle">Klavye ekrandayken bir eylem gerçekleştirir</string>
     <string name="typing_shake_action_title">Telefonu sallayın</string>

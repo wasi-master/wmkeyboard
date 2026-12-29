@@ -1872,7 +1872,6 @@
     <string name="backup_sync_paired_subtitle">En computer med WM Keyboard, som du parrer via KDE Connect, synkroniserer med denne telefon</string>
     <string name="backup_sync_paired_title">Synkroniser med parrede enheder</string>
     <string name="backup_sync_screen_subtitle">Hold dine enheder ens</string>
-    <string name="backup_sync_secrets_info">Synkroniserer også dine API-nøgler og adgangskoder til tjenester, så du ikke behøver at indtaste dem igen på hver enhed. De krypteres med en adgangskode, før de forlader telefonen. Denne indstilling er slået fra som standard.</string>
     <string name="backup_sync_secrets_subtitle">En adgangssætning beskytter dem</string>
     <string name="backup_sync_secrets_title">Synkroniser API-nøgler og adgangskoder</string>
     <string name="backup_sync_secrets_unprotected">Vi anbefaler kraftigt, at du først slår \"Beskyt med en adgangskode\" til i Automatisk sikkerhedskopiering</string>
@@ -17069,7 +17068,7 @@
     <string name="typing_number_prediction_info">Når talrækken er slået fra, viser den øverste række bogstaver et lille ciffer i hvert hjørne. Når hvert bogstav i det ord, du skriver, sidder på en af disse taster, tilbyder linjen det tal, som disse cifre staver, i sin sidste plads ved siden af ordene, og et tryk skriver det. Selve ordet bliver aldrig erstattet uden et tryk. To eller flere bogstaver er nødvendige, så et enkelt I eller et enkelt A forbliver et ord. Et tal på fem cifre eller mere grupperes med separatorer, når Gruppér lange tal er slået til, ved hjælp af dens grupperingsstil. Intet tilbydes, mens talrækken vises, da cifrene derefter er på deres egne taster. Denne indstilling er slået fra som standard.</string>
     <string name="typing_number_prediction_subtitle">Skriv qwe med talrækken slået fra, og linjen foreslår også 123</string>
     <string name="typing_number_prediction_title">Tal fra bogstavtasterne</string>
-    <string name="typing_number_row_corrections_info">Når talrækken er slået til, kan et tryk beregnet til den øverste bogstavrække lande på et ciffer, så der f.eks. står as3 i stedet for ase. Med denne indstilling slået til, kan et ciffer inde i et ord rettes til bogstavet nedenunder, når du trykker på mellemrumstasten. Rettelsen bytter kun nogensinde cifferet ud med et bogstav. Et ord, der starter med et ciffer, eller et ord med to eller flere cifre, ændres aldrig. Denne indstilling har kun effekt, mens talrækken vises.</string>
+    <string name="typing_number_row_corrections_info">Når talrækken er slået til, kan et tryk beregnet til den øverste bogstavrække lande på et ciffer, så der f.eks. står h3llo i stedet for hello. Med denne indstilling slået til, kan et ciffer inde i et ord rettes til bogstavet nedenunder, når du trykker på mellemrumstasten. Rettelsen bytter kun nogensinde cifferet ud med et bogstav. Et ord, der starter med et ciffer, eller et ord med to eller flere cifre, ændres aldrig. Denne indstilling har kun effekt, mens talrækken vises.</string>
     <string name="typing_number_row_corrections_subtitle">Ret et vildfarent ciffer til bogstavet under det</string>
     <string name="typing_number_row_corrections_title">Ret fejl i talrækken</string>
     <string name="typing_octopus_density_info">Ved 3 eller 4 vises kun de ord, som tastaturet er sikkert på, hvilket er sådan BlackBerry gjorde det, og tastaturet forbliver ofte tomt. Højere værdier udfylder flere taster, og efter 9 slår tastaturet et ord op for hver tast, det kan, hvilket er sådan Octopus-tastaturet gjorde det. Tastaturet viser aldrig et ord, det ikke kan få plads til; en tast, der er for smal til ordet, efterlades tom.</string>
@@ -17231,8 +17230,6 @@
     <string name="typing_retype_target_info">Dette betyder kun noget, mens der stadig skrives på et senere ord. Uden noget åbent ord tager Genindtast ordet lige før markøren under alle omstændigheder. Det sidst færdige ord har brug for nøjagtigt ét mellemrum mellem de to ord og markøren, hvor tastaturet efterlod den; når appen ikke viser det, siger trykket det og ændrer intet i stedet for at tage det ord, du skriver.</string>
     <string name="typing_retype_target_subtitle">Hvilket ord Gentag tager, mens du skriver det næste</string>
     <string name="typing_retype_target_title">Ord der skal skrives igen</string>
-    <string name="typing_rtl_words_from_right_info">For et sprog fra højre mod venstre som arabisk eller hebraisk starter forslagslinjen til højre: det bedste ord og knapperne skifter side. Når dette er slået fra, vises linjen ens på alle sprog. Denne indstilling er slået til som standard.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Fra sluk beholder linjen, dens bedste ord og dens knapper, hvor de er på alle andre sprog</string>
     <string name="typing_rtl_words_from_right_title">Højre-til-venstre-ord starter til højre</string>
     <string name="typing_shake_action_subtitle">Kører en handling, mens tastaturet er på skærmen</string>
     <string name="typing_shake_action_title">Ryst telefonen</string>

@@ -143,8 +143,6 @@ private val LANG_EMOJI: List<HelpShot> = listOf(
         "langemoji_emoji_insert_append_label" to langPizza(EmojiInsertMode.APPEND),
         crop = HelpCrop.TEXT,
     ),
-    // "For what you type" belongs here too, once the row shows it: its state has the typing taken out
-    // of it (withoutTypingFields), so the row keeps to the recent emoji.
     gallery(
         "langemoji_emoji_bar_content_title",
         "langemoji_emoji_most_used_label" to langEmojiRow.seededWith { repo.setEmojiBarContent(EmojiBarContent.MOST_USED) },
@@ -153,6 +151,8 @@ private val LANG_EMOJI: List<HelpShot> = listOf(
             langEmoji(langUsedEmoji, starred = listOf("❤️", "👍", "🙏", "✨"))
             repo.setEmojiBarContent(EmojiBarContent.FAVOURITES)
         },
+        "langemoji_emoji_bar_typing_label" to langEmojiRow.seededWith { repo.setEmojiBarContent(EmojiBarContent.TYPING) }
+            .copy(steps = { type("pizza"); pause(1500); settle() }),
     ),
     // The same swipe on both: the row that scrolls has moved on to later emoji.
     toggle(
@@ -194,11 +194,10 @@ private val LANG_EMOJI: List<HelpShot> = listOf(
     compare(
         "langemoji_emoji_grid_row_height_title",
         langEmojiPanel.seededWith { langEmoji(); repo.setEmojiGridColumns(8) },
-        // Under 46 dp a row cuts the bottom off an emoji of the size that ships.
-        off = { repo.setEmojiGridRowHeight(46) },
+        off = { repo.setEmojiGridRowHeight(36) },
         on = { repo.setEmojiGridRowHeight(66) },
         crop = HelpCrop.KEYBOARD,
-        labels = "=46 dp" to "=66 dp",
+        labels = "=36 dp" to "=66 dp",
     ),
     toggle(
         "langemoji_emoji_suggested_tab_title",
@@ -706,11 +705,8 @@ private val LANG_LOOKUP: List<HelpShot> = listOf(
         "tooldetail_dictcc_group",
         langLookup("Haus") {
             langNoDictionaries()
-            // Ten meanings run past the card's foot: the line under them names the source every language list shares, Wiktionary's.
             val list = "# DE-EN vocabulary database\tcompiled by dict.cc\n\n" +
-                listOf(
-                    "house", "home", "building", "household", "residence", "abode", "domicile", "dwelling", "family", "premises",
-                ).joinToString("") { "Haus {n}\t$it\tnoun\t\n" } +
+                listOf("house", "home", "building", "household").joinToString("") { "Haus {n}\t$it\tnoun\t\n" } +
                 "Hausaufgabe {f}\thomework\tnoun\t\n"
             DictCc.convert(list.byteInputStream(), context.filesDir)
             langAsks(ProviderTypes.OFFLINE_LANGUAGES)

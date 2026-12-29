@@ -490,6 +490,7 @@ import com.wasimaster.wmkeyboard.core.script.NumeralCommitScope
 import com.wasimaster.wmkeyboard.core.script.VERBATIM_DIGITS
 import com.wasimaster.wmkeyboard.core.script.digitGlyph
 import com.wasimaster.wmkeyboard.core.script.mapDigits
+import com.wasimaster.wmkeyboard.core.script.resolveNumeralDigits
 import com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit
 import com.wasimaster.wmkeyboard.core.settings.BarRow
 import com.wasimaster.wmkeyboard.core.settings.barRowsAboveKeys
@@ -806,6 +807,8 @@ import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
 import com.wasimaster.wmkeyboard.core.layout.withTextLabel
 import com.wasimaster.wmkeyboard.core.layout.holdRepeats
 import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
+import com.wasimaster.wmkeyboard.core.layout.canHoldAction
+import com.wasimaster.wmkeyboard.core.layout.digitAs
 import com.wasimaster.wmkeyboard.core.layout.expandNumberRowForTablet
 import com.wasimaster.wmkeyboard.core.layout.gridWeightOf
 import com.wasimaster.wmkeyboard.core.layout.hasRowSpans
@@ -4886,6 +4889,34 @@ internal class HeldCandidates(state: KeyboardUiState) {
     }
 }
 
+/**
+ * The AI continuation the strip's chip shows, or null for no chip: a smart
+ * chip has the row, or the text is drawn faded in the field instead, where the
+ * display setting says inline and it fit there whole.
+ */
+internal fun aiStripChip(state: KeyboardUiState): String? {
+    if (state.smart != null) return null
+    if (state.aiSuggestInline && state.settings.ai.stripSuggestDisplay == AiSuggestDisplay.INLINE) return null
+    return state.aiSuggest?.trimStart()?.takeUnless { it.isEmpty() }
+}
+
+/**
+ * Whether the word-of-the-day chip keeps the strip up on its own. It does from
+ * the moment it is offered until a word is typed. The chip itself stays until
+ * it is opened, dismissed or the field is left, and holding the row that long
+ * would keep the toolbar away for the whole of the field. [answered] says a word
+ * was typed, and is the caller's to keep: the strip itself comes and goes.
+ */
+@Composable
+private fun vocabDailyHoldsStrip(state: KeyboardUiState, answered: MutableState<Boolean>): Boolean {
+    val daily = state.vocabDaily
+    val typing = state.wordComposing || state.composingPreview.isNotEmpty()
+    LaunchedEffect(daily, typing) {
+        if (typing) answered.value = true
+    }
+    return daily != null && !answered.value
+}
+
 @Composable
 private fun TopBar(
     barState: KeyboardUiState,
@@ -4896,6 +4927,8 @@ private fun TopBar(
      */
     toolsRowOpen: Boolean = false,
     onToolsRowToggle: () -> Unit = {},
+    /** Whether a word was typed since the word of the day was offered; see [vocabDailyHoldsStrip]. */
+    dailyAnswered: MutableState<Boolean>,
     onSuggestion: (String) -> Unit,
     /**
      * A word on the strip was held rather than tapped (#28, #99). One bundle
@@ -4987,6 +5020,7 @@ private fun TopBar(
         state.fieldKind != FieldKind.EMAIL &&
         state.composingPreview.isEmpty() && state.glideWord == null &&
         (state.suggestions.isNotEmpty() || state.emojiSuggestions.isNotEmpty())
+    val dailyWordChip = vocabDailyHoldsStrip(state, dailyAnswered)
     val hasSuggestions =
         (!openersAtRest && (state.suggestions.isNotEmpty() || state.emojiSuggestions.isNotEmpty())) ||
         state.smart != null || recentClipChip || recentClipsBar ||
@@ -5029,6 +5063,11 @@ private fun TopBar(
         // And the one offering a swiped word's path to the whole dictionary,
         // which is up while the caret rests inside that word (#135).
         state.glideSearchChip != null ||
+        // The AI's continuation, which with no word candidates after the caret
+        // has nothing else on the strip to bring it up.
+        aiStripChip(state) != null ||
+        // The word of the day, offered as a field opens, before anything is typed.
+        dailyWordChip ||
         // A morse sequence being tapped out counts as strip content: the
         // toolbar taking the row would hide the one live view of the chord.
         // Its SOS easter-egg note counts the same way, or the toolbar would
@@ -5810,19 +5849,14 @@ private fun TopBar(
                     }
                     // The AI continuation sits in front of the words, never in
                     // place of them: it cost a request and may be wrong.
-                    // Drawn faded in the field instead, where the display setting says
-                    // inline and it fit there whole.
-                    val aiSuggest = state.aiSuggest?.trimStart()?.takeUnless {
-                        it.isEmpty() || state.aiSuggestInline &&
-                            state.settings.ai.stripSuggestDisplay == AiSuggestDisplay.INLINE
-                    }
+                    val aiSuggest = aiStripChip(state)
                     // Or after them, kept in view at the end of the row with the
                     // words scrolling in what is left (#1087). With the chips at
                     // the far end it is one of them, so this stays out of the way.
                     val aiAfterWords = state.settings.ai.stripSuggestAfterWords &&
                         !state.settings.suggestionStrip.chipsAtEnd
                     val aiChip: @Composable () -> Unit = {
-                        if (aiSuggest != null && state.smart == null) {
+                        if (aiSuggest != null) {
                             val actions = LocalAiSuggest.current
                             AiSuggestionChip(
                                 text = aiSuggest,
@@ -9975,6 +10009,16 @@ private val DEFAULT_BAR_EMOJIS = listOf(
 internal val EmojiBarHeight = 40.dp
 
 /**
+ * [visibleEmojiBarItems] as the row draws them. The emoji for what is being
+ * typed are cleared from the state the frame passes down
+ * ([withoutTypingFields]), so that content reads them live; the others never
+ * change with a key, and a row of them is not redrawn on every one.
+ */
+@Composable
+private fun rememberBarEmoji(state: KeyboardUiState): List<String> =
+    visibleEmojiBarItems(if (state.settings.emojiBarContent == EmojiBarContent.TYPING) withLiveTyping(state) else state)
+
+/**
  * The dedicated emoji row (Gboard style): favourites and/or most-used
  * emojis one tap from any screen, with a launcher into the full panel.
  * Used as its own row (ALWAYS) or swapped into the strip (BUTTON).
@@ -9990,7 +10034,7 @@ private fun EmojiBarStrip(
     // them), so each content mode is a straight pick. History entries are
     // exact sequences already; only the starter set is written as neutral
     // bases, so it is the one that needs the skin tone applied.
-    val emojis = visibleEmojiBarItems(state)
+    val emojis = rememberBarEmoji(state)
     val scrollable = state.settings.emoji.barScrollable
     val count = state.settings.emoji.barCount.coerceIn(EmojiBarCountRange)
     Row(
@@ -13665,6 +13709,14 @@ private const val ToolGlyphMorphMs = 200
 /** The quarter turn [ToolGlyphSwap] spins its glyphs through, in degrees. */
 private const val ToolGlyphTurn = 90f
 
+/**
+ * [ToolCircle]'s clip to its [shape], let go while a badge is up. The badge
+ * sits on the bottom edge, which a round button cuts off with its lower half
+ * (`Ctrl+1` lost its feet). The fill, the glass and the outline take the shape
+ * themselves, so nothing else is drawn differently.
+ */
+private fun Modifier.toolClip(shape: Shape, hint: String?): Modifier = if (hint == null) clip(shape) else this
+
 private val UndoToolSlot = IconSlots.forTool(ToolbarTool.UNDO)
 private val RedoToolSlot = IconSlots.forTool(ToolbarTool.REDO)
 
@@ -13806,7 +13858,7 @@ internal fun ToolCircle(
                         width = (if (wide) (kb.toolWidthDp - 8).coerceAtLeast(30) else 30).dp,
                         height = 30.dp,
                     )
-                    .clip(shape)
+                    .toolClip(shape, hint)
                     .then(if (kb.toolRadiusDp > 0) Modifier.frostGlass(kb, shape, FrostSurface.TOOLS) else Modifier)
                     .background(background, shape)
                     .then(outline),
@@ -13858,7 +13910,7 @@ internal fun ToolCircle(
                 // never taller than the bar, whose height caps the size.
                 height = (if (wide && !compact && widthDp == null) kb.toolHeightDp else side).dp,
             )
-            .clip(shape)
+            .toolClip(shape, hint)
             // Glass under the tool's own fill; a bare-icon theme (radius 0)
             // has no background to be glass.
             .then(if (kb.toolRadiusDp > 0) Modifier.frostGlass(kb, shape, FrostSurface.TOOLS) else Modifier)
@@ -19006,6 +19058,8 @@ private fun KeyboardBody(
             val placement = state.settings.toolbarBehavior.placement
             val toolsArrow = state.settings.toolbarBehavior.toolsArrow
             var toolsRowOpen by remember(placement, toolsArrow) { mutableStateOf(false) }
+            // Here, since the strip leaves this row for the selection macros and back.
+            val dailyAnswered = remember(state.vocabDaily) { mutableStateOf(false) }
             // Sideways, the tools may stand in a column beside the keys
             // instead (#970), drawn around this column rather than in it.
             val toolsColumn = toolsColumnSide(state) != null
@@ -19157,6 +19211,7 @@ private fun KeyboardBody(
                                         state,
                                         toolsRowOpen = toolsRowOpen,
                                         onToolsRowToggle = { toolsRowOpen = !toolsRowOpen },
+                                        dailyAnswered = dailyAnswered,
                                         onSuggestion = onSuggestion,
                                         suggestionHold = suggestionHold,
                                         onJoinSuggestion = onJoinSuggestion,
@@ -24558,7 +24613,7 @@ private fun KeyRows(
         onRun = shiftHold::spend,
         stampedOnKey, stampedOnText,
     )
-    val popText = rememberKeyGridPopText(state.settings, liveSpace, gridOrigin)
+    val popText = rememberKeyGridPopText(state.settings, liveSpace)
     // What the drawn keys commit through: a letter tapped under a held shift
     // comes out a capital (issue #367). The grid's own gestures keep calling
     // [stampedOnKey] directly; a chord drag has already decided its key.
@@ -26698,7 +26753,7 @@ private fun KeyRows(
                 // digit row back on top of ?123 and took the fill row away with
                 // it, so the option looked like it deleted a row of symbols
                 // (issue #93).
-                val symbolsGiveUpDigits = state.settings.numberRow &&
+                val symbolsGiveUpDigits = numberRowInUse(state) &&
                     state.layoutMode != LayoutMode.SECONDARY
                 // Remembered, not written inline: this and the spacebar's callback
                 // above are parameters of every row and every key, so a fresh
@@ -27175,15 +27230,14 @@ private fun KeyGridChords(
 private fun rememberKeyGridPopText(
     settings: KeyboardSettings,
     spaceRect: State<State<Rect?>>,
-    origin: () -> Offset,
 ): PopTextField {
     // Pop text (gap list item 45): the service's field, or the grid's own
     // where no service hosts it. The settings reach it here, not through the
     // keys, so a pop never touches a key's parameters.
     val popText = LocalPopText.current ?: remember { PopTextField() }
-    val popAnchor = remember(popText) {
-        { spaceRect.value.value?.center?.let { it + origin() } }
-    }
+    // Already in root space, where the field keeps its pops: the overlay takes
+    // the grid's place off once, for the words and the keys alike.
+    val popAnchor = remember(popText) { { spaceRect.value.value?.center } }
     SideEffect {
         popText.mode = settings.popup.popText
         popText.copies = settings.popup.popTextCopies
@@ -27430,16 +27484,14 @@ private fun KeyGridRows(
     // Padding at the top was the first answer and left up to three rows
     // of nothing. Whole dp per row, to match the grid's rounding; the
     // odd fraction left over still pads at the top. A layout with its
-    // own row heights, and the octopus's lanes, keep the padding.
-    val padRows = reservedRowSpan(state) - bodyRows.size
+    // own row heights, and the octopus's lanes, keep the padding: but one
+    // with a row taller than a key (Morse) is filling the span itself, so
+    // it only has the rest to fill, and stretches into that as well.
     val lane = octopusLane(state)
-    val padHeight = if (padRows > 0) {
-        (state.settings.keyHeightDp.dp + keyGapV(state.settings) * 2 + lane) * padRows
-    } else {
-        0.dp
-    }
+    val padHeight = rowPadHeight(state, layout, bodyRows.size)
     val stretchRows = bodyRows.size - 1
-    val stretchDp = if (padRows > 0 && lane == 0.dp && layout.rowHeights == null && stretchRows > 0) {
+    val stretches = layout.rowHeights == null || tallRowsExtraDp(state.settings, layout, bodyRows.size) > 0
+    val stretchDp = if (padHeight > 0.dp && lane == 0.dp && stretches && stretchRows > 0) {
         (padHeight.value / stretchRows).toInt()
     } else {
         0
@@ -30127,11 +30179,14 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     val holdSymbols = if (lettersLayer) {
         val behavior = state.settings.layoutBehavior
         val digitsAbove = behavior.numberRowHoldSymbols.isNotEmpty() &&
-            (numberRowShown(state) || base.rows.firstOrNull().isDigitRow())
+            (numberRowShown(state) || state.layouts.ownDigits || base.rows.firstOrNull().isDigitRow())
         if (digitsAbove) behavior.holdSymbols + behavior.numberRowHoldSymbols else behavior.holdSymbols
     } else {
         emptyMap()
     }
+    // What a letters page's own digits hold in place of the number row they
+    // keep away; empty on any other page.
+    val digitRowHolds = ownDigitHolds(state)
     // A44: user-chosen currency glyphs replace the $ key's built-in popup.
     val currencyKeys = state.settings.layoutBehavior.currencyKeys
     // The language's currency, or the region's where the language has several.
@@ -30294,7 +30349,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
         punctuationAlternates.isEmpty() && !kanaVariantKeys && nativeLetters.isEmpty() && !scriptLettersFirst &&
         languageLetters.isEmpty() &&
         questionMark == null && questionSwap == null && punctuationSwaps.isEmpty() && periodAlternates.isEmpty() &&
-        !reorderAlternates && !numpadOnHold && !fancyDigits &&
+        !reorderAlternates && !numpadOnHold && !fancyDigits && digitRowHolds.isEmpty() &&
         currencyOnHolds == null && currencyOnKey == null && alternatePicks == null
     ) {
         // With every rewrite off, mode keys still draw their mode's name (#874).
@@ -30477,6 +30532,16 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
                 }
             }
             if (fancyDigits) mapped = mapped.withFancyDigitForms()
+            // After the user's own holds for the digits and Fancy Text's forms,
+            // which are in these already, as they are on the number row.
+            if (digitRowHolds.isNotEmpty() && rowKey.takesDigitRowHold(state.layouts.authoredHolds)) {
+                digitRowHolds[rowKey.output ?: rowKey.label]?.let {
+                    // What Shift types on a converted Keyman key leads its hold
+                    // already, and stays there.
+                    shiftTwins[rowKey]?.let { twin -> mapped = keymanShiftedAlternate(mapped, twin) }
+                    mapped = mapped.withDigitRowHold(it, state.settings.layoutBehavior.numberRowHints)
+                }
+            }
             // A44: the $ key takes the user's currency glyphs as its popup. On
             // a symbols page showing the language's own currency in its place
             // (see withLocalCurrency), `$` stays first on the hold.
@@ -30875,6 +30940,51 @@ internal fun numberRowHolds(state: KeyboardUiState, keys: List<Key>): List<Key> 
     other = otherNumeralDigits(state),
     fancy = fancyStyleFor(state) != null,
 )
+
+/**
+ * What each digit on a letters page that opens with its own row of them holds,
+ * by the digit it types: what the number row would hold there, had that page
+ * not kept it away ([LayoutSet.ownDigits]). A layout with a row of bare digits
+ * lost `! @ #` and the fractions from its letters otherwise. Empty for every
+ * other page, and with the number row off.
+ */
+private fun ownDigitHolds(state: KeyboardUiState): Map<String, List<String>> {
+    if (state.layoutMode != LayoutMode.LETTERS) return emptyMap()
+    if (!state.settings.numberRow || !state.layouts.ownDigits) return emptyMap()
+    val behavior = state.settings.layoutBehavior
+    val glyphs = resolveNumeralDigits(behavior.numeralSystemFor(state.language.id), state.language)
+    val row = state.authoredNumberRow(LayoutMode.LETTERS) ?: behavior.customNumberRow
+        ?: BuiltInLayouts.defaultNumberRow(LayoutLayer.LETTERS)
+    val holds = HashMap<String, List<String>>()
+    for (key in numberRowHolds(state, row)) {
+        val digit = key.digitAs(glyphs)
+        if (digit < 0 || key.longPress.isEmpty()) continue
+        holds.putIfAbsent(digit.toString(), key.longPress)
+        // The same digit on a page that has it as the language writes it.
+        if (glyphs != null) holds.putIfAbsent(digitGlyph(glyphs, digit), key.longPress)
+    }
+    return holds
+}
+
+/** Whether this key, as laid out, leaves its hold free for [ownDigitHolds]: a popup the user left empty is not. */
+private fun Key.takesDigitRowHold(authored: Set<Key>): Boolean =
+    longPress.isEmpty() && shiftLongPress.isEmpty() && actionAlternates.isEmpty() && holdAction == null &&
+        !holdAsLaidOut && canHoldAction() && this !in authored
+
+/** This digit key holding [held], with a corner hint for it unless the number row draws none ([hints]). */
+private fun Key.withDigitRowHold(held: List<String>, hints: Boolean): Key {
+    val typed = action as? KeyAction.KeymanKey
+        ?: return copy(longPress = held, hideHint = hideHint || !hints)
+    // The popup pairs its characters with the Keyman keys behind them by place
+    // ([keymanShiftedAlternate]). One with only a text is typed as it is.
+    if (typed.longPress.size != longPress.size) return this
+    val added = held.filterNot { it in longPress }
+    return copy(
+        longPress = longPress + added,
+        action = typed.copy(longPress = typed.longPress + added.map { KeymanTarget(text = it) }),
+        hideHint = hideHint || (longPress.isEmpty() && !hints),
+    )
+}
 
 /**
  * Each digit key offers [other]'s digit first under its hold, so a plain hold
@@ -31399,6 +31509,15 @@ internal fun Modifier.toolbarPadding(settings: KeyboardSettings): Modifier =
  * so it would have touched every panel signature and bought nothing.
  */
 /**
+ * Whether the number row is what shows the digits on this layout: the setting is
+ * on, and the letters page has no such row of its own ([LayoutSet.ownDigits]).
+ * The same answer on every layer, so the board stays one height and the `?123`
+ * page keeps its digits where nothing else shows them.
+ */
+internal fun numberRowInUse(state: KeyboardUiState): Boolean =
+    state.settings.numberRow && !state.layouts.ownDigits
+
+/**
  * Whether the dedicated number row is drawn on the *current* layer. Honours the
  * global [KeyboardSettings.numberRow] and the opt-out
  * [LayoutBehaviorSettings.numberRowInSymbols], which drops the row from the
@@ -31416,7 +31535,8 @@ internal fun Modifier.toolbarPadding(settings: KeyboardSettings): Modifier =
  * with no keys for a digit row to sit above, so it never gets one.
  */
 internal fun numberRowShown(state: KeyboardUiState): Boolean =
-    state.settings.numberRow &&
+    // Over a keypad the slot has symbols, which the letters' digits do not repeat.
+    (if (numericPadActive(state)) state.settings.numberRow else numberRowInUse(state)) &&
         // A secondary layout is drawn exactly as its author built it.
         state.layoutMode != LayoutMode.SECONDARY &&
         !(state.layouts.handwriting && state.layoutMode == LayoutMode.LETTERS) &&
@@ -32037,24 +32157,58 @@ internal fun octopusLane(state: KeyboardUiState): Dp {
 
 private val OctopusLaneDp = 11.dp
 
+/**
+ * How much taller than plain key rows a layout's own row heights make its first
+ * [bodyRowCount] rows, in dp; 0 for one with no heights, or shorter for them.
+ */
+private fun tallRowsExtraDp(settings: KeyboardSettings, layout: KeyboardLayout, bodyRowCount: Int): Int {
+    val rowHeights = layout.rowHeights ?: return 0
+    var extra = 0
+    for (i in 0 until bodyRowCount) {
+        extra += rowScaledKeyHeight(settings.keyHeightDp, rowHeights.getOrNull(i)) - settings.keyHeightDp
+    }
+    return extra.coerceAtLeast(0)
+}
+
+/**
+ * The height under [reservedRowSpan] that [bodyRowCount] rows of [layout] leave
+ * over, their lanes included. By height, not by rows: Morse is two rows of
+ * which one is as tall as several, and a whole row padded for each it lacks
+ * left a blank band over its keys and a board taller than its symbols pages.
+ *
+ * Shared by the render loop and [keyRowsHeight], which have to agree exactly.
+ */
+private fun rowPadHeight(state: KeyboardUiState, layout: KeyboardLayout, bodyRowCount: Int): Dp {
+    val padRows = reservedRowSpan(state) - bodyRowCount
+    if (padRows <= 0) return 0.dp
+    val settings = state.settings
+    val room = (settings.keyHeightDp.dp + keyGapV(settings) * 2 + octopusLane(state)) * padRows
+    return (room - tallRowsExtraDp(settings, layout, bodyRowCount).dp).coerceAtLeast(0.dp)
+}
+
 internal fun keyRowsHeight(state: KeyboardUiState): Dp {
     val settings = state.settings
     val rowSpan = reservedRowSpan(state)
     val layout = currentLayout(state)
     val rowHeights = layout.rowHeights
+    // One lane per reserved row, which is what the render loop draws: a lane
+    // before every body block, and the padding rows' share folded into the pad
+    // spacer. The two counts have to agree exactly or every panel opens at a
+    // different height from the keys.
+    val lane = octopusLane(state)
     var height = if (rowHeights == null) {
-        (settings.keyHeightDp.dp + keyGapV(settings) * 2) * rowSpan
+        (settings.keyHeightDp.dp + keyGapV(settings) * 2 + lane) * rowSpan
     } else {
         // A layout with per-row heights: sum its body rows at their scaled
-        // heights and pad the rest at the base height, mirroring the render
-        // loop key for key so the reserved height matches what is drawn.
+        // heights and pad what they leave over, mirroring the render loop key
+        // for key so the reserved height matches what is drawn.
         val bodyRowCount = layout.rows.size.coerceAtMost(rowSpan)
         var sum = 0.dp
         for (i in 0 until bodyRowCount) {
             sum += rowScaledKeyHeight(settings.keyHeightDp, rowHeights.getOrNull(i)).dp +
-                keyGapV(settings) * 2
+                keyGapV(settings) * 2 + lane
         }
-        sum + (settings.keyHeightDp.dp + keyGapV(settings) * 2) * (rowSpan - bodyRowCount)
+        sum + rowPadHeight(state, layout, bodyRowCount)
     }
     height += KeyRowsPadVertical * 2
     if (numberRowShown(state)) {
@@ -32064,11 +32218,6 @@ internal fun keyRowsHeight(state: KeyboardUiState): Dp {
     if (arrowRowShown(state)) {
         height += arrowRowHeightDp(settings).dp + keyGapV(settings) * 2
     }
-    // One lane per reserved row, which is what the render loop draws: a lane
-    // before every body block, and the padding rows' share folded into the pad
-    // spacer. The two counts have to agree exactly or every panel opens at a
-    // different height from the keys.
-    height += octopusLane(state) * rowSpan
     // The bottom row's independent height (A45) rides on top: the render loop
     // swaps one base-height row for bottomRowHeightDp, so reserve the delta.
     // Only when the layout has no per-row heights, matching the render guard.
@@ -39428,6 +39577,41 @@ internal fun TextArtCell(art: String, onTap: (String) -> Unit) {
     }
 }
 
+/** The room round an emoji in its cell, given up before the emoji shrinks. */
+private val EmojiCellPadding = 6.dp
+
+/**
+ * Fits an emoji to its cell, whole. It is measured at its own size first: the
+ * cell's width and height used to be its limits, and what lay past them was cut
+ * off, on a fixed number of columns or a low fixed row above all. Where the
+ * cell is too small, the padding goes first and then the glyph is scaled down.
+ */
+private fun Modifier.fitEmojiCell(): Modifier = layout { measurable, constraints ->
+    val glyph = measurable.measure(Constraints())
+    val room = EmojiCellPadding.roundToPx() * 2
+    val width = constraints.constrainWidth(glyph.width + room)
+    val height = constraints.constrainHeight(glyph.height + room)
+    val scale = emojiCellScale(glyph.width, glyph.height, width, height)
+    layout(width, height) {
+        val x = (width - glyph.width) / 2
+        val y = (height - glyph.height) / 2
+        if (scale < 1f) {
+            glyph.placeWithLayer(x, y) {
+                scaleX = scale
+                scaleY = scale
+            }
+        } else {
+            glyph.place(x, y)
+        }
+    }
+}
+
+/** How far a [glyphWidth] by [glyphHeight] emoji shrinks to fit a cell of [width] by [height]; 1 when it fits. */
+internal fun emojiCellScale(glyphWidth: Int, glyphHeight: Int, width: Int, height: Int): Float = when {
+    glyphWidth <= 0 || glyphHeight <= 0 -> 1f
+    else -> minOf(1f, width / glyphWidth.toFloat(), height / glyphHeight.toFloat())
+}
+
 /**
  * One emoji in the grid. Tap commits [display] (the user's preferred
  * variant of [base]); long-press opens the variant popup with the
@@ -39480,7 +39664,7 @@ internal fun EmojiCell(
                         },
                     )
                 }
-                .padding(6.dp),
+                .fitEmojiCell(),
             fontSize = state.settings.emoji.gridEmojiSize.sp,
             fontFamily = emojiFamilyFor(display),
             // A colour emoji ignores this. A plain glyph does not: a character

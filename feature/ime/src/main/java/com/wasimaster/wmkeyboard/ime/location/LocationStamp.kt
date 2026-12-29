@@ -24,6 +24,14 @@ import kotlin.math.min
  */
 internal object LocationStamp {
 
+    // The text's sizes and the space around it, in shares of the photo's shorter side.
+    private const val TITLE_SHARE = 1f / 22
+    private const val DETAIL_SHARE = 1f / 34
+    private const val PAD_SHARE = 1f / 32
+
+    /** The band's height, in shares of the photo's shorter side: the confirm step's buttons stay clear of it. */
+    const val BAND_SHARE = PAD_SHARE * 2.4f + TITLE_SHARE * 1.2f + DETAIL_SHARE * 1.4f
+
     /** The two lines for [share]: the place, then the numbers. */
     fun lines(share: LocationShare): Pair<String, String> {
         val point = share.precision.apply(share.point)
@@ -49,10 +57,10 @@ internal object LocationStamp {
         val width = out.width.toFloat()
         val height = out.height.toFloat()
         val base = min(width, height)
-        val titleSize = base / 22f
-        val detailSize = base / 34f
-        val pad = base / 32f
-        val band = pad * 2.4f + titleSize * 1.2f + detailSize * 1.4f
+        val titleSize = base * TITLE_SHARE
+        val detailSize = base * DETAIL_SHARE
+        val pad = base * PAD_SHARE
+        val band = base * BAND_SHARE
 
         val fade = Paint().apply {
             shader = LinearGradient(

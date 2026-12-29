@@ -210,22 +210,35 @@ object OfflineDictionaries {
         // A dict.cc pack made on the phone is in no catalogue; its header says whose words it holds.
         val langId = OfflineDictionaryCatalog.byId(packId)?.langId ?: dict.header["lang"].orEmpty()
         val english = langId == "en"
+        // The source that reads the language packs is named for Wiktionary,
+        // which wrote none of a dict.cc list: its entries name the list.
+        val origin = if (packId.startsWith(DictCc.ID_PREFIX)) dict.header["name"] ?: "dict.cc" else ""
         // Whose word it is goes on the entry (#1085): the card names it, and
         // the speaker reads it in that language rather than in English.
-        return dict.use { lookup(it, word, englishRules = english) }.map { it.copy(language = langId) }
+        return dict.use { lookup(it, word, englishRules = english) }.map { it.copy(language = langId, origin = origin) }
     }
 
     /**
      * [word] in every language pack on the device (#1085). The same spelling
      * can be a word in several ("hand"), and an entry does not say whose it is,
      * so when more than one answers each part of speech names its language.
+     *
+     * With [credit] every entry names its pack as its origin, for entries put
+     * after another source's, which would be credited for them.
      */
-    fun lookupLanguages(word: String): List<DictEntry> {
+    fun lookupLanguages(word: String, credit: Boolean = false): List<DictEntry> {
         val packs = OfflineDictionaryCatalog.LANGUAGES.map { it.id to it.langId } + userPacks()
         val answers = packs.mapNotNull { (id, langId) ->
             lookup(id, word).takeIf { it.isNotEmpty() }?.let { Triple(id, langId, it) }
         }
-        if (answers.size <= 1) return answers.firstOrNull()?.third.orEmpty()
+        fun packName(id: String) = OfflineDictionaryCatalog.byId(id)?.name.orEmpty()
+        if (answers.size <= 1) {
+            val (id, _, entries) = answers.firstOrNull() ?: return emptyList()
+            return if (credit) entries.map { it.copy(origin = it.origin.ifEmpty { packName(id) }) } else entries
+        }
+        // The card credits the entries' own origins in place of the source as
+        // soon as one has any, so beside a dict.cc list each pack names itself.
+        val named = credit || answers.any { (id) -> id.startsWith(DictCc.ID_PREFIX) }
         return answers.flatMap { (id, langId, entries) ->
             val locale = Locale.forLanguageTag(langId)
             // The same language can answer twice: in English, and in its own
@@ -235,8 +248,12 @@ object OfflineDictionaries {
                 id.startsWith(DictCc.ID_PREFIX) -> "dict.cc"
                 else -> locale.displayLanguage
             }
+            val name = if (named) packName(id) else ""
             entries.map { entry ->
-                entry.copy(meanings = entry.meanings.map { it.copy(partOfSpeech = "$language: ${it.partOfSpeech}") })
+                entry.copy(
+                    meanings = entry.meanings.map { it.copy(partOfSpeech = "$language: ${it.partOfSpeech}") },
+                    origin = entry.origin.ifEmpty { name },
+                )
             }
         }
     }

@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Računalnik s tipkovnico WM, ki ga seznanite prek povezave KDE Connect, se sinhronizira s tem telefonom</string>
     <string name="backup_sync_paired_title">Sinhroniziraj s seznanjenimi napravami</string>
     <string name="backup_sync_screen_subtitle">Poskrbite, da bodo vaše naprave enake</string>
-    <string name="backup_sync_secrets_info">Prav tako sinhronizira vaše ključe API in gesla za storitve, tako da vam jih ni treba ponovno tipkati v vsaki napravi. Preden zapustijo telefon, so šifrirani z geslom. Ta nastavitev je privzeto izklopljena.</string>
     <string name="backup_sync_secrets_subtitle">Zaščitene so s geslom</string>
     <string name="backup_sync_secrets_title">Sinhroniziraj ključe API in gesla</string>
     <string name="backup_sync_secrets_unprotected">Močno priporočamo, da najprej vklopite Zaščito s geslom v Samodejnem varnostnem kopiranju</string>
@@ -17075,7 +17074,7 @@
     <string name="typing_number_prediction_info">Ko je vrstica s številkami izklopljena, zgornja vrstica črk v vsakem kotu prikazuje majhno števko. Ko so vse črke besede, ki jo tipkate, na eni od teh tipk, trak v svojem zadnjem prostoru poleg besed ponudi številko, ki jo te števke tvorijo, in z enim pritiskom jo vtipkate. Beseda sama ni nikoli zamenjana brez pritiska. Potrebni sta dve ali več črk, zato posamezen I ali posamezen A ostaneta besedi. Številka s petimi ali več števkami je združena s ločili, ko je vklopljena možnost »Združi dolge številke«, pri čemer se uporabi njen slog združevanja. Medtem ko je prikazana vrstica s številkami, ni nič ponujeno, saj so števke takrat na svojih tipkah. Ta nastavitev je privzeto izklopljena.</string>
     <string name="typing_number_prediction_subtitle">Vtipkajte qwe z izklopljeno številčno vrstico in trak bo ponudil tudi 123</string>
     <string name="typing_number_prediction_title">Številke s črkovnih tipk</string>
-    <string name="typing_number_row_corrections_info">Ko je vključena vrstica s številkami, lahko pritisk, namenjen zgornji vrstici črk, pristane na številki in namesto \'ase\' se pojavi \'as3\'. S to nastavitvijo se lahko ena številka znotraj besede popravi v črko pod njo, ko pritisnete presledek. Popravek vedno zamenja le številko za črko. Beseda, ki se začne s številko, in beseda z dvema ali več številkami se nikoli ne spremenita. Ta nastavitev učinkuje le, ko je prikazana vrstica s številkami.</string>
+    <string name="typing_number_row_corrections_info">Ko je vključena vrstica s številkami, lahko pritisk, namenjen zgornji vrstici črk, pristane na številki in namesto \'hello\' se pojavi \'h3llo\'. S to nastavitvijo se lahko ena številka znotraj besede popravi v črko pod njo, ko pritisnete presledek. Popravek vedno zamenja le številko za črko. Beseda, ki se začne s številko, in beseda z dvema ali več številkami se nikoli ne spremenita. Ta nastavitev učinkuje le, ko je prikazana vrstica s številkami.</string>
     <string name="typing_number_row_corrections_subtitle">Popravi napačno vneseno števko v črko pod njo</string>
     <string name="typing_number_row_corrections_title">Popravi zdrse v številčni vrstici</string>
     <string name="typing_octopus_density_info">Pri vrednosti 3 ali 4 se prikažejo le besede, v katere je tipkovnica prepričana, kar je način, kot ga je imel BlackBerry, in plošča pogosto ostane prazna. Višje vrednosti zapolnijo več tipk, nad 9 pa tipkovnica poišče besedo za vsako tipko, kar je način, kot ga je imela tipkovnica Octopus. Plošča nikoli ne prikaže besede, ki je ne more umestiti; tipka, ki je preozka za besedo, ostane prazna.</string>
@@ -17238,8 +17237,6 @@
     <string name="typing_retype_target_info">To je pomembno samo med tipkanjem kasnejše besede. Če ni odprte nobene besede, funkcija Ponovno vtipkaj v vsakem primeru vzame besedo neposredno pred kazalcem. Zadnja dokončana beseda potrebuje natančno en preslevek med obema besedama in kazalcem tam, kjer ga je tipkovnica pustila; ko aplikacija tega ne prikaže, pritisk to sporoči in ničesar ne spremeni, namesto da bi vzel besedo, ki jo tipkate.</string>
     <string name="typing_retype_target_subtitle">Katero besedo prevzame Ponovno tipkanje, medtem ko tipkaš naslednjo</string>
     <string name="typing_retype_target_title">Beseda za ponovno tipkanje</string>
-    <string name="typing_rtl_words_from_right_info">Pri jezikih, ki se pišejo z desne proti levi, kot sta arabščina ali hebrejščina, se vrstica s predlogi začne na desni: najboljša beseda in gumbi zamenjajo stran. Če je to izklopljeno, je vrstica v vseh jezikih enako razporejena. Ta nastavitev je privzeto vklopljena.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Izklopljena nastavitev ohrani vrstico, njeno najboljšo besedo in gumbe tam, kjer so v vseh drugih jezikih</string>
     <string name="typing_rtl_words_from_right_title">Besede od desne proti levi se začnejo na desni</string>
     <string name="typing_shake_action_subtitle">Izvede dejanje, medtem ko je tipkovnica na zaslonu</string>
     <string name="typing_shake_action_title">Zatresite telefon</string>

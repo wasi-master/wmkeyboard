@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Dators ar WM tastatūru, kuru sapārojat, izmantojot KDE Connect, sinhronizējas ar šo tālruni</string>
     <string name="backup_sync_paired_title">Sinhronizēt ar pārī savienotām ierīcēm</string>
     <string name="backup_sync_screen_subtitle">Uzturiet savas ierīces vienādas</string>
-    <string name="backup_sync_secrets_info">Sinhronizē arī jūsu API atslēgas un pakalpojumu paroles, lai tās nebūtu jāievada no jauna katrā ierīcē. Pirms tās pamet tālruni, tās tiek šifrētas ar ieejas frāzi. Šis iestatījums pēc noklusējuma ir izslēgts.</string>
     <string name="backup_sync_secrets_subtitle">Tos aizsargā ieejas frāze</string>
     <string name="backup_sync_secrets_title">Sinhronizēt API atslēgas un paroles</string>
     <string name="backup_sync_secrets_unprotected">Mēs stingri iesakām vispirms ieslēgt opciju \"Aizsargāt ar paroli\" automātiskajā dublēšanā</string>
@@ -17074,7 +17073,7 @@
     <string name="typing_number_prediction_info">Kad ciparu rinda ir izslēgta, augšējā burtu rindā katrā stūrī ir redzams mazs cipars. Kad katrs vārda burts, ko rakstāt, atrodas uz viena no šiem taustiņiem, josla pēdējā slotā blakus vārdiem piedāvā skaitli, ko šie cipari veido, un viens nospiediens to ievada. Pats vārds nekad netiek aizstāts bez nospiešanas. Ir nepieciešami divi vai vairāki burti, tāpēc viens I vai viens A paliek vārds. Piecu vai vairāku ciparu skaitlis tiek grupēts ar atdalītājiem, kad ir ieslēgta funkcija \"Grupēt garus skaitļus\", izmantojot tās grupēšanas stilu. Nekas netiek piedāvāts, kamēr tiek rādīta ciparu rinda, jo cipari tad atrodas uz saviem taustiņiem. Šis iestatījums pēc noklusējuma ir izslēgts.</string>
     <string name="typing_number_prediction_subtitle">Ierakstiet qwe, kad ciparu rinda ir izslēgta, un josla piedāvās arī 123</string>
     <string name="typing_number_prediction_title">Cipari no burtu taustiņiem</string>
-    <string name="typing_number_row_corrections_info">Kad ciparu rinda ir ieslēgta, pieskāriens, kas paredzēts augšējai burtu rindai, var trāpīt uz cipara, un tā vietā, lai parādītos \"ase\", parādās \"as3\". Ar šo iestatījumu vārdā esošu ciparu var labot uz burtu, kas atrodas zem tā, kad nospiežat atstarpi. Labojums vienmēr aizstāj ciparu ar burtu. Vārds, kas sākas ar ciparu, un vārds ar diviem vai vairākiem cipariem nekad nemainās. Šis iestatījums darbojas tikai tad, kad ir redzama ciparu rinda.</string>
+    <string name="typing_number_row_corrections_info">Kad ciparu rinda ir ieslēgta, pieskāriens, kas paredzēts augšējai burtu rindai, var trāpīt uz cipara, un tā vietā, lai parādītos \"hello\", parādās \"h3llo\". Ar šo iestatījumu vārdā esošu ciparu var labot uz burtu, kas atrodas zem tā, kad nospiežat atstarpi. Labojums vienmēr aizstāj ciparu ar burtu. Vārds, kas sākas ar ciparu, un vārds ar diviem vai vairākiem cipariem nekad nemainās. Šis iestatījums darbojas tikai tad, kad ir redzama ciparu rinda.</string>
     <string name="typing_number_row_corrections_subtitle">Labot nejauši ievadītu ciparu uz burtu, kas atrodas zem tā</string>
     <string name="typing_number_row_corrections_title">Labot skaitļu rindas kļūdas</string>
     <string name="typing_octopus_density_info">Pie 3 vai 4 parādās tikai tie vārdi, par kuriem tastatūra ir pārliecināta (tā tas darbojās BlackBerry), un panelis bieži paliek tukšs. Lielākas vērtības aizpilda vairāk taustiņu, un virs 9 tastatūra meklē vārdu katram taustiņam, ko tā var, tā tas darbojās Octopus tastatūrā. Panelī nekad netiek rādīts vārds, kas tur neietilpst; taustiņš, kas ir pārāk šaurs vārdam, paliek tukšs.</string>
@@ -17237,8 +17236,6 @@
     <string name="typing_retype_target_info">Tas ir svarīgi tikai tad, kamēr vēl tiek rakstīts nākamais vārds. Bez atvērta vārda atkārtota ievade jebkurā gadījumā ņem vārdu tieši pirms kursora. Pēdējam pabeigtajam vārdam ir nepieciešams precīzi viena atstarpe starp abiem vārdiem un kursoru tur, kur tastatūra to atstāja; ja lietotne to neparāda, nospiešana to norāda un neko nemaina, nevis ņem vārdu, ko rakstāt.</string>
     <string name="typing_retype_target_subtitle">Kuru vārdu pārrakstīšana paņem, kamēr rakstāt nākamo</string>
     <string name="typing_retype_target_title">Pārrakstāmais vārds</string>
-    <string name="typing_rtl_words_from_right_info">Valodām, kurās raksta no labās uz kreiso pusi, piemēram, arābu vai ebreju, ieteikumu josla sākas labajā pusē: labākais vārds un pogas maina puses. Ja šis ir izslēgts, josla visās valodās ir izkārtota vienādi. Šis iestatījums pēc noklusējuma ir ieslēgts.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Izslēgts saglabā joslu, tās labāko vārdu un pogas tur, kur tās atrodas jebkurā citā valodā</string>
     <string name="typing_rtl_words_from_right_title">No labās uz kreiso pusi rakstītie vārdi sākas labajā pusē</string>
     <string name="typing_shake_action_subtitle">Izpilda darbību, kamēr tastatūra ir ekrānā</string>
     <string name="typing_shake_action_title">Sakratīt tālruni</string>

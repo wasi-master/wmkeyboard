@@ -68,9 +68,11 @@ import com.wasimaster.wmkeyboard.core.settings.shownLayout
 import com.wasimaster.wmkeyboard.ime.FieldKind
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutSet
+import com.wasimaster.wmkeyboard.ime.OwnDigitsRule
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.compileLayoutSet
 import com.wasimaster.wmkeyboard.ime.compileSecondaryGrids
+import com.wasimaster.wmkeyboard.ime.ownDigitsRule
 import com.wasimaster.wmkeyboard.ime.ui.KeyPreviewBandMode
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardScreen
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPreviewBand
@@ -557,7 +559,7 @@ private fun layoutPreviewState(
         layoutName = spec.name,
         layouts = PreviewLayoutSets.get(
             spec, form, shown.numberRow, shown.layoutBehavior.symbolsPage, shown.layoutBehavior.lettersRowsOnSymbols,
-            shown.customLayouts, television,
+            shown.customLayouts, television, shown.ownDigitsRule(spec.language()),
         ),
     )
 }
@@ -582,6 +584,7 @@ private object PreviewLayoutSets {
         val symbolsPage: SymbolsPage,
         val lettersRows: Boolean,
         val television: Boolean,
+        val ownDigits: OwnDigitsRule,
     )
 
     private const val CAPACITY = 32
@@ -636,14 +639,15 @@ private object PreviewLayoutSets {
         lettersRows: Boolean,
         customs: List<LayoutSpec>,
         television: Boolean,
+        ownDigits: OwnDigitsRule,
     ): LayoutSet {
         val secondaries = secondaryCache?.takeIf { it.first === customs }?.second
             ?: compileSecondaryGrids(customs).also { secondaryCache = customs to it }
-        val key = Key(spec, form, numberRow, symbolsPage, lettersRows, television)
+        val key = Key(spec, form, numberRow, symbolsPage, lettersRows, television, ownDigits)
         sets[key]?.let { (grids, set) -> if (grids === secondaries) return set }
         val set = compileLayoutSet(
             spec, FieldKind.TEXT, form, numberRow, secondaries, television,
-            symbolsPage = symbolsPage, lettersRowsOnSymbols = lettersRows,
+            symbolsPage = symbolsPage, lettersRowsOnSymbols = lettersRows, ownDigits = ownDigits,
         )
         weight -= weights.remove(key) ?: 0
         sets[key] = secondaries to set

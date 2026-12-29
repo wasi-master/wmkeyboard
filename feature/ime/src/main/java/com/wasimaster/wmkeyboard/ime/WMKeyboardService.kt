@@ -619,6 +619,7 @@ import com.wasimaster.wmkeyboard.core.tools.parsePickModeKey
 import com.wasimaster.wmkeyboard.core.tools.pickModeKeyFor
 import com.wasimaster.wmkeyboard.core.tools.pickerLetter
 import com.wasimaster.wmkeyboard.core.tools.toolbarHintButtons
+import com.wasimaster.wmkeyboard.ime.ui.shufflesKeys
 import com.wasimaster.wmkeyboard.ime.ui.SplitBarShift
 import com.wasimaster.wmkeyboard.ime.ui.SplitBarTouchFrame
 import com.wasimaster.wmkeyboard.ime.ui.StableMeasureFrame
@@ -951,7 +952,6 @@ import com.wasimaster.wmkeyboard.core.layout.keyUppercase
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeymanTarget
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
-import com.wasimaster.wmkeyboard.core.layout.KhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.withKhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.arrowRowFor
 import com.wasimaster.wmkeyboard.core.layout.hasDigitRowOfItsOwn
@@ -7172,11 +7172,7 @@ open class WMKeyboardService : InputMethodService() {
                             activeSpec,
                             it.fieldKind,
                             form,
-                            modeSettings.numberRow,
-                            modeSettings.layoutBehavior.symbolsPage,
-                            modeSettings.layoutBehavior.lettersRowsOnSymbols,
-                            modeSettings.customLayouts,
-                            modeSettings.layoutBehavior.khiproSemicolon,
+                            modeSettings,
                         ),
                         activeModes = it.activeModes.copy(
                             activeModeId = mode?.id,
@@ -8007,6 +8003,9 @@ open class WMKeyboardService : InputMethodService() {
                 contextAdapter = this@WMKeyboardService.contextAdapter
                 reranker = resolveReranker(_uiState.value.settings)
             }
+            // A fresh engine knows neither the app nor the field, which are
+            // otherwise pushed only as the next field opens.
+            pushRegister(_uiState.value.settings)
             refreshContextModel()
             refreshPunctuationModel()
             // A fresh engine has no touch model until the layout next reports
@@ -8336,6 +8335,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun applySettingSwitches(settings: KeyboardSettings) {
         // Locked, the history is in memory only, so nothing on disk is at stake.
         if (clipboardLimitsKnown || !userUnlocked) configureClipboardStore(settings)
+        followShuffleSetting(settings)
         // "Keep it like any other clip" means the mark is ignored, so
         // clips marked while hiding was on unmask rather than staying
         // dots forever with no short timer left to sweep them.
@@ -12237,11 +12237,7 @@ open class WMKeyboardService : InputMethodService() {
                     it.settings.shownLayout(it.layoutId),
                     it.fieldKind,
                     deviceForm.value,
-                    it.settings.numberRow,
-                    it.settings.layoutBehavior.symbolsPage,
-                    it.settings.layoutBehavior.lettersRowsOnSymbols,
-                    it.settings.customLayouts,
-                    it.settings.layoutBehavior.khiproSemicolon,
+                    it.settings,
                 ),
             )
         }
@@ -13311,11 +13307,7 @@ open class WMKeyboardService : InputMethodService() {
                     fieldSpec,
                     fieldKind,
                     deviceForm.value,
-                    modeSettings.numberRow,
-                    modeSettings.layoutBehavior.symbolsPage,
-                    modeSettings.layoutBehavior.lettersRowsOnSymbols,
-                    modeSettings.customLayouts,
-                    modeSettings.layoutBehavior.khiproSemicolon,
+                    modeSettings,
                 ),
                 activeModes = ActiveModesUi(
                     activeModeId = activeMode?.id,
@@ -16842,11 +16834,22 @@ open class WMKeyboardService : InputMethodService() {
      * shuffle is on, else the keys as laid out. See `shuffleDigitKeys`.
      */
     private fun reshuffleDigits() {
-        val settings = _uiState.value.settings
-        val on = settings.numpadDigitShuffle != DigitShuffle.OFF ||
-            settings.layoutBehavior.passwordShuffle != DigitShuffle.OFF
-        val seed = if (on) Random.nextInt(1, Int.MAX_VALUE) else 0
+        val seed = if (_uiState.value.settings.shufflesKeys()) Random.nextInt(1, Int.MAX_VALUE) else 0
         if (seed != _uiState.value.digitShuffleSeed) _uiState.update { it.copy(digitShuffleSeed = seed) }
+    }
+
+    /**
+     * The settings arrived, or one of them changed. The first field after the
+     * keyboard starts opens before they are read, with the digits as laid out,
+     * and stayed that way until the next one: a PIN typed there was in plain
+     * order with the shuffle on. An order already drawn is kept, so a change to
+     * something else moves no key under the finger.
+     */
+    private fun followShuffleSetting(settings: KeyboardSettings) {
+        val seed = _uiState.value.digitShuffleSeed
+        if (settings.shufflesKeys() == (seed != 0)) return
+        val next = if (seed == 0) Random.nextInt(1, Int.MAX_VALUE) else 0
+        _uiState.update { it.copy(digitShuffleSeed = next) }
     }
 
     /**
@@ -28479,14 +28482,18 @@ open class WMKeyboardService : InputMethodService() {
         spec: LayoutSpec,
         fieldKind: FieldKind,
         form: DeviceForm,
-        numberRowShown: Boolean,
-        symbolsPage: SymbolsPage,
-        lettersRowsOnSymbols: Boolean,
-        customs: List<LayoutSpec>,
-        semicolon: KhiproSemicolon,
+        settings: KeyboardSettings,
     ): LayoutSet {
+        val customs = settings.customLayouts
+        val numberRowShown = settings.numberRow
+        val symbolsPage = settings.layoutBehavior.symbolsPage
+        val lettersRowsOnSymbols = settings.layoutBehavior.lettersRowsOnSymbols
+        // By the language typed, which a landscape stand-in does not change.
+        val ownDigits = settings.ownDigitsRule(spec.language())
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val key = LayoutSetKey(spec.id, fieldKind, form, numberRowShown, symbolsPage, lettersRowsOnSymbols, landscape)
+        val key = LayoutSetKey(
+            spec.id, fieldKind, form, numberRowShown, ownDigits, symbolsPage, lettersRowsOnSymbols, landscape,
+        )
         // The secondary grids ride along by reference, so an edit to one of
         // them — which re-decodes the custom list — misses the cache too.
         val secondaries = secondaryGrids(customs)
@@ -28495,13 +28502,17 @@ open class WMKeyboardService : InputMethodService() {
         // The cache is checked against this one, the layout that is compiled,
         // so a change to the stand-in itself misses it too.
         val drawn = spec.landscapeLayoutId?.takeIf { landscape }
-            ?.let { id -> resolveLayout(customs, id).takeIf { it.id == id }?.withKhiproSemicolon(semicolon) }
+            ?.let { id ->
+                resolveLayout(customs, id).takeIf { it.id == id }
+                    ?.withKhiproSemicolon(settings.layoutBehavior.khiproSemicolon)
+            }
             ?: spec
         layoutSetCache[key]?.let { (cached, set) ->
             if (cached == drawn && set.secondaries === secondaries) return set
         }
         val set = compileLayoutSet(
             drawn, fieldKind, form, numberRowShown, secondaries, television, landscape, symbolsPage, lettersRowsOnSymbols,
+            ownDigits,
         )
         layoutSetCache[key] = drawn to set
         return set
@@ -28520,6 +28531,8 @@ open class WMKeyboardService : InputMethodService() {
         val fieldKind: FieldKind,
         val form: DeviceForm,
         val numberRowShown: Boolean,
+        /** When a digit row of the layout's own stands in for the number row: the numerals and the custom row. */
+        val ownDigits: OwnDigitsRule,
         /** Which page a layout without its own symbols page borrows. */
         val symbolsPage: SymbolsPage,
         /** The symbols pages take the letters' bottom row and number row. */
@@ -29145,11 +29158,7 @@ open class WMKeyboardService : InputMethodService() {
                     spec,
                     it.fieldKind,
                     deviceForm.value,
-                    it.settings.numberRow,
-                    it.settings.layoutBehavior.symbolsPage,
-                    it.settings.layoutBehavior.lettersRowsOnSymbols,
-                    it.settings.customLayouts,
-                    it.settings.layoutBehavior.khiproSemicolon,
+                    it.settings,
                 ),
                 layoutMode = LayoutMode.LETTERS,
                 // Words floating over the old layout's keys stop meaning anything
@@ -60411,7 +60420,7 @@ open class WMKeyboardService : InputMethodService() {
                 onSuccess = { completion ->
                     val raw = completion.text
                     val text =
-                        if (settings.ai.showThinking) raw.trim()
+                        if (settings.ai.showThinking) withReasoning(raw).trim()
                         else AiThinking.stripped(raw)
                     when {
                         text.isNotBlank() -> AiUi.Ready(
@@ -60761,9 +60770,13 @@ open class WMKeyboardService : InputMethodService() {
         fromSelection: Boolean = false,
     ) {
         // Reasoning models: keep the progress view (marked "thinking") until
-        // real output starts, unless the user wants the raw stream.
+        // real output starts, unless the user wants the raw stream. The panel
+        // tells the reasoning in it by its tags, so a model whose template
+        // wrote the opener gets it back here.
         val shown = if (settings.ai.showThinking) {
-            AiThinking.Split(raw, thinking = false)
+            AiThinking.opened(raw, open = implicitThink).let {
+                AiThinking.Split(withReasoning(it), AiThinking.parts(it).thinking)
+            }
         } else {
             AiThinking.split(raw, implicitThink)
         }
@@ -60795,6 +60808,10 @@ open class WMKeyboardService : InputMethodService() {
             )
         }
     }
+
+    /** [raw] with its reasoning, or nothing when its think tags hold no text and nothing follows them. */
+    private fun withReasoning(raw: String): String =
+        AiThinking.parts(raw).let { if (it.reasoning.isBlank() && it.output.isBlank()) "" else raw }
 
     /** Re-runs the last action on the text it originally saw. */
     fun onAiRetry() {
@@ -60830,7 +60847,7 @@ open class WMKeyboardService : InputMethodService() {
         vibrate()
         noteAiCommitted(AiHistoryEntry.COMMITTED_REPLACE)
         if (ai.action.insertMode == AiInsertMode.APPEND) {
-            commitToField(aiInsertableText(ai))
+            appendAiText(aiInsertableText(ai))
             return
         }
         // A run on a selection replaces that selection, never the field
@@ -60850,6 +60867,19 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         replaceFieldWithAiText(aiInsertableText(ai))
+    }
+
+    /**
+     * [commitToField] for a result that carries the text on: with the space
+     * [aiAppended] finds it needs, in the one commit so that an app's undo
+     * takes both. A selection the action ran on is part of what is carried
+     * on, so the result goes in after it, not over it.
+     */
+    private fun appendAiText(text: String) {
+        val ic = currentInputConnection ?: return
+        commitComposing(ic, autocorrect = false)
+        if (hasSelection(ic)) collapseSelectionToEnd(ic)
+        ic.commitText(aiAppended(ic.getTextBeforeCursor(2, 0) ?: "", text), 1)
     }
 
     /**
@@ -61034,10 +61064,11 @@ open class WMKeyboardService : InputMethodService() {
      * What Replace/Insert actually commit: even when the panel shows a
      * reasoning model's think block (verbose mode), only the trimmed answer
      * belongs in the text field — with markdown syntax removed unless the
-     * user unchecked it.
+     * user unchecked it. With no answer at all it is the reasoning, without
+     * its tags.
      */
     private fun aiInsertableText(ai: AiUi.Ready): String {
-        val answer = AiThinking.stripped(ai.result).ifBlank { ai.result.trim() }
+        val answer = AiThinking.stripped(ai.result).ifBlank { AiThinking.parts(ai.result).reasoning }
         return if (ai.stripMarkdown) AiMarkdown.strip(answer) else answer
     }
 
@@ -61238,8 +61269,9 @@ open class WMKeyboardService : InputMethodService() {
         addToMyWords(record)
     }
 
-    private fun addToMyWords(record: VocabWord) {
-        val langId = vocabIndex?.packOf(record.word)?.langId ?: "en"
+    /** [language] is the word's where no pack has it; empty for English. */
+    private fun addToMyWords(record: VocabWord, language: String = "") {
+        val langId = vocabIndex?.packOf(record.word)?.langId ?: language.ifEmpty { "en" }
         val name = getString(ToolsR.string.core_tools_vocab_my_words)
         serviceScope.launch {
             withContext(Dispatchers.IO) { VocabPacks.addToMyWords(filesDir, langId, record, name, 0, "") }
@@ -61259,7 +61291,7 @@ open class WMKeyboardService : InputMethodService() {
         val record = vocabIndex?.lookupAnyForm(lemma)
             ?: entries?.let { VocabAutofill.fromDictionary(it, lemma) }
             ?: VocabWord(lemma)
-        addToMyWords(record)
+        addToMyWords(record, entries?.firstOrNull()?.language.orEmpty())
     }
 
     fun onVocabFlip() {

@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Kompiuteris su „WM Keyboard“, kurį susiejate per „KDE Connect“, sinchronizuojamas su šiuo telefonu</string>
     <string name="backup_sync_paired_title">Sinchronizuoti su susietais įrenginiais</string>
     <string name="backup_sync_screen_subtitle">Išlaikykite savo įrenginius vienodus</string>
-    <string name="backup_sync_secrets_info">Taip pat sinchronizuoja jūsų paslaugų API raktus ir slaptažodžius, kad nereikėtų jų įvedinėti iš naujo kiekviename įrenginyje. Prieš išsiunčiant iš telefono, jie užšifruojami slaptafrazės pagalba. Pagal numatytuosius nustatymus šis nustatymas išjungtas.</string>
     <string name="backup_sync_secrets_subtitle">Jus apsaugo slapta frazė</string>
     <string name="backup_sync_secrets_title">Sinchronizuoti API raktus ir slaptažodžius</string>
     <string name="backup_sync_secrets_unprotected">Primygtinai rekomenduojame pirmiausia įjungti apsaugą slaptažodžiu automatiniame atsarginių kopijų kūrime</string>
@@ -17076,7 +17075,7 @@
     <string name="typing_number_prediction_info">Kai skaičių eilutė išjungta, viršutinėje raidžių eilutėje kiekviename kampe rodomas mažas skaitmuo. Kai kiekviena rašomo žodžio raidė yra ant vieno iš tų klavišų, juostoje paskutiniame laukelyje, šalia žodžių, siūlomas skaičius, kurį sudaro tie skaitmenys, ir vienu paspaudimu jį įvedate. Pats žodis niekada nepakeičiamas be paspaudimo. Reikia dviejų ar daugiau raidžių, todėl viena I arba viena A lieka žodžiu. Penkių ar daugiau skaitmenų skaičius grupuojamas su skyrikliais, kai įjungtas ilgų skaičių grupavimas, naudojant jo grupavimo stilių. Nieko nesiūloma, kai rodoma skaičių eilutė, nes skaitmenys tada yra ant savo klavišų. Šis nustatymas pagal numatytuosius nustatymus yra išjungtas.</string>
     <string name="typing_number_prediction_subtitle">Įveskite „qwe“ išjungę skaičių eilutę, ir juosta taip pat pasiūlys „123“</string>
     <string name="typing_number_prediction_title">Skaičiai iš raidžių klavišų</string>
-    <string name="typing_number_row_corrections_info">Kai įjungta skaičių eilutė, bakstelėjimas, skirtas viršutinei raidžių eilutei, gali pataikyti į skaitmenį, ir vietoj „ase“ pasirodo „as3“. Įjungus šį nustatymą, vienas skaitmuo žodyje gali būti pataisytas į po juo esančią raidę, kai paspaudžiate tarpą. Korekcija visada tik pakeičia skaitmenį raide. Žodis, prasidedantis skaitmeniu, ir žodis su dviem ar daugiau skaitmenų niekada nesikeičia. Šis nustatymas turi įtakos tik tada, kai rodoma skaičių eilutė.</string>
+    <string name="typing_number_row_corrections_info">Kai įjungta skaičių eilutė, bakstelėjimas, skirtas viršutinei raidžių eilutei, gali pataikyti į skaitmenį, ir vietoj „hello“ pasirodo „h3llo“. Įjungus šį nustatymą, vienas skaitmuo žodyje gali būti pataisytas į po juo esančią raidę, kai paspaudžiate tarpą. Korekcija visada tik pakeičia skaitmenį raide. Žodis, prasidedantis skaitmeniu, ir žodis su dviem ar daugiau skaitmenų niekada nesikeičia. Šis nustatymas turi įtakos tik tada, kai rodoma skaičių eilutė.</string>
     <string name="typing_number_row_corrections_subtitle">Ištaisyti klaidingą skaitmenį į po juo esančią raidę</string>
     <string name="typing_number_row_corrections_title">Ištaisyti skaičių eilutės klaidas</string>
     <string name="typing_octopus_density_info">Esant 3 ar 4, rodomi tik tie žodžiai, kuriais klaviatūra yra tikra (taip veikė „BlackBerry“), todėl klaviatūra dažnai lieka tuščia. Didesnės reikšmės užpildo daugiau klavišų, o viršijus 9, klaviatūra ieško žodžio kiekvienam įmanomam klavišui (taip veikė „Octopus“ klaviatūra). Klaviatūra niekada nerodo žodžio, kuris netelpa; klavišas, kuris per siauras žodžiui, lieka tuščias.</string>
@@ -17239,8 +17238,6 @@
     <string name="typing_retype_target_info">Tai svarbu tik tol, kol vis dar renkamas vėlesnis žodis. Nesant atviro žodžio, pakartotinis rinkimas bet kuriuo atveju paima žodį, esantį tiesiai prieš žymeklį. Paskutiniam užbaigtam žodžiui reikia lygiai vieno tarpo tarp dviejų žodžių ir žymeklio ten, kur jį paliko klaviatūra; kai programėlė to nerodo, paspaudimas apie tai praneša ir nieko nepakeičia, o ne paima jūsų renkamo žodžio.</string>
     <string name="typing_retype_target_subtitle">Kurį žodį „Retype“ paima, kai rašote kitą</string>
     <string name="typing_retype_target_title">Žodis pakartotiniam įvedimui</string>
-    <string name="typing_rtl_words_from_right_info">Rašant iš dešinės į kairę, pvz., arabiškai arba hebrajiškai, pasiūlymų juosta prasideda dešinėje: geriausias žodis ir mygtukai keičia puses. Tai išjungus, juosta visomis kalbomis išdėstyta vienodai. Šis nustatymas pagal numatytuosius nustatymus įjungtas.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Išjungus juosta, jos geriausias žodis ir mygtukai lieka ten pat, kur yra visose kitose kalbose</string>
     <string name="typing_rtl_words_from_right_title">Iš dešinės į kairę rašomi žodžiai prasideda dešinėje</string>
     <string name="typing_shake_action_subtitle">Atlieka veiksmą, kol klaviatūra yra ekrane</string>
     <string name="typing_shake_action_title">Sukratykite telefoną</string>

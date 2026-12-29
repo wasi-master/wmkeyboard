@@ -373,7 +373,7 @@ internal fun FloatingButtonSettingsScreen(
         stringResource(R.string.floating_button_menu_group),
         info = stringResource(R.string.floating_button_menu_info),
     ) {
-        item(visible = !menuOpens) {
+        item(visible = !menuOpens, waitsOnSetting = false) {
             NavRow(
                 R.string.floating_button_menu_unreached_title,
                 subtitle = stringResource(R.string.floating_button_menu_unreached_subtitle),

@@ -913,7 +913,58 @@ fun LayoutSpec.hasDigitRowOfItsOwn(): Boolean {
     }
 }
 
+/**
+ * Whether this grid opens with a row of digits and has all ten of them on its
+ * keys, so that a number row over it would draw them twice. [glyphs] are the
+ * digits the keyboard shows, a [NumeralSystem.digits][com.wasimaster.wmkeyboard.core.script.NumeralSystem.digits]
+ * string, or null for 0 to 9: a row of other numerals repeats nothing.
+ *
+ * Digits on a hold do not count, and neither does a row short of one that is
+ * nowhere else on the grid.
+ */
+fun KeyboardLayout.carriesDigits(glyphs: String?): Boolean {
+    val top = rows.firstOrNull() ?: return false
+    if (top.count { it.digitAs(glyphs) >= 0 } < DIGIT_ROW_MIN) return false
+    var found = 0
+    for (row in rows) {
+        for (key in row) {
+            val digit = key.digitAs(glyphs)
+            if (digit >= 0) found = found or (1 shl digit)
+        }
+    }
+    return found == ALL_DIGITS
+}
+
+/** Whether these keys are nothing but those digits, so that a number row of them is the digits again. */
+fun List<Key>.areDigits(glyphs: String?): Boolean = all { it.digitAs(glyphs) >= 0 }
+
+/**
+ * Which digit of [glyphs] this key is, 0 to 9, or -1.
+ *
+ * A plain 0 to 9 is any of them on a text key, which the keyboard draws and
+ * types as [glyphs]. A converted Keyman key goes by what is on it. With
+ * [glyphs] set a plain digit there is none of them: it is drawn as one, but its
+ * rules type the plain digit.
+ */
+fun Key.digitAs(glyphs: String?): Int {
+    if (action != KeyAction.Text && action !is KeyAction.KeymanKey) return -1
+    val text = output ?: label
+    val plain = text.singleOrNull()
+    if (plain != null && plain in '0'..'9') {
+        return if (glyphs == null || action == KeyAction.Text) plain - '0' else -1
+    }
+    // Numerals outside the BMP take two chars each, so the place counts in those.
+    if (glyphs == null || text.isEmpty() || text.length * DIGIT_COUNT != glyphs.length) return -1
+    val at = glyphs.indexOf(text)
+    return if (at < 0) -1 else at / text.length
+}
+
 private const val DIGIT_ROW_MIN = 5
+
+private const val DIGIT_COUNT = 10
+
+/** A bit for each of the ten digits. */
+private const val ALL_DIGITS = 0x3FF
 private const val LETTER_ROW_MIN = 3
 
 /** What a [Key.hintScale] is honoured at. */

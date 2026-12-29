@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools.offlinedict
 
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
@@ -144,6 +145,25 @@ class OfflineDictionariesTest {
         assertEquals(
             listOf("$dutch: noun", "$german: noun"),
             OfflineDictionaries.lookupLanguages("mouse").map { it.meanings.single().partOfSpeech }.sortedBy { !it.startsWith(dutch) },
+        )
+    }
+
+    @Test
+    fun `a dict cc list is credited by its own name, and so is a pack beside it`() {
+        val list = "# DE-EN vocabulary database\tcompiled by dict.cc\n\nMaus {f}\tmouse\tnoun\nHund {m}\tdog\tnoun\n"
+        DictCc.convert(ByteArrayInputStream(list.toByteArray()), filesDir)
+        assertEquals("dict.cc DE–EN", OfflineDictionaries.lookupLanguages("Hund").single().origin)
+        installText(pack("de_wiktionary"), name = "de_wiktionary.wmdict.gz")
+        // Only the pack has "run": the card names the source, as ever.
+        assertEquals("", OfflineDictionaries.lookupLanguages("run").single().origin)
+        // After another source's answer it has to name itself.
+        assertEquals(
+            "German–English Wiktionary (offline)",
+            OfflineDictionaries.lookupLanguages("run", credit = true).single().origin,
+        )
+        assertEquals(
+            setOf("German–English Wiktionary (offline)", "dict.cc DE–EN"),
+            OfflineDictionaries.lookupLanguages("mouse").map { it.origin }.toSet(),
         )
     }
 

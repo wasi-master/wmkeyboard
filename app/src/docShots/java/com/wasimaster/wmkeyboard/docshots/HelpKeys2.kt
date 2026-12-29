@@ -483,12 +483,12 @@ private val keysHoldShots: List<HelpShot> = listOf(
         "keypress_alternates_tiles_title", keysHoldE.seededWith { repo.setNumberRow(false) },
         crop = HelpCrop.KEYBOARD, aboveDp = 140,
     ) { setAlternatesTiles(it) },
-    // WORDS and EVERY_KEY belong here too, once a word floats up on the board: its place is
-    // counted from the grid's corner twice (rememberKeyGridPopText), which puts it under the screen.
     gallery(
         "keypress_pop_text_title",
         "keypress_pop_text_never" to keysPops(PopTextMode.NEVER),
+        "keypress_pop_text_words" to keysPops(PopTextMode.WORDS),
         "keypress_pop_text_keys" to keysPops(PopTextMode.KEYS),
+        "keypress_pop_text_every_key" to keysPops(PopTextMode.EVERY_KEY),
         aboveDp = 60,
     ),
     compare(
@@ -559,7 +559,11 @@ private fun keysAlternateOrder(vararg order: AlternateGroup) = keysHoldE.seededW
 }
 
 /** "hello" and a space tapped on the keys, caught while what they typed is still rising. */
-private fun keysPops(mode: PopTextMode) = KbShot("", seed = { repo.setPopText(mode) }, steps = {
+private fun keysPops(mode: PopTextMode) = KbShot("", seed = {
+    repo.setPopText(mode)
+    // Words alone on the strip: one of the emoji for "hello" is missing from the font here.
+    repo.setEmojiPrediction(false)
+}, steps = {
     type("hell")
     keysNode("o").performClick()
     hold(80L)

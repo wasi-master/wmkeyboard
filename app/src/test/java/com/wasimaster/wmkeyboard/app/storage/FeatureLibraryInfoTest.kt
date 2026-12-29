@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.app.storage
 
 import com.wasimaster.wmkeyboard.app.SettingsRoutes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -25,6 +26,14 @@ class FeatureLibraryInfoTest {
     @Test
     fun `every gate that delivers a library is described`() {
         assertEquals(emptyList<String>(), libraryGates.filterNot(FeatureLibraryInfo.byGate::containsKey))
+    }
+
+    @Test
+    fun `the two grammar checkers are told apart`() {
+        assertNotEquals(
+            FeatureLibraryInfo.byGate.getValue("grammar").description,
+            FeatureLibraryInfo.byGate.getValue("divvungrammar").description,
+        )
     }
 
     @Test

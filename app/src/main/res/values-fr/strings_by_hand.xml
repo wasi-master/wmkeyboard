@@ -56,7 +56,6 @@
     <string name="tooldetail_todo_list_none">Aucun sélectionné</string>
     <string name="typing_autocorrect_mark_title">Souligner les mots corrigés</string>
     <string name="typing_count_invalid">Tapez un nombre de %1$d à %2$d</string>
-    <string name="typing_rtl_words_from_right_subtitle">Désactivé, cela conserve la barre, son meilleur mot et ses boutons à leur place dans toutes les autres langues</string>
     <string name="typing_smart_date_formats_hint">Vos propres formats de date, séparés par |, par exemple EEE d MMM | yyyy-MM-dd. Maintenez le jeton pour le suivant. Vide utilise celui du jeton</string>
     <string name="typing_word_menu_item_rank">Suggérer plus ou moins souvent</string>
     <string name="voice_system_input_pick_title">Choisir l\'entrée vocale du téléphone</string>

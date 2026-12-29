@@ -11,9 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.toOffset
@@ -513,6 +515,7 @@ internal fun BoxScope.KeyFocusRing(
     val gapV = keyGapV(settings)
     val faceShape = kbTheme.keyShape(bleedDp = gapH.value)
     val drawn = LocalDrawnShift.current
+    val backing = focusRingBacking(kbTheme.accent)
     Canvas(modifier = Modifier.matchParentSize()) {
         val laidOut = focus.cell.value?.translate(-origin()) ?: return@Canvas
         // Over the key or the bar's button where it is drawn (#1596).
@@ -533,6 +536,10 @@ internal fun BoxScope.KeyFocusRing(
             // one" on several panels, and a key drawn only in outline would be
             // saying two things at once.
             drawOutline(outline, kbTheme.accent, alpha = 0.16f)
+            // A key can be the accent itself, as Enter is on most themes, and
+            // an accent line on it shows nothing: this one goes under the
+            // ring and stands out on both sides of it.
+            drawOutline(outline, backing, style = Stroke(width = RingBackingDp * density))
             drawOutline(outline, kbTheme.accent, style = Stroke(width = RingStrokeDp * density))
         }
     }
@@ -540,3 +547,18 @@ internal fun BoxScope.KeyFocusRing(
 
 /** 2 dp, matching [Modifier.focusRing]'s border in the panels. */
 private const val RingStrokeDp = 2f
+
+/** The line under the ring: 1.5 dp of it shows on either side. */
+private const val RingBackingDp = 5f
+
+/**
+ * Black or white, whichever the ring's [accent] can be told from: white against
+ * it is at least 3 to 1 up to [LightestOnWhite], and black well past that.
+ * White wins where both would do, so on a light board the usual dark accent
+ * keeps its ring as light as it was.
+ */
+internal fun focusRingBacking(accent: Color): Color =
+    if (accent.luminance() > LightestOnWhite) Color.Black else Color.White
+
+/** 1.05 / 3 less the 0.05 that WCAG adds to both luminances. */
+private const val LightestOnWhite = 0.3f

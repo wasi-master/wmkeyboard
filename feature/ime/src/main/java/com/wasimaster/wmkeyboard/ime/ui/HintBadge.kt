@@ -43,9 +43,9 @@ import kotlinx.coroutines.delay
  *
  * Fitting a spelled-out label is handled two ways, because the parents differ.
  * A narrow but unclipped parent — a symbol chip, an emoji cell — gets an
- * unbounded measure, so the badge simply overhangs its cell. A parent that clips
- * its own contents, which every [ToolCircle] does, cannot be overhung, so
- * [hintBadgeFontSize] steps the text down instead.
+ * unbounded measure, so the badge simply overhangs its cell. A toolbar button
+ * lets go of its clip while a badge is up ([ToolCircle]), but the next button is
+ * right beside it, so [hintBadgeFontSize] steps the text down instead.
  */
 @Composable
 internal fun HintBadge(label: String, modifier: Modifier = Modifier) {
@@ -95,9 +95,9 @@ internal fun HintBadge(label: String, modifier: Modifier = Modifier) {
 /**
  * Shrinks the longer spellings so they still fit.
  *
- * A toolbar button is 38 dp wide and clips its own contents, so `Shift+Q` at the
- * size `⇧Q` wants would lose its tail — and a truncated key name is worse than a
- * small one, because it names a key that does not exist. Stepped by length
+ * A toolbar button is 38 dp wide with another right beside it, so `Shift+Q` at
+ * the size `⇧Q` wants would run into its neighbour's badge, and two key names
+ * drawn over each other read worse than a small one. Stepped by length
  * rather than measured: the labels are drawn from a fixed vocabulary of at most
  * eight characters, so three tiers cover all of it without a text measure per
  * badge per frame.

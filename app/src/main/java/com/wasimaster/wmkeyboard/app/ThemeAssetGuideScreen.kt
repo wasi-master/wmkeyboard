@@ -35,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -125,7 +127,7 @@ internal fun ThemeAssetGuideScreen(settings: LiveSettings, themeId: String) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.inverseSurface),
+            .background(templateBackdrop()),
         contentAlignment = Alignment.Center,
     ) {
         val shown = diagram
@@ -230,6 +232,17 @@ private fun sizeLine(size: AssetSize): String =
             size.templateH,
         )
     }
+
+/**
+ * What the diagram is shown on. A template is transparent with white lines and
+ * letters, so it needs a dark ground in both themes: the inverse surface by
+ * day, and by night, when that one is pale, the lightest of the page's own.
+ */
+@Composable
+private fun templateBackdrop(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return listOf(scheme.inverseSurface, scheme.surfaceContainerHighest).minBy { it.luminance() }
+}
 
 private fun templateLabels(context: Context) = TemplateLabels(
     toolbar = context.getString(R.string.theme_assets_template_toolbar),

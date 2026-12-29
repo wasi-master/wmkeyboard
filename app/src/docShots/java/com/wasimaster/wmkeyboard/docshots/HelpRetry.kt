@@ -531,10 +531,9 @@ private val RETRY_TOOLS: List<HelpShot> = listOf(
         },
         crop = HelpCrop.KEYBOARD,
     ) { setMoonSouthernHemisphere(it) },
-    // QWERTY brings a number pad of its own, which this setting does not change; Colemak does not.
     toggle(
         "tooldetail_numpad_calc_title",
-        KbShot("", seed = { layout("builtin_colemak") }, steps = { panel(PanelMode.NUMPAD); settle() }),
+        KbShot("", steps = { panel(PanelMode.NUMPAD); settle() }),
         crop = HelpCrop.KEYBOARD,
     ) { setNumpadCalculatorLayout(it) },
     compare(

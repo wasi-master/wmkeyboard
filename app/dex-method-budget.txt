@@ -39,14 +39,14 @@ com.wasimaster.wmkeyboard.ime.ui.KbTheme.copy-euDGjQQ  400  3328  # a resolved t
 # ---- Settings app screens: composed on open, not on the typing path ----
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.build  33200  256  # the row icon table (lambdas), built once per visit to the settings app
 com.wasimaster.wmkeyboard.app.ToolDetailScreensKt.ToolDetailSettings  15700  832  # settings screen
-com.wasimaster.wmkeyboard.app.LayoutEditorScreensKt.KeyLayoutEditorScreen  23200  3520  # settings screen
+com.wasimaster.wmkeyboard.app.LayoutEditorScreensKt.KeyLayoutEditorScreen  23400  3584  # settings screen
 com.wasimaster.wmkeyboard.app.ThemeKeyboardPreviewKt.ThemeKeyboardPreview  3900  3264  # theme editor preview: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeAssetBoardKt.ThemeAssetBoard  1400  3200  # theme editor asset board: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeTryKt.ThemeTryDialog$lambda$5$0  1700  3200  # trying a theme on: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeScreensKt.ThemeEditorContent  14100  1728  # settings app, composed or run on open
 
 # ---- Keyboard, but off the per-keystroke path ----
-com.wasimaster.wmkeyboard.ime.ui.CameraToolPanelKt.CameraContent  9400  1600  # camera tool panel, composed when the tool opens
+com.wasimaster.wmkeyboard.ime.ui.CameraToolPanelKt.CameraContent  9400  1632  # camera tool panel, composed when the tool opens
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen  15300  4480  # outer keyboard composable: collects the state without reading it, so it recomposes only when the service recomposes the root (see its opening comment)
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1600  4416  # once per show
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.startInputView  4400  3136  # once per field the keyboard opens on: writes a copy of the state

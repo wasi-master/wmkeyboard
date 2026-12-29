@@ -49,6 +49,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,12 +75,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -1291,6 +1295,10 @@ private fun TimelineBody(
     ScrollFocusIntoView(focusedRow) { listState.animateScrollToItem(if (it < p) 1 + it else lead + it - p) }
     val today = remember(now) { dayStart(now) }
     val days = remember(rows) { rows.map { dayStart(timelineStamp(it)) } }
+    val rail = railWidth(
+        stringResource(R.string.ime_notes_day_today).takeIf { today in days },
+        stringResource(R.string.ime_notes_day_yesterday).takeIf { dayBefore(today) in days },
+    )
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -1320,7 +1328,7 @@ private fun TimelineBody(
                     today = day == today,
                     first = index == 0,
                     last = index == rows.lastIndex,
-                    modifier = Modifier.width(RailWidth).fillMaxHeight(),
+                    modifier = Modifier.width(rail).fillMaxHeight(),
                 )
                 Spacer(Modifier.width(8.dp))
                 TimelineRow(
@@ -1365,6 +1373,10 @@ private fun ComingUpBody(
     ScrollFocusIntoView(focusedRow) { listState.animateScrollToItem(if (it < p) 1 + it else lead + it - p) }
     val today = remember(now) { dayStart(now) }
     val days = remember(rows, notes.comingUp) { rows.map { note -> notes.comingUp[note.id]?.let { dayStart(it.startMillis) } ?: today } }
+    val rail = railWidth(
+        stringResource(R.string.ime_notes_day_today).takeIf { today in days },
+        stringResource(R.string.ime_notes_day_tomorrow).takeIf { dayAfter(today) in days },
+    )
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -1395,7 +1407,7 @@ private fun ComingUpBody(
                     today = day == today,
                     first = index == 0,
                     last = index == rows.lastIndex,
-                    modifier = Modifier.width(RailWidth).fillMaxHeight(),
+                    modifier = Modifier.width(rail).fillMaxHeight(),
                 )
                 Spacer(Modifier.width(8.dp))
                 TimelineRow(
@@ -1424,8 +1436,26 @@ private fun ComingUpBody(
 @Composable
 private fun comingUpDayLabel(day: Long, today: Long): String = when (day) {
     today -> stringResource(R.string.ime_notes_day_today)
-    dayStart(today + DateUtils.DAY_IN_MILLIS * 3 / 2) -> stringResource(R.string.ime_notes_day_tomorrow)
+    dayAfter(today) -> stringResource(R.string.ime_notes_day_tomorrow)
     else -> DateUtils.formatDateTime(LocalContext.current, day, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR)
+}
+
+/**
+ * How wide the rail is for the days that go by a [names] on it: "YESTERDAY"
+ * is wider than any date, and "AUJOURD'HUI" wider still. A date keeps the
+ * plain width and wraps where it must.
+ */
+@Composable
+private fun railWidth(vararg names: String?): Dp {
+    val measurer = rememberTextMeasurer(cacheSize = 2)
+    val style = LocalTextStyle.current.merge(RailLabelStyle)
+    val density = LocalDensity.current
+    val shown = names.filterNotNull()
+    return remember(shown, style, density, measurer) {
+        val widest = shown.maxOfOrNull { measurer.measure(it.uppercase(), style, maxLines = 1).size.width } ?: 0
+        // The label's own padding, and a dp for the rounding.
+        with(density) { widest.toDp() + RAIL_LABEL_PADDING * 2 + 1.dp }.coerceIn(RailWidth, RailWidthMost)
+    }
 }
 
 /** The thin line down the rail, broken by a day's label where a day starts. */
@@ -1446,15 +1476,14 @@ private fun TimelineRail(label: String?, today: Boolean, first: Boolean, last: B
             Text(
                 label.uppercase(),
                 color = if (today) kb.accent else kb.secondaryText,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                maxLines = 1,
+                style = LocalTextStyle.current.merge(RailLabelStyle),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(top = 4.dp)
                     .background(kb.board)
-                    .padding(vertical = 2.dp, horizontal = 2.dp),
+                    .padding(vertical = 8.dp, horizontal = RAIL_LABEL_PADDING),
             )
         }
     }
@@ -1607,11 +1636,16 @@ private fun dayStart(stamp: Long): Long {
     return c.timeInMillis
 }
 
+/** The start of the day before [today] and of the one after: aimed at the middle of it, as a clock change makes some days 23 or 25 hours. */
+private fun dayBefore(today: Long): Long = dayStart(today - DateUtils.DAY_IN_MILLIS / 2)
+
+private fun dayAfter(today: Long): Long = dayStart(today + DateUtils.DAY_IN_MILLIS * 3 / 2)
+
 /** Today, Yesterday, or the date without its year. */
 @Composable
 private fun dayLabel(day: Long, today: Long): String = when (day) {
     today -> stringResource(R.string.ime_notes_day_today)
-    dayStart(today - DateUtils.DAY_IN_MILLIS / 2) -> stringResource(R.string.ime_notes_day_yesterday)
+    dayBefore(today) -> stringResource(R.string.ime_notes_day_yesterday)
     else -> DateUtils.formatDateTime(LocalContext.current, day, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR)
 }
 
@@ -1741,10 +1775,11 @@ private fun rememberNoteLook(state: KeyboardUiState, note: Note, now: Long, tagC
     val lockedLabel = stringResource(R.string.ime_notes_locked_label)
     val pinnedLabel = stringResource(R.string.ime_notes_pin_action)
     val title = note.displayTitle().ifEmpty { untitled }
+    val markdown = state.settings.notes.renderMarkdown
     val preview = when {
         note.locked -> lockedLabel
         previewLines <= 0 -> ""
-        else -> remember(note.body, note.title, previewLines) { note.preview(previewLines) }
+        else -> remember(note.body, note.title, previewLines, markdown) { note.preview(previewLines, markdown) }
     }
     val relative = if (note.inTrash) {
         stringResource(R.string.ime_notes_deleted_ago, DateUtils.getRelativeTimeSpanString(note.deletedAt ?: now, now, DateUtils.MINUTE_IN_MILLIS))
@@ -2268,9 +2303,15 @@ private val JotClearance = 64.dp
 private val FabSize = 52.dp
 private val FabClearance = 72.dp
 
-/** The timeline's rail of days, and where its line starts under the first label. */
+/** The timeline's rail of days, how far a long name may widen it, and where its line starts under the first label. */
 private val RailWidth = 44.dp
+private val RailWidthMost = 88.dp
 private val RAIL_LABEL_TOP = 20.dp
+private val RAIL_LABEL_PADDING = 2.dp
+
+/** A day's name, its lines close enough that a date on two of them is still one label. */
+private val RailLabelStyle = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, lineHeight = 12.sp)
+
 private val TimelineGlyphSize = 26.dp
 
 /** The read view's card rounds its top only; its bottom runs under the action bar. */

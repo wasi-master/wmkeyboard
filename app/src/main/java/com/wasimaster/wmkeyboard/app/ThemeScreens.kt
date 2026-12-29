@@ -5052,7 +5052,7 @@ private fun ThemeEditorContent(
         // Only offered once there is something to rotate. Most people set one
         // photo and stop, and a row for a feature they have not started is
         // clutter in the one screen they do use.
-        item(visible = showRotation, level = SettingLevel.STANDARD) {
+        item(visible = showRotation, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             NavRow(
                 R.string.photo_rotation_title,
                 subtitle = stringResource(R.string.photo_rotation_subtitle),

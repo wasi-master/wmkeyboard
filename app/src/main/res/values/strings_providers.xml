@@ -188,6 +188,17 @@
     <string name="providers_field_name_hint">Optional. Tells two of the same provider apart, here and in the keyboard.</string>
     <string name="providers_field_url">Server address</string>
     <string name="providers_field_url_hint">For example https://translate.example.org</string>
+    <string name="providers_field_url_openai_hint">For example http://192.168.0.10:11434/v1 for Ollama on your computer</string>
+    <string name="providers_field_url_openai_image_hint">For example https://api.deepinfra.com/v1/openai</string>
+    <string name="providers_field_url_automatic1111_hint">For example http://192.168.0.10:7860. Use the network address of your computer.</string>
+    <string name="providers_field_url_comfyui_hint">For example http://192.168.0.10:8188. Use the network address of your computer.</string>
+    <string name="providers_field_url_searxng_hint">For example https://searx.example.org</string>
+    <string name="providers_field_url_home_assistant_hint">For example http://192.168.0.10:8123</string>
+    <string name="providers_field_url_hue_hint">The address of the bridge on your network, for example 192.168.0.10</string>
+    <string name="providers_field_url_openhab_hint">For example http://192.168.0.10:8080</string>
+    <string name="providers_field_url_acrcloud_hint">The host of your project, for example identify-eu-west-1.acrcloud.com</string>
+    <!-- For a server the user runs, or a public one they picked. -->
+    <string name="providers_field_url_own_server_hint">For example https://server.example.org</string>
     <string name="providers_field_url_has_space">An address has no spaces, so this one has something else pasted with it. Remove everything after the address.</string>
     <string name="providers_field_url_optional_hint">Optional. Leave it empty for the default.</string>
     <string name="providers_field_url_languagetool_hint">Optional. Leave it empty for the public server, api.languagetool.org, or enter the address of your own LanguageTool server, such as http://192.168.1.20:8081.</string>

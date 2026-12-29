@@ -4101,6 +4101,15 @@ class SuggestionEngine(
         /** Digits a word typed at full speed may have slipped onto the number row for. */
         const val EAGER_DIGIT_SLIPS = 2
 
+        /** The shortest word a digit in it can be a plain slip in; see [digitSlipClear]. */
+        private const val MIN_CLEAR_DIGIT_SLIP = 4
+
+        /** Words people spell with a digit, which their endings follow: "sk8ing", "co2s". */
+        private val DIGIT_STEMS = setOf("sk8", "gr8", "str8", "h8", "l8", "m8", "w8", "co2", "h2o", "mp3", "mp4", "k9")
+
+        /** The endings [DIGIT_STEMS] are written with. */
+        private val DIGIT_STEM_ENDINGS = setOf("s", "d", "r", "ed", "er", "ers", "ing")
+
         /** The most spellings [fastDigitReading] tries before giving up. */
         private const val MAX_DIGIT_READINGS = 64
 
@@ -10285,8 +10294,10 @@ class SuggestionEngine(
         }
         // The learned gate ([Confidence]): one probability over everything
         // the margin rule and its shapes weigh one by one, when the user has
-        // it on. Null keeps the margin rule.
-        val probability = if (learnedGate && top != null) {
+        // it on. Null keeps the margin rule, and so does a slip onto the
+        // number row: the gate was fitted on words without a digit in them, so
+        // it reads one as any other changed letter and never clears it.
+        val probability = if (learnedGate && top != null && !digitSlipClear(lower, digits, top.word, fastTyping)) {
             val lmScores = contextModel?.scores(candidates.map { it.word })
             val lmTop = lmScores?.getOrNull(0) ?: Float.NaN
             val lmSorted = lmScores?.filterNot { it.isNaN() }?.sortedDescending().orEmpty()
@@ -10896,6 +10907,29 @@ class SuggestionEngine(
         val top = listed.firstOrNull() ?: return null
         val next = listed.getOrNull(1)
         return top.first.takeIf { next == null || top.second >= next.second * 2 }
+    }
+
+    /**
+     * Whether the one digit of [lower] is so plainly a slip onto the number
+     * row that [candidate], with the letter under it in its place, may be
+     * judged without the learned gate. The digit has to stand between letters
+     * ("h3llo"), end a word that is none without it ("hous3", never "plan3"),
+     * or, at full speed, start one the same way ("5yped"). Under four letters,
+     * or five with the digit last, a digit is as often meant: "h2o", "mp3",
+     * "co2" and "ps5" stay with the gate, and so does a word made from one
+     * people spell with a digit: "sk8ing", "co2s".
+     */
+    private fun digitSlipClear(lower: String, digits: Int, candidate: String, fastTyping: Boolean): Boolean {
+        if (digits != 1 || lower.length < MIN_CLEAR_DIGIT_SLIP || !digitSubShape(lower, candidate)) return false
+        val rest = when {
+            lower.last().isDigit() -> if (lower.length > MIN_CLEAR_DIGIT_SLIP) lower.dropLast(1) else return false
+            lower.first().isDigit() -> if (fastTyping) lower.drop(1) else return false
+            else -> {
+                val stem = lower.indexOfFirst { it.isDigit() } + 1
+                return lower.substring(0, stem) !in DIGIT_STEMS || lower.substring(stem) !in DIGIT_STEM_ENDINGS
+            }
+        }
+        return !inDictionaries(rest) && !userLexicon.isEstablished(rest, learnedWordMinCount)
     }
 
     private fun digitSubShape(typed: String, candidate: String): Boolean {

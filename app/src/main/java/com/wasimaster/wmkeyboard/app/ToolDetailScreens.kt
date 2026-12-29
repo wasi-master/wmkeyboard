@@ -955,7 +955,7 @@ internal fun ToolDetailSettings(
                 item(level = SettingLevel.ADVANCED) {
                     LauncherFreeformRow()
                 }
-                item(visible = splitSupported, level = SettingLevel.ADVANCED) {
+                item(visible = splitSupported, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                     val count = settings.watch { it.launcher.combos.size }
                     NavRow(
                         title = R.string.tooldetail_launcher_combos_title,

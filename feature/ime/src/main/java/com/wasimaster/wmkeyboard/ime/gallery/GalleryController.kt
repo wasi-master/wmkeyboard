@@ -191,7 +191,7 @@ internal class GalleryController(
                 immichDelete = ImmichLibrary.configured(s) && s.immichAllowDelete,
                 immichLean = refreshLean(),
                 confirmDelete = null,
-            )
+            ).openedAt(remember = s.rememberAlbum)
         }
         // The server may have new pictures since the panel last opened.
         ImmichLibrary.forget()
@@ -595,6 +595,7 @@ internal class GalleryController(
 
     private fun loadAlbums(restore: Boolean) {
         albumsJob?.cancel()
+        val opened = _state.value.album.key
         albumsJob = scope.launch {
             val videos = host.settings.showVideos
             val sent = withContext(Dispatchers.IO) { sentIds() }
@@ -615,28 +616,20 @@ internal class GalleryController(
                     .getOrDefault(emptyList())
             }
             val albums = local + remote
-            val remembered = host.settings.lastAlbum
+            val remembered = host.settings.lastAlbum.takeIf { restore && host.settings.rememberAlbum && it.isNotEmpty() }
+            val before = _state.value.album.key
             _state.update { s ->
-                // A search already typed stays where it was typed.
-                val current = if (restore && s.search == null && host.settings.rememberAlbum && remembered.isNotEmpty()) {
-                    albums.firstOrNull { it.key == remembered } ?: s.album
-                } else {
-                    albums.firstOrNull { it.key == s.album.key } ?: s.album
-                }
-                // Without the phone's photos, the server's are the only ones to show.
-                val shown = if (s.access == GalleryStore.Access.NONE && !ImmichLibrary.isRemote(current)) {
-                    remote.firstOrNull() ?: current
-                } else {
-                    current
-                }
-                s.copy(albums = albums, album = shown, sentIds = sent.toHashSet())
+                // An album picked while these were read is the one to stay on.
+                s.withAlbums(albums, remote.firstOrNull(), remembered.takeIf { s.album.key == opened }).copy(sentIds = sent.toHashSet())
             }
             val now = _state.value
             val asked = names.asked
             if (asked != null && now.search != null && asked.album != now.album.key) {
                 // Access to the phone's photos went while they were searched: the server's are searched instead.
                 askAgain(now.search.query)
-            } else if (restore && now.items.isEmpty()) {
+            } else if (now.album.key != before || (restore && now.items.isEmpty())) {
+                // The page asked for with the albums was the album's before
+                // them, and may have come first, or been dropped as stale.
                 load(reset = true)
             }
         }
@@ -1681,3 +1674,27 @@ val GalleryAlbum.key: String
         AlbumKind.IMMICH_ALBUM -> "immich:$id"
         else -> kind.name
     }
+
+/** The panel as it opens: on the album it was left on, or with [remember] off on Recents, however it was left. */
+internal fun GalleryUi.openedAt(remember: Boolean): GalleryUi =
+    if (remember || album.key == GalleryAlbum.Recents.key) this else onAlbum(GalleryAlbum.Recents)
+
+/**
+ * The panel with [albums] just read. It goes to the [remembered] album (null
+ * leaves it where it is) unless a search or an open photo holds the grid, and
+ * without the phone's photos to [remote], the server's first album.
+ */
+internal fun GalleryUi.withAlbums(albums: List<GalleryAlbum>, remote: GalleryAlbum?, remembered: String?): GalleryUi {
+    val key = remembered?.takeIf { wanted -> search == null && viewer == null && albums.any { it.key == wanted } } ?: album.key
+    val current = albums.firstOrNull { it.key == key } ?: album
+    // Without the phone's photos, the server's are the only ones to show.
+    val shown = if (access == GalleryStore.Access.NONE && !ImmichLibrary.isRemote(current)) remote ?: current else current
+    return onAlbum(shown).copy(albums = albums)
+}
+
+/**
+ * On [next], without the rows of the album before it: left there, they were
+ * the first album's photos under the second one's name. A search's hits stay.
+ */
+private fun GalleryUi.onAlbum(next: GalleryAlbum): GalleryUi =
+    if (next.key == album.key || search?.showing == true) copy(album = next) else copy(album = next, items = emptyList(), endReached = false)

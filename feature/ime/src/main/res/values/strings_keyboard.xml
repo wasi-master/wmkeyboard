@@ -1135,6 +1135,8 @@
     <string name="ime_clip_header_enter_desc">Enter</string>
     <string name="ime_clip_header_backspace_desc">Backspace</string>
     <string name="ime_clipboard_empty">The clipboard history is empty.\nCopied text shows here.</string>
+    <!-- In place of the lines above while the “Clipboard history” setting is off: nothing that is copied comes here. -->
+    <string name="ime_clipboard_history_off">Clipboard history is off.\nTurn it on in Settings to keep copied text here.</string>
     <!-- %1$s is what the user typed in the clipboard search box. -->
     <string name="ime_clipboard_no_match">No clips match “%1$s”.</string>
     <!-- Over the passages of the user's notes that a clipboard search found, listed above the clips (#1104). -->

@@ -106,6 +106,38 @@ class NoteMarkupTest {
     }
 
     @Test
+    fun wordsKeepTheTextAndTheListSigns() {
+        assertEquals(
+            "Trip\n\n• a bold tent\n  • pegs\n☑ stove\n☐ map\n2. drive\nsaid she\nsite",
+            NoteMarkup.words(
+                "## Trip\n\n- a **bold** tent\n  - pegs\n- [x] stove\n* [ ] ~~map~~\n2. drive\n> said _she_\n[site](https://a.b/c)",
+            ),
+        )
+    }
+
+    @Test
+    fun wordsReadTablesCodeAndPictures() {
+        assertEquals("Name · Price\nTea · 3|4", NoteMarkup.words("| Name | Price |\n|---|---:|\n| **Tea** | 3\\|4 |"))
+        assertEquals("before\na * b * c\nafter", NoteMarkup.words("before\n```kotlin\na * b * c\n```\nafter"))
+        assertEquals("a cat\nend", NoteMarkup.words("![a cat](attachments/x.png)\nend"))
+    }
+
+    @Test
+    fun wordsReadTheLineAboveAndLeaveItOut() {
+        assertEquals("Tea · 3", NoteMarkup.words("|---|---|\n| Tea | 3 |", above = "| Name | Price |"))
+        assertEquals("a * b\nc", NoteMarkup.words("a * b\n~~~\n**c**", above = "~~~"))
+        assertEquals("one", NoteMarkup.words("**one**", above = "![a](attachments/x.png)"))
+        assertEquals("", NoteMarkup.words("", above = "Trip"))
+    }
+
+    @Test
+    fun wordsDropRulesAndTheGapsTheyLeave() {
+        assertEquals("one\n\ntwo", NoteMarkup.words("one\r\n\r\n---\r\n\r\n\r\ntwo\r\n"))
+        assertEquals("", NoteMarkup.words("***\n"))
+        assertEquals("2 * 3 * 4 snake_case", NoteMarkup.words("2 * 3 * 4 snake_case"))
+    }
+
+    @Test
     fun stripAndBlankKeepWords() {
         val src = "a <span style=\"color:#e53935\">red</span> ![cat](attachments/abcdef12.jpg) b"
         assertEquals("a red cat b", NoteMarkup.strip(src))

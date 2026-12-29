@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.icons.symbols.filled.PushPin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PushPin
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,6 +75,7 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.layoutKind
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 
 /**
  * The panels that are layouts now (issue #63), each hosted here: the grid the
@@ -624,17 +627,22 @@ private fun ClipboardHistoryPage(
         val strip = spec.leadingStrip(ClipboardHeaderFields)
         if (strip != null) {
             val shown = strip.filter { (it.action as KeyAction.Field).kind !in collapsed }
-            val searchShown = shown.any { (it.action as KeyAction.Field).kind == PanelFieldKind.CLIPBOARD_SEARCH }
+            // Only the pill, or the clipboard switcher (#1542), fills the row in
+            // the name's place. The cell with neither is a few buttons, which
+            // the name keeps at the end of the header.
+            val searchFills = (session.showSearch || session.shelfChoices.isNotEmpty()) &&
+                shown.any { (it.action as KeyAction.Field).kind == PanelFieldKind.CLIPBOARD_SEARCH }
             Box(modifier = probe) {
                 FullBleedTool(
                     state,
-                    title = if (searchShown) "" else stringResource(R.string.ime_tool_clipboard),
+                    title = "",
                     onClose = onClose,
                     extraHeight = extra,
                     compact = stacked,
                     compactHeight = ClipStackedHeight,
                     topHandle = if (stacked) null else bar,
                     headerActions = {
+                        if (!searchFills) ClipHeaderName()
                         run {
                             for (key in shown) {
                                 val kind = (key.action as KeyAction.Field).kind
@@ -644,7 +652,7 @@ private fun ClipboardHistoryPage(
                                 val cell = when {
                                     kind != PanelFieldKind.CLIPBOARD_SEARCH -> Modifier.width(HeaderToggleWidth)
                                     // The clipboard switcher (#1542) needs room for a name.
-                                    session.showSearch || session.shelfChoices.isNotEmpty() -> Modifier.weight(key.width)
+                                    searchFills -> Modifier.weight(key.width)
                                     // The bin and the fragments button with no
                                     // pill: a square for each (#612), and room for
                                     // the count drawn before them. Without that
@@ -678,13 +686,14 @@ private fun ClipboardHistoryPage(
             Box(modifier = probe) {
                 FullBleedTool(
                     state,
-                    stringResource(R.string.ime_tool_clipboard),
+                    title = "",
                     onClose = onClose,
                     extraHeight = extra,
                     compact = stacked,
                     compactHeight = ClipStackedHeight,
                     topHandle = if (stacked) null else bar,
                     headerActions = {
+                        ClipHeaderName()
                         ClipHeaderItems(state, session, callbacks, onClose)
                         if (keysIn == null) keysToggle()
                     },
@@ -713,6 +722,26 @@ private fun ClipboardHistoryPage(
  * between sentences needs. The bar on top adds to it (#615).
  */
 private val ClipStackedHeight = 220.dp
+
+/**
+ * The panel's name in the clipboard's header, as [FullBleedTool] draws a title,
+ * but taking only the width the buttons after it leave: with a few of the
+ * user's own up here (#1929), a long name pushed the last ones off the row.
+ */
+@Composable
+private fun RowScope.ClipHeaderName() {
+    Box(modifier = Modifier.weight(1f).padding(start = PanelMetrics.TitleInset)) {
+        Text(
+            stringResource(R.string.ime_tool_clipboard),
+            color = LocalKbTheme.current.secondaryText,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = rememberPanelTitleMorph(),
+        )
+    }
+}
 
 /**
  * The buttons the user put in the clipboard's header (#1929), after the

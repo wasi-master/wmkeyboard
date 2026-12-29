@@ -53,7 +53,7 @@ data class DictEntry(
     val pitch: List<Int> = emptyList(),
     /** An imported dictionary's frequency figure for the word, as it shows it ("1234", "★★★"). */
     val frequency: String = "",
-    /** The imported dictionary this entry is from, for the card's "From …" line; empty for the built-in sources. */
+    /** The imported dictionary or dict.cc list this entry is from, for the card's "From …" line; empty for the built-in sources. */
     val origin: String = "",
     /**
      * The language the headword is a word of, as a BCP 47 tag, when the source

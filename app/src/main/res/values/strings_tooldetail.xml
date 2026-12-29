@@ -202,7 +202,7 @@
     <string name="tooldetail_calendar_holidays_group">Holidays</string>
     <string name="tooldetail_calendar_holidays_title">Show holidays</string>
     <string name="tooldetail_calendar_holidays_subtitle">Mark the holidays of your country in Month, Day and Agenda</string>
-    <string name="tooldetail_calendar_holidays_info">A holiday has a small diamond over its day number, and its name in an outlined card with a party icon, so it never looks like one of your own events. Nothing is written to your calendar. The dates come with the app and need no connection or calendar access. They are for the whole country, without the holidays of single states or regions. Easter and the dates of the Islamic, Hebrew, Hindu, Buddhist and Chinese calendars are worked out in advance. Where you live they can fall a day earlier or later, for example after a moon sighting, so those say "May be a day off".</string>
+    <string name="tooldetail_calendar_holidays_info">A holiday has a small diamond over its day number, and its name in an outlined card with a party icon, so it never looks like one of your own events. Nothing is written to your calendar. The dates come with the app and need no connection or calendar access. They are for the whole country, without the holidays of single states or regions. Easter and the dates of the Islamic, Hebrew, Hindu, Buddhist and Chinese calendars are worked out in advance. Where you live they can fall a day earlier or later, for example after a moon sighting, so those say \"May be a day off\".</string>
     <string name="tooldetail_calendar_holiday_country_title">Country</string>
     <string name="tooldetail_calendar_holiday_country_subtitle">Whose holidays to show</string>
     <!-- %1$s is a country. -->
@@ -736,8 +736,8 @@
     <string name="tooldetail_translate_live_delay_title">Wait before translating</string>
     <string name="tooldetail_translate_live_delay_subtitle">How long after the last key the translation follows the typing</string>
     <string name="tooldetail_translate_live_delay_info">How long the Translate tool waits after your last key before it translates what you typed. A shorter wait feels faster and sends more requests. The default is 400 ms.</string>
-    <string name="tooldetail_translate_hint_replaces_title">Translate "in …" where it stands</string>
-    <string name="tooldetail_translate_hint_replaces_subtitle">A tap on the chip for "good morning in spanish" puts the Spanish in place of the words, without opening Translate. The chip\'s Translate button still opens it</string>
+    <string name="tooldetail_translate_hint_replaces_title">Translate \"in …\" where it stands</string>
+    <string name="tooldetail_translate_hint_replaces_subtitle">A tap on the chip for \"good morning in spanish\" puts the Spanish in place of the words, without opening Translate. The chip\'s Translate button still opens it</string>
     <string name="tooldetail_translate_hint_replaces_info">When you type a phrase such as good morning in spanish, the strip offers a chip. With this on, a tap on the chip puts the Spanish in place of your words, without opening Translate. The Translate button on the chip still opens the tool. This setting is off by default.</string>
     <string name="tooldetail_translate_only_downloaded_title">Only downloaded languages</string>
     <string name="tooldetail_translate_only_downloaded_subtitle">With On device, the language lists on the panel show the downloaded languages, the languages you type in and the current selection. All languages, at the end of the list, shows the rest.</string>
@@ -1309,7 +1309,7 @@
     <string name="tooldetail_repeat_sep_comma">Comma</string>
     <string name="tooldetail_repeat_sep_custom">Custom</string>
     <string name="tooldetail_repeat_custom_label">Custom separator</string>
-    <string name="tooldetail_repeat_custom_hint">Up to 8 characters, for example " | "</string>
+    <string name="tooldetail_repeat_custom_hint">Up to 8 characters, for example \" | \"</string>
     <string name="tooldetail_repeat_numbered_title">Number each copy</string>
     <string name="tooldetail_repeat_numbered_info">Puts a number before each copy, as in 1. ha 2. ha 3. ha. This setting is off by default.</string>
     <!-- Sample of the numbering. Not translated. -->

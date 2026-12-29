@@ -67,6 +67,7 @@ import com.wasimaster.wmkeyboard.core.modules.ModuleGate
  */
 @Composable
 internal fun ScannerLibraryPrompt(state: KeyboardUiState, gate: ModuleGate = FeatureModules.scanner) {
+    HideCameraRail()
     val kb = LocalKbTheme.current
     val context = LocalContext.current
     val feedback = LocalKeyPressFeedback.current

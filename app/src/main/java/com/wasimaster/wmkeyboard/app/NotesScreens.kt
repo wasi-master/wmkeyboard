@@ -273,6 +273,7 @@ internal fun NotesListScreen(
     val sort = settings.watch { it.notes.sort }
     // The alarm on a note with a deadline or birthday ahead (#1293).
     val reminderMarks = settings.watch { it.notes.assist.enabled && it.notes.assist.reminders }
+    val markdown = settings.watch { it.notes.renderMarkdown }
     val tagColours = remember(state.tags) { state.tags.associate { it.name.lowercase(Locale.ROOT) to it.colour } }
     // Coming up (#1540) rides on the assistant's reminders; with them off it is All.
     val shownView = if (view == NotesView.COMING_UP && !reminderMarks) NotesView.ALL else view
@@ -452,6 +453,7 @@ internal fun NotesListScreen(
             note = note,
             tagColours = tagColours,
             reminderMark = reminderMarks,
+            markdown = markdown,
             selecting = selecting,
             checked = note.id in selected,
             onClick = {
@@ -770,6 +772,8 @@ private fun NoteListRow(
     tagColours: Map<String, Int>,
     /** Whether a note with a deadline or birthday ahead wears an alarm (#1293). */
     reminderMark: Boolean,
+    /** Whether the preview reads the note's Markdown or shows it as typed. */
+    markdown: Boolean,
     selecting: Boolean,
     checked: Boolean,
     onClick: () -> Unit,
@@ -829,7 +833,7 @@ private fun NoteListRow(
                         val preview = when {
                             note.unreadable -> stringResource(R.string.notes_unreadable_preview)
                             note.locked -> stringResource(R.string.notes_locked_preview)
-                            else -> note.preview(lines = 2)
+                            else -> remember(note.body, note.title, markdown) { note.preview(lines = 2, markdown = markdown) }
                         }
                         if (preview.isNotBlank()) {
                             Text(

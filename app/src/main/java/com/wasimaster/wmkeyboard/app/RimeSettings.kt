@@ -233,8 +233,9 @@ internal fun RimeEngineGroup(
 
         // One picker per kind of layout, once something is compiled to pick.
         val ready = status as? RimeRuntime.Status.Ready
+        val compiled = !ready?.schemas.isNullOrEmpty()
         for (method in methodsFor(langId)) {
-            item(visible = rimeOn && ready != null && ready.schemas.isNotEmpty(), key = "method:${method.name}") {
+            item(visible = rimeOn && compiled, key = "method:${method.name}", waitsOnSetting = compiled) {
                 val schemas = ready?.schemas.orEmpty()
                 ChoiceSetting(
                     methodTitle(method),

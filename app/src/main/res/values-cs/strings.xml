@@ -1875,7 +1875,6 @@
     <string name="backup_sync_paired_subtitle">Počítač s WM Keyboard, který spárujete přes KDE Connect, se synchronizuje s tímto telefonem</string>
     <string name="backup_sync_paired_title">Synchronizace se spárovanými zařízeními</string>
     <string name="backup_sync_screen_subtitle">Udržujte svá zařízení v synchronizaci</string>
-    <string name="backup_sync_secrets_info">Také synchronizuje vaše klíče API a hesla pro služby, takže je nemusíte znovu zadávat na každém zařízení. Než opustí telefon, jsou šifrována heslem. Toto nastavení je ve výchozím nastavení vypnuto.</string>
     <string name="backup_sync_secrets_subtitle">Jsou chráněny přístupovým heslem</string>
     <string name="backup_sync_secrets_title">Synchronizovat API klíče a hesla</string>
     <string name="backup_sync_secrets_unprotected">Důrazně doporučujeme nejprve zapnout Chránit heslem v Automatickém zálohování</string>
@@ -17077,7 +17076,7 @@
     <string name="typing_number_prediction_info">S vypnutou číselnou řadou zobrazuje horní řada písmen v každém rohu malou číslici. Když každé písmeno slova, které píšete, leží na jedné z těchto kláves, proužek nabízí na poslední pozici vedle slov číslo, které tyto číslice tvoří, a jedním stisknutím jej napíšete. Samotné slovo není nikdy nahrazeno bez stisknutí. Jsou potřeba dvě nebo více písmen, takže samostatné „I“ nebo „A“ zůstává slovem. Číslo o pěti a více číslicích je seskupeno pomocí oddělovačů, pokud je zapnuto „Seskupovat dlouhá čísla“, a to pomocí stylu seskupování. Pokud je zobrazena číselná řada, nic se nenabízí, protože číslice jsou pak na svých vlastních klávesách. Toto nastavení je ve výchozím stavu vypnuto.</string>
     <string name="typing_number_prediction_subtitle">Napište qwe s vypnutou číselnou řadou a lišta také nabídne 123</string>
     <string name="typing_number_prediction_title">Čísla z kláves s písmeny</string>
-    <string name="typing_number_row_corrections_info">Se zapnutou číselnou řadou může klepnutí určené pro horní řadu písmen dopadnout na číslici a místo „ase“ se objeví „as3“. S tímto nastavením může být jedna číslice uvnitř slova po stisknutí mezerníku opravena na písmeno pod ní. Oprava vždy pouze zamění číslici za písmeno. Slovo začínající číslicí a slovo se dvěma nebo více číslicemi se nikdy nemění. Toto nastavení má vliv pouze tehdy, je-li zobrazena číselná řada.</string>
+    <string name="typing_number_row_corrections_info">Se zapnutou číselnou řadou může klepnutí určené pro horní řadu písmen dopadnout na číslici a místo „hello“ se objeví „h3llo“. S tímto nastavením může být jedna číslice uvnitř slova po stisknutí mezerníku opravena na písmeno pod ní. Oprava vždy pouze zamění číslici za písmeno. Slovo začínající číslicí a slovo se dvěma nebo více číslicemi se nikdy nemění. Toto nastavení má vliv pouze tehdy, je-li zobrazena číselná řada.</string>
     <string name="typing_number_row_corrections_subtitle">Opravit chybnou číslici na písmeno pod ní</string>
     <string name="typing_number_row_corrections_title">Opravit překlepy v číselné řadě</string>
     <string name="typing_octopus_density_info">Při hodnotě 3 nebo 4 se zobrazují pouze slova, u kterých si klávesnice je jistá, což je způsob, jakým to dělalo BlackBerry, a klávesnice často zůstává prázdná. Vyšší hodnoty zaplní více kláves a nad 9 klávesnice vyhledá slovo pro každou klávesu, kterou může, což je způsob, jakým to dělala klávesnice Octopus. Klávesnice nikdy nezobrazí slovo, které se do ní nevejde; klávesa příliš úzká pro dané slovo zůstane prázdná.</string>
@@ -17240,8 +17239,6 @@
     <string name="typing_retype_target_info">Na tomto záleží pouze tehdy, když se stále píše pozdější slovo. Bez otevřeného slova funkce Znovu napsat vezme slovo těsně před kurzorem v obou případech. Poslední dokončené slovo vyžaduje přesně jednu mezeru mezi těmito dvěma slovy a kurzor tam, kde ho klávesnice zanechala; když to aplikace nezobrazí, stisknutí to oznámí a nic nezmění, místo aby vzalo slovo, které právě píšete.</string>
     <string name="typing_retype_target_subtitle">Které slovo funkce Přepsat vezme, zatímco píšete další</string>
     <string name="typing_retype_target_title">Slovo k přepsání</string>
-    <string name="typing_rtl_words_from_right_info">U jazyků psaných zprava doleva, jako je arabština nebo hebrejština, začíná pruh návrhů vpravo: nejlepší slovo a tlačítka mění strany. Pokud je tato možnost vypnutá, pruh má v každém jazyce stejné uspořádání. Toto nastavení je ve výchozím nastavení zapnuté.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Vypnuto ponechá pruh, jeho nejlepší slovo a tlačítka tam, kde jsou v každém jiném jazyce</string>
     <string name="typing_rtl_words_from_right_title">Slova psaná zprava do leva začínají vpravo</string>
     <string name="typing_shake_action_subtitle">Spustí akci, když je klávesnice na obrazovce</string>
     <string name="typing_shake_action_title">Zatřást telefonem</string>

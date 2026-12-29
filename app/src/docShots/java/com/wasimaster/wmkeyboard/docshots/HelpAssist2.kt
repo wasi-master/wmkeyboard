@@ -648,8 +648,7 @@ private fun assistPluginScreens(key: String, setting: String, change: PluginStor
 private val pluginScreens: List<HelpScreen> = listOf(
     assistPluginScreens("plugins_auto_disable_title", "plugins_detail_enabled_title") { on ->
         setAutoDisableOnAbandon(on)
-        // Two hangs with the switch off leave the plugin on, under a line that says the app turned it off.
-        repeat(if (on) PLUGIN_HANGS else PLUGIN_HANGS - 1) { recordAbandon(PLUGIN_ID) }
+        repeat(PLUGIN_HANGS) { recordAbandon(PLUGIN_ID) }
     },
     assistPluginScreens("plugins_risky_title", "plugins_permissions_title") { on -> setAllowRisky(on) },
     screenStill("plugins_permissions_title", "plugin/$PLUGIN_ID", seed = { assistPlugin() }) {

@@ -408,8 +408,9 @@ private fun DictionaryEntries(
         // Which source answered: the user's order decides, and Wiktionary's
         // licence asks for the credit.
         item(key = "source") {
-            // An imported dictionary names itself; the rest name the source.
-            val origins = entries.map { it.origin }.filter { it.isNotEmpty() }.distinct()
+            // An imported dictionary and a dict.cc list name themselves; the
+            // rest name the source, which keeps its credit beside them.
+            val label = stringResource(source.labelRes)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -417,7 +418,7 @@ private fun DictionaryEntries(
                 Text(
                     stringResource(
                         R.string.ime_dict_from,
-                        if (origins.isEmpty()) stringResource(source.labelRes) else origins.joinToString(", "),
+                        entries.map { it.origin.ifEmpty { label } }.distinct().joinToString(", "),
                     ),
                     color = kb.toolbarIcon,
                     fontSize = 11.sp,

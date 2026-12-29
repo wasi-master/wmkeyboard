@@ -357,7 +357,7 @@ internal fun AiPanel(
                         // on screen the think block is not part of the answer,
                         // and the markdown checkbox changes the text as well,
                         // which is why `shown` is a key rather than ai.result.
-                        val answer = AiThinking.stripped(shown).ifBlank { shown }
+                        val answer = AiThinking.stripped(shown).ifBlank { AiThinking.parts(shown).reasoning }
                         withContext(Dispatchers.Default) {
                             TextDiff.diff(ai.sourceText, answer)
                         }
@@ -746,32 +746,22 @@ private fun PanelCheckbox(
 }
 
 /**
- * With verbose thinking on, a reasoning model's stream includes its think
- * block — tint everything from `<think>` through `</think>` (tags included)
- * gray so the reasoning reads as an aside and the answer stands out. Handles
- * the streaming cases: an unclosed block grays to the end, and a close tag
- * with the opener still in the prompt (Qwen 3 style) grays from the start.
+ * With verbose thinking on, a reasoning model's result includes its think
+ * block. The reasoning is drawn in [gray] so it reads as an aside, and the
+ * answer after it, with the `<think>` tags of neither, as the chat's bubble
+ * does. Handles the streaming cases too: an unclosed block is reasoning to
+ * the end, and a close tag with the opener still in the prompt (Qwen 3 style)
+ * makes everything before it reasoning.
  */
 internal fun grayThinking(text: String, gray: Color): AnnotatedString {
-    val open = text.indexOf("<think>")
-    // Search for the closer only after the opener so grayEnd can never precede
-    // grayStart (which would crash substring). Still handles the opener-in-
-    // prompt case (open == -1) by searching from 0.
-    val close = text.indexOf("</think>", startIndex = if (open != -1) open else 0)
-    val grayStart = if (open != -1) open else 0
-    val grayEnd = when {
-        close != -1 -> close + "</think>".length
-        open != -1 -> text.length
-        else -> -1
-    }
+    val parts = AiThinking.parts(text)
+    val answer = parts.output.trim()
     return buildAnnotatedString {
-        if (grayEnd == -1) {
-            append(text)
-        } else {
-            append(text.substring(0, grayStart))
-            withStyle(SpanStyle(color = gray)) { append(text.substring(grayStart, grayEnd)) }
-            append(text.substring(grayEnd))
+        if (parts.reasoning.isNotEmpty()) {
+            withStyle(SpanStyle(color = gray)) { append(parts.reasoning) }
+            if (answer.isNotEmpty()) append("\n\n")
         }
+        append(answer)
     }
 }
 

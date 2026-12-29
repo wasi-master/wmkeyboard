@@ -1737,6 +1737,46 @@ class SuggestionEngineTest {
         assertEquals("voice", e.shouldAutocorrect("vo8ce"))
     }
 
+    /** As the keyboard ships, with the learned gate on; words a code or a unit is one key away from included. */
+    private fun learnedDigitEngine(): SuggestionEngine {
+        val dictionary = Trie().apply {
+            listOf("hello", "help", "voice", "house", "typed", "plane", "plan", "wall", "all", "cow", "her", "ewe", "pst", "cows", "skiing", "this")
+                .forEach { insert(it, 5000) }
+        }
+        return SuggestionEngine(dictionary, BengaliPhoneticIndex(emptyList()), UserLexicon(null)).apply {
+            learnedGate = true
+            digitSlipCorrections = true
+            proximity = KeyProximity.forLayout(
+                com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts.QWERTY,
+                numberRow = true,
+            )
+        }
+    }
+
+    @Test fun `the learned gate leaves a digit inside a word to the number row`() {
+        val e = learnedDigitEngine()
+        for ((typed, meant) in listOf("h3llo" to "hello", "h3lp" to "help", "vo8ce" to "voice", "hous3" to "house", "th8s" to "this")) {
+            assertEquals(typed, meant, e.shouldAutocorrect(typed))
+        }
+        assertEquals("typed", e.decideCorrection("5yped", fastTyping = true).apply)
+        e.digitSlipCorrections = false
+        assertNull(e.shouldAutocorrect("h3llo"))
+    }
+
+    @Test fun `the learned gate leaves codes and numbered words as typed`() {
+        val e = learnedDigitEngine()
+        for (typed in listOf("mp3", "h2o", "co2", "ps5", "e2e", "b2b", "h3r", "2nd", "plan3", "covid19", "hello1", "co2s", "sk8ing")) {
+            assertNull(typed, e.shouldAutocorrect(typed))
+        }
+        assertNull(e.decideCorrection("2all", fastTyping = true).apply)
+    }
+
+    @Test fun `a number row fix taken back stays taken back under the learned gate`() {
+        val e = learnedDigitEngine()
+        e.rejectCorrection("h3llo", "hello")
+        assertNull(e.shouldAutocorrect("h3llo"))
+    }
+
     @Test fun `two digits mean deliberate input`() {
         assertNull(digitEngine().shouldAutocorrect("h3lp4"))
     }

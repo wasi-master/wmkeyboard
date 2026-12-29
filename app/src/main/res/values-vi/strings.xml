@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">Một máy tính có WM Keyboard mà bạn ghép nối qua KDE Connect sẽ đồng bộ hóa với điện thoại này</string>
     <string name="backup_sync_paired_title">Đồng bộ hóa với các thiết bị đã ghép nối</string>
     <string name="backup_sync_screen_subtitle">Đồng bộ thiết bị của bạn</string>
-    <string name="backup_sync_secrets_info">Cũng đồng bộ hóa khóa API và mật khẩu dịch vụ của bạn để bạn không phải nhập lại trên từng thiết bị. Chúng được mã hóa bằng mật khẩu trước khi rời khỏi điện thoại. Cài đặt này mặc định là tắt.</string>
     <string name="backup_sync_secrets_subtitle">Mật khẩu bảo vệ chúng</string>
     <string name="backup_sync_secrets_title">Đồng bộ khóa API và mật khẩu</string>
     <string name="backup_sync_secrets_unprotected">Chúng tôi thực sự khuyên bạn nên bật Bảo vệ bằng cụm mật khẩu trong phần Sao lưu tự động trước</string>
@@ -17076,7 +17075,7 @@
     <string name="typing_number_prediction_info">Khi hàng số bị tắt, hàng chữ cái trên cùng hiển thị một chữ số nhỏ ở mỗi góc. Khi mọi chữ cái của từ bạn đang nhập nằm trên một trong các phím đó, thanh gợi ý sẽ cung cấp số mà các chữ số đó tạo thành ở vị trí cuối cùng, bên cạnh các từ, và một lần nhấn sẽ nhập số đó. Bản thân từ đó không bao giờ bị thay thế nếu không có thao tác nhấn. Cần hai chữ cái trở lên, vì vậy một chữ I hoặc một chữ A đơn lẻ vẫn là một từ. Một số có năm chữ số trở lên được nhóm với các dấu phân cách khi bật tính năng Nhóm số dài, sử dụng kiểu nhóm của nó. Không có gì được cung cấp khi hàng số được hiển thị, vì các chữ số lúc đó nằm trên các phím riêng của chúng. Cài đặt này bị tắt theo mặc định.</string>
     <string name="typing_number_prediction_subtitle">Nhập qwe khi hàng số tắt và thanh gợi ý cũng sẽ cung cấp 123</string>
     <string name="typing_number_prediction_title">Số từ các phím chữ cái</string>
-    <string name="typing_number_row_corrections_info">Khi bật hàng phím số, thao tác nhấn nhầm vào hàng chữ phía trên có thể rơi vào một chữ số, và as3 xuất hiện thay vì ase. Khi cài đặt này được bật, một chữ số trong từ có thể được sửa thành chữ cái bên dưới nó khi bạn nhấn phím cách. Việc sửa lỗi chỉ thay thế chữ số bằng chữ cái. Một từ bắt đầu bằng chữ số và từ có hai chữ số trở lên sẽ không bao giờ thay đổi. Cài đặt này chỉ có hiệu lực khi hàng phím số được hiển thị.</string>
+    <string name="typing_number_row_corrections_info">Khi bật hàng phím số, thao tác nhấn nhầm vào hàng chữ phía trên có thể rơi vào một chữ số, và h3llo xuất hiện thay vì hello. Khi cài đặt này được bật, một chữ số trong từ có thể được sửa thành chữ cái bên dưới nó khi bạn nhấn phím cách. Việc sửa lỗi chỉ thay thế chữ số bằng chữ cái. Một từ bắt đầu bằng chữ số và từ có hai chữ số trở lên sẽ không bao giờ thay đổi. Cài đặt này chỉ có hiệu lực khi hàng phím số được hiển thị.</string>
     <string name="typing_number_row_corrections_subtitle">Sửa chữ số bị gõ nhầm thành chữ cái bên dưới nó</string>
     <string name="typing_number_row_corrections_title">Sửa lỗi hàng phím số</string>
     <string name="typing_octopus_density_info">Ở mức 3 hoặc 4, chỉ những từ mà bàn phím tự tin mới xuất hiện, giống như cách BlackBerry đã làm, và bảng thường để trống. Các giá trị cao hơn sẽ lấp đầy nhiều phím hơn, và sau mức 9, bàn phím sẽ tìm một từ cho mọi phím có thể, giống như cách bàn phím Octopus đã làm. Bảng không bao giờ hiển thị một từ mà nó không thể khớp; một phím quá hẹp cho từ đó sẽ bị để trống.</string>
@@ -17239,8 +17238,6 @@
     <string name="typing_retype_target_info">Điều này chỉ quan trọng khi một từ sau đó vẫn đang được gõ. Không có từ nào mở, tính năng Gõ lại sẽ lấy từ ngay trước con trỏ trong mọi trường hợp. Từ kết thúc cuối cùng cần chính xác một khoảng trắng giữa hai từ và con trỏ ở vị trí bàn phím để lại; khi ứng dụng không hiển thị điều đó, nút nhấn sẽ cho biết như vậy và không thay đổi gì cả, thay vì lấy từ bạn đang gõ.</string>
     <string name="typing_retype_target_subtitle">Từ nào sẽ được nhập lại khi bạn đang gõ từ tiếp theo</string>
     <string name="typing_retype_target_title">Từ cần gõ lại</string>
-    <string name="typing_rtl_words_from_right_info">Đối với ngôn ngữ viết từ phải sang trái như tiếng Ả Rập hoặc tiếng Do Thái, thanh gợi ý bắt đầu từ bên phải: từ tốt nhất và các nút sẽ đổi bên. Khi tắt tính năng này, thanh gợi ý sẽ được bố trí giống nhau ở mọi ngôn ngữ. Cài đặt này được bật theo mặc định.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Tắt sẽ giữ lại thanh công cụ, từ tốt nhất và các nút của nó ở vị trí như trong mọi ngôn ngữ khác</string>
     <string name="typing_rtl_words_from_right_title">Các từ từ phải sang trái bắt đầu ở bên phải</string>
     <string name="typing_shake_action_subtitle">Chạy một hành động trong khi bàn phím đang hiển thị trên màn hình</string>
     <string name="typing_shake_action_title">Lắc điện thoại</string>

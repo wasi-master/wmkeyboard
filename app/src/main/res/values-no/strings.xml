@@ -1872,7 +1872,6 @@
     <string name="backup_sync_paired_subtitle">En datamaskin med WM Keyboard som du parer via KDE Connect synkroniseres med denne telefonen</string>
     <string name="backup_sync_paired_title">Synkroniser med sammenkoblede enheter</string>
     <string name="backup_sync_screen_subtitle">Hold enhetene dine synkroniserte</string>
-    <string name="backup_sync_secrets_info">Synkroniserer også dine API-nøkler og passord for tjenester, slik at du slipper å skrive dem inn på nytt på hver enhet. De krypteres med en passordsetning før de forlater telefonen. Denne innstillingen er av som standard.</string>
     <string name="backup_sync_secrets_subtitle">En passfrase beskytter dem</string>
     <string name="backup_sync_secrets_title">Synkroniser API-nøkler og passord</string>
     <string name="backup_sync_secrets_unprotected">Vi anbefaler sterkt at du slår på «Beskytt med passord» i Automatisk sikkerhetskopiering først</string>
@@ -17066,7 +17065,7 @@
     <string name="typing_number_prediction_info">Når tallraden er av, viser den øverste bokstavraden et lite siffer i hvert hjørne. Når hver bokstav i ordet du skriver ligger på en av disse tastene, tilbyr linjen tallet disse sifrene staver i sin siste plass, ved siden av ordene, og ett trykk skriver det. Selve ordet blir aldri erstattet uten et trykk. To eller flere bokstaver er nødvendig, så en enkelt I eller en enkelt A forblir et ord. Et tall på fem siffer eller mer grupperes med skilletegn når \"Grupper lange tall\" er på, ved bruk av grupperingstilen. Ingenting tilbys mens tallraden vises, siden sifrene da er på sine egne taster. Denne innstillingen er av som standard.</string>
     <string name="typing_number_prediction_subtitle">Skriv qwe med tallraden av, så tilbyr stripen også 123</string>
     <string name="typing_number_prediction_title">Tall fra bokstavtastene</string>
-    <string name="typing_number_row_corrections_info">Med tallraden på, kan et trykk ment for den øverste bokstavraden havne på et siffer, og as3 vises i stedet for ase. Med denne innstillingen på, kan ett siffer inne i et ord korrigeres til bokstaven under når du trykker på mellomromstasten. Korrigeringen bytter bare ut sifferet med en bokstav. Et ord som starter med et siffer, og et ord med to eller flere sifre, endres aldri. Denne innstillingen har bare effekt mens tallraden vises.</string>
+    <string name="typing_number_row_corrections_info">Med tallraden på, kan et trykk ment for den øverste bokstavraden havne på et siffer, og h3llo vises i stedet for hello. Med denne innstillingen på, kan ett siffer inne i et ord korrigeres til bokstaven under når du trykker på mellomromstasten. Korrigeringen bytter bare ut sifferet med en bokstav. Et ord som starter med et siffer, og et ord med to eller flere sifre, endres aldri. Denne innstillingen har bare effekt mens tallraden vises.</string>
     <string name="typing_number_row_corrections_subtitle">Rett et feilaktig siffer til bokstaven under det</string>
     <string name="typing_number_row_corrections_title">Fiks feil i tallraden</string>
     <string name="typing_octopus_density_info">Ved 3 eller 4 vises bare ordene tastaturet er trygg på, slik BlackBerry gjorde det, og brettet forblir ofte tomt. Høyere verdier fyller flere taster, og forbi 9 slår tastaturet opp et ord for hver tast det kan, slik Octopus-tastaturet gjorde det. Brettet viser aldri et ord det ikke får plass til; en tast som er for smal for ordet, blir stående tom.</string>
@@ -17229,8 +17228,6 @@
     <string name="typing_retype_target_info">Dette betyr bare noe mens et senere ord fremdeles skrives. Uten noe ord åpent tar Omskriv ordet rett før markøren uansett. Siste fullførte ord trenger nøyaktig ett mellomrom mellom de to ordene og markøren der tastaturet forlot den; når appen ikke viser det, sier trykket ifra og endrer ingenting, i stedet for å ta ordet du skriver.</string>
     <string name="typing_retype_target_subtitle">Hvilket ord Skriv om tar mens du skriver det neste</string>
     <string name="typing_retype_target_title">Ord å skrive på nytt</string>
-    <string name="typing_rtl_words_from_right_info">For et fra høyre-til-venstre-språk som arabisk eller hebraisk, starter forslagslinjen til høyre: det beste ordet og knappene bytter side. Med denne av er linjen satt opp likt på alle språk. Denne innstillingen er på som standard.</string>
-    <string name="typing_rtl_words_from_right_subtitle">Av beholder båndet, det beste ordet og knappene der de er på alle andre språk</string>
     <string name="typing_rtl_words_from_right_title">Høyre-til-venstre-ord starter til høyre</string>
     <string name="typing_shake_action_subtitle">Kjører en handling mens tastaturet er på skjermen</string>
     <string name="typing_shake_action_title">Rist telefonen</string>

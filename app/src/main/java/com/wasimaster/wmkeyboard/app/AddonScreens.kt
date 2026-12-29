@@ -126,6 +126,7 @@ import com.wasimaster.wmkeyboard.core.addons.AddonPreviewReader
 import com.wasimaster.wmkeyboard.core.addons.AddonReconciler
 import com.wasimaster.wmkeyboard.core.addons.AddonRepoCodec
 import com.wasimaster.wmkeyboard.core.addons.AddonRepoInfo
+import com.wasimaster.wmkeyboard.core.addons.AddonRepoManifest
 import com.wasimaster.wmkeyboard.core.addons.AddonRepoRef
 import com.wasimaster.wmkeyboard.core.addons.AddonStore
 import com.wasimaster.wmkeyboard.core.addons.AddonType
@@ -1772,22 +1773,26 @@ internal fun AddonDetailScreen(
     val store = remember { AddonStore.get(context) }
     val revision by store.revision.collectAsStateWithLifecycle()
     val ref = remember(revision, manifestUrl) { store.repo(manifestUrl) }
-    var manifest by remember(ref?.manifestUrl, ref?.fetchedAt) {
-        mutableStateOf(ref?.let { AddonDownloadManager.cachedManifest(store, it) })
+    val cached = remember(ref?.manifestUrl, ref?.fetchedAt) {
+        ref?.let { AddonDownloadManager.cachedManifest(store, it) }
     }
+    // What the page fetched for itself, held apart from the cache: Install adds
+    // the repository before anything has been cached for it, and a page that
+    // lost its manifest at that moment would take the open dialogs with it.
+    var fetched by remember(manifestUrl) { mutableStateOf<AddonRepoManifest?>(null) }
 
     // A deep link can point at a repository the user has not added. Fetch its
     // manifest so the addon can be shown, but do NOT add the repository — a
     // link must not be able to change the user's repository list on its own.
     // Installing is what adds it, and that is the user's own tap.
     LaunchedEffect(manifestUrl) {
-        if (manifest != null || !manifestUrl.startsWith("https://")) return@LaunchedEffect
-        manifest = withContext(Dispatchers.IO) {
+        if (cached != null || !manifestUrl.startsWith("https://")) return@LaunchedEffect
+        fetched = withContext(Dispatchers.IO) {
             AddonDownloadManager.fetchManifest(manifestUrl, context.cacheDir)
         }
     }
 
-    val loaded = manifest
+    val loaded = cached ?: fetched
     // A row in the Installed list names one language of a localized addon by
     // its variant id; the page for it is the whole addon's.
     val entry = loaded?.addons?.firstOrNull { it.id == addonId.substringBefore(AddonLocalization.SEPARATOR) }

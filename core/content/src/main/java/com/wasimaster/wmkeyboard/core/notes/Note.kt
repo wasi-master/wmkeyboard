@@ -126,14 +126,23 @@ data class Note(
      * than [PREVIEW_CHARS_PER_LINE] a line. Text layout measures every
      * character it is handed, however few lines are drawn, so a row that
      * shows three lines of a long paragraph is handed a few hundred
-     * characters of it, not the whole (#1466). The rich editor's tags
-     * (#1586) are taken out and its pictures shown by their descriptions: a
-     * row prints words, not `<span style="color:…">`.
+     * characters of it, not the whole (#1466). It prints words, not
+     * markup ([NoteMarkup.words]), as the title above it does: no `**` and
+     * no `<span style="color:…">`, and a list with its bullets and boxes.
+     *
+     * With [markdown] off, the Format Markdown setting, the text is as it was
+     * typed, without the rich editor's tags (#1586).
      */
-    fun preview(lines: Int): String {
+    fun preview(lines: Int, markdown: Boolean = true): String {
         val shown = lines.coerceAtLeast(1)
         val cap = shown * PREVIEW_CHARS_PER_LINE
-        return clipPreviewText(NoteMarkup.strip(previewBody(cap)), shown, cap)
+        if (!markdown) return clipPreviewText(NoteMarkup.strip(previewBody(cap)), shown, cap)
+        // The line the title took still says what the ones under it are, when
+        // it opens a code block or heads a table.
+        val above = if (title.isNotBlank()) "" else firstContentLine(TITLE_SCAN_CHARS).orEmpty()
+        // Read past the cut, so a mark or a link's address that the cut lands
+        // in is whole here, and taken out rather than shown in half.
+        return clipPreviewText(NoteMarkup.words(previewBody(cap * 2), above), shown, cap)
     }
 
     /** Words in the body, as whitespace separates them. */
@@ -184,7 +193,7 @@ data class Note(
         /** Longest derived title. Stored titles are capped by [NoteStore.MAX_TITLE_LENGTH]. */
         const val DISPLAY_TITLE_CHARS = 80
 
-        /** How much of the first line [displayTitle] reads: room for markers and Markdown around 80 characters. */
+        /** How much of the first line [displayTitle] and [preview] read: room for markers and Markdown around 80 characters. */
         private const val TITLE_SCAN_CHARS = 1_000
 
         /**

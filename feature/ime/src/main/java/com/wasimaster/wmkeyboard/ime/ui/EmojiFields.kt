@@ -240,7 +240,10 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     } else {
         null
     }
-    val gridCell = with(state.settings.emoji) { maxOf(gridCellSize, gridEmojiSize + 12) }.dp
+    // An emoji is a quarter wider than its text size, which grows with the
+    // phone's own font size; the cell, in dp, does not.
+    val glyphWidth = with(LocalDensity.current) { (state.settings.emoji.gridEmojiSize * EmojiWidthEm).sp.toDp() }
+    val gridCell = with(state.settings.emoji) { maxOf(gridCellSize.dp, (gridEmojiSize + 12).dp, glyphWidth) }
     val gridColumns = state.settings.emoji.gridColumns
     val columns = remember(gridColumns, gridCell) {
         if (gridColumns > 0) GridCells.Fixed(gridColumns) else GridCells.Adaptive(minSize = gridCell)
@@ -383,6 +386,9 @@ private fun EmojiTabsField(state: KeyboardUiState, session: EmojiPanelSession) {
 
 /** How long the tab bar takes to slide to a tapped tab. */
 private const val EmojiTabSlideMs = 220
+
+/** How wide an emoji is drawn, in its text size: Noto's, the phone's and those of most emoji fonts. */
+private const val EmojiWidthEm = 1.25f
 
 /** How many most-used emoji head the history tab in [EmojiTabMode.BOTH]: about two rows. */
 private const val BothMostUsedCount = 16

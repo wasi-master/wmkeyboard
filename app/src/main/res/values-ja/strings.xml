@@ -1873,7 +1873,6 @@
     <string name="backup_sync_paired_subtitle">KDE Connect経由でペアリングしたWM Keyboard搭載コンピューターが、このスマートフォンと同期します</string>
     <string name="backup_sync_paired_title">ペアリング済みデバイスとの同期</string>
     <string name="backup_sync_screen_subtitle">デバイス間で設定を同期する</string>
-    <string name="backup_sync_secrets_info">サービスのAPIキーやパスワードも同期されるため、デバイスごとに再入力する必要がなくなります。これらはスマートフォンから送信される前にパスフレーズで暗号化されます。この設定はデフォルトでオフになっています。</string>
     <string name="backup_sync_secrets_subtitle">パスフレーズで保護されています</string>
     <string name="backup_sync_secrets_title">APIキーとパスワードを同期</string>
     <string name="backup_sync_secrets_unprotected">自動バックアップで「パスフレーズで保護」を先に有効にすることを強く推奨します。</string>
@@ -17075,7 +17074,7 @@
     <string name="typing_number_prediction_info">数字行がオフの場合、一番上の文字行の各隅に小さな数字が表示されます。入力中の単語のすべての文字がそれらのキーの上にある場合、ストリップの最後のスロット（単語の横）にそれらの数字が示す数字が表示され、1回押すと入力されます。単語自体は、押さない限り置き換えられません。2文字以上が必要なため、単一の「I」や「A」は単語のままです。「長い数字をグループ化」がオンの場合、5桁以上の数字はグループ化スタイルを使用して区切り文字でグループ化されます。数字行が表示されている間は数字キーが独立しているため、何も提案されません。この設定はデフォルトでオフになっています。</string>
     <string name="typing_number_prediction_subtitle">数字行がオフの状態で「qwe」と入力すると、候補バーに「123」が表示されます</string>
     <string name="typing_number_prediction_title">文字キーからの数字入力</string>
-    <string name="typing_number_row_corrections_info">数字行を表示している場合、一番上の文字行をタップしようとして数字が入力されてしまい、「ase」と入力したいのに「as3」となってしまうことがあります。この設定をオンにすると、単語内の数字がスペースキーを押した際に下の文字に修正されるようになります。この修正は数字を文字に置き換える場合にのみ行われます。数字で始まる単語や、2つ以上の数字を含む単語は変更されません。この設定は数字行が表示されている間のみ有効です。</string>
+    <string name="typing_number_row_corrections_info">数字行を表示している場合、一番上の文字行をタップしようとして数字が入力されてしまい、「hello」と入力したいのに「h3llo」となってしまうことがあります。この設定をオンにすると、単語内の数字がスペースキーを押した際に下の文字に修正されるようになります。この修正は数字を文字に置き換える場合にのみ行われます。数字で始まる単語や、2つ以上の数字を含む単語は変更されません。この設定は数字行が表示されている間のみ有効です。</string>
     <string name="typing_number_row_corrections_subtitle">誤って入力された数字を下の文字に修正する</string>
     <string name="typing_number_row_corrections_title">数字列の入力ミスを修正</string>
     <string name="typing_octopus_density_info">3または4に設定すると、キーボードが確信を持っている単語のみが表示されます（BlackBerry方式）。この場合、候補欄が空になることがよくあります。値を大きくするとより多くのキーが埋まり、9を超えるとキーボードが可能な限りすべてのキーに対して単語を検索します（Octopusキーボード方式）。候補欄には収まらない単語は表示されず、単語に対してキーが狭すぎる場合は空白のままになります。</string>
@@ -17238,8 +17237,6 @@
     <string name="typing_retype_target_info">これは、後の単語を入力している最中にのみ影響します。オープンな単語がない場合、リタイプ機能はどちらの方法でもカーソルのすぐ前にある単語を取得します。最後に完了した単語では、2 つの単語の間に正確に 1 つのスペースが必要であり、キーボードが残した位置にカーソルがある必要があります。アプリがそれを表示しない場合、入力中の単語を取得するのではなく、エラーメッセージが表示されて何も変更されません。</string>
     <string name="typing_retype_target_subtitle">次の単語を入力している間に、Retypeが取得する単語</string>
     <string name="typing_retype_target_title">再入力する単語</string>
-    <string name="typing_rtl_words_from_right_info">アラビア語やヘブライ語などの右から左へ記述する言語では、サジェストバーが右側から始まり、最適な単語やボタンの配置が左右反転します。これをオフにすると、すべての言語でバーのレイアウトが同じになります。この設定はデフォルトでオンになっています。</string>
-    <string name="typing_rtl_words_from_right_subtitle">オフにすると、ストリップ、その最適な単語、およびそのボタンが他のすべての言語と同じ場所に保持されます</string>
     <string name="typing_rtl_words_from_right_title">右から左へ記述する単語は右側から開始する</string>
     <string name="typing_shake_action_subtitle">キーボードが画面上に表示されているときにアクションを実行します</string>
     <string name="typing_shake_action_title">スマートフォンを振る</string>

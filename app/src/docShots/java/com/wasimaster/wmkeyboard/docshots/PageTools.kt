@@ -2285,10 +2285,8 @@ private fun pageToolsPanels5(): List<KbShot> = listOf(
         pause(1000)
         settle()
     }),
-    // QWERTY brings a number layer of its own, which the numpad draws in place of the pad this setting turns over.
     KbShot("tools/text-editing-numpad-calculator", seed = {
         repo.setNumpadCalculatorLayout(true)
-        repo.setEnabledLayoutIds(listOf("builtin_azerty"))
     }, steps = { pageToolsOpen(PanelMode.NUMPAD, 500) }),
     KbShot("tools/trackpad-mouse", seed = {
         repo.setTrackpadMouseEnabled(true)

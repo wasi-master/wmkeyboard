@@ -366,12 +366,13 @@ internal fun UndoStrokeButton(hw: HandwritingUi, onUndoStroke: () -> Unit, modif
     if (hw.strokes.isEmpty() || hw.status != HandwritingStatus.READY) return
     val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
-    IconHint(stringResource(R.string.ime_handwriting_undo_stroke_desc)) {
+    // The caller's corner goes on the hint's box: on the icon inside it, it placed nothing.
+    IconHint(stringResource(R.string.ime_handwriting_undo_stroke_desc), modifier) {
         Icon(
             Icons.AutoMirrored.Outlined.Undo,
             contentDescription = stringResource(R.string.ime_handwriting_undo_stroke_desc),
             tint = kb.toolbarIcon,
-            modifier = modifier
+            modifier = Modifier
                 .padding(4.dp)
                 .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
                 .clickable {

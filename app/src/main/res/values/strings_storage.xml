@@ -124,6 +124,7 @@
     <string name="storage_lib_kiwi">Korean spacing correction</string>
     <string name="storage_lib_webrtc">PairDrop in Send files</string>
     <string name="storage_lib_grammar">Harper, the on-device grammar checker</string>
+    <string name="storage_lib_divvun_grammar">Grammar checking for the Sámi languages and Faroese, from GiellaLT</string>
     <string name="storage_lib_plugins">The Python interpreter plugins run in, and the plugin editor\'s checks</string>
     <string name="storage_lib_spell">Spell checking with Hunspell, Divvunspell and Voikko dictionaries</string>
     <string name="storage_lib_ocr">Tesseract, for offline text scanning</string>

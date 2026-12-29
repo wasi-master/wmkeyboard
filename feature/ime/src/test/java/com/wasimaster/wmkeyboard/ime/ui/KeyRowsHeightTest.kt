@@ -180,6 +180,34 @@ class KeyRowsHeightTest {
     }
 
     @Test
+    fun `a layout with a tall row of its own is as tall as its symbols pages`() {
+        // Morse: a dot and dash row over a bottom row, asking for three rows'
+        // height in one. Padding a whole row for each it lacks left a blank
+        // band over the keys and made the board jump on ?123.
+        val morse = grid(2).copy(rowHeights = listOf(3f, 1f))
+        val set = LayoutSet(letters = morse, symbols = grid(4), symbolsShifted = grid(4))
+        for (keyHeight in listOf(24, 48, 53, 80)) {
+            val on = state(set, keyHeight = keyHeight)
+            assertEquals("$keyHeight", expected(4, keyHeight), keyRowsHeight(on))
+            assertEquals("$keyHeight", keyRowsHeight(on.copy(layoutMode = LayoutMode.SYMBOLS)), keyRowsHeight(on))
+        }
+    }
+
+    @Test
+    fun `a tall row keeps its height where the rows it lacks are fewer`() {
+        val tall = grid(4).copy(rowHeights = listOf(2f, 1f, 1f, 1f))
+        val set = LayoutSet(letters = tall, symbols = grid(4), symbolsShifted = grid(4))
+        assertEquals(expected(4) + 48.dp, keyRowsHeight(state(set)))
+    }
+
+    @Test
+    fun `short rows of a layout's own are padded by the row as before`() {
+        val short = grid(3).copy(rowHeights = listOf(0.5f, 0.5f, 0.5f))
+        val set = LayoutSet(letters = short, symbols = grid(4), symbolsShifted = grid(4))
+        assertEquals(expected(4) - 24.dp * 3, keyRowsHeight(state(set)))
+    }
+
+    @Test
     fun `an empty layout still reserves one row`() {
         val empty = KeyboardLayout("empty", emptyList())
         assertEquals(

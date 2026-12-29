@@ -659,7 +659,7 @@ internal fun RowsSettings(
                 onChange = { scope.launch { repository.setSymbolRowEnabled(it) } },
             ) { onNavigate("rows/symbol") }
         }
-        item(visible = symbolRowOverridden) {
+        item(visible = symbolRowOverridden, waitsOnSetting = false) {
             ModeRowOverrides(BarRow.SYMBOL, settings, onNavigate)
         }
     }
@@ -746,7 +746,7 @@ internal fun SymbolRowSettings(
                 default = SettingsDefaults.symbolRowEnabled,
             ) { scope.launch { repository.setSymbolRowEnabled(it) } }
         }
-        item(visible = symbolRowOverridden) {
+        item(visible = symbolRowOverridden, waitsOnSetting = false) {
             ModeRowOverrides(BarRow.SYMBOL, settings, onNavigate)
         }
         if (symbolRowOn) {
