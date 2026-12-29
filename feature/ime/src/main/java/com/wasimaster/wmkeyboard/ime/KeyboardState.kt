@@ -3471,6 +3471,18 @@ data class ClipUndo(val items: List<ClipItem>)
 data class ClipLeftOut(val stamp: Long, val byApp: Boolean)
 
 /**
+ * What the clipboard panel says about the last thing done, each with a button
+ * to take it back. One field of [KeyboardUiState] for the two, whose `copy`
+ * has no room for more.
+ */
+data class ClipNotices(
+    /** The Undo bar, while a delete can still be taken back. */
+    val undo: ClipUndo? = null,
+    /** The last copy, while "Never save it" has just left it out of the history (#2027). */
+    val leftOut: ClipLeftOut? = null,
+)
+
+/**
  * The word card's spelling editor (#138): the word being respelled, and what
  * the keys have made of it so far.
  *
@@ -4739,10 +4751,8 @@ data class KeyboardUiState(
     val clipEdit: ClipEdit? = null,
     /** The clips being combined into one, and the rule (#612); see [clipCombineActive]. */
     val clipCombine: ClipCombineDraft? = null,
-    /** The clipboard panel's Undo bar, while a delete can still be taken back. */
-    val clipboardUndo: ClipUndo? = null,
-    /** The last copy, while "Never save it" has just left it out of the history (#2027). */
-    val clipLeftOut: ClipLeftOut? = null,
+    /** The clipboard panel's Undo bar and its line about a copy it did not keep. */
+    val clipNotices: ClipNotices = ClipNotices(),
     /**
      * Most recently copied text, offered as a paste chip on the suggestion strip
      * (Gboard style). Null when nothing recent, the chip expired, was dismissed,
@@ -5320,6 +5330,12 @@ data class KeyboardUiState(
             ShiftState.ON -> !settings.textEditing.onlyShiftLockSelects
             ShiftState.CAPS_LOCK -> true
         }
+
+    /** The clipboard panel's Undo bar; see [ClipNotices.undo]. */
+    val clipboardUndo: ClipUndo? get() = clipNotices.undo
+
+    /** The copy "Never save it" just left out; see [ClipNotices.leftOut]. */
+    val clipLeftOut: ClipLeftOut? get() = clipNotices.leftOut
 
     /**
      * Whether a swipe down on the toolbar hides the keyboard right now: the

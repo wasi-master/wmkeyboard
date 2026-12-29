@@ -5433,7 +5433,7 @@ open class WMKeyboardService : InputMethodService() {
             return@OnPrimaryClipChangedListener
         }
         // About the copy before this one.
-        if (_uiState.value.clipLeftOut != null) _uiState.update { it.copy(clipLeftOut = null) }
+        if (_uiState.value.clipLeftOut != null) _uiState.update { it.copy(clipNotices = it.clipNotices.copy(leftOut = null)) }
         val state = _uiState.value
         // A copy caught up on ([catchUpCopy]) is only for the history: no
         // other device is waiting for it by now.
@@ -5657,7 +5657,7 @@ open class WMKeyboardService : InputMethodService() {
      * said so.
      */
     private fun noteCopyLeftOut(byApp: Boolean) {
-        _uiState.update { it.copy(clipLeftOut = ClipLeftOut(systemCopyStamp(), byApp)) }
+        _uiState.update { it.copy(clipNotices = it.clipNotices.copy(leftOut = ClipLeftOut(systemCopyStamp(), byApp))) }
     }
 
     /** The time Android stamped on what the system clipboard holds, or 0 with none to read. */
@@ -5677,7 +5677,7 @@ open class WMKeyboardService : InputMethodService() {
     fun onClipLeftOutKeep() {
         val left = _uiState.value.clipLeftOut ?: return
         vibrate()
-        _uiState.update { it.copy(clipLeftOut = null) }
+        _uiState.update { it.copy(clipNotices = it.clipNotices.copy(leftOut = null)) }
         if (systemCopyStamp() != left.stamp) {
             toast(R.string.ime_clip_left_out_gone)
             return
@@ -5694,7 +5694,7 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The ✕ on the same line. */
     fun onClipLeftOutDismiss() {
-        _uiState.update { it.copy(clipLeftOut = null) }
+        _uiState.update { it.copy(clipNotices = it.clipNotices.copy(leftOut = null)) }
     }
 
     /**
@@ -77120,7 +77120,7 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { state ->
             state.copy(
                 clipboardItems = clipboardStore.items(),
-                clipboardUndo = ClipUndo(state.clipboardUndo?.items.orEmpty() + removed),
+                clipNotices = state.clipNotices.copy(undo = ClipUndo(state.clipboardUndo?.items.orEmpty() + removed)),
             )
         }
         // Each delete restarts the clock: the bar is about the latest one.
@@ -77148,7 +77148,7 @@ open class WMKeyboardService : InputMethodService() {
         undo.items.forEach { clipboardStore.reattach(it) }
         restoreSystemClipOnUndo()
         saveClipboardSoon()
-        _uiState.update { it.copy(clipboardItems = clipboardStore.items(), clipboardUndo = null) }
+        _uiState.update { it.copy(clipboardItems = clipboardStore.items(), clipNotices = it.clipNotices.copy(undo = null)) }
     }
 
     /** The Undo bar's time is up: its clips are gone for good, image files included. */
@@ -77156,7 +77156,7 @@ open class WMKeyboardService : InputMethodService() {
         clipUndoSystemClip = null
         val undo = _uiState.value.clipboardUndo ?: return
         undo.items.forEach(clipboardStore::discard)
-        _uiState.update { it.copy(clipboardUndo = null) }
+        _uiState.update { it.copy(clipNotices = it.clipNotices.copy(undo = null)) }
     }
 
     /**

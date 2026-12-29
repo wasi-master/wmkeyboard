@@ -51,7 +51,7 @@ com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen  15300  4480  #
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1600  4416  # once per show
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.startInputView  4400  3136  # once per field the keyboard opens on: writes a copy of the state
 com.wasimaster.wmkeyboard.core.settings.KeyboardModesKt.applyMode  4300  3840  # once per settings or mode change: one register per KeyboardSettings field, like its copy
-com.wasimaster.wmkeyboard.core.settings.ThemeOverridesKt.applyThemeOverrides  1600  3136  # once per theme or settings change: a copy of the theme
+com.wasimaster.wmkeyboard.core.settings.ThemeOverridesKt.applyThemeOverrides  1700  3136  # once per theme or settings change: a copy of the theme
 com.wasimaster.wmkeyboard.core.settings.ProviderSettingsKt.withProviderChoices  2900  4800  # once per settings read: copies KeyboardSettings and its provider sections
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.cycleVoiceMic  900  3264  # a tap on the mic key's mode cycle: writes a KeyboardSettings copy
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceModePick  1000  3392  # a pick in the voice mode menu: the same

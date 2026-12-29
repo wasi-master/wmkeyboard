@@ -26,7 +26,7 @@ class UnfinishedWorkTest {
             "reply" to idle.copy(aiReply = idle.aiReply.copy(typed = "their message")),
             "clip being written" to idle.copy(toolText = idle.toolText.copy(clipWrite = "")),
             "clip being edited" to idle.copy(clipEdit = ClipEdit(id = 1, original = "a")),
-            "deleted clip" to idle.copy(clipboardUndo = ClipUndo(emptyList())),
+            "deleted clip" to idle.copy(clipNotices = ClipNotices(undo = ClipUndo(emptyList()))),
             "text to repeat" to idle.copy(textRepeat = idle.textRepeat.copy(text = "ha")),
             "line for a computer" to idle.copy(kde = idle.kde.copy(line = "ls")),
             "folder name" to idle.copy(launcherView = LauncherUi(nameDraft = "Work")),
