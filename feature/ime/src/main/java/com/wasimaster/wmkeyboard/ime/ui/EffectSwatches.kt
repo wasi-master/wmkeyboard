@@ -105,19 +105,18 @@ private fun KeycapWashSwatch(
         val radius = CornerRadius(MINI_KEY_RADIUS_DP * density)
         clipShapePath.reset()
         clipShapePath.addRoundRect(RoundRect(face, radius))
+        val cycle = kit.lifeMs + 350L
         val age = if (!animate) {
-            (kit.keycapLifeMs * 0.35f).toLong()
+            (kit.lifeMs * 0.35f).toLong()
         } else {
-            val cycle = kit.lifeMs + 350L
             clock.longValue % cycle
         }
         val seed = if (!animate) 11 else {
-            val cycle = kit.lifeMs + 350L
             val round = clock.longValue / cycle
             ((round * 7919L) xor ((round * 7919L) ushr 21)).toInt() * -1640531535
         }
         clipPath(clipShapePath) {
-            drawKeycapWatercolor(kit, face, age, seed, dark)
+            drawKeycapWatercolor(kit, face.center.x, face.center.y, age, seed, dark)
         }
     }
 }
