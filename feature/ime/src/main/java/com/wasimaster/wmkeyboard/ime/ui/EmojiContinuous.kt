@@ -154,6 +154,7 @@ internal fun ContinuousEmojiGrid(
     val list = sections.items
     val kaomojiAct = callbacks.kaomoji.onAction
     val gridCell = session.gridCell
+    val fit = rememberKaomojiFit(state.settings.emoji.kaomoji.compact)
     val variantChildren = session.variantChildren
     val grid: LazyGridState = session.listState
     val onReorderFavourite: (() -> Unit)? =
@@ -189,7 +190,7 @@ internal fun ContinuousEmojiGrid(
                     is EmojiListItem.Header, is EmojiListItem.SubHeader, is EmojiListItem.ArtStrip ->
                         GridItemSpan(maxLineSpan)
                     // The text-art chips keep the widths they have on their pages.
-                    is EmojiListItem.Art -> GridItemSpan(kaomojiSpan(item.face.kind, maxLineSpan, gridCell))
+                    is EmojiListItem.Art -> GridItemSpan(fit.span(item.face, maxLineSpan, gridCell))
                     is EmojiListItem.Emoji -> GridItemSpan(1)
                 }
             },
@@ -206,7 +207,13 @@ internal fun ContinuousEmojiGrid(
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
-                is EmojiListItem.Art -> KaomojiCell(item.face, kaomoji.copy(editMode = false), kaomojiAct, dragging = false)
+                is EmojiListItem.Art -> KaomojiCell(
+                    item.face,
+                    kaomoji.copy(editMode = false),
+                    kaomojiAct,
+                    dragging = false,
+                    compact = fit.compact,
+                )
                 // No rail in the long list: its buttons ride at the strip's ends.
                 is EmojiListItem.ArtStrip -> KaomojiTagStrip(
                     tab = item.tabId,

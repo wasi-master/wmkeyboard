@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -142,6 +144,7 @@ internal fun KaomojiPage(state: KeyboardUiState, tab: String, ui: KaomojiUi, cal
     val settings = state.settings.emoji.kaomoji
     val act = callbacks.onAction
     val kind = kaomojiKindFor(tab, settings)
+    val fit = rememberKaomojiFit(settings.compact)
     val railOn = settings.rail != KaomojiRailSide.OFF && settings.railButtons.isNotEmpty()
     val railItems = kaomojiRailItems(tab, ui, settings, act, onRail = railOn)
     Row(modifier = Modifier.fillMaxSize()) {
@@ -170,9 +173,9 @@ internal fun KaomojiPage(state: KeyboardUiState, tab: String, ui: KaomojiUi, cal
                     val gridState = rememberLazyGridState()
                     if (settings.tagTabs) {
                         val items = remember(ui.library, view, kind) { ui.library.view(view, kind) }
-                        KaomojiGrid(items, ui, act, gridState, emptyFor = view)
+                        KaomojiGrid(items, ui, act, gridState, emptyFor = view, fit = fit)
                     } else {
-                        KaomojiSectionedGrid(ui, kind, act, gridState)
+                        KaomojiSectionedGrid(ui, kind, act, gridState, fit)
                     }
                     // A long-pressed face's actions, over the bottom of the grid.
                     KaomojiHeldBar(ui, act, Modifier.align(Alignment.BottomCenter))
@@ -351,7 +354,44 @@ private fun KaomojiChip(label: String, selected: Boolean, onClick: () -> Unit) {
 /** How many grid columns a face takes, out of [maxLineSpan], on a grid of [KaomojiCellMin] columns. */
 internal fun kaomojiSpan(kind: KaomojiKind, maxLineSpan: Int, column: Dp = KaomojiCellMin): Int {
     val wanted = if (kind == KaomojiKind.KAOMOJI) KaomojiWide else EmoticonWide
-    return ceil(wanted.value / column.value).toInt().coerceIn(1, maxLineSpan.coerceAtLeast(1))
+    return kaomojiSpan(wanted, maxLineSpan, column)
+}
+
+/** How many columns of [column] it takes to be at least [wanted] wide, out of [maxLineSpan]. */
+internal fun kaomojiSpan(wanted: Dp, maxLineSpan: Int, column: Dp): Int =
+    ceil(wanted.value / column.value).toInt().coerceIn(1, maxLineSpan.coerceAtLeast(1))
+
+/**
+ * How wide each face is drawn. On keys, every kaomoji is as wide as the next
+ * and so is every emoticon. [compact] ([KaomojiSettings.compact]) gives each
+ * the width [textWidth] measures, on a grid of columns narrow enough to keep
+ * them close.
+ */
+internal class KaomojiFit(val compact: Boolean, private val textWidth: (String) -> Dp) {
+
+    private val widths = HashMap<String, Dp>()
+
+    /** The column of a grid that holds nothing but faces. */
+    val column: Dp get() = if (compact) KaomojiCompactColumn else KaomojiCellMin
+
+    /** The columns [item] takes on a grid of [column]s, which the emoji grids set to an emoji's width. */
+    fun span(item: Kaomoji, maxLineSpan: Int, column: Dp = this.column): Int {
+        if (!compact) return kaomojiSpan(item.kind, maxLineSpan, column)
+        val text = widths.getOrPut(item.text) { textWidth(item.text) }
+        return kaomojiSpan(maxOf(text + KaomojiCompactRoom, KaomojiCompactMin), maxLineSpan, column)
+    }
+}
+
+@Composable
+internal fun rememberKaomojiFit(compact: Boolean): KaomojiFit {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val density = LocalDensity.current
+    val style = LocalTextStyle.current.copy(fontSize = KaomojiText)
+    return remember(compact, measurer, density, style) {
+        KaomojiFit(compact) { text ->
+            with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.width.toDp() }
+        }
+    }
 }
 
 /**
@@ -366,6 +406,7 @@ private fun KaomojiGrid(
     act: (KaomojiAction) -> Unit,
     gridState: LazyGridState,
     emptyFor: String,
+    fit: KaomojiFit,
 ) {
     if (items.isEmpty()) {
         KaomojiEmpty(emptyFor)
@@ -384,7 +425,7 @@ private fun KaomojiGrid(
     }?.key as? Long
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(minSize = KaomojiCellMin),
+        columns = GridCells.Adaptive(minSize = fit.column),
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(draggable, items) {
@@ -424,17 +465,23 @@ private fun KaomojiGrid(
         items(
             count = working.size,
             key = { working[it].id },
-            span = { GridItemSpan(kaomojiSpan(working[it].kind, maxLineSpan)) },
+            span = { GridItemSpan(fit.span(working[it], maxLineSpan)) },
         ) { index ->
             val item = working[index]
-            KaomojiCell(item, ui, act, dragging = item.id == dragId)
+            KaomojiCell(item, ui, act, dragging = item.id == dragId, compact = fit.compact)
         }
     }
 }
 
 /** With the tag tabs off: every visible tag as a heading, the way the tab always looked. */
 @Composable
-private fun KaomojiSectionedGrid(ui: KaomojiUi, kind: KaomojiKind?, act: (KaomojiAction) -> Unit, gridState: LazyGridState) {
+private fun KaomojiSectionedGrid(
+    ui: KaomojiUi,
+    kind: KaomojiKind?,
+    act: (KaomojiAction) -> Unit,
+    gridState: LazyGridState,
+    fit: KaomojiFit,
+) {
     val library = ui.library
     val sections = remember(library, kind) {
         library.visibleTags(kind).map { tag -> tag to library.view(tag, kind) }.filter { it.second.isNotEmpty() } +
@@ -443,7 +490,7 @@ private fun KaomojiSectionedGrid(ui: KaomojiUi, kind: KaomojiKind?, act: (Kaomoj
     val other = stringResource(R.string.ime_kaomoji_untagged)
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(minSize = KaomojiCellMin),
+        columns = GridCells.Adaptive(minSize = fit.column),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 48.dp),
     ) {
@@ -461,8 +508,8 @@ private fun KaomojiSectionedGrid(ui: KaomojiUi, kind: KaomojiKind?, act: (Kaomoj
             items(
                 count = faces.size,
                 key = { "$tag\u0000${faces[it].id}" },
-                span = { GridItemSpan(kaomojiSpan(faces[it].kind, maxLineSpan)) },
-            ) { index -> KaomojiCell(faces[index], ui, act, dragging = false) }
+                span = { GridItemSpan(fit.span(faces[it], maxLineSpan)) },
+            ) { index -> KaomojiCell(faces[index], ui, act, dragging = false, compact = fit.compact) }
         }
     }
 }
@@ -488,18 +535,25 @@ private fun KaomojiEmpty(view: String) {
  * One face: a key-coloured chip whose text shrinks until it fits on a line,
  * since half a kaomoji is unrecognisable. A tap puts it in (or, in edit mode,
  * opens its editor); a hold shows its actions. Favourites wear a star.
+ * [compact] leaves the key out and the face alone on the panel.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun KaomojiCell(item: Kaomoji, ui: KaomojiUi, act: (KaomojiAction) -> Unit, dragging: Boolean) {
+internal fun KaomojiCell(
+    item: Kaomoji,
+    ui: KaomojiUi,
+    act: (KaomojiAction) -> Unit,
+    dragging: Boolean,
+    compact: Boolean,
+) {
     val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
     val held = ui.held == item.id
-    var fontSize by remember(item.text) { mutableStateOf(15.sp) }
+    var fontSize by remember(item.text) { mutableStateOf(KaomojiText) }
     var settled by remember(item.text) { mutableStateOf(false) }
     Box(
         modifier = Modifier
-            .padding(3.dp)
+            .padding(horizontal = if (compact) 0.dp else 3.dp, vertical = 3.dp)
             .fillMaxWidth()
             .height(38.dp)
             .graphicsLayer {
@@ -509,7 +563,7 @@ internal fun KaomojiCell(item: Kaomoji, ui: KaomojiUi, act: (KaomojiAction) -> U
                     alpha = 0.85f
                 }
             }
-            .background(kb.keyFace(kb.key), kb.keyShape())
+            .then(if (compact) Modifier else Modifier.background(kb.keyFace(kb.key), kb.keyShape()))
             .then(
                 if (held || dragging || ui.editMode) {
                     Modifier.border(
@@ -534,7 +588,7 @@ internal fun KaomojiCell(item: Kaomoji, ui: KaomojiUi, act: (KaomojiAction) -> U
         Text(
             text = item.text,
             modifier = Modifier
-                .padding(horizontal = 4.dp)
+                .padding(horizontal = KaomojiCellInset)
                 .graphicsLayer { alpha = if (settled) 1f else 0f },
             maxLines = 1,
             softWrap = false,
@@ -820,20 +874,29 @@ private fun KaomojiSearchBody(
     trailing: @Composable () -> Unit,
 ) {
     val language = state.language.localeTag
+    val fit = rememberKaomojiFit(state.settings.emoji.kaomoji.compact)
     val results = remember(ui.library, query, language) {
         ui.library.search(query, null, kaomojiStemMatcher(language, query))
     }
     Column(modifier = Modifier.fillMaxSize()) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = KaomojiCellMin),
+            columns = GridCells.Adaptive(minSize = fit.column),
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 4.dp),
         ) {
             items(
                 count = results.size,
                 key = { results[it].id },
-                span = { GridItemSpan(kaomojiSpan(results[it].kind, maxLineSpan)) },
-            ) { index -> KaomojiCell(results[index], ui.copy(editMode = false, held = null), act, dragging = false) }
+                span = { GridItemSpan(fit.span(results[it], maxLineSpan)) },
+            ) { index ->
+                KaomojiCell(
+                    results[index],
+                    ui.copy(editMode = false, held = null),
+                    act,
+                    dragging = false,
+                    compact = fit.compact,
+                )
+            }
         }
         Row(
             modifier = Modifier
@@ -965,6 +1028,21 @@ internal val KaomojiStripHeight = 36.dp
 internal val KaomojiCellMin = 66.dp
 private val KaomojiWide = 132.dp
 private val EmoticonWide = 64.dp
+
+/** The compact grid's column: narrow, so a face is given little more than its own width. */
+private val KaomojiCompactColumn = 12.dp
+
+/** The least a compact face takes, so `:)` can still be hit. */
+private val KaomojiCompactMin = 44.dp
+
+/** The size a face is drawn at where it fits. */
+private val KaomojiText = 15.sp
+
+/** What is left free beside a face on either side. */
+private val KaomojiCellInset = 4.dp
+
+/** [KaomojiCellInset] on both sides, and a little for a width that rounds down. */
+private val KaomojiCompactRoom = 10.dp
 
 /** A guess at one tag chip's width, to keep the chosen one in view. */
 private val KaomojiChipEstimate = 72.dp

@@ -798,6 +798,7 @@ internal object SettingsRowIcons {
         put(R.string.langemoji_kaomoji_title) { Icons.Outlined.SentimentSatisfied }
         put(R.string.langemoji_kaomoji_split_title) { Icons.Outlined.ViewColumn }
         put(R.string.langemoji_kaomoji_tag_tabs_title) { Icons.Outlined.Tab }
+        put(R.string.langemoji_kaomoji_compact_title) { Icons.Outlined.Compress }
         put(R.string.langemoji_kaomoji_start_title) { Icons.Outlined.History }
         put(R.string.langemoji_kaomoji_rail_title) { Icons.Outlined.ViewWeek }
         put(R.string.langemoji_kaomoji_suggest_title) { Icons.Outlined.Lightbulb }

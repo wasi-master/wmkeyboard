@@ -427,6 +427,9 @@
     <string name="langemoji_kaomoji_tag_tabs_title">Tag tabs</string>
     <string name="langemoji_kaomoji_tag_tabs_subtitle">A row of tags at the top of the tab. Off shows one long list with a heading for each tag.</string>
     <string name="langemoji_kaomoji_tag_tabs_info">Shows a row of tags at the top of the kaomoji tab. A tap on a tag shows the faces for that feeling only. With this off, the tab is one long list with a heading for each tag. This setting is on by default.</string>
+    <string name="langemoji_kaomoji_compact_title">Compact faces</string>
+    <string name="langemoji_kaomoji_compact_subtitle">No key behind each face, so more of them fit in a row</string>
+    <string name="langemoji_kaomoji_compact_info">Each face takes only the width it needs, with no key drawn behind it, so short faces sit close together and a row holds more. This applies to the kaomoji tab, its search, and the kaomoji in the emoji search. With this off, every face is on a key and the keys have the same width. This setting is off by default.</string>
     <string name="langemoji_kaomoji_start_title">Open on</string>
     <string name="langemoji_kaomoji_start_subtitle">The tag the tab shows when you open the emoji panel</string>
     <string name="langemoji_kaomoji_start_info">The tag that the kaomoji tab shows when you open it: all the faces, your favourites, the ones you used recently, or the tag you had open last. The default is the last tag you used.</string>
