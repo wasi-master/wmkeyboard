@@ -43,6 +43,8 @@ object AiPresets {
         AiPreset("moonshot", "Kimi (Moonshot AI)", "https://api.moonshot.ai/v1"),
         AiPreset("zai", "GLM (Z.ai)", "https://api.z.ai/api/paas/v4"),
         AiPreset("siliconflow", "SiliconFlow", "https://api.siliconflow.com/v1"),
+        // Answered the same keyless POST with 401 on 2027-01-01.
+        AiPreset("aiapi_network", "AI API (aiapi.network)", "https://api.aiapi.network/v1"),
         // Servers of the user's own, at each one's default port.
         AiPreset("llama_cpp", "llama.cpp server", "http://127.0.0.1:8080/v1", selfHosted = true),
         AiPreset("koboldcpp", "KoboldCpp", "http://127.0.0.1:5001/v1", selfHosted = true),
