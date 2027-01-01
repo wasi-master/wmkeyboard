@@ -93,8 +93,11 @@ data class KaomojiLibrary(
      * Entries matching [query] in their text or a tag, ignoring case. A tag
      * hit that starts the tag ranks ahead of one inside it, and both ahead of
      * a match in the face itself, which is the rarer thing to search by.
-     * Last come the faces [stemmed] accepts: a tag holding another form of
-     * the query's words ("laughing" finds the faces tagged laugh).
+     * Words nobody filed the face under ([KaomojiWords]) come after those:
+     * what the drawing shows ("shrug"), then what its mood is also called
+     * ("smile" for Happy). Last come the faces [stemmed] accepts: a tag
+     * holding another form of the query's words ("laughing" finds the faces
+     * tagged laugh).
      */
     fun search(query: String, kind: KaomojiKind?, stemmed: ((Kaomoji) -> Boolean)? = null): List<Kaomoji> {
         val needle = query.trim().lowercase(Locale.ROOT)
@@ -107,7 +110,9 @@ data class KaomojiLibrary(
                 tags.any { it.startsWith(needle) } -> 1
                 tags.any { it.contains(needle) } -> 2
                 item.text.lowercase(Locale.ROOT).contains(needle) -> 3
-                stemmed?.invoke(item) == true -> 4
+                KaomojiWords.matches(needle, KaomojiWords.ofShape(item.text)) -> 4
+                KaomojiWords.matches(needle, KaomojiWords.ofMood(item)) -> 5
+                stemmed?.invoke(item) == true -> 6
                 else -> continue
             }
             ranked.add(rank to item)
@@ -141,6 +146,9 @@ data class KaomojiLibrary(
         const val MIN_SUGGEST_LENGTH = 3
 
         val EMPTY = KaomojiLibrary(emptyList(), emptyList())
+
+        /** What a search that compares stems reads of [item]: its tags and the words it also goes by. */
+        fun searchedText(item: Kaomoji): String = KaomojiWords.line(item)
 
         /**
          * Whether a suggestion-strip chip is a face rather than an emoji, so
