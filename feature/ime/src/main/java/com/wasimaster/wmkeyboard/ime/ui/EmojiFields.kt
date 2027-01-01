@@ -485,6 +485,7 @@ internal fun EmojiGridField(
     val gridCell = session.gridCell
     val variantChildren = session.variantChildren
     val kaomoji by callbacks.kaomoji.state.collectAsState()
+    val fit = rememberKaomojiFit(state.settings.emoji.kaomoji.compact)
     if (state.emojiQuery.isNotEmpty()) {
         // Memoized, and distinct so it is safe to key by: every emoji tap emits
         // fresh state, and an inline map rebuilt the result grid per keystroke.
@@ -552,8 +553,16 @@ internal fun EmojiGridField(
                 items(
                     count = faces.size,
                     key = { "k\u0000${faces[it].id}" },
-                    span = { GridItemSpan(kaomojiSpan(faces[it].kind, maxLineSpan, gridCell)) },
-                ) { index -> KaomojiCell(faces[index], KaomojiUi(), callbacks.kaomoji.onAction, dragging = false) }
+                    span = { GridItemSpan(fit.span(faces[it], maxLineSpan, gridCell)) },
+                ) { index ->
+                    KaomojiCell(
+                        faces[index],
+                        KaomojiUi(),
+                        callbacks.kaomoji.onAction,
+                        dragging = false,
+                        compact = fit.compact,
+                    )
+                }
             }
         }
         return

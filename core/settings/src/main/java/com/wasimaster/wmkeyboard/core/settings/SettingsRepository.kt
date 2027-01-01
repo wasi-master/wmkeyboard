@@ -11247,6 +11247,12 @@ data class KaomojiSettings(
      * tag. Off draws the old single scrolling list with every tag as a heading.
      */
     val tagTabs: Boolean = true,
+    /**
+     * Draw the faces without a key behind them, each only as wide as it is,
+     * so a row holds more of them. Off by default: every face on a key, all
+     * of one width.
+     */
+    val compact: Boolean = false,
     /** Which side of the kaomoji grid the edit buttons sit on, or none. */
     val rail: KaomojiRailSide = KaomojiRailSide.LEFT,
     /** The buttons the rail carries. Search moves to the tag strip when it is not here. */
@@ -19383,6 +19389,7 @@ class SettingsRepository(private val context: Context) {
         KaomojiSettings(
             splitEmoticons = p[KAOMOJI_SPLIT_EMOTICONS] ?: defaults.splitEmoticons,
             tagTabs = p[KAOMOJI_TAG_TABS] ?: defaults.tagTabs,
+            compact = KaomojiPrefs.compact(p) ?: defaults.compact,
             rail = p[KAOMOJI_RAIL]?.let { runCatching { KaomojiRailSide.valueOf(it) }.getOrNull() }
                 ?: defaults.rail,
             railButtons = p[KAOMOJI_RAIL_HIDDEN]
@@ -31590,6 +31597,10 @@ class SettingsRepository(private val context: Context) {
     /** See [KaomojiSettings.tagTabs]. */
     suspend fun setKaomojiTagTabs(value: Boolean) =
         editPrefs { it[KAOMOJI_TAG_TABS] = value }
+
+    /** See [KaomojiSettings.compact]. */
+    suspend fun setKaomojiCompact(value: Boolean) =
+        editPrefs { KaomojiPrefs.setCompact(it, value) }
 
     /** See [KaomojiSettings.rail]. */
     suspend fun setKaomojiRail(value: KaomojiRailSide) =

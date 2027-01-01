@@ -101,6 +101,15 @@ internal fun KaomojiSettings(
             ) { scope.launch { repository.setKaomojiTagTabs(it) } }
         }
         item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.langemoji_kaomoji_compact_title,
+                stringResource(R.string.langemoji_kaomoji_compact_subtitle),
+                settings.watch { it.emoji.kaomoji.compact },
+                default = SettingsDefaults.emoji.kaomoji.compact,
+                info = stringResource(R.string.langemoji_kaomoji_compact_info),
+            ) { scope.launch { repository.setKaomojiCompact(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
             ChoiceSetting(
                 title = R.string.langemoji_kaomoji_start_title,
                 subtitle = stringResource(R.string.langemoji_kaomoji_start_subtitle),

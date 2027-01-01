@@ -1915,6 +1915,7 @@ private fun SearchStrings.kaomojiRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.langemoji_kaomoji_split_title, R.string.langemoji_kaomoji_split_subtitle),
         row(R.string.langemoji_kaomoji_tag_tabs_title, R.string.langemoji_kaomoji_tag_tabs_subtitle),
+        row(R.string.langemoji_kaomoji_compact_title, R.string.langemoji_kaomoji_compact_subtitle),
         row(R.string.langemoji_kaomoji_start_title, R.string.langemoji_kaomoji_start_subtitle),
         row(R.string.langemoji_kaomoji_rail_title, R.string.langemoji_kaomoji_rail_subtitle),
         row(R.string.langemoji_kaomoji_suggest_title, R.string.langemoji_kaomoji_suggest_subtitle),
