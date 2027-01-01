@@ -973,10 +973,10 @@ private val KaomojiChipEstimate = 72.dp
 private val KaomojiTypingPanelHeight = 128.dp
 
 /**
- * Faces with a tag holding another form of [query]'s words, stemmed in
- * [languageTag]: the kaomoji search's last group.
+ * Faces with a tag, or a word they also go by, holding another form of
+ * [query]'s words, stemmed in [languageTag]: the kaomoji search's last group.
  */
 internal fun kaomojiStemMatcher(languageTag: String?, query: String): ((Kaomoji) -> Boolean)? =
     com.wasimaster.wmkeyboard.core.engine.SearchStems.matcher<Kaomoji>(languageTag, query) {
-        it.tags.joinToString(" ")
+        KaomojiLibrary.searchedText(it)
     }

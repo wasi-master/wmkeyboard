@@ -77,7 +77,9 @@ The Tags button replaces the grid with a list of your tags, each with the number
 
 ## Search
 
-The search button opens a box with the matches above it, and the keys come back underneath. It searches tags and the faces themselves. A tag that matches exactly comes first, then tags that start with what you typed, then tags that contain it, then faces whose characters contain it, and last the faces with a tag in [another form of the word](/tools/overview/#other-forms-of-a-word): *laughing* finds the faces tagged *laugh*. Press a match to type it, or press Enter to type the first one.
+The search button opens a box with the matches above it, and the keys come back underneath. It searches tags and the faces themselves. A tag that matches exactly comes first, then tags that start with what you typed, then tags that contain it, then faces whose characters contain it, then faces that go by that word (new since 0.6.10), and last the faces with a tag in [another form of the word](/tools/overview/#other-forms-of-a-word): *laughing* finds the faces tagged *laugh*. Press a match to type it, or press Enter to type the first one.
+
+The words a face goes by are English, and built in. Some come from what the face shows, so *shrug* finds `¯\_(ツ)_/¯`, and *lenny*, *bear*, *cat*, *glasses*, *hug* and *cry* find theirs, in faces you added or imported as well. The rest are other names for the tags the keyboard ships: *smile* finds the faces under Happy, *sorry* the ones under Apologies. They are for search only and never appear in the tag row.
 
 The emoji panel's own search lists matching faces too, under a Kaomoji heading after the emoji. Turn that off with <SettingsPath path="Emoji / Emoji panel / Kaomoji / Kaomoji in emoji search" />.
 
