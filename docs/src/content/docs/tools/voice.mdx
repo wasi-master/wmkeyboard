@@ -232,12 +232,12 @@ With this on (the default), saying certain words types the punctuation mark inst
 |---|---|---|---|
 | "new paragraph" | two line breaks | "নতুন প্যারা" | two line breaks |
 | "new line" | line break | "নতুন লাইন" | line break |
-| "question mark" | `?` | "প্রশ্নবোধক চিহ্ন" / "প্রশ্নবোধক" | `?` |
-| "exclamation mark" / "exclamation point" | `!` | "বিস্ময়সূচক চিহ্ন" / "বিস্ময়বোধক" | `!` |
-| "full stop" / "period" | `.` | "দাঁড়ি" | `।` |
+| "question mark" | `?` | "প্রশ্নবোধক চিহ্ন" / "প্রশ্নবোধক" / "কোয়েশ্চেন মার্ক" / "কোশ্চেন মার্ক" | `?` |
+| "exclamation mark" / "exclamation point" | `!` | "বিস্ময়সূচক চিহ্ন" / "বিস্ময়বোধক চিহ্ন" / "বিস্ময়বোধক" / "এক্সক্লেমেশন মার্ক" | `!` |
+| "full stop" / "period" | `.` | "দাঁড়ি" / "ফুল স্টপ" / "ফুলস্টপ" | `।` |
 | "comma" | `,` | "কমা" | `,` |
 | "colon" | `:` | "কোলন" | `:` |
-| "semicolon" | `;` | "সেমিকোলন" | `;` |
+| "semicolon" | `;` | "সেমিকোলন" / "সেমি কোলন" | `;` |
 
 Punctuation attaches straight to the word before it with no space. "New line" also works written as one word. The trade-off is deliberate. While this is on, a sentence that uses one of these words as a word types the symbol instead. Turn it off if you want to say "period" or "comma" out loud and have it come out as a word.
 
@@ -276,6 +276,8 @@ The pairs answer to the other names people use too. "Begin quote", "start quote"
 | "vertical bar" | `\|` | stands apart |
 
 A symbol whose plain name is an everyday word only answers to its longer name, which is why so many of these end in "sign". "Fifty percent is greater than ten plus one" stays a sentence; "fifty percent sign" is `50%`.
+
+Bangla knows a few of these as well: "হাইফেন" types `-`, "ওপেন ব্র্যাকেট" and "ক্লোজ ব্র্যাকেট" type `(` and `)`, and "ওপেন কোট" and "ক্লোজ কোট" type `"`. They take the same spacing as in English. A bare "কোট" stays a word.
 
 Hindi, and Hinglish, which is heard as Hindi, take the Hindi names, the English ones as Google's Hindi recognizer writes them ("कॉमा", "फुल स्टॉप", "क्वेश्चन मार्क"), and the English ones in Latin letters. That gives you the marks back with a recognizer that writes Hindi without any, such as Speech Services by Google. A Hindi name types the danda, which Hinglish writes as a full stop.
 

@@ -7,6 +7,8 @@ class VoicePunctuationTest {
 
     private fun en(text: String) = VoicePunctuation.apply(text, "en-US")
 
+    private fun bn(text: String) = VoicePunctuation.apply(text, "bn-BD")
+
     @Test
     fun `sentence marks close up to the word before them`() {
         assertEquals("hello, world.", en("hello comma world period"))
@@ -85,6 +87,67 @@ class VoicePunctuationTest {
         assertEquals("আমি ভালো।", VoicePunctuation.apply("আমি ভালো দাঁড়ি", "bn-BD"))
         // English names mean nothing in a Bangla dictation.
         assertEquals("আমি comma", VoicePunctuation.apply("আমি comma", "bn-BD"))
+    }
+
+    @Test
+    fun `the Bangla exclamation mark goes by its full name too`() {
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর বিস্ম\u09AF\u09BCবোধক চিহ্ন"))
+    }
+
+    @Test
+    fun `a Bangla name matches with its nukta letter as one code point`() {
+        assertEquals("আমি ভালো।", bn("আমি ভালো দাঁ\u09DCি"))
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর বিস্ম\u09DFবোধক"))
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর বিস্ম\u09DFসূচক চিহ্ন"))
+    }
+
+    @Test
+    fun `a Bangla name matches with its nukta letter as letter and nukta`() {
+        assertEquals("আমি ভালো।", bn("আমি ভালো দাঁ\u09A1\u09BCি"))
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর বিস্ম\u09AF\u09BCবোধক"))
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর বিস্ম\u09AF\u09BCসূচক চিহ্ন"))
+    }
+
+    @Test
+    fun `Bangla answers to the English names in Bangla letters`() {
+        assertEquals("আমি ভালো।", bn("আমি ভালো ফুল স্টপ"))
+        assertEquals("আমি ভালো।", bn("আমি ভালো ফুলস্টপ"))
+        assertEquals("কেমন আছো?", bn("কেমন আছো কো\u09AF\u09BCেশ্চেন মার্ক"))
+        assertEquals("কেমন আছো?", bn("কেমন আছো কো\u09DFেশ্চেন মার্ক"))
+        assertEquals("কেমন আছো?", bn("কেমন আছো কোশ্চেন মার্ক"))
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর এক্সক্লেমেশন মার্ক"))
+        assertEquals("এক; দুই", bn("এক সেমি কোলন দুই"))
+        assertEquals("মা-বাবা", bn("মা হাইফেন বাবা"))
+        assertEquals("ঢাকা (রাজধানী) শহর", bn("ঢাকা ওপেন ব্র্যাকেট রাজধানী ক্লোজ ব্র্যাকেট শহর"))
+        assertEquals("সে বলল \"না\" আবার", bn("সে বলল ওপেন কোট না ক্লোজ কোট আবার"))
+    }
+
+    @Test
+    fun `a Bangla name works in mid-sentence and with the recognizer's own full stop`() {
+        assertEquals("আমি ভালো। তুমি কেমন আছো?", bn("আমি ভালো ফুল স্টপ তুমি কেমন আছো কোশ্চেন মার্ক"))
+        assertEquals("কী সুন্দর! চলো", bn("কী সুন্দর বিস্ম\u09DFবোধক চিহ্ন চলো"))
+        assertEquals("আমি ভালো।", bn("আমি ভালো দাঁ\u09DCি।"))
+        assertEquals("আমি ভালো।", bn("আমি ভালো। ফুল স্টপ."))
+        assertEquals("কী সুন্দর!", bn("কী সুন্দর বিস্ম\u09DFবোধক চিহ্ন।"))
+    }
+
+    @Test
+    fun `ordinary Bangla stays exactly as heard`() {
+        for (text in listOf(
+            "বাগানে লাল ফুল ফুটেছে",
+            "বাস স্টপ কোথায়",
+            "সে কালো কোট পরেছে",
+            "একশো মিটার ড্যাশ",
+            "ডট বল",
+            "পরীক্ষায় ভালো মার্ক পেয়েছে",
+            "এই চিহ্ন কিসের",
+            "ব্র্যাকেট শেষ",
+        )) {
+            assertEquals(text, bn(text))
+        }
+        // The user's own words keep the code points they came with, next to a name too.
+        assertEquals("বা\u09DCি যা\u09DF।", bn("বা\u09DCি যা\u09DF দাঁ\u09DCি"))
+        assertEquals("বা\u09A1\u09BCি যা\u09AF\u09BC।", bn("বা\u09A1\u09BCি যা\u09AF\u09BC দাঁ\u09DCি"))
     }
 
     @Test

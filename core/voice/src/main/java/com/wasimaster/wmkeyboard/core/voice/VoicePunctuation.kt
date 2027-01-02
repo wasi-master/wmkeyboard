@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice
 
+import java.text.Normalizer
+
 /**
  * Spoken-punctuation post-processing for dictated text: "comma" becomes
  * ",", "দাঁড়ি" becomes "।", "new line" becomes a newline. Applied to
@@ -107,17 +109,33 @@ object VoicePunctuation {
         *paired("{", "}", listOf("brace", "braces", "curly brace", "curly braces", "curly bracket", "curly brackets")),
     )
 
+    // Its own names, and the English ones written in Bangla letters. A bracket
+    // is a round one, as the word is used in Bangla. A bare "কোট", "ড্যাশ" or
+    // "ডট" is left out: all three are everyday words. The names are in NFC,
+    // which [comparable] brings the dictated words to.
     private val BENGALI = rules(
         "নতুন প্যারা" to "\n\n" joined Join.BOTH,
         "নতুন লাইন" to "\n" joined Join.BOTH,
         "প্রশ্নবোধক চিহ্ন" to "?" joined Join.AFTER,
         "প্রশ্নবোধক" to "?" joined Join.AFTER,
+        "কোয়েশ্চেন মার্ক" to "?" joined Join.AFTER,
+        "কোশ্চেন মার্ক" to "?" joined Join.AFTER,
         "বিস্ময়সূচক চিহ্ন" to "!" joined Join.AFTER,
+        "বিস্ময়বোধক চিহ্ন" to "!" joined Join.AFTER,
         "বিস্ময়বোধক" to "!" joined Join.AFTER,
+        "এক্সক্লেমেশন মার্ক" to "!" joined Join.AFTER,
         "দাঁড়ি" to "।" joined Join.AFTER,
+        "ফুল স্টপ" to "।" joined Join.AFTER,
+        "ফুলস্টপ" to "।" joined Join.AFTER,
         "কমা" to "," joined Join.AFTER,
         "কোলন" to ":" joined Join.AFTER,
         "সেমিকোলন" to ";" joined Join.AFTER,
+        "সেমি কোলন" to ";" joined Join.AFTER,
+        "হাইফেন" to "-" joined Join.BOTH,
+        "ওপেন ব্র্যাকেট" to "(" joined Join.BEFORE,
+        "ক্লোজ ব্র্যাকেট" to ")" joined Join.AFTER,
+        "ওপেন কোট" to "\"" joined Join.BEFORE,
+        "ক্লোজ কোট" to "\"" joined Join.AFTER,
     )
 
     // Hindi, and Hinglish, which is heard as Hindi (#1621). Its own names,
@@ -224,11 +242,18 @@ object VoicePunctuation {
 
     private fun core(word: String): String = word.trimStart { it in LEADING }.trimEnd { it in TRAILING }
 
+    /**
+     * [core] as [table] spells it, for comparing only. Bangla writes ড় and য়
+     * as one code point or as letter and nukta; NFC makes both the second.
+     */
+    private fun comparable(core: String, table: List<Rule>): String =
+        if (table === BENGALI) Normalizer.normalize(core, Normalizer.Form.NFC) else core
+
     fun apply(text: String, languageTag: String): String {
         val table = tableFor(languageTag) ?: return text
         val words = text.split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return text
-        val cores = words.map(::core)
+        val cores = words.map { comparable(core(it), table) }
         val sb = StringBuilder()
         // Set by a mark that closes up to whatever follows it (and at the very
         // start — the caller handles the leading space).
